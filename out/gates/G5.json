@@ -1,0 +1,52 @@
+{
+  "artifacts": {
+    "b1_blocks": "out/B1/blocks.json",
+    "b1_layout": "out/B1/layout.json",
+    "b1_metrics": "out/B1/metrics.json",
+    "b1_plan": "out/B1/plan.json",
+    "b1_validation": "out/B1/validation.json",
+    "blocks": "out/B0/blocks.json",
+    "inspect": "out/B0/inspect.txt",
+    "layout": "out/B0/layout.json",
+    "metrics": "out/B0/metrics.json",
+    "plan": "out/B0/plan.json",
+    "svg": "out/B0.svg",
+    "validation": "out/B0/validation.json"
+  },
+  "blocked_stage": "Wave 7",
+  "checks": [
+    {
+      "cmd": "python -m aitorio.cli build configs/B0.yaml",
+      "exit_code": 0,
+      "name": "build B0"
+    },
+    {
+      "cmd": "python -m aitorio.cli build configs/B1.yaml",
+      "exit_code": 1,
+      "name": "build B1"
+    },
+    {
+      "cmd": "python -m aitorio.cli verify out/B0/layout.json --strict",
+      "exit_code": 0,
+      "name": "verify B0 --strict"
+    },
+    {
+      "cmd": "python -m aitorio.cli verify out/B1/layout.json --strict",
+      "exit_code": 1,
+      "name": "verify B1 --strict"
+    }
+  ],
+  "duration_s": 2.779,
+  "gate": "GATE-05",
+  "hashes": {
+    "out/B0.svg": "sha256:dd1595a0663db7c5338f10271d2e45f4c6741f2fb362cfdf49b810e41549f3e1",
+    "out/B0/layout.json": "sha256:3ae0c565331922c803bb61da3fb7a3122ec20a2ed5bd5fe1454abad632b5e094",
+    "out/B0/metrics.json": "sha256:ccd31ff01a7fd8f2f31f96a3ee7fa74344133b5570eb3fc3de80feb22605465c",
+    "out/B0/validation.json": "sha256:1fa2f971c10ac6122b3e766ff6793eda8a3c4adc4d3c9eea438fe68cf11a6e55",
+    "out/B1/layout.json": "sha256:1f3176adb94cf7f030ce2ebd353888578cda3f2239b095c622bf271382c74799",
+    "out/B1/metrics.json": "sha256:ac0fc337422cd6f0505e8516ee6ed0dc96e2c402952567a9410bcd423fc9cbaf",
+    "out/B1/validation.json": "sha256:ce06b28f309fe8416b013e2cf9e735066004f03b45438948e53136f84d0ab2ce"
+  },
+  "started_at": "2026-12-09T13:57:29+00:00",
+  "status": "fail"
+}

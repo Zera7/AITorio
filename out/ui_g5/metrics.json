@@ -1,0 +1,76 @@
+{
+  "area_bbox": 418,
+  "area_used": 121,
+  "bbox": {
+    "area": 418,
+    "height": 11,
+    "max_x": 34,
+    "max_y": 10,
+    "min_x": -4,
+    "min_y": -1,
+    "width": 38
+  },
+  "belt_tiles": 60,
+  "belts_by_item": {
+    "advanced-circuit": {
+      "length_cost": 0.55,
+      "tiles": 33.0
+    },
+    "copper-cable": {
+      "length_cost": 6.0,
+      "tiles": 12.0
+    },
+    "electronic-circuit": {
+      "length_cost": 1.0,
+      "tiles": 6.0
+    },
+    "iron-plate": {
+      "length_cost": 1.0,
+      "tiles": 6.0
+    },
+    "processing-unit": {
+      "length_cost": 2.333332,
+      "tiles": 7.0
+    }
+  },
+  "counts": {
+    "belt": 60,
+    "inserter": 6,
+    "machine": 2,
+    "pipe": 26,
+    "pole": 3
+  },
+  "energy_total": 750000.0,
+  "flows": {
+    "advanced-circuit": 0.25,
+    "copper-cable": 7.5,
+    "electronic-circuit": 2.5,
+    "iron-plate": 2.5,
+    "processing-unit": 0.125,
+    "sulfuric-acid": 0.625
+  },
+  "inserter_count": 6,
+  "machine_count": 2,
+  "machines_by_recipe": {
+    "electronic-circuit": 1,
+    "processing-unit": 1
+  },
+  "pipe_tiles": 26,
+  "pipes_by_fluid": {
+    "sulfuric-acid": {
+      "length_cost": 0.014063,
+      "tiles": 27.0
+    }
+  },
+  "pole_count": 3,
+  "power_coverage": 1.0,
+  "schema_version": "aitorio/1.0",
+  "surplus": {
+    "processing-unit": 0.025
+  },
+  "transport_cost": 10.897395,
+  "warnings": 1,
+  "weighted_belt_cost": 10.883332,
+  "weighted_pipe_cost": 0.014063,
+  "wire_length": 36.0
+}

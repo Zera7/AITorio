@@ -1,0 +1,52 @@
+name: B1
+# Benchmark B1: 60 spm red + green science (1/s each).
+# Plates are supplied intermediates; no smelting/oil (see B2).
+targets:
+  automation-science-pack: 1.0
+  logistic-science-pack: 1.0
+supplied:
+  - iron-plate
+  - copper-plate
+allowed_recipes:
+  - automation-science-pack
+  - logistic-science-pack
+  - iron-gear-wheel
+  - copper-cable
+  - electronic-circuit
+  - transport-belt
+  - inserter
+machines:
+  crafting: assembling-machine-1
+tiers:
+  belt_max: fast-transport-belt
+  inserter_max: inserter
+  pole_max: medium-electric-pole
+  pipe_max: pipe
+weights:
+  alpha: 1.0
+  beta: 1.0
+  lambda_: 4.0
+seed: 1
+allow_abstract_sink: true
+place:
+  gap: 5
+  margin: 5
+  sa_iterations: 5000
+  sa_restarts: 1
+  pareto_lambdas: [0.1, 1.0, 4.0, 10.0]
+  through_outputs: auto
+  through_inputs: auto
+  split_input_sides: true
+  # Compact row template + long-handed second lane (IT-09/IT-10).
+  compact_ports: true
+  long_handed_ports: true
+route:
+  pipe_capacity: 100.0
+  pump_every: 20
+  # Strict feed/underground checks are mandatory (0 errors is the acceptance bar).
+  strict_feeds: true
+  allow_underground: true
+  # Pre-traced directed trunk/junction boxes (docs/04 NC-07): reserve fork
+  # boxes before splitter placement, assign splitter outputs to parallel rows,
+  # and feed every compact lane from its end.
+  trunk_directed: true

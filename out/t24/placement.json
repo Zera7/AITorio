@@ -1,0 +1,91 @@
+{
+  "bbox": {
+    "area": 1292,
+    "height": 19,
+    "max_x": 68,
+    "max_y": 19,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 68
+  },
+  "blocks": [
+    {
+      "block_id": "blk:automation-science-pack:0",
+      "height": 7,
+      "rotated": false,
+      "width": 30,
+      "x": 38,
+      "y": 12
+    },
+    {
+      "block_id": "blk:copper-cable:0",
+      "height": 7,
+      "rotated": false,
+      "width": 6,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 14,
+      "y": 12
+    },
+    {
+      "block_id": "blk:inserter:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 26,
+      "y": 12
+    },
+    {
+      "block_id": "blk:iron-gear-wheel:0",
+      "height": 7,
+      "rotated": false,
+      "width": 9,
+      "x": 0,
+      "y": 12
+    },
+    {
+      "block_id": "blk:logistic-science-pack:0",
+      "height": 7,
+      "rotated": false,
+      "width": 30,
+      "x": 23,
+      "y": 0
+    },
+    {
+      "block_id": "blk:logistic-science-pack:10",
+      "height": 7,
+      "rotated": false,
+      "width": 6,
+      "x": 58,
+      "y": 0
+    },
+    {
+      "block_id": "blk:transport-belt:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 0
+    }
+  ],
+  "cost": 2.434004,
+  "cost_breakdown": {
+    "J": 2.434004,
+    "area": 1292,
+    "area_norm": 0.47326,
+    "aspect": 0.720588,
+    "compacted": 1.0,
+    "transport": 1922.999942,
+    "transport_norm": 0.490186
+  },
+  "lambda_": 4.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1
+}

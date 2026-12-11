@@ -1,0 +1,13 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "processing-unit",
+      "message": "surplus 0.05/s of processing-unit (rounding overflow)",
+      "message_ru": "Излишек 0.05/с «Процессор» (округление)",
+      "rate": 0.05,
+      "severity": "info"
+    }
+  ]
+}

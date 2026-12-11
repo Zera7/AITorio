@@ -1,0 +1,10 @@
+статус: pass  ошибок=0 предупреждений=1 информации=8
+  [информация] rounding_surplus: Излишек 0.025/с «Процессор» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Процессор» (0.025/с) заполнит конвейер
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (-1, 8) toward (-1, 7)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (-1, 8)<->(-1, 7): turned (-1, 7) toward (0, 7)
+  [информация] underground_output_straightened: Предупреждение: pair ug:-1:2:-1:7: output set straight 8
+  [информация] underground_output_repair: Предупреждение: pair ug:-1:2:-1:7: output reconnected to its row
+  [предупреждение] underground_entry_unfed: Неизвестное замечание: underground input belt:copper-cable:-2:3 has no belt feeding it @[-2, 3] [belt:copper-cable:-2:3]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:advanced-circuit:-1:7 merges into a perpendicular belt at (-1,8) (tile merge, not an exit side) @[-1, 8] [belt:advanced-circuit:-1:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-cable:-2:0 merges into a perpendicular belt at (-2,-1) (tile merge, not an exit side) @[-2, -1] [belt:copper-cable:-2:0]

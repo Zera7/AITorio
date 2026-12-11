@@ -1,0 +1,55 @@
+name: B3
+# Benchmark B3: 1 processing-unit / second.
+# Electronic circuits are supplied; advanced circuits, plastic, sulfur and
+# sulfuric acid are produced, so the oil chain and the acid fluid chain are
+# both exercised.
+targets:
+  processing-unit: 1.0
+supplied:
+  - electronic-circuit
+  - iron-plate
+  - copper-plate
+  - coal
+  - crude-oil
+  - water
+allowed_recipes:
+  - processing-unit
+  - advanced-circuit
+  - copper-cable
+  - plastic-bar
+  - sulfur
+  - sulfuric-acid
+  - advanced-oil-processing
+  - heavy-oil-cracking
+  - light-oil-cracking
+machines:
+  crafting: assembling-machine-3
+  advanced-crafting: assembling-machine-3
+  crafting-with-fluid: assembling-machine-3
+  chemistry: chemical-plant
+  oil-processing: oil-refinery
+tiers:
+  belt_max: fast-transport-belt
+  inserter_max: fast-inserter
+  pole_max: medium-electric-pole
+  pipe_max: pipe
+weights:
+  alpha: 1.0
+  beta: 1.0
+  lambda_: 3.0
+seed: 1235
+allow_abstract_sink: true
+# Complex fluid/byproduct chains keep an abstract sink (stable routing).
+surplus_mode: sink
+byproduct_surplus_mode: sink
+place:
+  gap: 4
+  margin: 4
+  sa_iterations: 10000
+  sa_restarts: 1
+  pareto_lambdas: [0.1, 1.0, 4.0, 10.0]
+route:
+  strict_feeds: true
+  pipe_capacity: 1200.0
+  pump_every: 20
+  allow_underground: true

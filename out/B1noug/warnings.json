@@ -1,0 +1,51 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Конвейер» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Конвейер» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "orient_row",
+      "direction": 4,
+      "fills": 0,
+      "message": "net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)",
+      "message_ru": "Предупреждение: net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)",
+      "net": "net:logistic-science-pack",
+      "row_y": 6,
+      "severity": "info"
+    }
+  ]
+}

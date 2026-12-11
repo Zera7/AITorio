@@ -1,0 +1,432 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "advanced-circuit",
+      "message": "surplus 0.104/s of advanced-circuit (rounding overflow)",
+      "message_ru": "Излишек 0.104/с «Продвинутая схема» (округление)",
+      "rate": 0.104166667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "chemical-science-pack",
+      "message": "surplus 0.0417/s of chemical-science-pack (rounding overflow)",
+      "message_ru": "Излишек 0.0417/с «Химический исследовательский пакет» (округление)",
+      "rate": 0.041666667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 3.33/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 3.33/с «Медный кабель» (округление)",
+      "rate": 3.333333333,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 1.67/s of electronic-circuit (rounding overflow)",
+      "message_ru": "Излишек 1.67/с «Электросхема» (округление)",
+      "rate": 1.666666667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "engine-unit",
+      "message": "surplus 0.0833/s of engine-unit (rounding overflow)",
+      "message_ru": "Излишек 0.0833/с «Твердотопливный двигатель» (округление)",
+      "rate": 0.083333333,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "heavy-oil",
+      "message": "surplus 25/s of heavy-oil (byproduct, abstract sink)",
+      "message_ru": "Побочный продукт «Мазут»: излишек 25/с (абстрактный сток)",
+      "rate": 25.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "iron-gear-wheel",
+      "message": "surplus 1.38/s of iron-gear-wheel (rounding overflow)",
+      "message_ru": "Излишек 1.38/с «Железная шестерня» (округление)",
+      "rate": 1.375,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "light-oil",
+      "message": "surplus 15/s of light-oil (rounding overflow)",
+      "message_ru": "Излишек 15/с «Дизельное топливо» (округление)",
+      "rate": 15.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "petroleum-gas",
+      "message": "surplus 5/s of petroleum-gas (rounding overflow)",
+      "message_ru": "Излишек 5/с «Попутный нефтяной газ» (округление)",
+      "rate": 5.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "pipe",
+      "message": "surplus 0.25/s of pipe (rounding overflow)",
+      "message_ru": "Излишек 0.25/с «Труба» (округление)",
+      "rate": 0.25,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "plastic-bar",
+      "message": "surplus 0.667/s of plastic-bar (rounding overflow)",
+      "message_ru": "Излишек 0.667/с «Пластмассовый брусок» (округление)",
+      "rate": 0.666666667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "sulfur",
+      "message": "surplus 1.48/s of sulfur (rounding overflow)",
+      "message_ru": "Излишек 1.48/с «Сера» (округление)",
+      "rate": 1.479166667,
+      "severity": "info"
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            46,
+            8
+          ]
+        ]
+      ],
+      "item": "electronic-circuit",
+      "message": "net 'electronic-circuit': 1 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Электросхема»: 1 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 1
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            23,
+            37
+          ]
+        ],
+        [
+          [
+            46,
+            38
+          ],
+          [
+            47,
+            38
+          ],
+          [
+            48,
+            38
+          ]
+        ],
+        [
+          [
+            24,
+            37
+          ],
+          [
+            24,
+            38
+          ]
+        ],
+        [
+          [
+            45,
+            38
+          ]
+        ]
+      ],
+      "item": "iron-gear-wheel",
+      "message": "net 'iron-gear-wheel': 7 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Железная шестерня»: 7 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 7
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            22,
+            36
+          ],
+          [
+            22,
+            37
+          ],
+          [
+            22,
+            38
+          ]
+        ],
+        [
+          [
+            67,
+            17
+          ]
+        ]
+      ],
+      "item": "pipe",
+      "message": "net 'pipe': 4 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Труба»: 4 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 4
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            31,
+            4
+          ]
+        ],
+        [
+          [
+            44,
+            7
+          ],
+          [
+            44,
+            8
+          ]
+        ],
+        [
+          [
+            45,
+            6
+          ]
+        ],
+        [
+          [
+            30,
+            4
+          ]
+        ]
+      ],
+      "item": "plastic-bar",
+      "message": "net 'plastic-bar': 5 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Пластмассовый брусок»: 5 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 5
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            0,
+            8
+          ]
+        ]
+      ],
+      "item": "steel-plate",
+      "message": "net 'steel-plate': 1 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Стальная балка»: 1 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 1
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            21,
+            21
+          ],
+          [
+            21,
+            22
+          ],
+          [
+            21,
+            23
+          ]
+        ],
+        [
+          [
+            21,
+            24
+          ],
+          [
+            22,
+            24
+          ]
+        ]
+      ],
+      "item": "copper-plate",
+      "message": "net 'copper-plate': 5 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Медная плита»: 5 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 5
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            9,
+            11
+          ]
+        ],
+        [
+          [
+            18,
+            1
+          ]
+        ],
+        [
+          [
+            19,
+            1
+          ]
+        ]
+      ],
+      "item": "coal",
+      "message": "net 'coal': 3 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Уголь»: 3 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 3
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "pipe",
+      "message": "net 'pipe': cannot join 8 components",
+      "message_ru": "Сеть «Труба»: не удалось подключить 7 терминал(ов)",
+      "severity": "error",
+      "unreachable": 7
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "pipe",
+      "message": "net 'pipe': cannot connect (25, 39)",
+      "message_ru": "Сеть «Труба»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "pipe",
+      "message": "net 'pipe': cannot connect (28, 39)",
+      "message_ru": "Сеть «Труба»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "pipe",
+      "message": "net 'pipe': cannot connect (31, 39)",
+      "message_ru": "Сеть «Труба»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "pipe",
+      "message": "net 'pipe': cannot connect (34, 39)",
+      "message_ru": "Сеть «Труба»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "pipe",
+      "message": "net 'pipe': cannot connect (37, 39)",
+      "message_ru": "Сеть «Труба»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "pipe",
+      "message": "net 'pipe': cannot connect (43, 39)",
+      "message_ru": "Сеть «Труба»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "steel-plate",
+      "message": "net 'steel-plate': cannot join 10 components",
+      "message_ru": "Сеть «Стальная балка»: не удалось подключить 9 терминал(ов)",
+      "severity": "error",
+      "unreachable": 9
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "sulfur",
+      "message": "net 'sulfur': cannot join 7 components",
+      "message_ru": "Сеть «Сера»: не удалось подключить 6 терминал(ов)",
+      "severity": "error",
+      "unreachable": 6
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "sulfur",
+      "message": "net 'sulfur': cannot connect (42, 19)",
+      "message_ru": "Сеть «Сера»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "sulfur",
+      "message": "net 'sulfur': cannot connect (48, 19)",
+      "message_ru": "Сеть «Сера»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "underground_pair_dropped",
+      "message": "underground pair ug:-1:2:-3:2 lost an endpoint; kept as plain belt",
+      "message_ru": "Пара подземного конвейера разорвана; оставлен обычный конвейер",
+      "pair": "ug:-1:2:-3:2",
+      "severity": "error"
+    },
+    {
+      "code": "underground_pair_dropped",
+      "message": "underground pair ug:-1:8:-3:8 lost an endpoint; kept as plain belt",
+      "message_ru": "Пара подземного конвейера разорвана; оставлен обычный конвейер",
+      "pair": "ug:-1:8:-3:8",
+      "severity": "error"
+    },
+    {
+      "code": "underground_pair_dropped",
+      "message": "underground pair ug:69:18:67:18 lost an endpoint; kept as plain belt",
+      "message_ru": "Пара подземного конвейера разорвана; оставлен обычный конвейер",
+      "pair": "ug:69:18:67:18",
+      "severity": "error"
+    },
+    {
+      "code": "underground_pair_dropped",
+      "message": "underground pair ug:71:12:67:12 lost an endpoint; kept as plain belt",
+      "message_ru": "Пара подземного конвейера разорвана; оставлен обычный конвейер",
+      "pair": "ug:71:12:67:12",
+      "severity": "error"
+    },
+    {
+      "code": "underground_pair_dropped",
+      "message": "underground pair ug:71:16:67:16 lost an endpoint; kept as plain belt",
+      "message_ru": "Пара подземного конвейера разорвана; оставлен обычный конвейер",
+      "pair": "ug:71:16:67:16",
+      "severity": "error"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "front": [
+    {
+      "J": 0.515981,
+      "area": 1254,
+      "lambda": 0.1,
+      "method": "sa",
+      "seed": 104,
+      "transport": 2221.999932
+    },
+    {
+      "J": 2.384043,
+      "area": 1292,
+      "lambda": 4.0,
+      "method": "sa",
+      "seed": 4004,
+      "transport": 1873.999948
+    },
+    {
+      "J": 5.336532,
+      "area": 1806,
+      "lambda": 10.0,
+      "method": "sa",
+      "seed": 10004,
+      "transport": 1833.999948
+    }
+  ],
+  "points": [
+    {
+      "J": 0.515981,
+      "area": 1254,
+      "lambda": 0.1,
+      "method": "sa",
+      "seed": 104,
+      "transport": 2221.999932
+    },
+    {
+      "J": 0.977839,
+      "area": 1364,
+      "lambda": 1.0,
+      "method": "sa",
+      "seed": 1004,
+      "transport": 1875.999932
+    },
+    {
+      "J": 2.384043,
+      "area": 1292,
+      "lambda": 4.0,
+      "method": "sa",
+      "seed": 4004,
+      "transport": 1873.999948
+    },
+    {
+      "J": 5.336532,
+      "area": 1806,
+      "lambda": 10.0,
+      "method": "sa",
+      "seed": 10004,
+      "transport": 1833.999948
+    }
+  ],
+  "schema_version": "aitorio/1.0"
+}

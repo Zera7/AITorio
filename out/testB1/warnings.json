@@ -1,0 +1,125 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 1/с «Медный кабель» (округление)",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt (rounding overflow)",
+      "message_ru": "Излишек 1/с «Конвейер» (округление)",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            27,
+            18
+          ]
+        ],
+        [
+          [
+            36,
+            18
+          ]
+        ],
+        [
+          [
+            35,
+            18
+          ]
+        ],
+        [
+          [
+            35,
+            19
+          ]
+        ]
+      ],
+      "item": "copper-plate",
+      "message": "net 'copper-plate': 4 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Медная плита»: 4 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 4
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            36,
+            8
+          ],
+          [
+            37,
+            8
+          ],
+          [
+            38,
+            8
+          ]
+        ],
+        [
+          [
+            35,
+            8
+          ]
+        ]
+      ],
+      "item": "inserter",
+      "message": "net 'inserter': 4 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Манипулятор»: 4 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 4
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            37,
+            17
+          ]
+        ]
+      ],
+      "item": "logistic-science-pack",
+      "message": "net 'logistic-science-pack': 1 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Логистический исследовательский пакет»: 1 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 1
+    },
+    {
+      "code": "underground_overflow",
+      "coords": [
+        [
+          [
+            -3,
+            2
+          ]
+        ]
+      ],
+      "item": "electronic-circuit",
+      "message": "net 'electronic-circuit': 1 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Электросхема»: 1 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tiles": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "inserter",
+      "message": "net 'inserter': cannot join 2 components",
+      "message_ru": "Сеть «Манипулятор»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    }
+  ]
+}

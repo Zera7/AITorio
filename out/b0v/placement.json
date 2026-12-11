@@ -1,0 +1,43 @@
+{
+  "bbox": {
+    "area": 98,
+    "height": 7,
+    "max_x": 14,
+    "max_y": 7,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 14
+  },
+  "blocks": [
+    {
+      "block_id": "blk:copper-cable:0",
+      "height": 7,
+      "rotated": false,
+      "width": 6,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 7,
+      "y": 0
+    }
+  ],
+  "cost": 1.966667,
+  "cost_breakdown": {
+    "J": 1.966667,
+    "area": 98,
+    "area_norm": 0.933333,
+    "aspect": 0.5,
+    "compacted": 1.0,
+    "transport": 62.0,
+    "transport_norm": 1.033333
+  },
+  "lambda_": 1.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1234
+}

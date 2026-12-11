@@ -1,0 +1,10 @@
+статус: pass  ошибок=0 предупреждений=0 информации=9
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (16, 1) toward (16, 0)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (4, 8) kept as a side-load belt
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:copper-cable:16:4 is side-loaded (half throughput) at 4.00/15.0/s @[16, 4] [belt:copper-cable:16:4]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:0:7 is side-loaded (half throughput) at 1.00/15.0/s @[0, 7] [belt:iron-plate:0:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:5:7 merges into a perpendicular belt at (6,7) (tile merge, not an exit side) @[6, 7] [belt:iron-plate:5:7]

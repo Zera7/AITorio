@@ -1,0 +1,864 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "advanced-circuit",
+      "message": "surplus 0.104/s of advanced-circuit fills the belt (backpressure)",
+      "message_ru": "Излишек 0.104/с «Продвинутая схема» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.104166667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "chemical-science-pack",
+      "message": "surplus 0.0417/s of chemical-science-pack fills the belt (backpressure)",
+      "message_ru": "Излишек 0.0417/с «Химический исследовательский пакет» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.041666667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 3.33/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 3.33/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 3.333333333,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 1.67/s of electronic-circuit fills the belt (backpressure)",
+      "message_ru": "Излишек 1.67/с «Электросхема» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.666666667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "engine-unit",
+      "message": "surplus 0.0833/s of engine-unit fills the belt (backpressure)",
+      "message_ru": "Излишек 0.0833/с «Твердотопливный двигатель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.083333333,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "heavy-oil",
+      "message": "surplus 25/s of heavy-oil (abstract sink)",
+      "message_ru": "Побочный продукт «Мазут»: излишек 25/с (абстрактный сток)",
+      "mode": "sink",
+      "rate": 25.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "iron-gear-wheel",
+      "message": "surplus 1.38/s of iron-gear-wheel fills the belt (backpressure)",
+      "message_ru": "Излишек 1.38/с «Железная шестерня» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.375,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "light-oil",
+      "message": "surplus 15/s of light-oil (abstract sink)",
+      "message_ru": "Побочный продукт «Дизельное топливо»: излишек 15/с (абстрактный сток)",
+      "mode": "sink",
+      "rate": 15.0,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "petroleum-gas",
+      "message": "surplus 5/s of petroleum-gas (abstract sink)",
+      "message_ru": "Побочный продукт «Попутный нефтяной газ»: излишек 5/с (абстрактный сток)",
+      "mode": "sink",
+      "rate": 5.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "pipe",
+      "message": "surplus 0.25/s of pipe fills the belt (backpressure)",
+      "message_ru": "Излишек 0.25/с «Труба» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.25,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "plastic-bar",
+      "message": "surplus 0.667/s of plastic-bar fills the belt (backpressure)",
+      "message_ru": "Излишек 0.667/с «Пластмассовый брусок» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.666666667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "sulfur",
+      "message": "surplus 1.48/s of sulfur fills the belt (backpressure)",
+      "message_ru": "Излишек 1.48/с «Сера» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.479166667,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "engine-unit",
+      "message": "surplus 0.0833/s of engine-unit fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Твердотопливный двигатель» (0.0833/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.083333,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "advanced-circuit",
+      "message": "surplus 0.104/s of advanced-circuit fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Продвинутая схема» (0.104/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.104167,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 3.33/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (3.33/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 3.333333,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "sulfur",
+      "message": "surplus 1.48/s of sulfur fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Сера» (1.48/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.479167,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "chemical-science-pack",
+      "message": "surplus 0.0417/s of chemical-science-pack fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Химический исследовательский пакет» (0.0417/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.041667,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "electronic-circuit",
+      "message": "surplus 1.67/s of electronic-circuit fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Электросхема» (1.67/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.666667,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "iron-gear-wheel",
+      "message": "surplus 1.38/s of iron-gear-wheel fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Железная шестерня» (1.38/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.375,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "pipe",
+      "message": "surplus 0.25/s of pipe fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Труба» (0.25/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.25,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "plastic-bar",
+      "message": "surplus 0.667/s of plastic-bar fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Пластмассовый брусок» (0.667/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.666667,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (0, 5) for fork -> (0, 4)/(1, 4)",
+      "message_ru": "Предупреждение: node-box splitter at (0, 5) for fork -> (0, 4)/(1, 4)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        5
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (28, -5) for fork (29, -5) -> (30, -5)/(29, -4)",
+      "message_ru": "Предупреждение: splitter at parent (28, -5) for fork (29, -5) -> (30, -5)/(29, -4)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        28,
+        -5
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (0, 6) toward (0, 7)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (0, 6) toward (0, 7)",
+      "net": "net:steel-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        6
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (-1, 4)<->(-2, 4): turned (-2, 4) toward (-2, 3)",
+      "message_ru": "Предупреждение: counter-flow at (-1, 4)<->(-2, 4): turned (-2, 4) toward (-2, 3)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        -2,
+        4
+      ]
+    },
+    {
+      "code": "pipe_crossing_unresolved",
+      "fluid": "light-oil",
+      "message": "light-oil: 2 same-tile crossing(s) could not be tunnelled or detoured",
+      "message_ru": "Предупреждение: «Дизельное топливо»",
+      "severity": "error",
+      "tiles": [
+        [
+          0,
+          39
+        ],
+        [
+          0,
+          40
+        ]
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (0, 2) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (0, 2) kept as a side-load belt",
+      "net": "net:copper-plate",
+      "rate": 12.5,
+      "severity": "info",
+      "tile": [
+        0,
+        2
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (1, 4) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (1, 4) kept as a side-load belt",
+      "net": "net:iron-plate",
+      "rate": 12.5,
+      "severity": "info",
+      "tile": [
+        1,
+        4
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (29, -5) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [29, -5] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        29,
+        -5
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (43, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (43, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        43,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (43, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (43, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        43,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (44, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (44, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        44,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (44, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (44, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        44,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (45, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (45, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        45,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (45, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (45, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        45,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (46, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (46, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        46,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (46, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (46, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        46,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (47, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (47, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        47,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (47, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (47, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        47,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (48, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (48, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        48,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (48, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (48, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        48,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (49, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (49, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        49,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (49, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (49, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        49,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (50, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (50, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        50,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (50, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (50, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        50,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (51, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (51, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        51,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (51, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (51, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        51,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (52, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (52, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        52,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (52, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (52, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        52,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (53, 5) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (53, 5) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        53,
+        5
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (53, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (53, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        53,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (53, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (53, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        53,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (54, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (54, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        54,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (54, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (54, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        54,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (55, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (55, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        55,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (55, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (55, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        55,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (56, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (56, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        56,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (56, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (56, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        56,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (57, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (57, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        57,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (57, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (57, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        57,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (58, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (58, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        58,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (58, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (58, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        58,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (59, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (59, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        59,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (59, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (59, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        59,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (60, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (60, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        60,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (60, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (60, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        60,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (61, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (61, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        61,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (61, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (61, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        61,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (62, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (62, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        62,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (62, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (62, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        62,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (63, 7) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (63, 7) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        63,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (63, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (63, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        63,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (63, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (63, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        63,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (64, 7) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (64, 7) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        64,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (64, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (64, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        64,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (64, 27) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (64, 27) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        64,
+        27
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (65, 7) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (65, 7) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        65,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (65, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (65, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        65,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (66, 7) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (66, 7) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        66,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (66, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (66, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        66,
+        17
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (67, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (67, 17) feeds one sink; kept as a side-load belt",
+      "net": "net:engine-unit",
+      "severity": "info",
+      "tile": [
+        67,
+        17
+      ]
+    }
+  ]
+}

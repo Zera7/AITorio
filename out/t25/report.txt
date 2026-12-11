@@ -1,0 +1,366 @@
+статус: fail  ошибок=70 предупреждений=0 информации=295
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Конвейер» (1/с) заполнит конвейер
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (underground endpoint at (66, 19))
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Медный кабель»: выход оставлен на стабе в ряду y=6 (port row tile (8, 6) is occupied (belt))
+  [информация] through_output_fallback: «Железная шестерня»: выход оставлен на стабе в ряду y=18 (boundary tile (8, 19) is a junction)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (underground endpoint at (51, 7))
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (underground endpoint at (62, 7))
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (3, -1) for fork (4, -1) -> (5, -1)/(4, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (38, 11) for fork (39, 11) -> (40, 11)/(39, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (41, 11) for fork (42, 11) -> (43, 11)/(42, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (44, 11) for fork (45, 11) -> (46, 11)/(45, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (47, 11) for fork (48, 11) -> (49, 11)/(48, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (50, 11) for fork (51, 11) -> (52, 11)/(51, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (53, 11) for fork (54, 11) -> (55, 11)/(54, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (56, 11) for fork (57, 11) -> (58, 11)/(57, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (59, 11) for fork (60, 11) -> (61, 11)/(60, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (62, 11) for fork (63, 11) -> (64, 11)/(63, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (23, -1) for fork (24, -1) -> (25, -1)/(24, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (26, -1) for fork (27, -1) -> (28, -1)/(27, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (29, -1) for fork (30, -1) -> (31, -1)/(30, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (32, -1) for fork (33, -1) -> (34, -1)/(33, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (35, -1) for fork (36, -1) -> (37, -1)/(36, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (38, -1) for fork (39, -1) -> (40, -1)/(39, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (41, -1) for fork (42, -1) -> (43, -1)/(42, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (44, -1) for fork (45, -1) -> (46, -1)/(45, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (47, -1) for fork (48, -1) -> (49, -1)/(48, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (50, -1) for fork (51, -1) -> (52, -1)/(51, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (58, -1) for fork (59, -1) -> (60, -1)/(59, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (37, 19) for fork (38, 19) -> (39, 19)/(38, 18)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (1, 10) for fork (1, 11) -> (1, 12)/(2, 11)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (3, 11) for fork (4, 11) -> (5, 11)/(4, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (6, 11) for fork (7, 11) -> (8, 11)/(7, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (9, 11) for fork (10, 11) -> (11, 11)/(10, 10)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (13, 14) for fork (13, 15) -> (13, 16)/(14, 15)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-1, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (2, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (37, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (40, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (43, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (46, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (49, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (52, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (55, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (58, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (61, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, 0)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (36, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (35, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (34, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (33, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (32, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (31, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 2 dead tail belt(s) at (30, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (27, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (26, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (25, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (24, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (23, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (22, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (21, 11)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 2 dead tail belt(s) at (21, 10)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (21, 7)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (21, 6)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (21, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (20, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (19, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (18, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (17, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (16, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (15, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (14, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (13, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (12, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 2 dead tail belt(s) at (11, 5)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (9, 4)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (9, 3)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (9, 2)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (9, 1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (9, 0)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (9, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (8, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (7, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (6, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (5, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (22, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (25, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (28, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (31, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (34, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (37, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (40, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (43, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (46, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (49, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (57, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (21, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (56, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (20, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (20, 0)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (20, 1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (20, 2)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (20, 3)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 2 dead tail belt(s) at (20, 4)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (55, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (19, 6)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (19, 7)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (19, 8)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (54, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 2 dead tail belt(s) at (18, 8)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (53, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (15, 8)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (52, -1)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (14, 8)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (13, 8)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (12, 8)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (12, 9)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 2 dead tail belt(s) at (12, 10)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (12, 13)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (12, 14)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (12, 15)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (12, 16)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (12, 17)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (13, 17)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (14, 17)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (14, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (15, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (16, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (17, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (18, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (19, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (20, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (21, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (22, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (23, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (24, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (25, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (26, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (26, 19)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 2 dead tail belt(s) at (27, 19)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (31, 19)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (32, 19)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (33, 19)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (33, 18)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (33, 17)
+  [информация] prune_dead_tail: Предупреждение: net:inserter: pruned 1 dead tail belt(s) at (33, 16)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (36, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (35, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (34, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (34, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (33, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (32, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (31, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (30, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (29, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (28, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (27, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (26, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (25, 20)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (25, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (24, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (23, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (22, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (21, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (20, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (19, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (18, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (17, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (16, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (15, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (14, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (13, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (12, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (11, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (10, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-gear-wheel: pruned 1 dead tail belt(s) at (9, 19)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (1, 9)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (2, 11)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (5, 11)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (8, 11)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (13, 13)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (1, 8)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (13, 12)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (0, 8)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (13, 11)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (0, 7)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (12, 11)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (0, 6)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (11, 11)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (0, 5)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (10, 11)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (-1, 5)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (10, 10)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (-1, 4)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (10, 9)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (-1, 3)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 2 dead tail belt(s) at (10, 8)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (10, 5)
+  [информация] prune_dead_tail: Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (10, 4)
+  [информация] prune_dead_tail: Предупреждение: net:transport-belt: pruned 2 dead tail belt(s) at (69, 7)
+  [информация] prune_dead_tail: Предупреждение: net:transport-belt: pruned 1 dead tail belt(s) at (67, 8)
+  [информация] prune_dead_tail: Предупреждение: net:transport-belt: pruned 2 dead tail belt(s) at (66, 8)
+  [информация] prune_dead_tail: Предупреждение: net:transport-belt: pruned 1 dead tail belt(s) at (63, 8)
+  [информация] prune_dead_tail: Предупреждение: net:transport-belt: pruned 1 dead tail belt(s) at (62, 8)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (4, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (4, 7) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (4, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (4, 19) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (7, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (7, 19) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (8, 18) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (8, 19) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (10, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (13, 15) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (14, 16) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 6) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (23, 7) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (24, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (26, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (27, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (28, 18) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (29, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (30, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (32, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (33, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (35, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (36, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (38, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (38, 19) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (39, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (39, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (41, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (41, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (42, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (42, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (44, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (44, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (45, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (45, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (47, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (47, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (48, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (48, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (50, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (50, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (51, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (51, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (52, 7) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (53, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (54, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (56, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (57, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (58, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (59, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (59, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (60, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (61, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (62, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (63, 7) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (63, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (64, 6) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (65, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (67, 19) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (68, 18) feeds one sink; kept as a side-load belt
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-gear-wheel:69:10 is side-loaded (half throughput) at 3.00/30.0/s @[69, 10] [belt:iron-gear-wheel:69:10]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-gear-wheel:8:0 is side-loaded (half throughput) at 3.00/30.0/s @[8, 0] [belt:iron-gear-wheel:8:0]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-gear-wheel:8:12 is side-loaded (half throughput) at 3.00/30.0/s @[8, 12] [belt:iron-gear-wheel:8:12]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:logistic-science-pack:64:5 is side-loaded (half throughput) at 1.00/30.0/s @[64, 5] [belt:logistic-science-pack:64:5]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:transport-belt:21:3 merges into a perpendicular belt at (22,3) (tile merge, not an exit side) @[22, 3] [belt:transport-belt:21:3]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:automation-science-pack:68:2 merges into a perpendicular belt at (68,1) (tile merge, not an exit side) @[68, 1] [belt:automation-science-pack:68:2]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-gear-wheel:10:0 merges into a perpendicular belt at (11,0) (tile merge, not an exit side) @[11, 0] [belt:iron-gear-wheel:10:0]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:copper-plate: 12/12 sink(s) not reachable by directed flow (first: [[39, 12], [42, 12], [45, 12], [48, 12], [51, 12], [54, 12]]) @[39, 12]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:copper-plate: 1 producer(s) cannot reach any sink (first: [[-3, 1]]) @[-3, 1]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:inserter: 12/12 sink(s) not reachable by directed flow (first: [[24, 0], [27, 0], [30, 0], [33, 0], [36, 0], [39, 0]]) @[24, 0]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:inserter: 1 producer(s) cannot reach any sink (first: [[32, 15]]) @[32, 15]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-gear-wheel: 11/12 sink(s) not reachable by directed flow (first: [[38, 18], [41, 18], [44, 18], [47, 18], [50, 18], [53, 18]]) @[38, 18]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-plate: 6/6 sink(s) not reachable by directed flow (first: [[14, 15], [29, 18], [1, 12], [4, 12], [7, 12], [11, 3]]) @[14, 15]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:iron-plate: 1 producer(s) cannot reach any sink (first: [[-3, 3]]) @[-3, 3]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:transport-belt: 11/12 sink(s) not reachable by directed flow (first: [[26, 6], [29, 6], [32, 6], [35, 6], [38, 6], [41, 6]]) @[26, 6]
+  [ошибка] splitter_output_lost: Неизвестное замечание: splitter splitter:net:iron-plate:1:10 output cell (2, 10) drops into emptiness at (2, 11) @[2, 11] [splitter:net:iron-plate:1:10]
+  [ошибка] splitter_output_lost: Неизвестное замечание: splitter splitter:net:iron-plate:9:11 output cell (9, 10) drops into emptiness at (10, 10) @[10, 10] [splitter:net:iron-plate:9:11]
+  [ошибка] splitter_output_lost: Неизвестное замечание: splitter splitter:net:iron-plate:9:11 output cell (9, 11) drops into emptiness at (10, 11) @[10, 11] [splitter:net:iron-plate:9:11]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:-2:1 at (-2, 1) runs into empty ground at (-2, 0) @[-2, 0] [belt:copper-plate:-2:1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:1:-1 at (1, -1) runs into empty ground at (2, -1) @[2, -1] [belt:copper-plate:1:-1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:39:11 at (39, 11) runs into pole pole:23 at (40, 11) @[40, 11] [belt:copper-plate:39:11,pole:23]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:42:11 at (42, 11) runs into empty ground at (43, 11) @[43, 11] [belt:copper-plate:42:11]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:45:11 at (45, 11) runs into pole pole:27 at (46, 11) @[46, 11] [belt:copper-plate:45:11,pole:27]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:48:11 at (48, 11) runs into empty ground at (49, 11) @[49, 11] [belt:copper-plate:48:11]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:4:-1 at (4, -1) runs into pole pole:4 at (5, -1) @[5, -1] [belt:copper-plate:4:-1,pole:4]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:51:11 at (51, 11) runs into pole pole:31 at (52, 11) @[52, 11] [belt:copper-plate:51:11,pole:31]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:54:11 at (54, 11) runs into empty ground at (55, 11) @[55, 11] [belt:copper-plate:54:11]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:57:11 at (57, 11) runs into pole pole:35 at (58, 11) @[58, 11] [belt:copper-plate:57:11,pole:35]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:60:11 at (60, 11) runs into empty ground at (61, 11) @[61, 11] [belt:copper-plate:60:11]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:24:-1 at (24, -1) runs into empty ground at (25, -1) @[25, -1] [belt:inserter:24:-1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:27:-1 at (27, -1) runs into pole pole:16 at (28, -1) @[28, -1] [belt:inserter:27:-1,pole:16]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:30:-1 at (30, -1) runs into empty ground at (31, -1) @[31, -1] [belt:inserter:30:-1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:33:-1 at (33, -1) runs into pole pole:19 at (34, -1) @[34, -1] [belt:inserter:33:-1,pole:19]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:33:15 at (33, 15) runs into empty ground at (33, 16) @[33, 16] [belt:inserter:33:15]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:36:-1 at (36, -1) runs into empty ground at (37, -1) @[37, -1] [belt:inserter:36:-1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:39:-1 at (39, -1) runs into pole pole:22 at (40, -1) @[40, -1] [belt:inserter:39:-1,pole:22]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:42:-1 at (42, -1) runs into empty ground at (43, -1) @[43, -1] [belt:inserter:42:-1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:45:-1 at (45, -1) runs into pole pole:26 at (46, -1) @[46, -1] [belt:inserter:45:-1,pole:26]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:48:-1 at (48, -1) runs into empty ground at (49, -1) @[49, -1] [belt:inserter:48:-1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:51:-1 at (51, -1) runs into pole pole:30 at (52, -1) @[52, -1] [belt:inserter:51:-1,pole:30]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:iron-plate:-2:3 at (-2, 3) runs into empty ground at (-1, 3) @[-1, 3] [belt:iron-plate:-2:3]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:iron-plate:4:11 at (4, 11) runs into pole pole:5 at (5, 11) @[5, 11] [belt:iron-plate:4:11,pole:5]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:iron-plate:7:11 at (7, 11) runs into empty ground at (8, 11) @[8, 11] [belt:iron-plate:7:11]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:copper-plate has 12 disconnected belt components (source linked; first tiles: (0, -1), (3, -1), (38, 11), (41, 11), (44, 11), (47, 11)) @[0, -1]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:inserter has 12 disconnected belt components (source linked; first tiles: (23, -1), (26, -1), (29, -1), (32, -1), (35, -1), (38, -1)) @[23, -1]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:iron-gear-wheel has 2 disconnected belt components (source linked; first tiles: (29, 10)) @[29, 10]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:iron-plate has 7 disconnected belt components (source linked; first tiles: (1, 10), (3, 11), (6, 11), (9, 10), (10, 3), (13, 14)) @[1, 10]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:0:-1 has no belt on its input side [splitter:net:copper-plate:0:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:38:11 has no belt on its input side [splitter:net:copper-plate:38:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:3:-1 has no belt on its input side [splitter:net:copper-plate:3:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:41:11 has no belt on its input side [splitter:net:copper-plate:41:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:44:11 has no belt on its input side [splitter:net:copper-plate:44:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:47:11 has no belt on its input side [splitter:net:copper-plate:47:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:50:11 has no belt on its input side [splitter:net:copper-plate:50:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:53:11 has no belt on its input side [splitter:net:copper-plate:53:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:56:11 has no belt on its input side [splitter:net:copper-plate:56:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:59:11 has no belt on its input side [splitter:net:copper-plate:59:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:62:11 has no belt on its input side [splitter:net:copper-plate:62:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:23:-1 has no belt on its input side [splitter:net:inserter:23:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:26:-1 has no belt on its input side [splitter:net:inserter:26:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:29:-1 has no belt on its input side [splitter:net:inserter:29:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:32:-1 has no belt on its input side [splitter:net:inserter:32:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:35:-1 has no belt on its input side [splitter:net:inserter:35:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:38:-1 has no belt on its input side [splitter:net:inserter:38:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:41:-1 has no belt on its input side [splitter:net:inserter:41:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:44:-1 has no belt on its input side [splitter:net:inserter:44:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:47:-1 has no belt on its input side [splitter:net:inserter:47:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:50:-1 has no belt on its input side [splitter:net:inserter:50:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:inserter:58:-1 has no belt on its input side [splitter:net:inserter:58:-1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:iron-gear-wheel:37:19 has no belt on its input side [splitter:net:iron-gear-wheel:37:19]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:iron-plate:13:14 has no belt on its input side [splitter:net:iron-plate:13:14]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:iron-plate:1:10 has no belt on its input side [splitter:net:iron-plate:1:10]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:iron-plate:3:11 has no belt on its input side [splitter:net:iron-plate:3:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:iron-plate:6:11 has no belt on its input side [splitter:net:iron-plate:6:11]
+  [ошибка] splitter_isolated: Разделитель не примыкает к конвейеру [splitter:net:iron-plate:9:11]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:iron-plate:9:11 has no belt on its input side [splitter:net:iron-plate:9:11]
+  [ошибка] splitter_no_output: Нет конвейера на выходе разделителя: splitter:net:iron-plate:9:11 has no belt on its output side [splitter:net:iron-plate:9:11]

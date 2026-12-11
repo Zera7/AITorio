@@ -1,0 +1,77 @@
+{
+  "area_bbox": 1682,
+  "area_used": 724,
+  "bbox": {
+    "area": 1682,
+    "height": 29,
+    "max_x": 54,
+    "max_y": 29,
+    "min_x": -4,
+    "min_y": 0,
+    "width": 58
+  },
+  "belt_tiles": 455,
+  "belts_by_item": {
+    "copper-cable": {
+      "length_cost": 9.555556,
+      "tiles": 43.0
+    },
+    "copper-ore": {
+      "length_cost": 10.888889,
+      "tiles": 98.0
+    },
+    "copper-plate": {
+      "length_cost": 29.866667,
+      "tiles": 168.0
+    },
+    "electronic-circuit": {
+      "length_cost": 6.944444,
+      "tiles": 25.0
+    },
+    "iron-ore": {
+      "length_cost": 4.166667,
+      "tiles": 75.0
+    },
+    "iron-plate": {
+      "length_cost": 4.622222,
+      "tiles": 52.0
+    }
+  },
+  "counts": {
+    "belt": 455,
+    "inserter": 31,
+    "machine": 15,
+    "pole": 31
+  },
+  "energy_total": 3285000.0,
+  "flows": {
+    "copper-cable": 10.0,
+    "copper-ore": 5.0,
+    "copper-plate": 5.0,
+    "electronic-circuit": 2.5,
+    "iron-ore": 2.5,
+    "iron-plate": 2.5
+  },
+  "inserter_count": 31,
+  "machine_count": 15,
+  "machines_by_recipe": {
+    "copper-cable": 2,
+    "copper-plate": 8,
+    "electronic-circuit": 1,
+    "iron-plate": 4
+  },
+  "pipe_tiles": 0,
+  "pipes_by_fluid": {},
+  "pole_count": 31,
+  "power_coverage": 1.0,
+  "schema_version": "aitorio/1.0",
+  "surplus": {
+    "copper-cable": 2.5,
+    "electronic-circuit": 1.5
+  },
+  "transport_cost": 66.044444,
+  "warnings": 2,
+  "weighted_belt_cost": 66.044444,
+  "weighted_pipe_cost": 0.0,
+  "wire_length": 173.1211
+}

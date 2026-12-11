@@ -1,0 +1,18 @@
+статус: fail  ошибок=5 предупреждений=0 информации=12
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (16, 1) toward (16, 0)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-1, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, -1)
+  [информация] prune_dead_tail: Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, 0)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (4, 8) kept as a side-load belt
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:copper-cable:16:4 is side-loaded (half throughput) at 4.00/15.0/s @[16, 4] [belt:copper-cable:16:4]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:0:7 is side-loaded (half throughput) at 1.00/15.0/s @[0, 7] [belt:iron-plate:0:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:5:7 merges into a perpendicular belt at (6,7) (tile merge, not an exit side) @[6, 7] [belt:iron-plate:5:7]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:copper-plate: 2/2 sink(s) not reachable by directed flow (first: [[1, 0], [4, 0]]) @[1, 0]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:copper-plate: 1 producer(s) cannot reach any sink (first: [[-3, 1]]) @[-3, 1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:-2:1 at (-2, 1) runs into empty ground at (-2, 0) @[-2, 0] [belt:copper-plate:-2:1]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:copper-plate has 2 disconnected belt components (source linked; first tiles: (0, -1)) @[0, -1]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:copper-plate:0:-1 has no belt on its input side [splitter:net:copper-plate:0:-1]

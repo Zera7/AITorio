@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    }
+  ],
+  "errors": 0,
+  "infos": 1,
+  "issues": [
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.05/s of processing-unit (rounding overflow)",
+      "message_ru": "Излишек 0.05/с «Процессор» (округление)",
+      "severity": "info",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "pass",
+  "warnings": 0
+}

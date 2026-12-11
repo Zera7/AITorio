@@ -1,0 +1,163 @@
+{
+  "bbox": {
+    "area": 2964,
+    "height": 57,
+    "max_x": 52,
+    "max_y": 57,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 52
+  },
+  "blocks": [
+    {
+      "block_id": "blk:advanced-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 24,
+      "x": 24,
+      "y": 48
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:0",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 0,
+      "y": 35
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:1",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 13,
+      "y": 22
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:2",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 13,
+      "y": 35
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:3",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 0,
+      "y": 22
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:4",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 0,
+      "y": 48
+    },
+    {
+      "block_id": "blk:chemical-science-pack:0",
+      "height": 7,
+      "rotated": false,
+      "width": 30,
+      "x": 22,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-cable:0",
+      "height": 7,
+      "rotated": false,
+      "width": 15,
+      "x": 37,
+      "y": 33
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 6,
+      "x": 37,
+      "y": 22
+    },
+    {
+      "block_id": "blk:engine-unit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 27,
+      "x": 22,
+      "y": 0
+    },
+    {
+      "block_id": "blk:iron-gear-wheel:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 0
+    },
+    {
+      "block_id": "blk:light-oil-cracking:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 11
+    },
+    {
+      "block_id": "blk:light-oil-cracking:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 11
+    },
+    {
+      "block_id": "blk:pipe:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:plastic-bar:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 13,
+      "y": 48
+    },
+    {
+      "block_id": "blk:plastic-bar:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 26,
+      "y": 33
+    },
+    {
+      "block_id": "blk:sulfur:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 26,
+      "y": 22
+    }
+  ],
+  "cost": 1.430058,
+  "cost_breakdown": {
+    "J": 1.430058,
+    "area": 2964,
+    "area_norm": 0.459535,
+    "aspect": 0.096774,
+    "compacted": 1.0,
+    "transport": 32907.498316,
+    "transport_norm": 0.323508
+  },
+  "lambda_": 3.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1234
+}

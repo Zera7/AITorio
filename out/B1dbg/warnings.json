@@ -1,0 +1,106 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Конвейер» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Конвейер» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:transport-belt:31:7 reoriented to dir 0 at [[30, 8], [31, 8]]",
+      "message_ru": "Предупреждение: splitter splitter:net:transport-belt:31:7 reoriented to dir 0 at [[30, 8], [31, 8]]",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        30,
+        8
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (65, 8) toward (65, 7)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (65, 8) toward (65, 7)",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        65,
+        8
+      ]
+    },
+    {
+      "code": "orient_row",
+      "direction": 4,
+      "fills": 0,
+      "message": "net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)",
+      "message_ru": "Предупреждение: net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)",
+      "net": "net:logistic-science-pack",
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (65, 8)<->(65, 7): turned (65, 7) toward (65, 5)",
+      "message_ru": "Предупреждение: counter-flow at (65, 8)<->(65, 7): turned (65, 7) toward (65, 5)",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        65,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (13, 9) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (13, 9) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        13,
+        9
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (17, 16) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (17, 16) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        17,
+        16
+      ]
+    }
+  ]
+}

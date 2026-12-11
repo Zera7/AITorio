@@ -1,0 +1,69 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "message_ru": "Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        -1
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (16, 1) toward (16, 0)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (16, 1) toward (16, 0)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        16,
+        1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        -1
+      ]
+    },
+    {
+      "capacity": 15.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (4, 8) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (4, 8) kept as a side-load belt",
+      "net": "net:copper-cable",
+      "rate": 4.0,
+      "severity": "info",
+      "tile": [
+        4,
+        8
+      ]
+    }
+  ]
+}

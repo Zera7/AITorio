@@ -1,0 +1,34 @@
+name: B0
+# Benchmark B0: 1 electronic-circuit / second.
+targets:
+  electronic-circuit: 1.0
+supplied:
+  - iron-plate
+  - copper-plate
+allowed_recipes:
+  - electronic-circuit
+  - copper-cable
+machines:
+  crafting: assembling-machine-1
+tiers:
+  belt_max: transport-belt
+  inserter_max: inserter
+  pole_max: small-electric-pole
+  pipe_max: pipe
+weights:
+  alpha: 1.0
+  beta: 1.0
+  lambda_: 1.0
+seed: 1234
+allow_abstract_sink: true
+place:
+  gap: 1
+  margin: 4
+  sa_iterations: 3000
+  sa_restarts: 1
+  pareto_lambdas: [0.1, 1.0, 4.0, 10.0]
+route:
+  strict_feeds: true
+  pipe_capacity: 100.0
+  pump_every: 20
+  allow_underground: true

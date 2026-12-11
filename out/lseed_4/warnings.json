@@ -1,0 +1,1215 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Конвейер» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Конвейер» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): underground endpoint at (63, 7)",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (underground endpoint at (63, 7))",
+      "reason": "underground endpoint at (63, 7)",
+      "row": [
+        64,
+        6,
+        64
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        37,
+        6,
+        37
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        40,
+        6,
+        40
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        43,
+        6,
+        43
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        46,
+        6,
+        46
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        49,
+        6,
+        49
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        52,
+        6,
+        52
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        55,
+        6,
+        55
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        58,
+        6,
+        58
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "automation-science-pack",
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        61,
+        6,
+        61
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output",
+      "item": "copper-cable",
+      "message": "'copper-cable': 2 output(s) drop directly onto the transit belt at y=6 (x 1..4)",
+      "message_ru": "«Медный кабель»: 2 выход(ов) на транзитном конвейере в ряду y=6",
+      "ports": 2,
+      "row": [
+        1,
+        6,
+        4
+      ],
+      "row_y": 6,
+      "severity": "info"
+    },
+    {
+      "code": "through_output",
+      "item": "iron-gear-wheel",
+      "message": "'iron-gear-wheel': 3 output(s) drop directly onto the transit belt at y=18 (x 1..7)",
+      "message_ru": "«Железная шестерня»: 3 выход(ов) на транзитном конвейере в ряду y=18",
+      "ports": 3,
+      "row": [
+        1,
+        18,
+        7
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): underground endpoint at (54, 19)",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (underground endpoint at (54, 19))",
+      "reason": "underground endpoint at (54, 19)",
+      "row": [
+        55,
+        18,
+        59
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): underground endpoint at (65, 19)",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (underground endpoint at (65, 19))",
+      "reason": "underground endpoint at (65, 19)",
+      "row": [
+        66,
+        18,
+        66
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        28,
+        18,
+        28
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        31,
+        18,
+        31
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        34,
+        18,
+        34
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        37,
+        18,
+        37
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        40,
+        18,
+        40
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        43,
+        18,
+        43
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        46,
+        18,
+        46
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        49,
+        18,
+        49
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        52,
+        18,
+        52
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "through_output_fallback",
+      "item": "logistic-science-pack",
+      "message": "'logistic-science-pack': through output kept as a stub (row y=18): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)",
+      "reason": "apron is not a straight same-net run",
+      "row": [
+        63,
+        18,
+        63
+      ],
+      "row_y": 18,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (64, 6) for fork -> (64, 7)/(65, 7)",
+      "message_ru": "Предупреждение: node-box splitter at (64, 6) for fork -> (64, 7)/(65, 7)",
+      "net": "net:automation-science-pack",
+      "severity": "info",
+      "tile": [
+        64,
+        6
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "message_ru": "Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (32, 11) for fork (33, 11) -> (34, 11)/(33, 12)",
+      "message_ru": "Предупреждение: splitter at parent (32, 11) for fork (33, 11) -> (34, 11)/(33, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        32,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (35, 11) for fork (36, 11) -> (37, 11)/(36, 12)",
+      "message_ru": "Предупреждение: splitter at parent (35, 11) for fork (36, 11) -> (37, 11)/(36, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        35,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (38, 11) for fork (39, 11) -> (40, 11)/(39, 12)",
+      "message_ru": "Предупреждение: splitter at parent (38, 11) for fork (39, 11) -> (40, 11)/(39, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        38,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (41, 11) for fork (42, 11) -> (43, 11)/(42, 12)",
+      "message_ru": "Предупреждение: splitter at parent (41, 11) for fork (42, 11) -> (43, 11)/(42, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        41,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (44, 11) for fork (45, 11) -> (46, 11)/(45, 12)",
+      "message_ru": "Предупреждение: splitter at parent (44, 11) for fork (45, 11) -> (46, 11)/(45, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        44,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (47, 11) for fork (48, 11) -> (49, 11)/(48, 12)",
+      "message_ru": "Предупреждение: splitter at parent (47, 11) for fork (48, 11) -> (49, 11)/(48, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        47,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (50, 11) for fork (51, 11) -> (52, 11)/(51, 12)",
+      "message_ru": "Предупреждение: splitter at parent (50, 11) for fork (51, 11) -> (52, 11)/(51, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        50,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (53, 11) for fork (54, 11) -> (55, 11)/(54, 12)",
+      "message_ru": "Предупреждение: splitter at parent (53, 11) for fork (54, 11) -> (55, 11)/(54, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        53,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (61, 11) for fork (62, 11) -> (63, 11)/(62, 12)",
+      "message_ru": "Предупреждение: splitter at parent (61, 11) for fork (62, 11) -> (63, 11)/(62, 12)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        61,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (1, 10) for fork (1, 11) -> (1, 12)/(2, 11)",
+      "message_ru": "Предупреждение: splitter at parent (1, 10) for fork (1, 11) -> (1, 12)/(2, 11)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        10
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (3, 11) for fork (4, 11) -> (5, 11)/(4, 12)",
+      "message_ru": "Предупреждение: splitter at parent (3, 11) for fork (4, 11) -> (5, 11)/(4, 12)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        3,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (6, 11) for fork (7, 11) -> (8, 11)/(7, 12)",
+      "message_ru": "Предупреждение: splitter at parent (6, 11) for fork (7, 11) -> (8, 11)/(7, 12)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        6,
+        11
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (10, 8) for fork (10, 7) -> (10, 6)/(11, 7)",
+      "message_ru": "Предупреждение: splitter at parent (10, 8) for fork (10, 7) -> (10, 6)/(11, 7)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        10,
+        8
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (9, 11) for fork (10, 11) -> (11, 11)/(10, 10)",
+      "message_ru": "Предупреждение: splitter at parent (9, 11) for fork (10, 11) -> (11, 11)/(10, 10)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        9,
+        11
+      ]
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (66, 18) for fork -> (66, 19)/(67, 19)",
+      "message_ru": "Предупреждение: node-box splitter at (66, 18) for fork -> (66, 19)/(67, 19)",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        66,
+        18
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:automation-science-pack:64:6 reoriented to dir 4 at [[64, 6], [64, 7]]",
+      "message_ru": "Предупреждение: splitter splitter:net:automation-science-pack:64:6 reoriented to dir 4 at [[64, 6], [64, 7]]",
+      "net": "net:automation-science-pack",
+      "severity": "info",
+      "tile": [
+        64,
+        6
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:copper-plate:3:-1 reoriented to dir 4 at [[3, -2], [3, -1]]",
+      "message_ru": "Предупреждение: splitter splitter:net:copper-plate:3:-1 reoriented to dir 4 at [[3, -2], [3, -1]]",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        3,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:iron-gear-wheel:16:11 reoriented to dir 4 at [[16, 10], [16, 11]]",
+      "message_ru": "Предупреждение: splitter splitter:net:iron-gear-wheel:16:11 reoriented to dir 4 at [[16, 10], [16, 11]]",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        16,
+        10
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:logistic-science-pack:66:18 reoriented to dir 4 at [[66, 18], [66, 19]]",
+      "message_ru": "Предупреждение: splitter splitter:net:logistic-science-pack:66:18 reoriented to dir 4 at [[66, 18], [66, 19]]",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        66,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (65, 7)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (65, 7)",
+      "severity": "info",
+      "tile": [
+        65,
+        7
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (65, 6)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (65, 6)",
+      "severity": "info",
+      "tile": [
+        65,
+        6
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 19)",
+      "severity": "info",
+      "tile": [
+        67,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 18)",
+      "severity": "info",
+      "tile": [
+        67,
+        18
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (1, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (4, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (4, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        4,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (7, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (7, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        7,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (10, 7) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (10, 7) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        10,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (10, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (10, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        10,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (25, 18) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (25, 18) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        25,
+        18
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (26, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (26, 19) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        26,
+        19
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (29, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (29, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        29,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_4way",
+      "message": "4-way junction at (30, 11) left as plain belts",
+      "message_ru": "Перекрёсток 4-way без разделителя: 4-way junction at (30, 11) left as plain belts",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        30,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (32, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (32, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        32,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (33, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (33, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        33,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (35, 7) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (35, 7) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        35,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (35, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (35, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        35,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (36, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (36, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        36,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (36, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (36, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        36,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (38, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (38, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        38,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (38, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (38, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        38,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (39, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (39, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        39,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (39, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (39, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        39,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (41, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (41, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        41,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (41, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (41, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        41,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (42, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (42, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        42,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (42, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (42, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        42,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (44, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (44, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        44,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (44, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (44, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        44,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (45, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (45, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        45,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (45, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (45, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        45,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (47, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (47, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        47,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (47, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (47, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        47,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (48, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (48, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        48,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (48, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (48, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        48,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (50, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (50, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        50,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (50, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (50, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        50,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (51, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (51, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        51,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (51, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (51, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        51,
+        11
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (53, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (53, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        53,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (53, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (53, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        53,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (54, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (54, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        54,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (54, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (54, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        54,
+        11
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (55, 19) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (55, 19) kept as a side-load belt",
+      "net": "net:logistic-science-pack",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        55,
+        19
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (56, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (56, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        56,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (57, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (57, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        57,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (59, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (59, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        59,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (60, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (60, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        60,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (61, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (61, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        61,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (62, 11) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (62, 11) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        62,
+        11
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (64, 7) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (64, 7) kept as a side-load belt",
+      "net": "net:automation-science-pack",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        64,
+        7
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (65, 6) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (65, 6) feeds one sink; kept as a side-load belt",
+      "net": "net:automation-science-pack",
+      "severity": "info",
+      "tile": [
+        65,
+        6
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (66, 19) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (66, 19) kept as a side-load belt",
+      "net": "net:logistic-science-pack",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        66,
+        19
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (67, 18) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (67, 18) feeds one sink; kept as a side-load belt",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        67,
+        18
+      ]
+    }
+  ]
+}

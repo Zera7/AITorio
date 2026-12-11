@@ -1,0 +1,49 @@
+name: ui-plan
+targets:
+  automation-science-pack: 1.0
+supplied:
+- copper-plate
+- iron-plate
+allowed_recipes:
+- automation-science-pack
+- iron-gear-wheel
+technologies: []
+machines:
+  oil-processing: oil-refinery
+  smelting: electric-furnace
+  advanced-crafting: assembling-machine-3
+  crafting: assembling-machine-1
+  crafting-with-fluid: assembling-machine-3
+  chemistry: chemical-plant
+  centrifuging: centrifuge
+tiers:
+  belt_max: fast-transport-belt
+  inserter_max: inserter
+  pole_max: medium-electric-pole
+  pole_types:
+  - medium-electric-pole
+  pipe_max: pipe
+weights:
+  alpha: 1.0
+  beta: 1.0
+  lambda_: 1.0
+seed: 1234
+allow_abstract_sink: true
+surplus_mode: backpressure
+byproduct_surplus_mode: sink
+place:
+  gap: 3
+  margin: 4
+  sa_iterations: 4000
+  sa_restarts: 1
+  max_block_machines: 10
+  compact: true
+  pareto_lambdas:
+  - 0.1
+  - 1.0
+  - 4.0
+  - 10.0
+route:
+  pipe_capacity: 1200.0
+  pump_every: 20
+  allow_underground: true

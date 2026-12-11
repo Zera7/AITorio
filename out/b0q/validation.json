@@ -1,0 +1,235 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    },
+    {
+      "name": "underground"
+    },
+    {
+      "name": "feeds"
+    },
+    {
+      "name": "directed_flow"
+    },
+    {
+      "name": "cross_net"
+    },
+    {
+      "name": "counter_flow"
+    },
+    {
+      "name": "dead_ends"
+    },
+    {
+      "name": "pipe_pairs"
+    },
+    {
+      "name": "net_connectivity"
+    },
+    {
+      "name": "entity_on_terminal"
+    },
+    {
+      "name": "inserter_belt_target"
+    },
+    {
+      "name": "underground_exits"
+    },
+    {
+      "name": "splitters"
+    }
+  ],
+  "errors": 5,
+  "infos": 12,
+  "issues": [
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "surplus_backpressure",
+      "entity_ids": [],
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_at_parent",
+      "entity_ids": [],
+      "message": "splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "message_ru": "Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "reorient_dead_end",
+      "entity_ids": [],
+      "message": "reoriented dead-end belt (16, 1) toward (16, 0)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (16, 1) toward (16, 0)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "prune_dead_tail",
+      "entity_ids": [],
+      "message": "net:copper-plate: pruned 1 dead tail belt(s) at (-1, -1)",
+      "message_ru": "Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-1, -1)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "prune_dead_tail",
+      "entity_ids": [],
+      "message": "net:copper-plate: pruned 1 dead tail belt(s) at (-2, -1)",
+      "message_ru": "Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, -1)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "prune_dead_tail",
+      "entity_ids": [],
+      "message": "net:copper-plate: pruned 1 dead tail belt(s) at (-2, 0)",
+      "message_ru": "Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, 0)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sideload",
+      "entity_ids": [],
+      "message": "low-rate merge at (4, 8) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (4, 8) kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "underground_side_entry",
+      "entity_ids": [
+        "belt:copper-cable:16:4"
+      ],
+      "message": "underground input belt:copper-cable:16:4 is side-loaded (half throughput) at 4.00/15.0/s",
+      "message_ru": "Неизвестное замечание: underground input belt:copper-cable:16:4 is side-loaded (half throughput) at 4.00/15.0/s",
+      "severity": "info",
+      "tile": [
+        16,
+        4
+      ]
+    },
+    {
+      "code": "underground_side_entry",
+      "entity_ids": [
+        "belt:iron-plate:0:7"
+      ],
+      "message": "underground input belt:iron-plate:0:7 is side-loaded (half throughput) at 1.00/15.0/s",
+      "message_ru": "Неизвестное замечание: underground input belt:iron-plate:0:7 is side-loaded (half throughput) at 1.00/15.0/s",
+      "severity": "info",
+      "tile": [
+        0,
+        7
+      ]
+    },
+    {
+      "code": "underground_output_side_load",
+      "entity_ids": [
+        "belt:iron-plate:5:7"
+      ],
+      "message": "underground output belt:iron-plate:5:7 merges into a perpendicular belt at (6,7) (tile merge, not an exit side)",
+      "message_ru": "Неизвестное замечание: underground output belt:iron-plate:5:7 merges into a perpendicular belt at (6,7) (tile merge, not an exit side)",
+      "severity": "info",
+      "tile": [
+        6,
+        7
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:copper-plate: 2/2 sink(s) not reachable by directed flow (first: [[1, 0], [4, 0]])",
+      "message_ru": "Неизвестное замечание: net net:copper-plate: 2/2 sink(s) not reachable by directed flow (first: [[1, 0], [4, 0]])",
+      "severity": "error",
+      "tile": [
+        1,
+        0
+      ]
+    },
+    {
+      "code": "flow_unreachable_producer",
+      "entity_ids": [],
+      "message": "net net:copper-plate: 1 producer(s) cannot reach any sink (first: [[-3, 1]])",
+      "message_ru": "Неизвестное замечание: net net:copper-plate: 1 producer(s) cannot reach any sink (first: [[-3, 1]])",
+      "severity": "error",
+      "tile": [
+        -3,
+        1
+      ]
+    },
+    {
+      "code": "dead_end_belt",
+      "entity_ids": [
+        "belt:copper-plate:-2:1"
+      ],
+      "message": "belt belt:copper-plate:-2:1 at (-2, 1) runs into empty ground at (-2, 0)",
+      "message_ru": "Неизвестное замечание: belt belt:copper-plate:-2:1 at (-2, 1) runs into empty ground at (-2, 0)",
+      "severity": "error",
+      "tile": [
+        -2,
+        0
+      ]
+    },
+    {
+      "code": "belt_disconnected",
+      "entity_ids": [],
+      "message": "net net:copper-plate has 2 disconnected belt components (source linked; first tiles: (0, -1))",
+      "message_ru": "Сеть конвейера разорвана: net net:copper-plate has 2 disconnected belt components (source linked; first tiles: (0, -1))",
+      "severity": "error",
+      "tile": [
+        0,
+        -1
+      ]
+    },
+    {
+      "code": "splitter_no_input",
+      "entity_ids": [
+        "splitter:net:copper-plate:0:-1"
+      ],
+      "message": "splitter:net:copper-plate:0:-1 has no belt on its input side",
+      "message_ru": "Нет конвейера на входе разделителя: splitter:net:copper-plate:0:-1 has no belt on its input side",
+      "severity": "error",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "fail",
+  "warnings": 0
+}

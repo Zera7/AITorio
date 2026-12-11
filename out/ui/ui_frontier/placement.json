@@ -1,0 +1,58 @@
+{
+  "bbox": {
+    "area": 324,
+    "height": 18,
+    "max_x": 18,
+    "max_y": 18,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 18
+  },
+  "blocks": [
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:electronic-circuit:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 11
+    },
+    {
+      "block_id": "blk:processing-unit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 0
+    },
+    {
+      "block_id": "blk:processing-unit:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 11
+    }
+  ],
+  "cost": 1.772132,
+  "cost_breakdown": {
+    "J": 1.772132,
+    "area": 324.0,
+    "area_norm": 1.157143,
+    "aspect": 0.0,
+    "transport": 508.74994,
+    "transport_norm": 0.614989
+  },
+  "lambda_": 1.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1234
+}

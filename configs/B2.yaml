@@ -1,0 +1,59 @@
+name: B2
+# Benchmark B2: 60 spm blue science (chemical-science-pack 1/s).
+# Plate intermediates are supplied; the full fluid chain (crude oil -> heavy ->
+# light -> petroleum gas) is built. basic-oil-processing is deliberately not
+# allowed so heavy/light oil really participate.
+targets:
+  chemical-science-pack: 1.0
+supplied:
+  - iron-plate
+  - copper-plate
+  - steel-plate
+  - coal
+  - crude-oil
+  - water
+allowed_recipes:
+  - chemical-science-pack
+  - advanced-circuit
+  - electronic-circuit
+  - copper-cable
+  - plastic-bar
+  - sulfur
+  - engine-unit
+  - iron-gear-wheel
+  - pipe
+  - advanced-oil-processing
+  - heavy-oil-cracking
+  - light-oil-cracking
+machines:
+  crafting: assembling-machine-3
+  advanced-crafting: assembling-machine-3
+  crafting-with-fluid: assembling-machine-3
+  chemistry: chemical-plant
+  oil-processing: oil-refinery
+tiers:
+  belt_max: fast-transport-belt
+  inserter_max: fast-inserter
+  pole_max: medium-electric-pole
+  pipe_max: pipe
+weights:
+  alpha: 1.0
+  beta: 1.0
+  lambda_: 3.0
+seed: 1234
+allow_abstract_sink: true
+# Complex fluid/byproduct chains keep an abstract sink (stable routing).
+surplus_mode: sink
+byproduct_surplus_mode: sink
+place:
+  gap: 4
+  margin: 4
+  sa_iterations: 8000
+  sa_restarts: 1
+  pareto_lambdas: [0.1, 1.0, 4.0, 10.0]
+  through_outputs: auto
+route:
+  strict_feeds: true
+  pipe_capacity: 1200.0
+  pump_every: 20
+  allow_underground: true

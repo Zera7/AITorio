@@ -1,0 +1,21 @@
+статус: fail  ошибок=3 предупреждений=0 информации=17
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Конвейер» (1/с) заполнит конвейер
+  [информация] orient_row: Предупреждение: net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:automation-science-pack:69:6 is side-loaded (half throughput) at 1.00/30.0/s @[69, 6] [belt:automation-science-pack:69:6]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:copper-plate:36:16 is side-loaded (half throughput) at 3.00/30.0/s @[36, 16] [belt:copper-plate:36:16]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:22:7 is side-loaded (half throughput) at 1.00/30.0/s @[22, 7] [belt:inserter:22:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:25:17 is side-loaded (half throughput) at 1.00/30.0/s @[25, 17] [belt:inserter:25:17]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:17:7 is side-loaded (half throughput) at 9.00/30.0/s @[17, 7] [belt:iron-plate:17:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:31:17 is side-loaded (half throughput) at 9.00/30.0/s @[31, 17] [belt:iron-plate:31:17]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:23:16 is side-loaded (half throughput) at 2.00/30.0/s @[23, 16] [belt:transport-belt:23:16]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:13:6 merges into a perpendicular belt at (13,7) (tile merge, not an exit side) @[13, 7] [belt:copper-plate:13:6]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:17:9 merges into a perpendicular belt at (18,9) (tile merge, not an exit side) @[18, 9] [belt:iron-plate:17:9]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:16:16 merges into a perpendicular belt at (16,17) (tile merge, not an exit side) @[16, 17] [belt:copper-plate:16:16]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:transport-belt:23:5 merges into a perpendicular belt at (23,4) (tile merge, not an exit side) @[23, 4] [belt:transport-belt:23:5]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:inserter:22:9 merges into a perpendicular belt at (21,9) (tile merge, not an exit side) @[21, 9] [belt:inserter:22:9]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-plate: 1/6 sink(s) not reachable by directed flow (first: [[29, 8]]) @[29, 8]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:transport-belt: 12/12 sink(s) not reachable by directed flow (first: [[24, 5], [27, 5], [30, 5], [33, 5], [36, 5], [39, 5]]) @[24, 5]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:transport-belt: 1 producer(s) cannot reach any sink (first: [[19, 16]]) @[19, 16]

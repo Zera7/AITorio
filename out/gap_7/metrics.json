@@ -1,0 +1,103 @@
+{
+  "area_bbox": 2736,
+  "area_used": 995,
+  "bbox": {
+    "area": 2736,
+    "height": 38,
+    "max_x": 70,
+    "max_y": 35,
+    "min_x": -2,
+    "min_y": -3,
+    "width": 72
+  },
+  "belt_tiles": 540,
+  "belts_by_item": {
+    "automation-science-pack": {
+      "length_cost": 51.333329,
+      "tiles": 70.0
+    },
+    "copper-cable": {
+      "length_cost": 8.8,
+      "tiles": 66.0
+    },
+    "copper-plate": {
+      "length_cost": 7.7,
+      "tiles": 77.0
+    },
+    "electronic-circuit": {
+      "length_cost": 4.0,
+      "tiles": 24.0
+    },
+    "inserter": {
+      "length_cost": 30.0,
+      "tiles": 100.0
+    },
+    "iron-gear-wheel": {
+      "length_cost": 22.4,
+      "tiles": 112.0
+    },
+    "iron-plate": {
+      "length_cost": 17.1,
+      "tiles": 57.0
+    },
+    "logistic-science-pack": {
+      "length_cost": 61.83333,
+      "tiles": 53.0
+    },
+    "transport-belt": {
+      "length_cost": 16.533333,
+      "tiles": 124.0
+    }
+  },
+  "counts": {
+    "belt": 540,
+    "inserter": 86,
+    "machine": 30,
+    "pole": 41,
+    "splitter": 29
+  },
+  "energy_total": 2250000.0,
+  "flows": {
+    "automation-science-pack": 1.0,
+    "copper-cable": 4.0,
+    "copper-plate": 3.0,
+    "electronic-circuit": 1.0,
+    "inserter": 1.0,
+    "iron-gear-wheel": 3.0,
+    "iron-plate": 9.0,
+    "logistic-science-pack": 1.0,
+    "transport-belt": 2.0
+  },
+  "inserter_count": 86,
+  "machine_count": 30,
+  "machines_by_recipe": {
+    "automation-science-pack": 10,
+    "copper-cable": 2,
+    "electronic-circuit": 1,
+    "inserter": 1,
+    "iron-gear-wheel": 3,
+    "logistic-science-pack": 12,
+    "transport-belt": 1
+  },
+  "output_direct_drops": 3,
+  "pipe_tiles": 0,
+  "pipes_by_fluid": {},
+  "pole_count": 41,
+  "power_coverage": 1.0,
+  "schema_version": "aitorio/1.0",
+  "stub_belts": 56,
+  "surplus": {
+    "copper-cable": 1.0,
+    "transport-belt": 1.0
+  },
+  "transport_cost": 219.699992,
+  "underground_blocked_entries": 0,
+  "underground_front_entries": 19,
+  "underground_side_entries": 2,
+  "underground_side_rate": 4.0,
+  "underground_unfed_entries": 0,
+  "warnings": 217,
+  "weighted_belt_cost": 219.699992,
+  "weighted_pipe_cost": 0.0,
+  "wire_length": 239.7654
+}

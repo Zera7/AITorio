@@ -1,0 +1,2587 @@
+{
+  "blocks": [
+    {
+      "block_id": "blk:advanced-circuit:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 0.833333334,
+        "electronic-circuit": 0.416666667,
+        "plastic-bar": 0.416666667
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "advanced-circuit": 0.208333333
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.208333333,
+      "recipe": "advanced-circuit",
+      "template": "row|assembling-machine-3|copper-cable,electronic-circuit,plastic-bar|advanced-circuit|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 11,
+      "y": 11
+    },
+    {
+      "block_id": "blk:advanced-circuit:3",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 0.833333334,
+        "electronic-circuit": 0.416666667,
+        "plastic-bar": 0.416666667
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "advanced-circuit": 0.208333333
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.208333333,
+      "recipe": "advanced-circuit",
+      "template": "row|assembling-machine-3|copper-cable,electronic-circuit,plastic-bar|advanced-circuit|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 24,
+      "y": 11
+    },
+    {
+      "block_id": "blk:advanced-circuit:6",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 0.833333334,
+        "electronic-circuit": 0.416666667,
+        "plastic-bar": 0.416666667
+      },
+      "machine": "assembling-machine-3",
+      "machines": 2,
+      "outputs": {
+        "advanced-circuit": 0.208333333
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.416666667,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_plastic-bar_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.833333334,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.208333333,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_advanced-circuit_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "rate": 0.208333333,
+      "recipe": "advanced-circuit",
+      "template": "row|assembling-machine-3|copper-cable,electronic-circuit,plastic-bar|advanced-circuit|fast-transport-belt|fast-inserter|2",
+      "width": 6,
+      "x": 48,
+      "y": 11
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:0",
+      "direction": 0,
+      "height": 9,
+      "inputs": {
+        "crude-oil": 20.0,
+        "water": 10.0
+      },
+      "machine": "oil-refinery",
+      "machines": 1,
+      "outputs": {
+        "heavy-oil": 5.0,
+        "light-oil": 9.0,
+        "petroleum-gas": 11.0
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 10.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "S",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "direction": 8,
+          "flow": 20.0,
+          "item": "crude-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_crude-oil",
+          "role": "input",
+          "side": "S",
+          "x": 6,
+          "y": 7
+        },
+        {
+          "direction": 0,
+          "flow": 5.0,
+          "item": "heavy-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_heavy-oil",
+          "role": "output",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 9.0,
+          "item": "light-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_light-oil",
+          "role": "output",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 11.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_petroleum-gas",
+          "role": "output",
+          "side": "N",
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "rate": 0.2,
+      "recipe": "advanced-oil-processing",
+      "template": "oil-refinery|||crude-oil,water|heavy-oil,light-oil,petroleum-gas|fast-transport-belt|fast-inserter|pipe",
+      "width": 9,
+      "x": 0,
+      "y": 44
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:1",
+      "direction": 0,
+      "height": 9,
+      "inputs": {
+        "crude-oil": 20.0,
+        "water": 10.0
+      },
+      "machine": "oil-refinery",
+      "machines": 1,
+      "outputs": {
+        "heavy-oil": 5.0,
+        "light-oil": 9.0,
+        "petroleum-gas": 11.0
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 10.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "S",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "direction": 8,
+          "flow": 20.0,
+          "item": "crude-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_crude-oil",
+          "role": "input",
+          "side": "S",
+          "x": 6,
+          "y": 7
+        },
+        {
+          "direction": 0,
+          "flow": 5.0,
+          "item": "heavy-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_heavy-oil",
+          "role": "output",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 9.0,
+          "item": "light-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_light-oil",
+          "role": "output",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 11.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_petroleum-gas",
+          "role": "output",
+          "side": "N",
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "rate": 0.2,
+      "recipe": "advanced-oil-processing",
+      "template": "oil-refinery|||crude-oil,water|heavy-oil,light-oil,petroleum-gas|fast-transport-belt|fast-inserter|pipe",
+      "width": 9,
+      "x": 37,
+      "y": 33
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:2",
+      "direction": 0,
+      "height": 9,
+      "inputs": {
+        "crude-oil": 20.0,
+        "water": 10.0
+      },
+      "machine": "oil-refinery",
+      "machines": 1,
+      "outputs": {
+        "heavy-oil": 5.0,
+        "light-oil": 9.0,
+        "petroleum-gas": 11.0
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 10.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "S",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "direction": 8,
+          "flow": 20.0,
+          "item": "crude-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_crude-oil",
+          "role": "input",
+          "side": "S",
+          "x": 6,
+          "y": 7
+        },
+        {
+          "direction": 0,
+          "flow": 5.0,
+          "item": "heavy-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_heavy-oil",
+          "role": "output",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 9.0,
+          "item": "light-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_light-oil",
+          "role": "output",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 11.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_petroleum-gas",
+          "role": "output",
+          "side": "N",
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "rate": 0.2,
+      "recipe": "advanced-oil-processing",
+      "template": "oil-refinery|||crude-oil,water|heavy-oil,light-oil,petroleum-gas|fast-transport-belt|fast-inserter|pipe",
+      "width": 9,
+      "x": 13,
+      "y": 44
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:3",
+      "direction": 0,
+      "height": 9,
+      "inputs": {
+        "crude-oil": 20.0,
+        "water": 10.0
+      },
+      "machine": "oil-refinery",
+      "machines": 1,
+      "outputs": {
+        "heavy-oil": 5.0,
+        "light-oil": 9.0,
+        "petroleum-gas": 11.0
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 10.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "S",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "direction": 8,
+          "flow": 20.0,
+          "item": "crude-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_crude-oil",
+          "role": "input",
+          "side": "S",
+          "x": 6,
+          "y": 7
+        },
+        {
+          "direction": 0,
+          "flow": 5.0,
+          "item": "heavy-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_heavy-oil",
+          "role": "output",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 9.0,
+          "item": "light-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_light-oil",
+          "role": "output",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 11.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_petroleum-gas",
+          "role": "output",
+          "side": "N",
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "rate": 0.2,
+      "recipe": "advanced-oil-processing",
+      "template": "oil-refinery|||crude-oil,water|heavy-oil,light-oil,petroleum-gas|fast-transport-belt|fast-inserter|pipe",
+      "width": 9,
+      "x": 50,
+      "y": 44
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:4",
+      "direction": 0,
+      "height": 9,
+      "inputs": {
+        "crude-oil": 20.0,
+        "water": 10.0
+      },
+      "machine": "oil-refinery",
+      "machines": 1,
+      "outputs": {
+        "heavy-oil": 5.0,
+        "light-oil": 9.0,
+        "petroleum-gas": 11.0
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 10.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "S",
+          "x": 2,
+          "y": 7
+        },
+        {
+          "direction": 8,
+          "flow": 20.0,
+          "item": "crude-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_crude-oil",
+          "role": "input",
+          "side": "S",
+          "x": 6,
+          "y": 7
+        },
+        {
+          "direction": 0,
+          "flow": 5.0,
+          "item": "heavy-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_heavy-oil",
+          "role": "output",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 9.0,
+          "item": "light-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_light-oil",
+          "role": "output",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 11.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_petroleum-gas",
+          "role": "output",
+          "side": "N",
+          "x": 6,
+          "y": 1
+        }
+      ],
+      "rate": 0.2,
+      "recipe": "advanced-oil-processing",
+      "template": "oil-refinery|||crude-oil,water|heavy-oil,light-oil,petroleum-gas|fast-transport-belt|fast-inserter|pipe",
+      "width": 9,
+      "x": 37,
+      "y": 46
+    },
+    {
+      "block_id": "blk:chemical-science-pack:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "advanced-circuit": 0.15625,
+        "engine-unit": 0.104166667,
+        "sulfur": 0.052083333
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "chemical-science-pack": 0.104166667
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.052083333,
+      "recipe": "chemical-science-pack",
+      "template": "row|assembling-machine-3|advanced-circuit,engine-unit,sulfur|chemical-science-pack|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 24,
+      "y": 33
+    },
+    {
+      "block_id": "blk:chemical-science-pack:3",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "advanced-circuit": 0.15625,
+        "engine-unit": 0.104166667,
+        "sulfur": 0.052083333
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "chemical-science-pack": 0.104166667
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.052083333,
+      "recipe": "chemical-science-pack",
+      "template": "row|assembling-machine-3|advanced-circuit,engine-unit,sulfur|chemical-science-pack|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 48,
+      "y": 22
+    },
+    {
+      "block_id": "blk:chemical-science-pack:6",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "advanced-circuit": 0.15625,
+        "engine-unit": 0.104166667,
+        "sulfur": 0.052083333
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "chemical-science-pack": 0.104166667
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.052083333,
+      "recipe": "chemical-science-pack",
+      "template": "row|assembling-machine-3|advanced-circuit,engine-unit,sulfur|chemical-science-pack|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 50,
+      "y": 33
+    },
+    {
+      "block_id": "blk:chemical-science-pack:9",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "advanced-circuit": 0.15625,
+        "engine-unit": 0.104166667,
+        "sulfur": 0.052083333
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "chemical-science-pack": 0.104166667
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.104166667,
+          "item": "chemical-science-pack",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_chemical-science-pack_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.104166667,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_engine-unit_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 8,
+          "flow": 0.15625,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_1",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 0,
+          "flow": 0.052083333,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_sulfur_2",
+          "role": "input",
+          "side": "S",
+          "x": 3,
+          "y": 6
+        }
+      ],
+      "rate": 0.052083333,
+      "recipe": "chemical-science-pack",
+      "template": "assembling-machine-3|advanced-circuit,engine-unit,sulfur|chemical-science-pack|||fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 37,
+      "y": 22
+    },
+    {
+      "block_id": "blk:copper-cable:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "copper-cable": 5.0
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 5.0,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_0_1",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 5.0,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_1_1",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 5.0,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_2_1",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "copper-cable",
+      "template": "row|assembling-machine-3|copper-plate|copper-cable|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 21,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-cable:3",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 2,
+      "outputs": {
+        "copper-cable": 5.0
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 5.0,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_0_1",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 5.0,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_1_1",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "copper-cable",
+      "template": "row|assembling-machine-3|copper-plate|copper-cable|fast-transport-belt|fast-inserter|2",
+      "width": 6,
+      "x": 34,
+      "y": 0
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 7.5,
+        "iron-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 2,
+      "outputs": {
+        "electronic-circuit": 2.5
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 7.5,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_0_2",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 7.5,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 2.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_1_2",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "electronic-circuit",
+      "template": "row|assembling-machine-3|copper-cable,iron-plate|electronic-circuit|fast-transport-belt|fast-inserter|2",
+      "width": 6,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:engine-unit:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-gear-wheel": 0.125,
+        "pipe": 0.25,
+        "steel-plate": 0.125
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "engine-unit": 0.125
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.125,
+      "recipe": "engine-unit",
+      "template": "row|assembling-machine-3|iron-gear-wheel,pipe,steel-plate|engine-unit|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 24,
+      "y": 22
+    },
+    {
+      "block_id": "blk:engine-unit:3",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-gear-wheel": 0.125,
+        "pipe": 0.25,
+        "steel-plate": 0.125
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "engine-unit": 0.125
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.125,
+      "recipe": "engine-unit",
+      "template": "row|assembling-machine-3|iron-gear-wheel,pipe,steel-plate|engine-unit|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 11,
+      "y": 22
+    },
+    {
+      "block_id": "blk:engine-unit:6",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-gear-wheel": 0.125,
+        "pipe": 0.25,
+        "steel-plate": 0.125
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "engine-unit": 0.125
+      },
+      "ports": [
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_0_0",
+          "role": "input",
+          "side": "N",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_0_1",
+          "role": "input",
+          "side": "N",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_0_2",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_0_3",
+          "role": "output",
+          "side": "S",
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_1_0",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_1_1",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_1_2",
+          "role": "input",
+          "side": "N",
+          "x": 5,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_1_3",
+          "role": "output",
+          "side": "S",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_steel-plate_2_0",
+          "role": "input",
+          "side": "N",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-gear-wheel_2_1",
+          "role": "input",
+          "side": "N",
+          "x": 7,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.25,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_pipe_2_2",
+          "role": "input",
+          "side": "N",
+          "x": 8,
+          "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.125,
+          "item": "engine-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_engine-unit_2_3",
+          "role": "output",
+          "side": "S",
+          "x": 7,
+          "y": 6
+        }
+      ],
+      "rate": 0.125,
+      "recipe": "engine-unit",
+      "template": "row|assembling-machine-3|iron-gear-wheel,pipe,steel-plate|engine-unit|fast-transport-belt|fast-inserter|3",
+      "width": 9,
+      "x": 11,
+      "y": 33
+    },
+    {
+      "block_id": "blk:iron-gear-wheel:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-plate": 5.0
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "iron-gear-wheel": 2.5
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-gear-wheel_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 5.0,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "iron-gear-wheel",
+      "template": "assembling-machine-3|iron-plate|iron-gear-wheel|||fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 10,
+      "y": 0
+    },
+    {
+      "block_id": "blk:light-oil-cracking:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "light-oil": 15.0,
+        "water": 15.0
+      },
+      "machine": "chemical-plant",
+      "machines": 1,
+      "outputs": {
+        "petroleum-gas": 10.0
+      },
+      "ports": [
+        {
+          "direction": 0,
+          "flow": 15.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 15.0,
+          "item": "light-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_light-oil",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "direction": 8,
+          "flow": 10.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_petroleum-gas",
+          "role": "output",
+          "side": "S",
+          "x": 3,
+          "y": 5
+        }
+      ],
+      "rate": 0.5,
+      "recipe": "light-oil-cracking",
+      "template": "chemical-plant|||light-oil,water|petroleum-gas|fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 33
+    },
+    {
+      "block_id": "blk:light-oil-cracking:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "light-oil": 15.0,
+        "water": 15.0
+      },
+      "machine": "chemical-plant",
+      "machines": 1,
+      "outputs": {
+        "petroleum-gas": 10.0
+      },
+      "ports": [
+        {
+          "direction": 0,
+          "flow": 15.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 15.0,
+          "item": "light-oil",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_light-oil",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        },
+        {
+          "direction": 8,
+          "flow": 10.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "output_petroleum-gas",
+          "role": "output",
+          "side": "S",
+          "x": 3,
+          "y": 5
+        }
+      ],
+      "rate": 0.5,
+      "recipe": "light-oil-cracking",
+      "template": "chemical-plant|||light-oil,water|petroleum-gas|fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 11
+    },
+    {
+      "block_id": "blk:pipe:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "pipe": 2.5
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "pipe",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_pipe_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "pipe",
+      "template": "assembling-machine-3|iron-plate|pipe|||fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 26,
+      "y": 44
+    },
+    {
+      "block_id": "blk:plastic-bar:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "coal": 1.0,
+        "petroleum-gas": 20.0
+      },
+      "machine": "chemical-plant",
+      "machines": 1,
+      "outputs": {
+        "plastic-bar": 2.0
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.0,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_plastic-bar_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 1.0,
+          "item": "coal",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_coal_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 0,
+          "flow": 20.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_petroleum-gas",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "rate": 1.0,
+      "recipe": "plastic-bar",
+      "template": "chemical-plant|coal|plastic-bar|petroleum-gas||fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 44,
+      "y": 0
+    },
+    {
+      "block_id": "blk:plastic-bar:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "coal": 1.0,
+        "petroleum-gas": 20.0
+      },
+      "machine": "chemical-plant",
+      "machines": 1,
+      "outputs": {
+        "plastic-bar": 2.0
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.0,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_plastic-bar_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 1.0,
+          "item": "coal",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_coal_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 0,
+          "flow": 20.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_petroleum-gas",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "rate": 1.0,
+      "recipe": "plastic-bar",
+      "template": "chemical-plant|coal|plastic-bar|petroleum-gas||fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 37,
+      "y": 11
+    },
+    {
+      "block_id": "blk:sulfur:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "petroleum-gas": 30.0,
+        "water": 30.0
+      },
+      "machine": "chemical-plant",
+      "machines": 1,
+      "outputs": {
+        "sulfur": 2.0
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.0,
+          "item": "sulfur",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_sulfur_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 0,
+          "flow": 30.0,
+          "item": "water",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_water",
+          "role": "input",
+          "side": "N",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "direction": 0,
+          "flow": 30.0,
+          "item": "petroleum-gas",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_petroleum-gas",
+          "role": "input",
+          "side": "N",
+          "x": 4,
+          "y": 1
+        }
+      ],
+      "rate": 1.0,
+      "recipe": "sulfur",
+      "template": "chemical-plant||sulfur|petroleum-gas,water||fast-transport-belt|fast-inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 22
+    }
+  ],
+  "schema_version": "aitorio/1.0"
+}

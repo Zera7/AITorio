@@ -1,0 +1,43 @@
+статус: pass  ошибок=0 предупреждений=0 информации=42
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» (округление)
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» (округление)
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (4, 7) kept as a side-load belt
+  [информация] splitter_fallback: Стык [4, 10] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_fallback: Стык [5, 6] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_fallback: Стык [10, 14] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (12, 19) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (13, 7) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (14, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (14, 27) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (15, 19) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (16, 7) kept as a side-load belt
+  [информация] splitter_fallback: Стык [16, 12] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (17, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (17, 27) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (19, 7) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (20, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (20, 27) kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (21, 17) left as plain belts
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (22, 7) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (23, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (23, 27) kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (24, 17) left as plain belts
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (25, 7) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (26, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (26, 27) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (27, 17) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (28, 7) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (29, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (29, 27) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (30, 19) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (32, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (32, 27) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (33, 19) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (34, 7) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (34, 9) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (35, -1) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (35, 27) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (36, 19) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (37, 9) kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (38, 27) kept as a side-load belt
+  [информация] splitter_fallback: Стык [39, 26] оставлен обычным конвейером (нет места для разделителя)

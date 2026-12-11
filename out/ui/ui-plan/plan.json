@@ -1,0 +1,166 @@
+{
+  "config": {
+    "allow_abstract_sink": true,
+    "allowed_recipes": [
+      "automation-science-pack",
+      "iron-gear-wheel"
+    ],
+    "byproduct_surplus_mode": "sink",
+    "machines": {
+      "advanced-crafting": "assembling-machine-3",
+      "centrifuging": "centrifuge",
+      "chemistry": "chemical-plant",
+      "crafting": "assembling-machine-1",
+      "crafting-with-fluid": "assembling-machine-3",
+      "oil-processing": "oil-refinery",
+      "smelting": "electric-furnace"
+    },
+    "name": "ui-plan",
+    "place": {
+      "compact": true,
+      "compact_ports": false,
+      "gap": 3,
+      "long_handed_ports": false,
+      "margin": 4,
+      "max_block_machines": 10,
+      "pareto_lambdas": [
+        0.1,
+        1.0,
+        4.0,
+        10.0
+      ],
+      "sa_iterations": 4000,
+      "sa_restarts": 1,
+      "split_input_sides": false,
+      "through_inputs": "off",
+      "through_outputs": "off"
+    },
+    "route": {
+      "allow_side_entry": true,
+      "allow_underground": true,
+      "belt_overrides": {},
+      "output_side_load_max_util": 0.48,
+      "pipe_capacity": 1200.0,
+      "pump_every": 20,
+      "require_underground_front": true,
+      "strict_feeds": true,
+      "trunk_directed": false,
+      "underground_blocked_penalty": 2000.0,
+      "underground_side_penalty": 200.0
+    },
+    "seed": 1234,
+    "supplied": [
+      "copper-plate",
+      "iron-plate"
+    ],
+    "surplus_mode": "backpressure",
+    "targets": {
+      "automation-science-pack": 1.0
+    },
+    "technologies": [],
+    "tiers": {
+      "belt_deny": [],
+      "belt_max": "fast-transport-belt",
+      "inserter_deny": [],
+      "inserter_max": "inserter",
+      "pipe_max": "pipe",
+      "pipeline_deny": [],
+      "pole_deny": [],
+      "pole_max": "medium-electric-pole",
+      "pole_types": [
+        "medium-electric-pole"
+      ]
+    },
+    "values_overrides": {},
+    "weights": {
+      "alpha": 1.0,
+      "beta": 1.0,
+      "lambda_": 1.0
+    }
+  },
+  "edges": [
+    {
+      "item": "automation-science-pack",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "product:automation-science-pack",
+      "source": "node:automation-science-pack"
+    },
+    {
+      "item": "copper-plate",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:automation-science-pack",
+      "source": "supplied:copper-plate"
+    },
+    {
+      "item": "iron-gear-wheel",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:automation-science-pack",
+      "source": "node:iron-gear-wheel"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 2.0,
+      "sink": "node:iron-gear-wheel",
+      "source": "supplied:iron-plate"
+    }
+  ],
+  "energy_total": 825000.0,
+  "nodes": [
+    {
+      "category": "crafting",
+      "energy": 750000.0,
+      "inputs": {
+        "copper-plate": 1.0,
+        "iron-gear-wheel": 1.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 10,
+      "machines_exact": 10.0,
+      "node_id": "node:automation-science-pack",
+      "outputs": {
+        "automation-science-pack": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "automation-science-pack"
+    },
+    {
+      "category": "crafting",
+      "energy": 75000.0,
+      "inputs": {
+        "iron-plate": 2.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 1,
+      "machines_exact": 1.0,
+      "node_id": "node:iron-gear-wheel",
+      "outputs": {
+        "iron-gear-wheel": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "iron-gear-wheel"
+    }
+  ],
+  "products": {
+    "automation-science-pack": 1.0
+  },
+  "schema_version": "aitorio/1.0",
+  "status": "optimal",
+  "supplied": {
+    "copper-plate": 1.0,
+    "iron-plate": 2.0
+  },
+  "surplus": {},
+  "surplus_kind": {},
+  "surplus_mode": {},
+  "values": {
+    "automation-science-pack": 10.999998,
+    "copper-plate": 1.0,
+    "iron-gear-wheel": 1.0,
+    "iron-plate": 1.0
+  },
+  "warnings": []
+}

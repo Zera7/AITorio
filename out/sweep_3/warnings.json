@@ -1,0 +1,406 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Конвейер» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Конвейер» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (-1, 6) for fork (0, 6) -> (1, 6)/(0, 7)",
+      "message_ru": "Предупреждение: splitter at parent (-1, 6) for fork (0, 6) -> (1, 6)/(0, 7)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        -1,
+        6
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (5, 25) for fork (4, 25) -> (3, 25)/(4, 24)",
+      "message_ru": "Предупреждение: splitter at parent (5, 25) for fork (4, 25) -> (3, 25)/(4, 24)",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        5,
+        25
+      ]
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (18, 25) for fork -> (17, 25)/(17, 26)",
+      "message_ru": "Предупреждение: node-box splitter at (18, 25) for fork -> (17, 25)/(17, 26)",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        18,
+        25
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:copper-plate:-1:6 reoriented to dir 8 at [[-1, 4], [0, 4]]",
+      "message_ru": "Предупреждение: splitter splitter:net:copper-plate:-1:6 reoriented to dir 8 at [[-1, 4], [0, 4]]",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        -1,
+        4
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (-1, 0) toward (-1, 1)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (-1, 0) toward (-1, 1)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        -1,
+        0
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (-1, 5) toward (0, 5)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (-1, 5) toward (0, 5)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        -1,
+        5
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (17, 26)<->(16, 26): turned (16, 26) toward (16, 25)",
+      "message_ru": "Предупреждение: counter-flow at (17, 26)<->(16, 26): turned (16, 26) toward (16, 25)",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        16,
+        26
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (-1, 5)<->(0, 5): turned (0, 5) toward (0, 6)",
+      "message_ru": "Предупреждение: counter-flow at (-1, 5)<->(0, 5): turned (0, 5) toward (0, 6)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        5
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 10)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 10)",
+      "severity": "info",
+      "tile": [
+        30,
+        10
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 9)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 9)",
+      "severity": "info",
+      "tile": [
+        30,
+        9
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 8)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 8)",
+      "severity": "info",
+      "tile": [
+        30,
+        8
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 7)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 7)",
+      "severity": "info",
+      "tile": [
+        30,
+        7
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 11)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 11)",
+      "severity": "info",
+      "tile": [
+        30,
+        11
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 12)",
+      "severity": "info",
+      "tile": [
+        30,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 13)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 13)",
+      "severity": "info",
+      "tile": [
+        30,
+        13
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 14)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 14)",
+      "severity": "info",
+      "tile": [
+        30,
+        14
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 15)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 15)",
+      "severity": "info",
+      "tile": [
+        30,
+        15
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (30, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (30, 16)",
+      "severity": "info",
+      "tile": [
+        30,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (31, 7)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (31, 7)",
+      "severity": "info",
+      "tile": [
+        31,
+        7
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (-1, 2) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (-1, 2) kept as a side-load belt",
+      "net": "net:copper-plate",
+      "rate": 3.0,
+      "severity": "info",
+      "tile": [
+        -1,
+        2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (0, 6) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [0, 6] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        6
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (4, 25) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (4, 25) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        4,
+        25
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (5, 16) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (5, 16) feeds one sink; kept as a side-load belt",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        5,
+        16
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (10, 17) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [10, 17] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:transport-belt",
+      "severity": "info",
+      "tile": [
+        10,
+        17
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (11, 25) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [11, 25] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        11,
+        25
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (12, 26) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (12, 26) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        12,
+        26
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (13, 26) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (13, 26) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        13,
+        26
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (14, 26) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (14, 26) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        14,
+        26
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (15, 26) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (15, 26) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        15,
+        26
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (16, 26) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (16, 26) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        16,
+        26
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (17, 26) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (17, 26) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        17,
+        26
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (18, 26) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (18, 26) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-gear-wheel",
+      "severity": "info",
+      "tile": [
+        18,
+        26
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (30, 7) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [30, 7] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        30,
+        7
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (31, 6) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [31, 6] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        31,
+        6
+      ]
+    }
+  ]
+}

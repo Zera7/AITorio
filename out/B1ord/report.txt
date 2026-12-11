@@ -1,0 +1,19 @@
+статус: fail  ошибок=2 предупреждений=0 информации=16
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Конвейер» (1/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] orient_row: Предупреждение: net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (16, 9) feeds one sink; kept as a side-load belt
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:automation-science-pack:69:6 is side-loaded (half throughput) at 1.00/30.0/s @[69, 6] [belt:automation-science-pack:69:6]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:15:7 is side-loaded (half throughput) at 1.00/30.0/s @[15, 7] [belt:electronic-circuit:15:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:26:18 is side-loaded (half throughput) at 1.00/30.0/s @[26, 18] [belt:electronic-circuit:26:18]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:22:9 is side-loaded (half throughput) at 1.00/30.0/s @[22, 9] [belt:inserter:22:9]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:25:16 is side-loaded (half throughput) at 1.00/30.0/s @[25, 16] [belt:inserter:25:16]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:25:9 is side-loaded (half throughput) at 1.00/30.0/s @[25, 9] [belt:inserter:25:9]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:17:9 is side-loaded (half throughput) at 9.00/30.0/s @[17, 9] [belt:iron-plate:17:9]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:24:16 is side-loaded (half throughput) at 2.00/30.0/s @[24, 16] [belt:transport-belt:24:16]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:16:16 merges into a perpendicular belt at (16,17) (tile merge, not an exit side) @[16, 17] [belt:iron-plate:16:16]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:inserter:23:9 merges into a perpendicular belt at (22,9) (tile merge, not an exit side) @[22, 9] [belt:inserter:23:9]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:iron-plate:17:9 at (17, 9) interrupts the iron-plate line 4: (16,9) -> (18,9) @[17, 9] [belt:iron-plate:17:9]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-plate: 2/6 sink(s) not reachable by directed flow (first: [[29, 8], [18, 9]]) @[29, 8]

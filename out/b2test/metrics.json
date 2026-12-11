@@ -1,0 +1,157 @@
+{
+  "area_bbox": 4582,
+  "area_used": 2817,
+  "bbox": {
+    "area": 4582,
+    "height": 58,
+    "max_x": 73,
+    "max_y": 54,
+    "min_x": -6,
+    "min_y": -4,
+    "width": 79
+  },
+  "belt_tiles": 1242,
+  "belts_by_item": {
+    "advanced-circuit": {
+      "length_cost": 508.644102,
+      "tiles": 94.0
+    },
+    "chemical-science-pack": {
+      "length_cost": 778.765105,
+      "tiles": 69.0
+    },
+    "coal": {
+      "length_cost": 16.866667,
+      "tiles": 253.0
+    },
+    "copper-cable": {
+      "length_cost": 209.999767,
+      "tiles": 140.0
+    },
+    "copper-plate": {
+      "length_cost": 30.833333,
+      "tiles": 74.0
+    },
+    "electronic-circuit": {
+      "length_cost": 221.999803,
+      "tiles": 148.0
+    },
+    "engine-unit": {
+      "length_cost": 614.789302,
+      "tiles": 198.0
+    },
+    "iron-gear-wheel": {
+      "length_cost": 61.199966,
+      "tiles": 204.0
+    },
+    "iron-plate": {
+      "length_cost": 13.75,
+      "tiles": 33.0
+    },
+    "pipe": {
+      "length_cost": 15.899987,
+      "tiles": 53.0
+    },
+    "plastic-bar": {
+      "length_cost": 216.533259,
+      "tiles": 112.0
+    },
+    "steel-plate": {
+      "length_cost": 3.4875,
+      "tiles": 93.0
+    },
+    "sulfur": {
+      "length_cost": 74.100038,
+      "tiles": 57.0
+    }
+  },
+  "counts": {
+    "belt": 1242,
+    "inserter": 133,
+    "machine": 46,
+    "pipe": 642,
+    "pole": 59,
+    "splitter": 134
+  },
+  "energy_total": 16650000.0,
+  "flows": {
+    "advanced-circuit": 1.666667,
+    "chemical-science-pack": 1.041667,
+    "coal": 2.0,
+    "copper-cable": 25.0,
+    "copper-plate": 12.5,
+    "crude-oil": 100.0,
+    "electronic-circuit": 5.0,
+    "engine-unit": 1.125,
+    "heavy-oil": 25.0,
+    "iron-gear-wheel": 2.5,
+    "iron-plate": 12.5,
+    "light-oil": 45.0,
+    "petroleum-gas": 75.0,
+    "pipe": 2.5,
+    "plastic-bar": 4.0,
+    "steel-plate": 1.125,
+    "sulfur": 2.0,
+    "water": 110.0
+  },
+  "inserter_count": 133,
+  "machine_count": 46,
+  "machines_by_recipe": {
+    "advanced-circuit": 8,
+    "advanced-oil-processing": 5,
+    "chemical-science-pack": 10,
+    "copper-cable": 5,
+    "electronic-circuit": 2,
+    "engine-unit": 9,
+    "iron-gear-wheel": 1,
+    "light-oil-cracking": 2,
+    "pipe": 1,
+    "plastic-bar": 2,
+    "sulfur": 1
+  },
+  "pipe_tiles": 642,
+  "pipes_by_fluid": {
+    "crude-oil": {
+      "length_cost": 16.0,
+      "tiles": 192.0
+    },
+    "heavy-oil": {
+      "length_cost": 1.833333,
+      "tiles": 88.0
+    },
+    "light-oil": {
+      "length_cost": 4.3125,
+      "tiles": 115.0
+    },
+    "petroleum-gas": {
+      "length_cost": 7.0625,
+      "tiles": 113.0
+    },
+    "water": {
+      "length_cost": 12.741667,
+      "tiles": 139.0
+    }
+  },
+  "pole_count": 59,
+  "power_coverage": 1.0,
+  "schema_version": "aitorio/1.0",
+  "surplus": {
+    "advanced-circuit": 0.104166667,
+    "chemical-science-pack": 0.041666667,
+    "copper-cable": 3.333333333,
+    "electronic-circuit": 1.666666667,
+    "engine-unit": 0.083333333,
+    "heavy-oil": 25.0,
+    "iron-gear-wheel": 1.375,
+    "light-oil": 15.0,
+    "petroleum-gas": 5.0,
+    "pipe": 0.25,
+    "plastic-bar": 0.666666667,
+    "sulfur": 1.479166667
+  },
+  "transport_cost": 2808.818828,
+  "warnings": 30,
+  "weighted_belt_cost": 2766.868828,
+  "weighted_pipe_cost": 41.95,
+  "wire_length": 333.1139
+}

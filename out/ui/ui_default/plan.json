@@ -1,0 +1,233 @@
+{
+  "config": {
+    "allow_abstract_sink": true,
+    "allowed_recipes": null,
+    "machines": {
+      "advanced-crafting": "assembling-machine-3",
+      "centrifuging": "centrifuge",
+      "chemistry": "chemical-plant",
+      "crafting": "assembling-machine-3",
+      "crafting-with-fluid": "assembling-machine-3",
+      "oil-processing": "oil-refinery",
+      "smelting": "electric-furnace"
+    },
+    "name": "ui_default",
+    "place": {
+      "gap": 4,
+      "margin": 4,
+      "pareto_lambdas": [
+        0.1,
+        1.0,
+        4.0,
+        10.0
+      ],
+      "sa_iterations": 4000,
+      "sa_restarts": 1
+    },
+    "route": {
+      "allow_underground": true,
+      "pipe_capacity": 1200.0,
+      "pump_every": 20
+    },
+    "seed": 1234,
+    "supplied": [
+      "calcite",
+      "coal",
+      "copper-ore",
+      "iron-ore",
+      "scrap",
+      "stone",
+      "tungsten-ore",
+      "uranium-ore"
+    ],
+    "targets": {
+      "electronic-circuit": 1.0
+    },
+    "technologies": [],
+    "tiers": {
+      "belt_deny": [],
+      "belt_max": "express-transport-belt",
+      "inserter_deny": [],
+      "inserter_max": "bulk-inserter",
+      "pipe_max": "pipe",
+      "pipeline_deny": [],
+      "pole_deny": [],
+      "pole_max": "big-electric-pole"
+    },
+    "values_overrides": {},
+    "weights": {
+      "alpha": 1.0,
+      "beta": 1.0,
+      "lambda_": 1.0
+    }
+  },
+  "edges": [
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 7.5,
+      "sink": "node:electronic-circuit",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 2.5,
+      "sink": "sink:surplus:copper-cable",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-ore",
+      "kind": "item",
+      "rate": 5.0,
+      "sink": "node:copper-plate",
+      "source": "supplied:copper-ore"
+    },
+    {
+      "item": "copper-plate",
+      "kind": "item",
+      "rate": 5.0,
+      "sink": "node:copper-cable",
+      "source": "node:copper-plate"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "product:electronic-circuit",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 1.5,
+      "sink": "sink:surplus:electronic-circuit",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "iron-ore",
+      "kind": "item",
+      "rate": 2.5,
+      "sink": "node:iron-plate",
+      "source": "supplied:iron-ore"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 2.5,
+      "sink": "node:electronic-circuit",
+      "source": "node:iron-plate"
+    }
+  ],
+  "energy_total": 3285000.0,
+  "nodes": [
+    {
+      "category": "crafting",
+      "energy": 750000.0,
+      "inputs": {
+        "copper-plate": 5.0
+      },
+      "machine": "assembling-machine-3",
+      "machines": 2,
+      "machines_exact": 0.6,
+      "node_id": "node:copper-cable",
+      "outputs": {
+        "copper-cable": 10.0
+      },
+      "rate": 5.0,
+      "recipe": "copper-cable"
+    },
+    {
+      "category": "smelting",
+      "energy": 1440000.0,
+      "inputs": {
+        "copper-ore": 5.0
+      },
+      "machine": "electric-furnace",
+      "machines": 8,
+      "machines_exact": 2.4,
+      "node_id": "node:copper-plate",
+      "outputs": {
+        "copper-plate": 5.0
+      },
+      "rate": 5.0,
+      "recipe": "copper-plate"
+    },
+    {
+      "category": "crafting",
+      "energy": 375000.0,
+      "inputs": {
+        "copper-cable": 7.5,
+        "iron-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.4,
+      "node_id": "node:electronic-circuit",
+      "outputs": {
+        "electronic-circuit": 2.5
+      },
+      "rate": 2.5,
+      "recipe": "electronic-circuit"
+    },
+    {
+      "category": "smelting",
+      "energy": 720000.0,
+      "inputs": {
+        "iron-ore": 2.5
+      },
+      "machine": "electric-furnace",
+      "machines": 4,
+      "machines_exact": 1.6,
+      "node_id": "node:iron-plate",
+      "outputs": {
+        "iron-plate": 2.5
+      },
+      "rate": 2.5,
+      "recipe": "iron-plate"
+    }
+  ],
+  "products": {
+    "electronic-circuit": 1.0
+  },
+  "schema_version": "aitorio/1.0",
+  "status": "optimal",
+  "supplied": {
+    "copper-ore": 5.0,
+    "iron-ore": 2.5
+  },
+  "surplus": {
+    "copper-cable": 2.5,
+    "electronic-circuit": 1.5
+  },
+  "values": {
+    "calcite": 1.0,
+    "coal": 1.0,
+    "copper-cable": 1.0,
+    "copper-ore": 1.0,
+    "copper-plate": 1.6,
+    "electronic-circuit": 5.0,
+    "iron-ore": 1.0,
+    "iron-plate": 1.6,
+    "scrap": 1.0,
+    "stone": 1.0,
+    "tungsten-ore": 1.0,
+    "uranium-ore": 1.0
+  },
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 2.5/s of copper-cable (rounding overflow)",
+      "rate": 2.5,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 1.5/s of electronic-circuit (rounding overflow)",
+      "rate": 1.5,
+      "severity": "info"
+    }
+  ]
+}

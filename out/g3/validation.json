@@ -1,0 +1,70 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    },
+    {
+      "name": "underground"
+    },
+    {
+      "name": "splitters"
+    }
+  ],
+  "errors": 2,
+  "infos": 2,
+  "issues": [
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 1/с «Медный кабель» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1/s of transport-belt (rounding overflow)",
+      "message_ru": "Излишек 1/с «Конвейер» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "belt_unreachable",
+      "entity_ids": [],
+      "message": "net 'logistic-science-pack': cannot connect (33, 17)",
+      "message_ru": "Сеть «Логистический исследовательский пакет»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "belt_unreachable",
+      "entity_ids": [],
+      "message": "net 'logistic-science-pack': cannot connect (36, 17)",
+      "message_ru": "Сеть «Логистический исследовательский пакет»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "fail",
+  "warnings": 0
+}

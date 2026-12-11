@@ -1,0 +1,10 @@
+статус: pass  ошибок=0 предупреждений=0 информации=9
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 0.5/с «Электросхема» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Электросхема» (0.5/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (5, 6) toward (4, 6)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (3, 7) kept as a side-load belt
+  [информация] splitter_fallback: Стык [4, 7] оставлен обычным конвейером (нет места для разделителя)

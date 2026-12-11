@@ -1,0 +1,337 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "message_ru": "Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        -1
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (16, 1) toward (16, 0)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (16, 1) toward (16, 0)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        16,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:copper-plate: pruned 1 dead tail belt(s) at (-2, 1)",
+      "message_ru": "Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, 1)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -2,
+          1
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:copper-plate: pruned 1 dead tail belt(s) at (-1, -1)",
+      "message_ru": "Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-1, -1)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -1,
+          -1
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:copper-plate: pruned 1 dead tail belt(s) at (-2, -1)",
+      "message_ru": "Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, -1)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -2,
+          -1
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:copper-plate: pruned 1 dead tail belt(s) at (-2, 0)",
+      "message_ru": "Предупреждение: net:copper-plate: pruned 1 dead tail belt(s) at (-2, 0)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -2,
+          0
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:electronic-circuit: pruned 1 dead tail belt(s) at (16, 3)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned 1 dead tail belt(s) at (16, 3)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tiles": [
+        [
+          16,
+          3
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:electronic-circuit: pruned 1 dead tail belt(s) at (15, 3)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned 1 dead tail belt(s) at (15, 3)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tiles": [
+        [
+          15,
+          3
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:electronic-circuit: pruned 1 dead tail belt(s) at (14, 3)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned 1 dead tail belt(s) at (14, 3)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tiles": [
+        [
+          14,
+          3
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (-2, 3)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (-2, 3)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -2,
+          3
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (-1, 3)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (-1, 3)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -1,
+          3
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (-1, 4)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (-1, 4)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -1,
+          4
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (-1, 5)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (-1, 5)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          -1,
+          5
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (0, 5)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (0, 5)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          0,
+          5
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (0, 6)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (0, 6)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 2 dead tail belt(s) at (0, 7)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 2 dead tail belt(s) at (0, 7)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          0,
+          7
+        ],
+        [
+          2,
+          7
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 2 dead tail belt(s) at (3, 7)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 2 dead tail belt(s) at (3, 7)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          3,
+          7
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (6, 7)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (6, 7)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (6, 6)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (6, 6)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (6, 5)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (6, 5)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (6, 4)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (6, 4)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    {
+      "code": "prune_dead_tail",
+      "message": "net:iron-plate: pruned 1 dead tail belt(s) at (6, 3)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned 1 dead tail belt(s) at (6, 3)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tiles": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        -1
+      ]
+    },
+    {
+      "capacity": 15.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (4, 8) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (4, 8) kept as a side-load belt",
+      "net": "net:copper-cable",
+      "rate": 4.0,
+      "severity": "info",
+      "tile": [
+        4,
+        8
+      ]
+    }
+  ]
+}

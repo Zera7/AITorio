@@ -1,0 +1,21 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 1/с «Медный кабель» (округление)",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt (rounding overflow)",
+      "message_ru": "Излишек 1/с «Конвейер» (округление)",
+      "rate": 1.0,
+      "severity": "info"
+    }
+  ]
+}

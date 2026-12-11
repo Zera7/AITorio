@@ -1,0 +1,417 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Конвейер» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Конвейер» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (24, -1) for fork (25, -1) -> (26, -1)/(25, -2)",
+      "message_ru": "Предупреждение: splitter at parent (24, -1) for fork (25, -1) -> (26, -1)/(25, -2)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        24,
+        -1
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (-2, 3) toward (-2, 2)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (-2, 3) toward (-2, 2)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        -2,
+        3
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (-2, 4) toward (-2, 3)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (-2, 4) toward (-2, 3)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        -2,
+        4
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (26, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [26, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        26,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (27, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [27, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        27,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (28, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [28, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        28,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (29, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [29, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        29,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (30, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [30, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        30,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (31, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [31, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        31,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (32, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [32, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        32,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (33, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [33, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        33,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (34, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [34, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        34,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (35, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [35, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        35,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (36, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [36, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        36,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (37, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [37, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        37,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (38, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [38, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        38,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (39, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [39, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        39,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (40, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [40, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        40,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (41, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [41, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        41,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (42, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [42, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        42,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (43, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [43, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        43,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (44, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [44, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        44,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (45, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [45, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        45,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (46, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [46, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        46,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (47, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [47, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        47,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (48, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [48, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        48,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (49, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [49, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        49,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (50, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [50, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        50,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (51, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [51, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        51,
+        -2
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (52, -2) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [52, -2] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:inserter",
+      "severity": "info",
+      "tile": [
+        52,
+        -2
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (62, 6) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (62, 6) kept as a side-load belt",
+      "net": "net:logistic-science-pack",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        62,
+        6
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (63, 7) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [63, 7] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        63,
+        7
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (64, 7) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [64, 7] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        64,
+        7
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (65, 7) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [65, 7] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:logistic-science-pack",
+      "severity": "info",
+      "tile": [
+        65,
+        7
+      ]
+    }
+  ]
+}

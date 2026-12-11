@@ -1,0 +1,64 @@
+name: B4
+# Benchmark B4: 1 rocket-part / second, decomposed into its three crafting
+# components at the same 1/s rate (1 PU + 1 LDS + 1 rocket fuel = 1 rocket
+# part). The final rocket-part recipe lives in category "rocket-building",
+# which only the rocket silo can craft; the silo is not part of the project
+# machine allowlist/registry, so this benchmark stops at the silo input bus.
+targets:
+  processing-unit: 1.0
+  low-density-structure: 1.0
+  rocket-fuel: 1.0
+supplied:
+  - iron-plate
+  - copper-plate
+  - steel-plate
+  - coal
+  - crude-oil
+  - water
+allowed_recipes:
+  - processing-unit
+  - advanced-circuit
+  - electronic-circuit
+  - copper-cable
+  - plastic-bar
+  - sulfur
+  - sulfuric-acid
+  - low-density-structure
+  - rocket-fuel
+  - solid-fuel-from-heavy-oil
+  - solid-fuel-from-light-oil
+  - solid-fuel-from-petroleum-gas
+  - advanced-oil-processing
+  - heavy-oil-cracking
+  - light-oil-cracking
+machines:
+  crafting: assembling-machine-3
+  advanced-crafting: assembling-machine-3
+  crafting-with-fluid: assembling-machine-3
+  chemistry: chemical-plant
+  oil-processing: oil-refinery
+tiers:
+  belt_max: fast-transport-belt
+  inserter_max: fast-inserter
+  pole_max: medium-electric-pole
+  pipe_max: pipe
+weights:
+  alpha: 1.0
+  beta: 1.0
+  lambda_: 3.0
+seed: 1236
+allow_abstract_sink: true
+# Complex fluid/byproduct chains keep an abstract sink (stable routing).
+surplus_mode: sink
+byproduct_surplus_mode: sink
+place:
+  gap: 4
+  margin: 4
+  sa_iterations: 15000
+  sa_restarts: 2
+  pareto_lambdas: [0.1, 1.0, 4.0, 10.0]
+route:
+  strict_feeds: true
+  pipe_capacity: 1200.0
+  pump_every: 20
+  allow_underground: true

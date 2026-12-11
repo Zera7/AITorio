@@ -1,0 +1,263 @@
+{
+  "blocks": [
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 7.5,
+        "iron-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "electronic-circuit": 2.5
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 8,
+          "flow": 7.5,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_1",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "electronic-circuit",
+      "template": "assembling-machine-3|copper-cable,iron-plate|electronic-circuit|||transport-belt|inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:electronic-circuit:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 7.5,
+        "iron-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "electronic-circuit": 2.5
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 8,
+          "flow": 7.5,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_1",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "electronic-circuit",
+      "template": "assembling-machine-3|copper-cable,iron-plate|electronic-circuit|||transport-belt|inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 11
+    },
+    {
+      "block_id": "blk:processing-unit:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "advanced-circuit": 0.25,
+        "electronic-circuit": 2.5,
+        "sulfuric-acid": 0.625
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "processing-unit": 0.125
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.125,
+          "item": "processing-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_processing-unit_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 0,
+          "flow": 0.25,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_1",
+          "role": "input",
+          "side": "S",
+          "x": 3,
+          "y": 6
+        },
+        {
+          "direction": 0,
+          "flow": 0.625,
+          "item": "sulfuric-acid",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_sulfuric-acid",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "rate": 0.125,
+      "recipe": "processing-unit",
+      "template": "assembling-machine-3|advanced-circuit,electronic-circuit|processing-unit|sulfuric-acid||transport-belt|inserter|pipe",
+      "width": 7,
+      "x": 11,
+      "y": 0
+    },
+    {
+      "block_id": "blk:processing-unit:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "advanced-circuit": 0.25,
+        "electronic-circuit": 2.5,
+        "sulfuric-acid": 0.625
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "processing-unit": 0.125
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.125,
+          "item": "processing-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_processing-unit_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_electronic-circuit_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 0,
+          "flow": 0.25,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_advanced-circuit_1",
+          "role": "input",
+          "side": "S",
+          "x": 3,
+          "y": 6
+        },
+        {
+          "direction": 0,
+          "flow": 0.625,
+          "item": "sulfuric-acid",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "input_sulfuric-acid",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 1
+        }
+      ],
+      "rate": 0.125,
+      "recipe": "processing-unit",
+      "template": "assembling-machine-3|advanced-circuit,electronic-circuit|processing-unit|sulfuric-acid||transport-belt|inserter|pipe",
+      "width": 7,
+      "x": 11,
+      "y": 11
+    }
+  ],
+  "schema_version": "aitorio/1.0"
+}

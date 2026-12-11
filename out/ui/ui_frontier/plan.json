@@ -1,0 +1,188 @@
+{
+  "config": {
+    "allow_abstract_sink": true,
+    "allowed_recipes": [
+      "electronic-circuit",
+      "processing-unit"
+    ],
+    "machines": {
+      "advanced-crafting": "assembling-machine-3",
+      "centrifuging": "centrifuge",
+      "chemistry": "chemical-plant",
+      "crafting": "assembling-machine-3",
+      "crafting-with-fluid": "assembling-machine-3",
+      "oil-processing": "oil-refinery",
+      "smelting": "electric-furnace"
+    },
+    "name": "ui_frontier",
+    "place": {
+      "gap": 4,
+      "margin": 4,
+      "pareto_lambdas": [
+        0.1,
+        1.0,
+        4.0,
+        10.0
+      ],
+      "sa_iterations": 4000,
+      "sa_restarts": 1
+    },
+    "route": {
+      "allow_underground": true,
+      "pipe_capacity": 1200.0,
+      "pump_every": 20
+    },
+    "seed": 1234,
+    "supplied": [
+      "advanced-circuit",
+      "copper-cable",
+      "iron-plate",
+      "sulfuric-acid"
+    ],
+    "targets": {
+      "processing-unit": 0.2
+    },
+    "technologies": [],
+    "tiers": {
+      "belt_deny": [],
+      "belt_max": "transport-belt",
+      "inserter_deny": [],
+      "inserter_max": "inserter",
+      "pipe_max": "pipe",
+      "pipeline_deny": [],
+      "pole_deny": [],
+      "pole_max": "medium-electric-pole",
+      "pole_types": [
+        "medium-electric-pole",
+        "big-electric-pole",
+        "substation"
+      ]
+    },
+    "values_overrides": {},
+    "weights": {
+      "alpha": 1.0,
+      "beta": 1.0,
+      "lambda_": 1.0
+    }
+  },
+  "edges": [
+    {
+      "item": "advanced-circuit",
+      "kind": "item",
+      "rate": 0.5,
+      "sink": "node:processing-unit",
+      "source": "supplied:advanced-circuit"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 15.0,
+      "sink": "node:electronic-circuit",
+      "source": "supplied:copper-cable"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 5.0,
+      "sink": "node:processing-unit",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 5.0,
+      "sink": "node:electronic-circuit",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "processing-unit",
+      "kind": "item",
+      "rate": 0.2,
+      "sink": "product:processing-unit",
+      "source": "node:processing-unit"
+    },
+    {
+      "item": "processing-unit",
+      "kind": "item",
+      "rate": 0.05,
+      "sink": "sink:surplus:processing-unit",
+      "source": "node:processing-unit"
+    },
+    {
+      "item": "sulfuric-acid",
+      "kind": "fluid",
+      "rate": 1.25,
+      "sink": "node:processing-unit",
+      "source": "supplied:sulfuric-acid"
+    }
+  ],
+  "energy_total": 1500000.0,
+  "nodes": [
+    {
+      "category": "crafting",
+      "energy": 750000.0,
+      "inputs": {
+        "copper-cable": 15.0,
+        "iron-plate": 5.0
+      },
+      "machine": "assembling-machine-3",
+      "machines": 2,
+      "machines_exact": 1.6,
+      "node_id": "node:electronic-circuit",
+      "outputs": {
+        "electronic-circuit": 5.0
+      },
+      "rate": 5.0,
+      "recipe": "electronic-circuit"
+    },
+    {
+      "category": "crafting-with-fluid",
+      "energy": 750000.0,
+      "inputs": {
+        "advanced-circuit": 0.5,
+        "electronic-circuit": 5.0,
+        "sulfuric-acid": 1.25
+      },
+      "machine": "assembling-machine-3",
+      "machines": 2,
+      "machines_exact": 1.6,
+      "node_id": "node:processing-unit",
+      "outputs": {
+        "processing-unit": 0.25
+      },
+      "rate": 0.25,
+      "recipe": "processing-unit"
+    }
+  ],
+  "products": {
+    "processing-unit": 0.2
+  },
+  "schema_version": "aitorio/1.0",
+  "status": "optimal",
+  "supplied": {
+    "advanced-circuit": 0.5,
+    "copper-cable": 15.0,
+    "iron-plate": 5.0,
+    "sulfuric-acid": 1.25
+  },
+  "surplus": {
+    "processing-unit": 0.05
+  },
+  "values": {
+    "advanced-circuit": 1.0,
+    "copper-cable": 1.0,
+    "electronic-circuit": 1.0,
+    "iron-plate": 1.0,
+    "processing-unit": 39.99998,
+    "sulfuric-acid": 1.0
+  },
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "processing-unit",
+      "message": "surplus 0.05/s of processing-unit (rounding overflow)",
+      "rate": 0.05,
+      "severity": "info"
+    }
+  ]
+}

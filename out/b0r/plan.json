@@ -1,0 +1,179 @@
+{
+  "config": {
+    "allow_abstract_sink": true,
+    "allowed_recipes": [
+      "electronic-circuit",
+      "copper-cable"
+    ],
+    "byproduct_surplus_mode": "sink",
+    "machines": {
+      "crafting": "assembling-machine-1"
+    },
+    "name": "B0",
+    "place": {
+      "compact": true,
+      "compact_ports": false,
+      "gap": 1,
+      "long_handed_ports": false,
+      "margin": 4,
+      "max_block_machines": 10,
+      "pareto_lambdas": [
+        0.1,
+        1.0,
+        4.0,
+        10.0
+      ],
+      "sa_iterations": 3000,
+      "sa_restarts": 1,
+      "split_input_sides": false,
+      "through_inputs": "off",
+      "through_outputs": "off"
+    },
+    "route": {
+      "allow_side_entry": true,
+      "allow_underground": true,
+      "belt_overrides": {},
+      "output_side_load_max_util": 0.48,
+      "pipe_capacity": 100.0,
+      "pump_every": 20,
+      "require_underground_front": true,
+      "strict_feeds": true,
+      "underground_blocked_penalty": 2000.0,
+      "underground_side_penalty": 200.0
+    },
+    "seed": 1234,
+    "supplied": [
+      "iron-plate",
+      "copper-plate"
+    ],
+    "surplus_mode": "backpressure",
+    "targets": {
+      "electronic-circuit": 1.0
+    },
+    "technologies": [],
+    "tiers": {
+      "belt_deny": [],
+      "belt_max": "transport-belt",
+      "inserter_deny": [],
+      "inserter_max": "inserter",
+      "pipe_max": "pipe",
+      "pipeline_deny": [],
+      "pole_deny": [],
+      "pole_max": "small-electric-pole",
+      "pole_types": []
+    },
+    "values_overrides": {},
+    "weights": {
+      "alpha": 1.0,
+      "beta": 1.0,
+      "lambda_": 1.0
+    }
+  },
+  "edges": [
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "backpressure:copper-cable",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 3.0,
+      "sink": "node:electronic-circuit",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-plate",
+      "kind": "item",
+      "rate": 2.0,
+      "sink": "node:copper-cable",
+      "source": "supplied:copper-plate"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "product:electronic-circuit",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:electronic-circuit",
+      "source": "supplied:iron-plate"
+    }
+  ],
+  "energy_total": 225000.0,
+  "nodes": [
+    {
+      "category": "crafting",
+      "energy": 150000.0,
+      "inputs": {
+        "copper-plate": 2.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 2,
+      "machines_exact": 1.5,
+      "node_id": "node:copper-cable",
+      "outputs": {
+        "copper-cable": 4.0
+      },
+      "rate": 2.0,
+      "recipe": "copper-cable"
+    },
+    {
+      "category": "crafting",
+      "energy": 75000.0,
+      "inputs": {
+        "copper-cable": 3.0,
+        "iron-plate": 1.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 1,
+      "machines_exact": 1.0,
+      "node_id": "node:electronic-circuit",
+      "outputs": {
+        "electronic-circuit": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "electronic-circuit"
+    }
+  ],
+  "products": {
+    "electronic-circuit": 1.0
+  },
+  "schema_version": "aitorio/1.0",
+  "status": "optimal",
+  "supplied": {
+    "copper-plate": 2.0,
+    "iron-plate": 1.0
+  },
+  "surplus": {
+    "copper-cable": 1.0
+  },
+  "surplus_kind": {
+    "copper-cable": "rounding_surplus"
+  },
+  "surplus_mode": {
+    "copper-cable": "backpressure"
+  },
+  "values": {
+    "copper-cable": 1.0,
+    "copper-plate": 1.0,
+    "electronic-circuit": 5.0,
+    "iron-plate": 1.0
+  },
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    }
+  ]
+}

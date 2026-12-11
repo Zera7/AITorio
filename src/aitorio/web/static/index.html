@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Просмотр AITorio</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="panel">
+      <div id="panel-head">
+        <h1>AITorio</h1>
+        <button type="button" id="plan-open" class="btn btn-plan">План</button>
+      </div>
+      <div id="aitorio-state" data-schema="" data-layout-id="" data-bbox="" data-entities="0" data-validation=""></div>
+      <section>
+        <h2>Слои</h2>
+        <div id="layers"></div>
+        <label><input type="checkbox" id="toggle-sprites" checked /> Спрайты</label>
+      </section>
+      <section>
+        <h2>Метрики</h2>
+        <div id="metrics"></div>
+      </section>
+      <section>
+        <h2>Предупреждения</h2>
+        <div id="warnings"></div>
+      </section>
+      <section>
+        <h2>Подсказка</h2>
+        <div id="tooltip">наведи на карту</div>
+      </section>
+    </aside>
+    <main>
+      <canvas id="canvas"></canvas>
+      <div id="overlay"></div>
+    </main>
+  </div>
+
+  <div id="plan-panel" class="plan-hidden" role="dialog" aria-modal="true" aria-labelledby="plan-title">
+    <div class="plan-dialog">
+      <header class="plan-head">
+        <h2 id="plan-title">План производства</h2>
+        <button type="button" id="plan-close" class="plan-x" aria-label="Закрыть">×</button>
+      </header>
+
+      <nav class="plan-tabs" aria-label="Разделы плана">
+        <button type="button" class="plan-tab is-active" data-plan-tab="targets">Цели</button>
+        <button type="button" class="plan-tab" data-plan-tab="resources">Ресурсы</button>
+        <button type="button" class="plan-tab" data-plan-tab="buildings">Здания</button>
+        <button type="button" class="plan-tab" data-plan-tab="tiers">Тиры</button>
+      </nav>
+
+      <div class="plan-body">
+        <section class="plan-pane is-active" data-plan-pane="targets">
+          <p class="plan-hint">Найдите предмет или жидкость по названию и добавьте цель. Темп — единиц в секунду; название показано в подсказке к иконке.</p>
+          <div class="plan-goal">
+            <input type="search" id="goal-search" class="plan-search" placeholder="Поиск предмета или жидкости…" autocomplete="off" />
+            <div id="goal-suggestions" class="plan-suggestions" hidden></div>
+          </div>
+          <div id="plan-targets"></div>
+          <button type="button" id="plan-add-target" class="btn">Добавить цель</button>
+        </section>
+
+        <section class="plan-pane" data-plan-pane="resources">
+          <p class="plan-hint">Плоский список всех ресурсов для целей. «Производить» добавляет его ингредиенты, «Импорт» оставляет ресурс снабжаемым извне. Корневые цели производятся всегда.</p>
+          <div id="plan-warnings" class="plan-warns"></div>
+          <div class="plan-scroll plan-flat">
+            <div id="plan-resources"></div>
+          </div>
+        </section>
+
+        <section class="plan-pane" data-plan-pane="buildings">
+          <p class="plan-hint">Здание для каждой категории рецептов.</p>
+          <div id="plan-buildings" class="plan-scroll"></div>
+        </section>
+
+        <section class="plan-pane" data-plan-pane="tiers">
+          <p class="plan-hint">Максимально допустимые тиры транспорта и энергии. Разрешённые типы столбов выбираются списком.</p>
+          <div id="plan-tiers"></div>
+        </section>
+      </div>
+
+      <footer class="plan-foot">
+        <div id="plan-status" role="status"></div>
+        <div class="plan-foot-btns">
+          <button type="button" id="plan-cancel" class="btn">Отмена</button>
+          <button type="button" id="plan-build" class="btn btn-primary">Построить</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

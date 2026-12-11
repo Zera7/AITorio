@@ -1,0 +1,514 @@
+статус: fail  ошибок=128 предупреждений=2 информации=383
+  [ошибка] overlap: Пересечение объектов в тайле [2, 60] (2 объектов) @[2, 60] [belt:net:copper-cable:2:60,pipe:crude-oil:2:60]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[27, 17] [belt:chemical-science-pack:27:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[30, 17] [belt:chemical-science-pack:30:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[33, 17] [belt:chemical-science-pack:33:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[36, 17] [belt:chemical-science-pack:36:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[39, 17] [belt:chemical-science-pack:39:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[42, 17] [belt:chemical-science-pack:42:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[45, 17] [belt:chemical-science-pack:45:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[48, 17] [belt:chemical-science-pack:48:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[51, 17] [belt:chemical-science-pack:51:17]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[54, 17] [belt:chemical-science-pack:54:17]
+  [информация] rounding_surplus: Излишек 0.104/с «Продвинутая схема» (округление)
+  [информация] rounding_surplus: Излишек 0.0417/с «Химический исследовательский пакет» (округление)
+  [информация] rounding_surplus: Излишек 3.33/с «Медный кабель» (округление)
+  [информация] rounding_surplus: Излишек 1.67/с «Электросхема» (округление)
+  [информация] rounding_surplus: Излишек 0.0833/с «Твердотопливный двигатель» (округление)
+  [информация] byproduct_surplus: Побочный продукт «Мазут»: излишек 25/с (абстрактный сток)
+  [информация] rounding_surplus: Излишек 1.38/с «Железная шестерня» (округление)
+  [информация] byproduct_surplus: Побочный продукт «Дизельное топливо»: излишек 15/с (абстрактный сток)
+  [информация] byproduct_surplus: Побочный продукт «Попутный нефтяной газ»: излишек 5/с (абстрактный сток)
+  [информация] rounding_surplus: Излишек 0.25/с «Труба» (округление)
+  [информация] rounding_surplus: Излишек 0.667/с «Пластмассовый брусок» (округление)
+  [информация] rounding_surplus: Излишек 1.48/с «Сера» (округление)
+  [ошибка] belt_unreachable: Сеть «Продвинутая схема»: не удалось подключить 6 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Продвинутая схема»: не удалось подключить 6 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Продвинутая схема»: не удалось подключить 6 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Медный кабель»: не удалось подключить 8 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Медный кабель»: не удалось подключить 8 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Медный кабель»: не удалось подключить 8 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Пластмассовый брусок»: не удалось подключить 8 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Пластмассовый брусок»: не удалось подключить 7 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Пластмассовый брусок»: не удалось подключить 7 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Стальная балка»: не удалось подключить 9 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Стальная балка»: не удалось подключить 8 терминал(ов)
+  [ошибка] belt_unreachable: Сеть «Стальная балка»: не удалось подключить 9 терминал(ов)
+  [информация] through_output_fallback: «Продвинутая схема»: выход оставлен на стабе в ряду y=28 (underground endpoint at (49, 29))
+  [информация] through_output_fallback: «Продвинутая схема»: выход оставлен на стабе в ряду y=28 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Продвинутая схема»: выход оставлен на стабе в ряду y=28 (apron is not a straight same-net run)
+  [информация] through_output: «Химический исследовательский пакет»: 10 выход(ов) на транзитном конвейере в ряду y=17
+  [предупреждение] through_output_rate_exceeded: «Медный кабель»: транзитный конвейер 25.0/с не вмещает боковой вход, выход оставлен на стабе
+  [информация] through_output_fallback: «Электросхема»: выход оставлен на стабе в ряду y=50 (head-on transit belt at (39, 51))
+  [информация] through_output_fallback: «Электросхема»: выход оставлен на стабе в ряду y=50 (head-on transit belt at (40, 51))
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (no free tile for the end turn at (26, 6))
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Твердотопливный двигатель»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (53, 25) for fork (53, 24) -> (53, 23)/(54, 24)
+  [информация] splitter_node_box: Предупреждение: node-box splitter at (36, 36) for fork -> (36, 37)/(37, 37)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (3, 49) for fork (4, 49) -> (5, 49)/(4, 50)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (6, 49) for fork (7, 49) -> (8, 49)/(7, 50)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (9, 49) for fork (10, 49) -> (11, 49)/(10, 50)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (25, 42) for fork (25, 43) -> (25, 44)/(26, 43)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (30, 9) for fork (31, 9) -> (32, 9)/(31, 10)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (33, 9) for fork (34, 9) -> (35, 9)/(34, 10)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (36, 9) for fork (37, 9) -> (38, 9)/(37, 10)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (39, 9) for fork (40, 9) -> (41, 9)/(40, 10)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (42, 9) for fork (43, 9) -> (44, 9)/(43, 10)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (45, 9) for fork (46, 9) -> (47, 9)/(46, 10)
+  [информация] splitter_reoriented: Предупреждение: splitter splitter:net:advanced-circuit:63:1 reoriented to dir 8 at [[63, 1], [64, 1]]
+  [информация] splitter_reoriented: Предупреждение: splitter splitter:net:copper-cable:42:43 reoriented to dir 0 at [[42, 43], [43, 43]]
+  [информация] splitter_reoriented: Предупреждение: splitter splitter:net:pipe:48:-1 reoriented to dir 12 at [[49, -1], [49, 0]]
+  [информация] splitter_reoriented: Предупреждение: splitter splitter:net:sulfur:22:41 reoriented to dir 4 at [[22, 40], [22, 41]]
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (37, 37) toward (36, 37)
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (1, 60) toward (1, 59)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (36, 37)<->(37, 37): turned (37, 37) toward (38, 37)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (54, 36)<->(55, 36): turned (55, 36) toward (57, 36)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (1, 60)<->(1, 59): turned (1, 59) toward (2, 59)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (32, 30)<->(33, 30): turned (33, 30) toward (33, 29)
+  [информация] prune_dead_underground: Предупреждение: net:advanced-circuit: pruned dead underground pair at (27,8)
+  [информация] prune_dead_underground: Предупреждение: net:advanced-circuit: pruned dead underground pair at (52,29)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (47,-4)
+  [информация] prune_dead_underground: Предупреждение: net:plastic-bar: pruned dead underground pair at (55,36)
+  [информация] prune_dead_underground: Предупреждение: net:sulfur: pruned dead underground pair at (36,53)
+  [информация] prune_dead_underground: Предупреждение: net:electronic-circuit: pruned dead underground pair at (26,21)
+  [информация] prune_dead_underground: Предупреждение: net:iron-plate: pruned dead underground pair at (40,43)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (46,-1)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (43,-1)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (40,-1)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (37,-1)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (34,-1)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (31,-1)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (28,-1)
+  [информация] prune_dead_underground: Предупреждение: net:iron-gear-wheel: pruned dead underground pair at (25,-1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-2, 7)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (22, -1)
+  [информация] prune_dead_underground: Предупреждение: net:steel-plate: pruned dead underground pair at (22,-2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, -4)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (20, -4)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (20, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (19, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (18, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (17, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (16, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (15, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (14, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (13, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (12, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (11, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (10, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (9, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (8, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (7, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (6, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (5, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (4, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (3, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (2, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (1, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (0, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-1, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-2, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-3, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-4, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, -1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, 0)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, 1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, 2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, 3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, 4)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (-5, 5)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, -1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (20, -1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (19, -1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (18, -1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (18, 0)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (18, 1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (18, 2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (18, 3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (24, 8)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 8)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (22, 8)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (22, 7)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (22, 6)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (22, 5)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, 5)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, 4)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, 3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, 2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, 1)
+  [информация] prune_dead_underground: Предупреждение: net:advanced-circuit: pruned dead underground pair at (21,0)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (22, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (24, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (25, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (26, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (27, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (28, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (29, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (30, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (31, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (32, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (33, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (34, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (35, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (36, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (36, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (35, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (34, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (33, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (32, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (31, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (30, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (29, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (28, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (27, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (26, 50)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (26, 49)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (25, 49)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (24, 49)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 49)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 48)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 47)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 46)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 45)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 44)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 42)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 41)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (37, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (37, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (36, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (35, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (34, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (33, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (32, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (31, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (30, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (29, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (28, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (27, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (26, 43)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (38, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (39, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (40, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (41, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (42, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (43, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (44, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (45, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (46, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (47, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (48, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (48, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (47, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (46, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (45, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (44, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (43, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (42, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (41, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (40, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (39, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (38, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (37, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (36, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (35, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (34, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (33, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (33, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (32, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (31, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (30, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (29, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (28, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (27, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (27, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (30, 29)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (49, -3)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (49, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (50, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (51, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (52, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (53, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (54, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (55, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (56, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, 35)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, 34)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, 33)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, 32)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, 31)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, 30)
+  [информация] prune_dead_underground: Предупреждение: net:plastic-bar: pruned dead underground pair at (56,30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (53, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (52, 30)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (58, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (58, 4)
+  [информация] prune_dead_underground: Предупреждение: net:engine-unit: pruned dead underground pair at (57,4)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (53, 4)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (53, 5)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (59, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (60, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (61, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (62, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (63, -2)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (63, -1)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (63, 0)
+  [информация] underground_output_straightened: Предупреждение: pair ug:1:57:1:59: output set straight 8
+  [информация] underground_output_repair: Предупреждение: pair ug:1:57:1:59: output reconnected to its row
+  [информация] underground_output_repair: Предупреждение: pair ug:23:10:28:10: output reconnected to its row
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, 49) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (4, 49) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [4, 57] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (7, 49) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [7, 57] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (10, 49) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [10, 57] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 25) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 26) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 27) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 29) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 33) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 34) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 35) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (21, 36) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (22, 17) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 18) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 25) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 26) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 27) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 29) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 33) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 34) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 35) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (22, 36) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (22, 40) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (25, 43) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (26, 7) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (27, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (29, 7) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (30, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (30, 30) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (31, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (32, 7) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (33, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (33, 29) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (34, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (35, 7) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (36, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (36, 29) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (36, 36) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (37, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (37, 37) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (37, 43) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (37, 50) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (38, 7) left as plain belts
+  [информация] splitter_fallback: Стык [38, 51] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (39, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (39, 29) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (40, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (41, 7) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (42, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (42, 29) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (42, 42) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (43, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (43, 44) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (44, 7) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (45, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (45, 29) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (46, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (48, 29) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (49, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (49, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (52, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (52, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (53, 24) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (53, 27) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (58, 2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (60, 23) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (63, 3) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (64, 2) feeds one sink; kept as a side-load belt
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:advanced-circuit:48:7 is side-loaded (half throughput) at 1.67/30.0/s @[48, 7] [belt:advanced-circuit:48:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:advanced-circuit:49:27 is side-loaded (half throughput) at 1.67/30.0/s @[49, 27] [belt:advanced-circuit:49:27]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:advanced-circuit:54:8 is side-loaded (half throughput) at 1.67/30.0/s @[54, 8] [belt:advanced-circuit:54:8]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:coal:-2:2 is side-loaded (half throughput) at 2.00/30.0/s @[-2, 2] [belt:coal:-2:2]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:coal:26:29 is side-loaded (half throughput) at 2.00/30.0/s @[26, 29] [belt:coal:26:29]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:coal:32:29 is side-loaded (half throughput) at 2.00/30.0/s @[32, 29] [belt:coal:32:29]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:coal:3:8 is side-loaded (half throughput) at 2.00/30.0/s @[3, 8] [belt:coal:3:8]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:copper-plate:-2:49 is side-loaded (half throughput) at 12.50/30.0/s @[-2, 49] [belt:copper-plate:-2:49]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:23:39 is side-loaded (half throughput) at 5.00/30.0/s @[23, 39] [belt:electronic-circuit:23:39]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:24:19 is side-loaded (half throughput) at 5.00/30.0/s @[24, 19] [belt:electronic-circuit:24:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:29:19 is side-loaded (half throughput) at 5.00/30.0/s @[29, 19] [belt:electronic-circuit:29:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:32:19 is side-loaded (half throughput) at 5.00/30.0/s @[32, 19] [belt:electronic-circuit:32:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:35:19 is side-loaded (half throughput) at 5.00/30.0/s @[35, 19] [belt:electronic-circuit:35:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:38:19 is side-loaded (half throughput) at 5.00/30.0/s @[38, 19] [belt:electronic-circuit:38:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:41:19 is side-loaded (half throughput) at 5.00/30.0/s @[41, 19] [belt:electronic-circuit:41:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:44:19 is side-loaded (half throughput) at 5.00/30.0/s @[44, 19] [belt:electronic-circuit:44:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:47:19 is side-loaded (half throughput) at 5.00/30.0/s @[47, 19] [belt:electronic-circuit:47:19]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:engine-unit:47:8 is side-loaded (half throughput) at 1.12/30.0/s @[47, 8] [belt:engine-unit:47:8]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:engine-unit:50:8 is side-loaded (half throughput) at 1.12/30.0/s @[50, 8] [belt:engine-unit:50:8]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:-2:6 is side-loaded (half throughput) at 12.50/30.0/s @[-2, 6] [belt:iron-plate:-2:6]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:19:20 is side-loaded (half throughput) at 12.50/30.0/s @[19, 20] [belt:iron-plate:19:20]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:1:7 is side-loaded (half throughput) at 12.50/30.0/s @[1, 7] [belt:iron-plate:1:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-plate:7:3 is side-loaded (half throughput) at 12.50/30.0/s @[7, 3] [belt:iron-plate:7:3]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:pipe:36:44 is side-loaded (half throughput) at 2.50/30.0/s @[36, 44] [belt:pipe:36:44]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:pipe:55:37 is side-loaded (half throughput) at 2.50/30.0/s @[55, 37] [belt:pipe:55:37]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:pipe:57:20 is side-loaded (half throughput) at 2.50/30.0/s @[57, 20] [belt:pipe:57:20]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:plastic-bar:49:35 is side-loaded (half throughput) at 4.00/30.0/s @[49, 35] [belt:plastic-bar:49:35]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:plastic-bar:51:32 is side-loaded (half throughput) at 4.00/30.0/s @[51, 32] [belt:plastic-bar:51:32]
+  [предупреждение] underground_entry_unfed: Неизвестное замечание: underground input belt:steel-plate:-3:6 has no belt feeding it @[-3, 6] [belt:steel-plate:-3:6]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:sulfur:22:39 is side-loaded (half throughput) at 2.00/30.0/s @[22, 39] [belt:sulfur:22:39]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:sulfur:23:10 is side-loaded (half throughput) at 2.00/30.0/s @[23, 10] [belt:sulfur:23:10]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:advanced-circuit:59:24 merges into a perpendicular belt at (60,24) (tile merge, not an exit side) @[60, 24] [belt:advanced-circuit:59:24]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-gear-wheel:59:12 merges into a perpendicular belt at (58,12) (tile merge, not an exit side) @[58, 12] [belt:iron-gear-wheel:59:12]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:sulfur:21:39 merges into a perpendicular belt at (21,40) (tile merge, not an exit side) @[21, 40] [belt:sulfur:21:39]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:sulfur:59:16 merges into a perpendicular belt at (58,16) (tile merge, not an exit side) @[58, 16] [belt:sulfur:59:16]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:coal:0:2 merges into a perpendicular belt at (1,2) (tile merge, not an exit side) @[1, 2] [belt:coal:0:2]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:0:49 merges into a perpendicular belt at (1,49) (tile merge, not an exit side) @[1, 49] [belt:copper-plate:0:49]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:0:6 merges into a perpendicular belt at (1,6) (tile merge, not an exit side) @[1, 6] [belt:iron-plate:0:6]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:14:19 merges into a perpendicular belt at (14,20) (tile merge, not an exit side) @[14, 20] [belt:iron-plate:14:19]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-cable:17:59 merges into a perpendicular belt at (18,59) (tile merge, not an exit side) @[18, 59] [belt:copper-cable:17:59]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:19:22 merges into a perpendicular belt at (19,23) (tile merge, not an exit side) @[19, 23] [belt:iron-plate:19:22]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-cable:1:59 merges into a perpendicular belt at (1,60) (tile merge, not an exit side) @[1, 60] [belt:copper-cable:1:59]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:6:7 merges into a perpendicular belt at (7,7) (tile merge, not an exit side) @[7, 7] [belt:iron-plate:6:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:sulfur:28:10 merges into a perpendicular belt at (29,10) (tile merge, not an exit side) @[29, 10] [belt:sulfur:28:10]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:electronic-circuit:23:19 merges into a perpendicular belt at (23,18) (tile merge, not an exit side) @[23, 18] [belt:electronic-circuit:23:19]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:coal:31:29 merges into a perpendicular belt at (32,29) (tile merge, not an exit side) @[32, 29] [belt:coal:31:29]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:coal:32:31 merges into a perpendicular belt at (32,32) (tile merge, not an exit side) @[32, 32] [belt:coal:32:31]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:engine-unit:52:7 merges into a perpendicular belt at (53,7) (tile merge, not an exit side) @[53, 7] [belt:engine-unit:52:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:advanced-circuit:52:27 merges into a perpendicular belt at (53,27) (tile merge, not an exit side) @[53, 27] [belt:advanced-circuit:52:27]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:plastic-bar:49:33 merges into a perpendicular belt at (49,32) (tile merge, not an exit side) @[49, 32] [belt:plastic-bar:49:33]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:plastic-bar:48:21 merges into a perpendicular belt at (47,21) (tile merge, not an exit side) @[47, 21] [belt:plastic-bar:48:21]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-cable:57:38 merges into a perpendicular belt at (58,38) (tile merge, not an exit side) @[58, 38] [belt:copper-cable:57:38]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:pipe:57:14 merges into a perpendicular belt at (57,13) (tile merge, not an exit side) @[57, 13] [belt:pipe:57:14]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:advanced-circuit:59:23 merges into a perpendicular belt at (60,23) (tile merge, not an exit side) @[60, 23] [belt:advanced-circuit:59:23]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:plastic-bar:58:16 merges into a perpendicular belt at (58,15) (tile merge, not an exit side) @[58, 15] [belt:plastic-bar:58:16]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:pipe:61:10 merges into a perpendicular belt at (62,10) (tile merge, not an exit side) @[62, 10] [belt:pipe:61:10]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:advanced-circuit:48:7 at (48, 7) sits inside the tunnel of pair ug:47:7:52:7 @[48, 7] [belt:advanced-circuit:48:7]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:advanced-circuit:54:8 at (54, 8) interrupts the advanced-circuit line 12: (55,8) -> (53,8) @[54, 8] [belt:advanced-circuit:54:8]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:coal:25:19 at (25, 19) sits inside the tunnel of pair ug:24:19:26:19 @[25, 19] [belt:coal:25:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:coal:7:8 at (7, 8) sits inside the tunnel of pair ug:7:7:7:9 @[7, 8] [belt:coal:7:8]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:electronic-circuit:29:19 at (29, 19) interrupts the electronic-circuit line 4: (28,19) -> (30,19) @[29, 19] [belt:electronic-circuit:29:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:electronic-circuit:32:19 at (32, 19) interrupts the electronic-circuit line 4: (31,19) -> (33,19) @[32, 19] [belt:electronic-circuit:32:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:electronic-circuit:35:19 at (35, 19) interrupts the electronic-circuit line 4: (34,19) -> (36,19) @[35, 19] [belt:electronic-circuit:35:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:electronic-circuit:38:19 at (38, 19) interrupts the electronic-circuit line 4: (37,19) -> (39,19) @[38, 19] [belt:electronic-circuit:38:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:electronic-circuit:41:19 at (41, 19) interrupts the electronic-circuit line 4: (40,19) -> (42,19) @[41, 19] [belt:electronic-circuit:41:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:electronic-circuit:44:19 at (44, 19) interrupts the electronic-circuit line 4: (43,19) -> (45,19) @[44, 19] [belt:electronic-circuit:44:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:electronic-circuit:47:19 at (47, 19) interrupts the electronic-circuit line 4: (46,19) -> (48,19) @[47, 19] [belt:electronic-circuit:47:19]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:engine-unit:47:7 at (47, 7) interrupts the engine-unit line 8: (47,6) -> (47,8) @[47, 7] [belt:engine-unit:47:7]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:iron-plate:-2:6 at (-2, 6) sits inside the tunnel of pair ug:-2:4:-2:8 @[-2, 6] [belt:iron-plate:-2:6]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_0_0 at (26, 22) is not fed: no electronic-circuit belt at (26, 21) pointing into it @[26, 22] [blk:advanced-circuit:0:in_belt_0_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_0_1 at (27, 22) is not fed: no plastic-bar belt at (27, 21) pointing into it @[27, 22] [blk:advanced-circuit:0:in_belt_0_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_0_2 at (28, 22) is not fed: no copper-cable belt at (28, 21) pointing into it @[28, 22] [blk:advanced-circuit:0:in_belt_0_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_1_1 at (30, 22) is not fed: no plastic-bar belt at (30, 21) pointing into it @[30, 22] [blk:advanced-circuit:0:in_belt_1_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_1_2 at (31, 22) is not fed: no copper-cable belt at (31, 21) pointing into it @[31, 22] [blk:advanced-circuit:0:in_belt_1_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_2_1 at (33, 22) is not fed: no plastic-bar belt at (33, 21) pointing into it @[33, 22] [blk:advanced-circuit:0:in_belt_2_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_2_2 at (34, 22) is not fed: no copper-cable belt at (34, 21) pointing into it @[34, 22] [blk:advanced-circuit:0:in_belt_2_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_3_1 at (36, 22) is not fed: no plastic-bar belt at (36, 21) pointing into it @[36, 22] [blk:advanced-circuit:0:in_belt_3_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_3_2 at (37, 22) is not fed: no copper-cable belt at (37, 21) pointing into it @[37, 22] [blk:advanced-circuit:0:in_belt_3_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_4_1 at (39, 22) is not fed: no plastic-bar belt at (39, 21) pointing into it @[39, 22] [blk:advanced-circuit:0:in_belt_4_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_4_2 at (40, 22) is not fed: no copper-cable belt at (40, 21) pointing into it @[40, 22] [blk:advanced-circuit:0:in_belt_4_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_5_1 at (42, 22) is not fed: no plastic-bar belt at (42, 21) pointing into it @[42, 22] [blk:advanced-circuit:0:in_belt_5_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_5_2 at (43, 22) is not fed: no copper-cable belt at (43, 21) pointing into it @[43, 22] [blk:advanced-circuit:0:in_belt_5_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_6_1 at (45, 22) is not fed: no plastic-bar belt at (45, 21) pointing into it @[45, 22] [blk:advanced-circuit:0:in_belt_6_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_6_2 at (46, 22) is not fed: no copper-cable belt at (46, 21) pointing into it @[46, 22] [blk:advanced-circuit:0:in_belt_6_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_7_1 at (48, 22) is not fed: no plastic-bar belt at (48, 21) pointing into it @[48, 22] [blk:advanced-circuit:0:in_belt_7_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:advanced-circuit:0:in_belt_7_2 at (49, 22) is not fed: no copper-cable belt at (49, 21) pointing into it @[49, 22] [blk:advanced-circuit:0:in_belt_7_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:chemical-science-pack:0:in_belt_0_2 at (28, 11) is not fed: no sulfur belt at (28, 10) pointing into it @[28, 11] [blk:chemical-science-pack:0:in_belt_0_2]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:chemical-science-pack:0:in_belt_1_1 at (30, 11) is not fed: no advanced-circuit belt at (30, 10) pointing into it @[30, 11] [blk:chemical-science-pack:0:in_belt_1_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:chemical-science-pack:0:in_belt_2_1 at (33, 11) is not fed: no advanced-circuit belt at (33, 10) pointing into it @[33, 11] [blk:chemical-science-pack:0:in_belt_2_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:chemical-science-pack:0:in_belt_3_1 at (36, 11) is not fed: no advanced-circuit belt at (36, 10) pointing into it @[36, 11] [blk:chemical-science-pack:0:in_belt_3_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:chemical-science-pack:0:in_belt_4_1 at (39, 11) is not fed: no advanced-circuit belt at (39, 10) pointing into it @[39, 11] [blk:chemical-science-pack:0:in_belt_4_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:chemical-science-pack:0:in_belt_5_1 at (42, 11) is not fed: no advanced-circuit belt at (42, 10) pointing into it @[42, 11] [blk:chemical-science-pack:0:in_belt_5_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:chemical-science-pack:0:in_belt_6_1 at (45, 11) is not fed: no advanced-circuit belt at (45, 10) pointing into it @[45, 11] [blk:chemical-science-pack:0:in_belt_6_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:electronic-circuit:0:in_belt_0_0 at (37, 44) is not fed: no iron-plate belt at (37, 43) pointing into it @[37, 44] [blk:electronic-circuit:0:in_belt_0_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:electronic-circuit:0:in_belt_1_0 at (40, 44) is not fed: no iron-plate belt at (40, 43) pointing into it @[40, 44] [blk:electronic-circuit:0:in_belt_1_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:electronic-circuit:0:in_belt_1_1 at (42, 44) is not fed: no copper-cable belt at (42, 43) pointing into it @[42, 44] [blk:electronic-circuit:0:in_belt_1_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_0_0 at (22, 0) is not fed: no steel-plate belt at (22, -1) pointing into it @[22, 0] [blk:engine-unit:0:in_belt_0_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_0_1 at (23, 0) is not fed: no iron-gear-wheel belt at (23, -1) pointing into it @[23, 0] [blk:engine-unit:0:in_belt_0_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_1_0 at (25, 0) is not fed: no steel-plate belt at (25, -1) pointing into it @[25, 0] [blk:engine-unit:0:in_belt_1_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_1_1 at (26, 0) is not fed: no iron-gear-wheel belt at (26, -1) pointing into it @[26, 0] [blk:engine-unit:0:in_belt_1_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_2_0 at (28, 0) is not fed: no steel-plate belt at (28, -1) pointing into it @[28, 0] [blk:engine-unit:0:in_belt_2_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_2_1 at (29, 0) is not fed: no iron-gear-wheel belt at (29, -1) pointing into it @[29, 0] [blk:engine-unit:0:in_belt_2_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_3_0 at (31, 0) is not fed: no steel-plate belt at (31, -1) pointing into it @[31, 0] [blk:engine-unit:0:in_belt_3_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_3_1 at (32, 0) is not fed: no iron-gear-wheel belt at (32, -1) pointing into it @[32, 0] [blk:engine-unit:0:in_belt_3_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_4_0 at (34, 0) is not fed: no steel-plate belt at (34, -1) pointing into it @[34, 0] [blk:engine-unit:0:in_belt_4_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_4_1 at (35, 0) is not fed: no iron-gear-wheel belt at (35, -1) pointing into it @[35, 0] [blk:engine-unit:0:in_belt_4_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_5_0 at (37, 0) is not fed: no steel-plate belt at (37, -1) pointing into it @[37, 0] [blk:engine-unit:0:in_belt_5_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_5_1 at (38, 0) is not fed: no iron-gear-wheel belt at (38, -1) pointing into it @[38, 0] [blk:engine-unit:0:in_belt_5_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_6_0 at (40, 0) is not fed: no steel-plate belt at (40, -1) pointing into it @[40, 0] [blk:engine-unit:0:in_belt_6_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_6_1 at (41, 0) is not fed: no iron-gear-wheel belt at (41, -1) pointing into it @[41, 0] [blk:engine-unit:0:in_belt_6_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_7_0 at (43, 0) is not fed: no steel-plate belt at (43, -1) pointing into it @[43, 0] [blk:engine-unit:0:in_belt_7_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_7_1 at (44, 0) is not fed: no iron-gear-wheel belt at (44, -1) pointing into it @[44, 0] [blk:engine-unit:0:in_belt_7_1]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_8_0 at (46, 0) is not fed: no steel-plate belt at (46, -1) pointing into it @[46, 0] [blk:engine-unit:0:in_belt_8_0]
+  [ошибка] stub_unfed: Неизвестное замечание: input stub blk:engine-unit:0:in_belt_8_1 at (47, 0) is not fed: no iron-gear-wheel belt at (47, 1) pointing into it @[47, 0] [blk:engine-unit:0:in_belt_8_1]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:advanced-circuit: 10/11 sink(s) not reachable by directed flow (first: [[27, 11], [30, 11], [33, 11], [36, 11], [39, 11], [42, 11]]) @[27, 11]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:advanced-circuit: 8 producer(s) cannot reach any sink (first: [[27, 28], [30, 28], [33, 28], [36, 28], [39, 28], [42, 28]]) @[27, 28]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:copper-cable: 10/11 sink(s) not reachable by directed flow (first: [[28, 22], [31, 22], [34, 22], [37, 22], [40, 22], [43, 22]]) @[28, 22]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:copper-cable: 4 producer(s) cannot reach any sink (first: [[4, 56], [7, 56], [10, 56], [13, 56]]) @[4, 56]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:copper-plate: 4/5 sink(s) not reachable by directed flow (first: [[4, 50], [7, 50], [10, 50], [13, 50]]) @[4, 50]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:electronic-circuit: 9/9 sink(s) not reachable by directed flow (first: [[26, 22], [29, 22], [32, 22], [35, 22], [38, 22], [41, 22]]) @[26, 22]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:electronic-circuit: 2 producer(s) cannot reach any sink (first: [[38, 50], [41, 50]]) @[38, 50]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:engine-unit: 3/11 sink(s) not reachable by directed flow (first: [[47, 11], [50, 11], [59, 9]]) @[47, 11]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-gear-wheel: 10/10 sink(s) not reachable by directed flow (first: [[23, 0], [26, 0], [29, 0], [32, 0], [35, 0], [38, 0]]) @[23, 0]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:iron-gear-wheel: 1 producer(s) cannot reach any sink (first: [[17, 3]]) @[17, 3]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-plate: 3/4 sink(s) not reachable by directed flow (first: [[37, 44], [40, 44], [11, 3]]) @[37, 44]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:pipe: 9/10 sink(s) not reachable by directed flow (first: [[24, 0], [27, 0], [30, 0], [33, 0], [36, 0], [39, 0]]) @[24, 0]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:plastic-bar: 9/9 sink(s) not reachable by directed flow (first: [[27, 22], [30, 22], [33, 22], [36, 22], [39, 22], [42, 22]]) @[27, 22]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:plastic-bar: 2 producer(s) cannot reach any sink (first: [[43, 36], [54, 36]]) @[43, 36]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:steel-plate: 9/9 sink(s) not reachable by directed flow (first: [[22, 0], [25, 0], [28, 0], [31, 0], [34, 0], [37, 0]]) @[22, 0]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:steel-plate: 1 producer(s) cannot reach any sink (first: [[-3, 7]]) @[-3, 7]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:sulfur: 11/11 sink(s) not reachable by directed flow (first: [[28, 11], [31, 11], [34, 11], [37, 11], [40, 11], [43, 11]]) @[28, 11]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:sulfur: 1 producer(s) cannot reach any sink (first: [[32, 36]]) @[32, 36]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:electronic-circuit:24:18 at (24, 18) feeds coal net net:coal at (25, 18) @[25, 18] [belt:electronic-circuit:24:18,belt:coal:25:18]
+  [ошибка] cross_net_output: Неизвестное замечание: underground output belt:iron-gear-wheel:59:12 at (59, 12) exits into net:pipe at (58, 12) @[58, 12] [belt:iron-gear-wheel:59:12,belt:pipe:58:12]
+  [ошибка] cross_net_output: Неизвестное замечание: underground output belt:plastic-bar:48:21 at (48, 21) exits into net:electronic-circuit at (47, 21) @[47, 21] [belt:plastic-bar:48:21,belt:electronic-circuit:47:21]
+  [ошибка] cross_net_output: Неизвестное замечание: underground output belt:sulfur:28:10 at (28, 10) exits into net:engine-unit at (29, 10) @[29, 10] [belt:sulfur:28:10,belt:engine-unit:29:10]
+  [ошибка] cross_net_output: Неизвестное замечание: underground output belt:sulfur:59:16 at (59, 16) exits into net:plastic-bar at (58, 16) @[58, 16] [belt:sulfur:59:16,belt:plastic-bar:58:16]
+  [ошибка] splitter_output_lost: Неизвестное замечание: splitter splitter:net:iron-plate:25:42 output cell (26, 42) drops into emptiness at (26, 43) @[26, 43] [splitter:net:iron-plate:25:42]
+  [ошибка] splitter_output_lost: Неизвестное замечание: splitter splitter:net:sulfur:22:41 output cell (22, 41) drops into emptiness at (23, 41) @[23, 41] [splitter:net:sulfur:22:41]
+  [ошибка] counter_flow: Неизвестное замечание: belts belt:copper-cable:10:57 (10, 57) and belt:copper-cable:9:57 (9, 57) point into each other @[10, 57] [belt:copper-cable:10:57,belt:copper-cable:9:57]
+  [ошибка] counter_flow: Неизвестное замечание: belts belt:copper-cable:12:57 (12, 57) and belt:copper-cable:13:57 (13, 57) point into each other @[12, 57] [belt:copper-cable:12:57,belt:copper-cable:13:57]
+  [ошибка] counter_flow: Неизвестное замечание: belts belt:copper-cable:3:57 (3, 57) and belt:copper-cable:4:57 (4, 57) point into each other @[3, 57] [belt:copper-cable:3:57,belt:copper-cable:4:57]
+  [ошибка] counter_flow: Неизвестное замечание: belts belt:copper-cable:6:57 (6, 57) and belt:copper-cable:7:57 (7, 57) point into each other @[6, 57] [belt:copper-cable:6:57,belt:copper-cable:7:57]
+  [ошибка] counter_flow: Неизвестное замечание: belts belt:electronic-circuit:40:51 (40, 51) and belt:electronic-circuit:41:51 (41, 51) point into each other @[40, 51] [belt:electronic-circuit:40:51,belt:electronic-circuit:41:51]
+  [ошибка] counter_flow: Неизвестное замечание: belts belt:steel-plate:-5:6 (-5, 6) and belt:steel-plate:-6:6 (-6, 6) point into each other @[-5, 6] [belt:steel-plate:-5:6,belt:steel-plate:-6:6]
+  [ошибка] pole_on_belt: Неизвестное замечание: pole pole:21 stands on belt blk:chemical-science-pack:0:in_belt_1_0 at (29, 11) @[29, 11] [pole:21,blk:chemical-science-pack:0:in_belt_1_0]
+  [ошибка] pole_on_belt: Неизвестное замечание: pole pole:31 stands on belt blk:chemical-science-pack:0:in_belt_3_1 at (36, 11) @[36, 11] [pole:31,blk:chemical-science-pack:0:in_belt_3_1]
+  [ошибка] pole_on_belt: Неизвестное замечание: pole pole:39 stands on belt blk:engine-unit:0:in_belt_5_2 at (39, 0) @[39, 0] [pole:39,blk:engine-unit:0:in_belt_5_2]
+  [ошибка] pole_on_belt: Неизвестное замечание: pole pole:46 stands on belt blk:chemical-science-pack:0:in_belt_5_2 at (43, 11) @[43, 11] [pole:46,blk:chemical-science-pack:0:in_belt_5_2]
+  [ошибка] pole_on_belt: Неизвестное замечание: pole pole:56 stands on belt blk:chemical-science-pack:0:in_belt_8_0 at (50, 11) @[50, 11] [pole:56,blk:chemical-science-pack:0:in_belt_8_0]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[17, 31]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[6, 44]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[59, 59]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[4, 25]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[4, 1]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[59, 61]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[51, 34]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[40, 34]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[30, 34]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[59, 63]
+  [ошибка] pipe_network_disconnected: Потребитель жидкости не связан с источником @[28, 34]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:advanced-circuit has 15 disconnected belt components (source linked; first tiles: (27, 9), (30, 11), (30, 28), (33, 11), (33, 28), (36, 11)) @[27, 9]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:copper-cable has 9 disconnected belt components (source linked; first tiles: (28, 22), (31, 22), (34, 22), (37, 22), (40, 22), (43, 22)) @[28, 22]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:electronic-circuit has 2 disconnected belt components (source linked; first tiles: (26, 22)) @[26, 22]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:engine-unit has 2 disconnected belt components (source linked; first tiles: (57, 5)) @[57, 5]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:iron-gear-wheel has 11 disconnected belt components (source linked; first tiles: (23, 0), (26, 0), (29, 0), (32, 0), (35, 0), (38, 0)) @[23, 0]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:iron-plate has 3 disconnected belt components (source linked; first tiles: (37, 44), (40, 44)) @[37, 44]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:plastic-bar has 9 disconnected belt components (source linked; first tiles: (27, 22), (30, 22), (33, 22), (36, 22), (39, 22), (42, 22)) @[27, 22]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:steel-plate has 10 disconnected belt components (source linked; first tiles: (22, 0), (25, 0), (28, 0), (31, 0), (34, 0), (37, 0)) @[22, 0]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:sulfur has 2 disconnected belt components (source linked; first tiles: (37, 53)) @[37, 53]
+  [ошибка] splitter_no_input: Нет конвейера на входе разделителя: splitter:net:advanced-circuit:63:1 has no belt on its input side [splitter:net:advanced-circuit:63:1]

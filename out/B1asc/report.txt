@@ -1,0 +1,26 @@
+статус: fail  ошибок=8 предупреждений=0 информации=17
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Конвейер» (1/с) заполнит конвейер
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (12, 9) for fork (13, 9) -> (14, 9)/(13, 8)
+  [информация] orient_row: Предупреждение: net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (13, 9) feeds one sink; kept as a side-load belt
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:copper-plate:32:5 is side-loaded (half throughput) at 3.00/30.0/s @[32, 5] [belt:copper-plate:32:5]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:17:10 is side-loaded (half throughput) at 1.00/30.0/s @[17, 10] [belt:inserter:17:10]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:21:-1 is side-loaded (half throughput) at 1.00/30.0/s @[21, -1] [belt:inserter:21:-1]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:21:7 is side-loaded (half throughput) at 1.00/30.0/s @[21, 7] [belt:inserter:21:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-gear-wheel:17:17 is side-loaded (half throughput) at 3.00/30.0/s @[17, 17] [belt:iron-gear-wheel:17:17]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:27:7 is side-loaded (half throughput) at 2.00/30.0/s @[27, 7] [belt:transport-belt:27:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:33:7 is side-loaded (half throughput) at 2.00/30.0/s @[33, 7] [belt:transport-belt:33:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:inserter:17:8 merges into a perpendicular belt at (17,7) (tile merge, not an exit side) @[17, 7] [belt:inserter:17:8]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:31:5 merges into a perpendicular belt at (32,5) (tile merge, not an exit side) @[32, 5] [belt:copper-plate:31:5]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:32:8 merges into a perpendicular belt at (32,9) (tile merge, not an exit side) @[32, 9] [belt:copper-plate:32:8]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:iron-gear-wheel:17:17 at (17, 17) interrupts the iron-gear-wheel line 4: (16,17) -> (18,17) @[17, 17] [belt:iron-gear-wheel:17:17]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:iron-gear-wheel:27:17 at (27, 17) interrupts the iron-gear-wheel line 4: (26,17) -> (28,17) @[27, 17] [belt:iron-gear-wheel:27:17]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:transport-belt:27:7 at (27, 7) interrupts the transport-belt line 12: (28,7) -> (26,7) @[27, 7] [belt:transport-belt:27:7]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-gear-wheel: 11/12 sink(s) not reachable by directed flow (first: [[37, 15], [40, 15], [43, 15], [46, 15], [49, 15], [52, 15]]) @[37, 15]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:transport-belt: 11/12 sink(s) not reachable by directed flow (first: [[24, 5], [27, 5], [33, 5], [36, 5], [39, 5], [42, 5]]) @[24, 5]
+  [ошибка] underground_exit_dead: Неизвестное замечание: underground output belt:transport-belt:25:9 at (25, 9) exits into emptiness at (25, 10) @[25, 10] [belt:transport-belt:25:9]
+  [ошибка] tunnel_interior_overlap: Неизвестное замечание: pairs ug:23:8:28:8 and rp:transport-belt:24:9:24:5 share tunnel interior (24, 8) @[24, 8] [belt:iron-plate:23:8,belt:iron-plate:28:8]
+  [ошибка] tunnel_interior_overlap: Неизвестное замечание: pairs ug:23:8:28:8 and rp:transport-belt:25:7:25:9 share tunnel interior (25, 8) @[25, 8] [belt:iron-plate:23:8,belt:iron-plate:28:8]

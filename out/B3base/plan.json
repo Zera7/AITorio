@@ -1,0 +1,555 @@
+{
+  "config": {
+    "allow_abstract_sink": true,
+    "allowed_recipes": [
+      "processing-unit",
+      "advanced-circuit",
+      "copper-cable",
+      "plastic-bar",
+      "sulfur",
+      "sulfuric-acid",
+      "advanced-oil-processing",
+      "heavy-oil-cracking",
+      "light-oil-cracking"
+    ],
+    "byproduct_surplus_mode": "sink",
+    "machines": {
+      "advanced-crafting": "assembling-machine-3",
+      "chemistry": "chemical-plant",
+      "crafting": "assembling-machine-3",
+      "crafting-with-fluid": "assembling-machine-3",
+      "oil-processing": "oil-refinery"
+    },
+    "name": "B3",
+    "place": {
+      "compact": true,
+      "compact_ports": false,
+      "gap": 4,
+      "long_handed_ports": false,
+      "margin": 4,
+      "max_block_machines": 10,
+      "pareto_lambdas": [
+        0.1,
+        1.0,
+        4.0,
+        10.0
+      ],
+      "sa_iterations": 10000,
+      "sa_restarts": 1,
+      "split_input_sides": false,
+      "through_inputs": "off",
+      "through_outputs": "off"
+    },
+    "route": {
+      "allow_side_entry": true,
+      "allow_underground": true,
+      "belt_overrides": {},
+      "output_side_load_max_util": 0.48,
+      "pipe_capacity": 1200.0,
+      "pump_every": 20,
+      "require_underground_front": true,
+      "strict_feeds": true,
+      "trunk_directed": false,
+      "underground_blocked_penalty": 2000.0,
+      "underground_side_penalty": 200.0
+    },
+    "seed": 1235,
+    "supplied": [
+      "electronic-circuit",
+      "iron-plate",
+      "copper-plate",
+      "coal",
+      "crude-oil",
+      "water"
+    ],
+    "surplus_mode": "sink",
+    "targets": {
+      "processing-unit": 1.0
+    },
+    "technologies": [],
+    "tiers": {
+      "belt_deny": [],
+      "belt_max": "fast-transport-belt",
+      "inserter_deny": [],
+      "inserter_max": "fast-inserter",
+      "pipe_max": "pipe",
+      "pipeline_deny": [],
+      "pole_deny": [],
+      "pole_max": "medium-electric-pole",
+      "pole_types": []
+    },
+    "values_overrides": {},
+    "weights": {
+      "alpha": 1.0,
+      "beta": 1.0,
+      "lambda_": 3.0
+    }
+  },
+  "edges": [
+    {
+      "item": "advanced-circuit",
+      "kind": "item",
+      "rate": 2.0,
+      "sink": "node:processing-unit",
+      "source": "node:advanced-circuit"
+    },
+    {
+      "item": "advanced-circuit",
+      "kind": "item",
+      "rate": 0.083333333,
+      "sink": "sink:surplus:advanced-circuit",
+      "source": "node:advanced-circuit"
+    },
+    {
+      "item": "coal",
+      "kind": "item",
+      "rate": 3.0,
+      "sink": "node:plastic-bar",
+      "source": "supplied:coal"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 8.333333333,
+      "sink": "node:advanced-circuit",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 1.666666667,
+      "sink": "sink:surplus:copper-cable",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-plate",
+      "kind": "item",
+      "rate": 5.0,
+      "sink": "node:copper-cable",
+      "source": "supplied:copper-plate"
+    },
+    {
+      "item": "crude-oil",
+      "kind": "fluid",
+      "rate": 240.0,
+      "sink": "node:advanced-oil-processing",
+      "source": "supplied:crude-oil"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 4.166666667,
+      "sink": "node:advanced-circuit",
+      "source": "supplied:electronic-circuit"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 20.0,
+      "sink": "node:processing-unit",
+      "source": "supplied:electronic-circuit"
+    },
+    {
+      "item": "heavy-oil",
+      "kind": "fluid",
+      "rate": 60.0,
+      "sink": "sink:surplus:heavy-oil",
+      "source": "node:advanced-oil-processing"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:sulfuric-acid",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "light-oil",
+      "kind": "fluid",
+      "rate": 30.0,
+      "sink": "node:light-oil-cracking",
+      "source": "node:advanced-oil-processing"
+    },
+    {
+      "item": "light-oil",
+      "kind": "fluid",
+      "rate": 78.0,
+      "sink": "sink:surplus:light-oil",
+      "source": "node:advanced-oil-processing"
+    },
+    {
+      "item": "petroleum-gas",
+      "kind": "fluid",
+      "rate": 60.0,
+      "sink": "node:plastic-bar",
+      "source": "node:advanced-oil-processing"
+    },
+    {
+      "item": "petroleum-gas",
+      "kind": "fluid",
+      "rate": 72.0,
+      "sink": "node:sulfur",
+      "source": "node:advanced-oil-processing"
+    },
+    {
+      "item": "petroleum-gas",
+      "kind": "fluid",
+      "rate": 18.0,
+      "sink": "node:sulfur",
+      "source": "node:light-oil-cracking"
+    },
+    {
+      "item": "petroleum-gas",
+      "kind": "fluid",
+      "rate": 2.0,
+      "sink": "sink:surplus:petroleum-gas",
+      "source": "node:light-oil-cracking"
+    },
+    {
+      "item": "plastic-bar",
+      "kind": "item",
+      "rate": 4.166666667,
+      "sink": "node:advanced-circuit",
+      "source": "node:plastic-bar"
+    },
+    {
+      "item": "plastic-bar",
+      "kind": "item",
+      "rate": 1.833333333,
+      "sink": "sink:surplus:plastic-bar",
+      "source": "node:plastic-bar"
+    },
+    {
+      "item": "processing-unit",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "product:processing-unit",
+      "source": "node:processing-unit"
+    },
+    {
+      "item": "sulfur",
+      "kind": "item",
+      "rate": 5.0,
+      "sink": "node:sulfuric-acid",
+      "source": "node:sulfur"
+    },
+    {
+      "item": "sulfur",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "sink:surplus:sulfur",
+      "source": "node:sulfur"
+    },
+    {
+      "item": "sulfuric-acid",
+      "kind": "fluid",
+      "rate": 5.0,
+      "sink": "node:processing-unit",
+      "source": "node:sulfuric-acid"
+    },
+    {
+      "item": "sulfuric-acid",
+      "kind": "fluid",
+      "rate": 45.0,
+      "sink": "sink:surplus:sulfuric-acid",
+      "source": "node:sulfuric-acid"
+    },
+    {
+      "item": "water",
+      "kind": "fluid",
+      "rate": 120.0,
+      "sink": "node:advanced-oil-processing",
+      "source": "supplied:water"
+    },
+    {
+      "item": "water",
+      "kind": "fluid",
+      "rate": 30.0,
+      "sink": "node:light-oil-cracking",
+      "source": "supplied:water"
+    },
+    {
+      "item": "water",
+      "kind": "fluid",
+      "rate": 90.0,
+      "sink": "node:sulfur",
+      "source": "supplied:water"
+    },
+    {
+      "item": "water",
+      "kind": "fluid",
+      "rate": 100.0,
+      "sink": "node:sulfuric-acid",
+      "source": "supplied:water"
+    }
+  ],
+  "energy_total": 14430000.0,
+  "nodes": [
+    {
+      "category": "crafting",
+      "energy": 3750000.0,
+      "inputs": {
+        "copper-cable": 8.333333333,
+        "electronic-circuit": 4.166666667,
+        "plastic-bar": 4.166666667
+      },
+      "machine": "assembling-machine-3",
+      "machines": 10,
+      "machines_exact": 9.6,
+      "node_id": "node:advanced-circuit",
+      "outputs": {
+        "advanced-circuit": 2.083333333
+      },
+      "rate": 2.083333333,
+      "recipe": "advanced-circuit"
+    },
+    {
+      "category": "oil-processing",
+      "energy": 5040000.0,
+      "inputs": {
+        "crude-oil": 240.0,
+        "water": 120.0
+      },
+      "machine": "oil-refinery",
+      "machines": 12,
+      "machines_exact": 2.794118,
+      "node_id": "node:advanced-oil-processing",
+      "outputs": {
+        "heavy-oil": 60.0,
+        "light-oil": 108.0,
+        "petroleum-gas": 132.0
+      },
+      "rate": 2.4,
+      "recipe": "advanced-oil-processing"
+    },
+    {
+      "category": "crafting",
+      "energy": 750000.0,
+      "inputs": {
+        "copper-plate": 5.0
+      },
+      "machine": "assembling-machine-3",
+      "machines": 2,
+      "machines_exact": 1.6,
+      "node_id": "node:copper-cable",
+      "outputs": {
+        "copper-cable": 10.0
+      },
+      "rate": 5.0,
+      "recipe": "copper-cable"
+    },
+    {
+      "category": "chemistry",
+      "energy": 420000.0,
+      "inputs": {
+        "light-oil": 30.0,
+        "water": 30.0
+      },
+      "machine": "chemical-plant",
+      "machines": 2,
+      "machines_exact": 1.676471,
+      "node_id": "node:light-oil-cracking",
+      "outputs": {
+        "petroleum-gas": 20.0
+      },
+      "rate": 1.0,
+      "recipe": "light-oil-cracking"
+    },
+    {
+      "category": "chemistry",
+      "energy": 630000.0,
+      "inputs": {
+        "coal": 3.0,
+        "petroleum-gas": 60.0
+      },
+      "machine": "chemical-plant",
+      "machines": 3,
+      "machines_exact": 2.0,
+      "node_id": "node:plastic-bar",
+      "outputs": {
+        "plastic-bar": 6.0
+      },
+      "rate": 3.0,
+      "recipe": "plastic-bar"
+    },
+    {
+      "category": "crafting-with-fluid",
+      "energy": 3000000.0,
+      "inputs": {
+        "advanced-circuit": 2.0,
+        "electronic-circuit": 20.0,
+        "sulfuric-acid": 5.0
+      },
+      "machine": "assembling-machine-3",
+      "machines": 8,
+      "machines_exact": 8.0,
+      "node_id": "node:processing-unit",
+      "outputs": {
+        "processing-unit": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "processing-unit"
+    },
+    {
+      "category": "chemistry",
+      "energy": 630000.0,
+      "inputs": {
+        "petroleum-gas": 90.0,
+        "water": 90.0
+      },
+      "machine": "chemical-plant",
+      "machines": 3,
+      "machines_exact": 0.25,
+      "node_id": "node:sulfur",
+      "outputs": {
+        "sulfur": 6.0
+      },
+      "rate": 3.0,
+      "recipe": "sulfur"
+    },
+    {
+      "category": "chemistry",
+      "energy": 210000.0,
+      "inputs": {
+        "iron-plate": 1.0,
+        "sulfur": 5.0,
+        "water": 100.0
+      },
+      "machine": "chemical-plant",
+      "machines": 1,
+      "machines_exact": 0.1,
+      "node_id": "node:sulfuric-acid",
+      "outputs": {
+        "sulfuric-acid": 50.0
+      },
+      "rate": 1.0,
+      "recipe": "sulfuric-acid"
+    }
+  ],
+  "products": {
+    "processing-unit": 1.0
+  },
+  "schema_version": "aitorio/1.0",
+  "status": "optimal",
+  "supplied": {
+    "coal": 3.0,
+    "copper-plate": 5.0,
+    "crude-oil": 240.0,
+    "electronic-circuit": 24.166666667,
+    "iron-plate": 1.0,
+    "water": 340.0
+  },
+  "surplus": {
+    "advanced-circuit": 0.083333333,
+    "copper-cable": 1.666666667,
+    "heavy-oil": 60.0,
+    "light-oil": 78.0,
+    "petroleum-gas": 2.0,
+    "plastic-bar": 1.833333333,
+    "sulfur": 1.0,
+    "sulfuric-acid": 45.0
+  },
+  "surplus_kind": {
+    "advanced-circuit": "rounding_surplus",
+    "copper-cable": "rounding_surplus",
+    "heavy-oil": "byproduct_surplus",
+    "light-oil": "byproduct_surplus",
+    "petroleum-gas": "byproduct_surplus",
+    "plastic-bar": "rounding_surplus",
+    "sulfur": "rounding_surplus",
+    "sulfuric-acid": "byproduct_surplus"
+  },
+  "surplus_mode": {
+    "advanced-circuit": "sink",
+    "copper-cable": "sink",
+    "heavy-oil": "sink",
+    "light-oil": "sink",
+    "petroleum-gas": "sink",
+    "plastic-bar": "sink",
+    "sulfur": "sink",
+    "sulfuric-acid": "sink"
+  },
+  "values": {
+    "advanced-circuit": 79.399934,
+    "coal": 1.0,
+    "copper-cable": 1.799998,
+    "copper-plate": 1.0,
+    "crude-oil": 1.0,
+    "electronic-circuit": 1.0,
+    "heavy-oil": 1.0,
+    "iron-plate": 1.0,
+    "light-oil": 1.0,
+    "petroleum-gas": 1.0,
+    "plastic-bar": 14.499995,
+    "processing-unit": 241.449815,
+    "sulfur": 19.50001,
+    "sulfuric-acid": 2.130003,
+    "water": 1.0
+  },
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "advanced-circuit",
+      "message": "surplus 0.0833/s of advanced-circuit (abstract sink)",
+      "mode": "sink",
+      "rate": 0.083333333,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1.67/s of copper-cable (abstract sink)",
+      "mode": "sink",
+      "rate": 1.666666667,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "heavy-oil",
+      "message": "surplus 60/s of heavy-oil (abstract sink)",
+      "mode": "sink",
+      "rate": 60.0,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "light-oil",
+      "message": "surplus 78/s of light-oil (abstract sink)",
+      "mode": "sink",
+      "rate": 78.0,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "petroleum-gas",
+      "message": "surplus 2/s of petroleum-gas (abstract sink)",
+      "mode": "sink",
+      "rate": 2.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "plastic-bar",
+      "message": "surplus 1.83/s of plastic-bar (abstract sink)",
+      "mode": "sink",
+      "rate": 1.833333333,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "sulfur",
+      "message": "surplus 1/s of sulfur (abstract sink)",
+      "mode": "sink",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "sulfuric-acid",
+      "message": "surplus 45/s of sulfuric-acid (abstract sink)",
+      "mode": "sink",
+      "rate": 45.0,
+      "severity": "info"
+    }
+  ]
+}

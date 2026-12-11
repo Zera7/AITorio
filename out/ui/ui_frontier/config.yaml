@@ -1,0 +1,49 @@
+name: ui_frontier
+targets:
+  processing-unit: 0.2
+supplied:
+- advanced-circuit
+- copper-cable
+- iron-plate
+- sulfuric-acid
+allowed_recipes:
+- electronic-circuit
+- processing-unit
+technologies: []
+machines:
+  advanced-crafting: assembling-machine-3
+  centrifuging: centrifuge
+  chemistry: chemical-plant
+  crafting: assembling-machine-3
+  crafting-with-fluid: assembling-machine-3
+  oil-processing: oil-refinery
+  smelting: electric-furnace
+tiers:
+  belt_max: transport-belt
+  inserter_max: inserter
+  pole_max: medium-electric-pole
+  pole_types:
+  - medium-electric-pole
+  - big-electric-pole
+  - substation
+  pipe_max: pipe
+weights:
+  alpha: 1.0
+  beta: 1.0
+  lambda_: 1.0
+seed: 1234
+allow_abstract_sink: true
+place:
+  gap: 4
+  margin: 4
+  sa_iterations: 4000
+  sa_restarts: 1
+  pareto_lambdas:
+  - 0.1
+  - 1.0
+  - 4.0
+  - 10.0
+route:
+  pipe_capacity: 1200.0
+  pump_every: 20
+  allow_underground: true

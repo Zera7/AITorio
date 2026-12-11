@@ -1,0 +1,67 @@
+статус: fail  ошибок=14 предупреждений=0 информации=52
+  [ошибка] overlap: Пересечение объектов в тайле [9, 35] (2 объектов) @[9, 35] [belt:net:iron-gear-wheel:9:35,splitter:net:iron-gear-wheel:9:35]
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Конвейер» (1/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (9, 35) for fork (10, 35) -> (11, 35)/(10, 34)
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (19, 39) toward (19, 38)
+  [информация] orient_row: Предупреждение: net:iron-gear-wheel row y=35 unified to dir 4 (23 tiles, +3 gapfill)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (33, 3)<->(32, 3): turned (32, 3) toward (32, 4)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (-2, 4)<->(-3, 4): turned (-3, 4) toward (-3, 3)
+  [информация] splitter_fallback: Стык [-2, 11] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (-1, 0) kept as a side-load belt
+  [информация] splitter_fallback: Стык [-1, 2] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (-1, 4) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [1, 26] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [2, 26] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_fallback: Стык [2, 28] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_fallback: Стык [3, 28] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_fallback: Стык [4, 28] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_fallback: Стык [5, 28] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (6, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (7, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (8, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [10, 35] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (16, 35) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (17, 29) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [17, 36] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (18, 28) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (19, 38) feeds one sink; kept as a side-load belt
+  [информация] splitter_fallback: Стык [24, 6] оставлен обычным конвейером (нет места для разделителя)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (25, 6) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (26, 29) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (30, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (31, 6) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (32, 4) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (32, 5) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (32, 6) feeds one sink; kept as a side-load belt
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:15:36 is side-loaded (half throughput) at 1.00/30.0/s @[15, 36] [belt:electronic-circuit:15:36]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:16:30 is side-loaded (half throughput) at 1.00/30.0/s @[16, 30] [belt:electronic-circuit:16:30]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:1:10 is side-loaded (half throughput) at 1.00/30.0/s @[1, 10] [belt:electronic-circuit:1:10]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:electronic-circuit:25:27 is side-loaded (half throughput) at 1.00/30.0/s @[25, 27] [belt:electronic-circuit:25:27]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:31:27 is side-loaded (half throughput) at 1.00/30.0/s @[31, 27] [belt:inserter:31:27]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:18:36 is side-loaded (half throughput) at 2.00/30.0/s @[18, 36] [belt:transport-belt:18:36]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:31:4 is side-loaded (half throughput) at 2.00/30.0/s @[31, 4] [belt:transport-belt:31:4]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:31:8 is side-loaded (half throughput) at 2.00/30.0/s @[31, 8] [belt:transport-belt:31:8]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:electronic-circuit:16:28 merges into a perpendicular belt at (16,27) (tile merge, not an exit side) @[16, 27] [belt:electronic-circuit:16:28]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:transport-belt:18:38 merges into a perpendicular belt at (18,39) (tile merge, not an exit side) @[18, 39] [belt:transport-belt:18:38]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:electronic-circuit:-2:10 merges into a perpendicular belt at (-3,10) (tile merge, not an exit side) @[-3, 10] [belt:electronic-circuit:-2:10]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:electronic-circuit:25:29 merges into a perpendicular belt at (25,30) (tile merge, not an exit side) @[25, 30] [belt:electronic-circuit:25:29]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:transport-belt:31:7 merges into a perpendicular belt at (31,8) (tile merge, not an exit side) @[31, 8] [belt:transport-belt:31:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:transport-belt:29:8 merges into a perpendicular belt at (28,8) (tile merge, not an exit side) @[28, 8] [belt:transport-belt:29:8]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:transport-belt:33:4 merges into a perpendicular belt at (33,3) (tile merge, not an exit side) @[33, 3] [belt:transport-belt:33:4]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:automation-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[34, 1]]) @[34, 1]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:automation-science-pack: 10 producer(s) cannot reach any sink (first: [[3, 26], [6, 26], [9, 26], [12, 26], [15, 26], [18, 26]]) @[3, 26]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:electronic-circuit: 1/1 sink(s) not reachable by directed flow (first: [[27, 29]]) @[27, 29]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:electronic-circuit: 1 producer(s) cannot reach any sink (first: [[3, 6]]) @[3, 6]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:inserter: 2/12 sink(s) not reachable by directed flow (first: [[25, -1], [28, -1]]) @[25, -1]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-plate: 1/6 sink(s) not reachable by directed flow (first: [[29, 28]]) @[29, 28]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:logistic-science-pack: 10 producer(s) cannot reach any sink (first: [[3, 16], [6, 16], [9, 16], [12, 16], [15, 16], [18, 16]]) @[3, 16]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:transport-belt: 10/12 sink(s) not reachable by directed flow (first: [[1, 15], [4, 15], [7, 15], [10, 15], [13, 15], [16, 15]]) @[1, 15]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:automation-science-pack:31:26 at (31, 26) feeds transport-belt net net:transport-belt at (32, 26) @[32, 26] [belt:automation-science-pack:31:26,belt:transport-belt:32:26]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:logistic-science-pack:32:10 at (32, 10) feeds transport-belt net net:transport-belt at (33, 10) @[33, 10] [belt:logistic-science-pack:32:10,belt:transport-belt:33:10]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:logistic-science-pack:32:11 at (32, 11) feeds transport-belt net net:transport-belt at (33, 11) @[33, 11] [belt:logistic-science-pack:32:11,belt:transport-belt:33:11]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:automation-science-pack has 2 disconnected belt components (source linked; first tiles: (34, 1)) @[34, 1]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:transport-belt has 2 disconnected belt components (source linked; first tiles: (1, 15)) @[1, 15]

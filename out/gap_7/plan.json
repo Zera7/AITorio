@@ -1,0 +1,371 @@
+{
+  "config": {
+    "allow_abstract_sink": true,
+    "allowed_recipes": [
+      "automation-science-pack",
+      "logistic-science-pack",
+      "iron-gear-wheel",
+      "copper-cable",
+      "electronic-circuit",
+      "transport-belt",
+      "inserter"
+    ],
+    "byproduct_surplus_mode": "sink",
+    "machines": {
+      "crafting": "assembling-machine-1"
+    },
+    "name": "B1",
+    "place": {
+      "compact": true,
+      "compact_ports": false,
+      "gap": 7,
+      "long_handed_ports": false,
+      "margin": 5,
+      "max_block_machines": 10,
+      "pareto_lambdas": [
+        0.1,
+        1.0,
+        4.0,
+        10.0
+      ],
+      "sa_iterations": 5000,
+      "sa_restarts": 1,
+      "split_input_sides": true,
+      "through_inputs": "auto",
+      "through_outputs": "auto"
+    },
+    "route": {
+      "allow_side_entry": true,
+      "allow_underground": true,
+      "belt_overrides": {},
+      "output_side_load_max_util": 0.48,
+      "pipe_capacity": 100.0,
+      "pump_every": 20,
+      "require_underground_front": true,
+      "strict_feeds": true,
+      "underground_blocked_penalty": 2000.0,
+      "underground_side_penalty": 200.0
+    },
+    "seed": 1,
+    "supplied": [
+      "iron-plate",
+      "copper-plate"
+    ],
+    "surplus_mode": "backpressure",
+    "targets": {
+      "automation-science-pack": 1.0,
+      "logistic-science-pack": 1.0
+    },
+    "technologies": [],
+    "tiers": {
+      "belt_deny": [],
+      "belt_max": "fast-transport-belt",
+      "inserter_deny": [],
+      "inserter_max": "inserter",
+      "pipe_max": "pipe",
+      "pipeline_deny": [],
+      "pole_deny": [],
+      "pole_max": "medium-electric-pole",
+      "pole_types": []
+    },
+    "values_overrides": {},
+    "weights": {
+      "alpha": 1.0,
+      "beta": 1.0,
+      "lambda_": 4.0
+    }
+  },
+  "edges": [
+    {
+      "item": "automation-science-pack",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "product:automation-science-pack",
+      "source": "node:automation-science-pack"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "backpressure:copper-cable",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 3.0,
+      "sink": "node:electronic-circuit",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-plate",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:automation-science-pack",
+      "source": "supplied:copper-plate"
+    },
+    {
+      "item": "copper-plate",
+      "kind": "item",
+      "rate": 2.0,
+      "sink": "node:copper-cable",
+      "source": "supplied:copper-plate"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:inserter",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "inserter",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:logistic-science-pack",
+      "source": "node:inserter"
+    },
+    {
+      "item": "iron-gear-wheel",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:automation-science-pack",
+      "source": "node:iron-gear-wheel"
+    },
+    {
+      "item": "iron-gear-wheel",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:inserter",
+      "source": "node:iron-gear-wheel"
+    },
+    {
+      "item": "iron-gear-wheel",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:transport-belt",
+      "source": "node:iron-gear-wheel"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:electronic-circuit",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:inserter",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 6.0,
+      "sink": "node:iron-gear-wheel",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:transport-belt",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "logistic-science-pack",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "product:logistic-science-pack",
+      "source": "node:logistic-science-pack"
+    },
+    {
+      "item": "transport-belt",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "backpressure:transport-belt",
+      "source": "node:transport-belt"
+    },
+    {
+      "item": "transport-belt",
+      "kind": "item",
+      "rate": 1.0,
+      "sink": "node:logistic-science-pack",
+      "source": "node:transport-belt"
+    }
+  ],
+  "energy_total": 2250000.0,
+  "nodes": [
+    {
+      "category": "crafting",
+      "energy": 750000.0,
+      "inputs": {
+        "copper-plate": 1.0,
+        "iron-gear-wheel": 1.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 10,
+      "machines_exact": 10.0,
+      "node_id": "node:automation-science-pack",
+      "outputs": {
+        "automation-science-pack": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "automation-science-pack"
+    },
+    {
+      "category": "crafting",
+      "energy": 150000.0,
+      "inputs": {
+        "copper-plate": 2.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 2,
+      "machines_exact": 1.5,
+      "node_id": "node:copper-cable",
+      "outputs": {
+        "copper-cable": 4.0
+      },
+      "rate": 2.0,
+      "recipe": "copper-cable"
+    },
+    {
+      "category": "crafting",
+      "energy": 75000.0,
+      "inputs": {
+        "copper-cable": 3.0,
+        "iron-plate": 1.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 1,
+      "machines_exact": 1.0,
+      "node_id": "node:electronic-circuit",
+      "outputs": {
+        "electronic-circuit": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "electronic-circuit"
+    },
+    {
+      "category": "crafting",
+      "energy": 75000.0,
+      "inputs": {
+        "electronic-circuit": 1.0,
+        "iron-gear-wheel": 1.0,
+        "iron-plate": 1.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 1,
+      "machines_exact": 1.0,
+      "node_id": "node:inserter",
+      "outputs": {
+        "inserter": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "inserter"
+    },
+    {
+      "category": "crafting",
+      "energy": 225000.0,
+      "inputs": {
+        "iron-plate": 6.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 3,
+      "machines_exact": 2.5,
+      "node_id": "node:iron-gear-wheel",
+      "outputs": {
+        "iron-gear-wheel": 3.0
+      },
+      "rate": 3.0,
+      "recipe": "iron-gear-wheel"
+    },
+    {
+      "category": "crafting",
+      "energy": 900000.0,
+      "inputs": {
+        "inserter": 1.0,
+        "transport-belt": 1.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 12,
+      "machines_exact": 12.0,
+      "node_id": "node:logistic-science-pack",
+      "outputs": {
+        "logistic-science-pack": 1.0
+      },
+      "rate": 1.0,
+      "recipe": "logistic-science-pack"
+    },
+    {
+      "category": "crafting",
+      "energy": 75000.0,
+      "inputs": {
+        "iron-gear-wheel": 1.0,
+        "iron-plate": 1.0
+      },
+      "machine": "assembling-machine-1",
+      "machines": 1,
+      "machines_exact": 0.5,
+      "node_id": "node:transport-belt",
+      "outputs": {
+        "transport-belt": 2.0
+      },
+      "rate": 1.0,
+      "recipe": "transport-belt"
+    }
+  ],
+  "products": {
+    "automation-science-pack": 1.0,
+    "logistic-science-pack": 1.0
+  },
+  "schema_version": "aitorio/1.0",
+  "status": "optimal",
+  "supplied": {
+    "copper-plate": 3.0,
+    "iron-plate": 9.0
+  },
+  "surplus": {
+    "copper-cable": 1.0,
+    "transport-belt": 1.0
+  },
+  "surplus_kind": {
+    "copper-cable": "rounding_surplus",
+    "transport-belt": "rounding_surplus"
+  },
+  "surplus_mode": {
+    "copper-cable": "backpressure",
+    "transport-belt": "backpressure"
+  },
+  "values": {
+    "automation-science-pack": 21.999998,
+    "copper-cable": 1.0,
+    "copper-plate": 1.0,
+    "electronic-circuit": 5.0,
+    "inserter": 9.0,
+    "iron-gear-wheel": 2.0,
+    "iron-plate": 1.0,
+    "logistic-science-pack": 34.999998,
+    "transport-belt": 2.0
+  },
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt fills the belt (backpressure)",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 2.5/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 2.5/с «Медный кабель» (округление)",
+      "rate": 2.5,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 1.5/s of electronic-circuit (rounding overflow)",
+      "message_ru": "Излишек 1.5/с «Электросхема» (округление)",
+      "rate": 1.5,
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "bbox": {
+    "area": 133,
+    "height": 7,
+    "max_x": 19,
+    "max_y": 7,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 19
+  },
+  "blocks": [
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:processing-unit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 12,
+      "y": 0
+    }
+  ],
+  "cost": 1.416504,
+  "cost_breakdown": {
+    "J": 1.416504,
+    "area": 133,
+    "area_norm": 1.0,
+    "aspect": 0.631579,
+    "compacted": 1.0,
+    "transport": 80.124998,
+    "transport_norm": 0.416504
+  },
+  "lambda_": 1.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1234
+}

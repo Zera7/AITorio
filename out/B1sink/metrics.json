@@ -1,0 +1,96 @@
+{
+  "area_bbox": 1760,
+  "area_used": 1061,
+  "bbox": {
+    "area": 1760,
+    "height": 32,
+    "max_x": 51,
+    "max_y": 28,
+    "min_x": -4,
+    "min_y": -4,
+    "width": 55
+  },
+  "belt_tiles": 585,
+  "belts_by_item": {
+    "automation-science-pack": {
+      "length_cost": 107.066657,
+      "tiles": 73.0
+    },
+    "copper-cable": {
+      "length_cost": 26.933333,
+      "tiles": 101.0
+    },
+    "copper-plate": {
+      "length_cost": 12.6,
+      "tiles": 63.0
+    },
+    "electronic-circuit": {
+      "length_cost": 5.333333,
+      "tiles": 16.0
+    },
+    "inserter": {
+      "length_cost": 42.6,
+      "tiles": 71.0
+    },
+    "iron-gear-wheel": {
+      "length_cost": 35.6,
+      "tiles": 89.0
+    },
+    "iron-plate": {
+      "length_cost": 48.0,
+      "tiles": 80.0
+    },
+    "logistic-science-pack": {
+      "length_cost": 135.333326,
+      "tiles": 58.0
+    },
+    "transport-belt": {
+      "length_cost": 32.0,
+      "tiles": 120.0
+    }
+  },
+  "counts": {
+    "belt": 585,
+    "inserter": 86,
+    "machine": 30,
+    "pole": 40,
+    "splitter": 40
+  },
+  "energy_total": 2250000.0,
+  "flows": {
+    "automation-science-pack": 1.0,
+    "copper-cable": 4.0,
+    "copper-plate": 3.0,
+    "electronic-circuit": 1.0,
+    "inserter": 1.0,
+    "iron-gear-wheel": 3.0,
+    "iron-plate": 9.0,
+    "logistic-science-pack": 1.0,
+    "transport-belt": 2.0
+  },
+  "inserter_count": 86,
+  "machine_count": 30,
+  "machines_by_recipe": {
+    "automation-science-pack": 10,
+    "copper-cable": 2,
+    "electronic-circuit": 1,
+    "inserter": 1,
+    "iron-gear-wheel": 3,
+    "logistic-science-pack": 12,
+    "transport-belt": 1
+  },
+  "pipe_tiles": 0,
+  "pipes_by_fluid": {},
+  "pole_count": 40,
+  "power_coverage": 1.0,
+  "schema_version": "aitorio/1.0",
+  "surplus": {
+    "copper-cable": 1.0,
+    "transport-belt": 1.0
+  },
+  "transport_cost": 445.466649,
+  "warnings": 42,
+  "weighted_belt_cost": 445.466649,
+  "weighted_pipe_cost": 0.0,
+  "wire_length": 218.3373
+}

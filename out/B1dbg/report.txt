@@ -1,0 +1,51 @@
+статус: fail  ошибок=23 предупреждений=0 информации=27
+  [ошибка] inserter_no_belt: Манипулятор не достаёт до конвейера [blk:copper-cable:0:out_ins_1_1]
+  [ошибка] inserter_output_no_belt: Нет конвейера под выходом манипулятора: blk:copper-cable:0:out_ins_1_1 drops onto (5, 5) without its own belt @[5, 5] [blk:copper-cable:0:out_ins_1_1]
+  [ошибка] inserter_belt_target: Нет конвейера под входом манипулятора: blk:electronic-circuit:0:in_ins_0_1 picks from (14, 5) without a belt @[14, 5] [blk:electronic-circuit:0:in_ins_0_1]
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Конвейер» (1/с) заполнит конвейер
+  [информация] splitter_reoriented: Предупреждение: splitter splitter:net:transport-belt:31:7 reoriented to dir 0 at [[30, 8], [31, 8]]
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (65, 8) toward (65, 7)
+  [информация] orient_row: Предупреждение: net:logistic-science-pack row y=6 unified to dir 4 (40 tiles, +0 gapfill)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (65, 8)<->(65, 7): turned (65, 7) toward (65, 5)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (13, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (17, 16) feeds one sink; kept as a side-load belt
+  [ошибка] underground_direction: Направления входа и выхода подземного конвейера различаются [belt:transport-belt:65:5,belt:transport-belt:65:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:automation-science-pack:68:3 is side-loaded (half throughput) at 1.00/30.0/s @[68, 3] [belt:automation-science-pack:68:3]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:copper-plate:16:0 is side-loaded (half throughput) at 3.00/30.0/s @[16, 0] [belt:copper-plate:16:0]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:copper-plate:32:5 is side-loaded (half throughput) at 3.00/30.0/s @[32, 5] [belt:copper-plate:32:5]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:12:-1 is side-loaded (half throughput) at 1.00/30.0/s @[12, -1] [belt:inserter:12:-1]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:inserter:12:10 is side-loaded (half throughput) at 1.00/30.0/s @[12, 10] [belt:inserter:12:10]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-gear-wheel:27:17 is side-loaded (half throughput) at 3.00/30.0/s @[27, 17] [belt:iron-gear-wheel:27:17]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:logistic-science-pack:66:5 is side-loaded (half throughput) at 1.00/30.0/s @[66, 5] [belt:logistic-science-pack:66:5]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:27:7 is side-loaded (half throughput) at 2.00/30.0/s @[27, 7] [belt:transport-belt:27:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:30:7 is side-loaded (half throughput) at 2.00/30.0/s @[30, 7] [belt:transport-belt:30:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:31:16 is side-loaded (half throughput) at 2.00/30.0/s @[31, 16] [belt:transport-belt:31:16]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:33:7 is side-loaded (half throughput) at 2.00/30.0/s @[33, 7] [belt:transport-belt:33:7]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:65:5 is side-loaded (half throughput) at 2.00/30.0/s @[65, 5] [belt:transport-belt:65:5]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:inserter:16:15 merges into a perpendicular belt at (15,15) (tile merge, not an exit side) @[15, 15] [belt:inserter:16:15]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:28:9 merges into a perpendicular belt at (29,9) (tile merge, not an exit side) @[29, 9] [belt:iron-plate:28:9]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:31:5 merges into a perpendicular belt at (32,5) (tile merge, not an exit side) @[32, 5] [belt:copper-plate:31:5]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:32:8 merges into a perpendicular belt at (32,9) (tile merge, not an exit side) @[32, 9] [belt:copper-plate:32:8]
+  [ошибка] underground_exit_not_straight: Неизвестное замечание: pair ug:65:5:65:7 output belt:transport-belt:65:7 direction 4 != tunnel direction 8 @[65, 7] [belt:transport-belt:65:7,belt:transport-belt:65:5]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:automation-science-pack:68:1 merges into a perpendicular belt at (68,0) (tile merge, not an exit side) @[68, 0] [belt:automation-science-pack:68:1]
+  [ошибка] underground_entry_interrupts_belt: Неизвестное замечание: underground input belt:transport-belt:27:7 at (27, 7) interrupts the transport-belt line 12: (28,7) -> (26,7) @[27, 7] [belt:transport-belt:27:7]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:automation-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[70, 1]]) @[70, 1]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:automation-science-pack: 1 producer(s) cannot reach any sink (first: [[39, 16]]) @[39, 16]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:copper-cable: 1/1 sink(s) not reachable by directed flow (first: [[14, 5]]) @[14, 5]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:copper-cable: 1 producer(s) cannot reach any sink (first: [[2, 5]]) @[2, 5]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-gear-wheel: 11/12 sink(s) not reachable by directed flow (first: [[37, 15], [40, 15], [43, 15], [46, 15], [49, 15], [52, 15]]) @[37, 15]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-plate: 1/6 sink(s) not reachable by directed flow (first: [[15, -1]]) @[15, -1]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:transport-belt: 10/12 sink(s) not reachable by directed flow (first: [[24, 5], [27, 5], [36, 5], [39, 5], [42, 5], [45, 5]]) @[24, 5]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:iron-plate:15:-1 at (15, -1) feeds copper-plate net net:copper-plate at (16, -1) @[16, -1] [belt:iron-plate:15:-1,belt:copper-plate:16:-1]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:iron-plate:29:8 at (29, 8) feeds transport-belt net net:transport-belt at (29, 7) @[29, 7] [belt:iron-plate:29:8,belt:transport-belt:29:7]
+  [ошибка] underground_exit_dead: Неизвестное замечание: underground output belt:transport-belt:25:10 at (25, 10) exits into emptiness at (25, 11) @[25, 11] [belt:transport-belt:25:10]
+  [ошибка] underground_exit_dead: Неизвестное замечание: underground output belt:transport-belt:65:7 at (65, 7) exits into emptiness at (66, 7) @[66, 7] [belt:transport-belt:65:7]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:automation-science-pack:69:0 at (69, 0) runs into empty ground at (70, 0) @[70, 0] [belt:automation-science-pack:69:0]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-cable:2:5 at (2, 5) runs into empty ground at (3, 5) @[3, 5] [belt:copper-cable:2:5]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:copper-plate:65:9 at (65, 9) runs into empty ground at (66, 9) @[66, 9] [belt:copper-plate:65:9]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:inserter:65:-1 at (65, -1) runs into empty ground at (66, -1) @[66, -1] [belt:inserter:65:-1]
+  [ошибка] dead_end_belt: Неизвестное замечание: belt belt:iron-gear-wheel:64:15 at (64, 15) runs into empty ground at (65, 15) @[65, 15] [belt:iron-gear-wheel:64:15]
+  [ошибка] belt_disconnected: Сеть конвейера разорвана: net net:copper-cable has 2 disconnected belt components (source linked; first tiles: (14, 5)) @[14, 5]

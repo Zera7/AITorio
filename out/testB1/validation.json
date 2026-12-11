@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    },
+    {
+      "name": "underground"
+    },
+    {
+      "name": "splitters"
+    }
+  ],
+  "errors": 5,
+  "infos": 2,
+  "issues": [
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 1/с «Медный кабель» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1/s of transport-belt (rounding overflow)",
+      "message_ru": "Излишек 1/с «Конвейер» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "underground_overflow",
+      "entity_ids": [],
+      "message": "net 'copper-plate': 4 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Медная плита»: 4 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "underground_overflow",
+      "entity_ids": [],
+      "message": "net 'inserter': 4 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Манипулятор»: 4 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "underground_overflow",
+      "entity_ids": [],
+      "message": "net 'logistic-science-pack': 1 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Логистический исследовательский пакет»: 1 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "underground_overflow",
+      "entity_ids": [],
+      "message": "net 'electronic-circuit': 1 crossing tile(s) have no legal underground pair (max 4)",
+      "message_ru": "Сеть «Электросхема»: 1 тайл(ов) пересечения без допустимой пары подземного конвейера",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "belt_unreachable",
+      "entity_ids": [],
+      "message": "net 'inserter': cannot join 2 components",
+      "message_ru": "Сеть «Манипулятор»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "fail",
+  "warnings": 0
+}

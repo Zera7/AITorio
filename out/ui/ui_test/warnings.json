@@ -1,0 +1,98 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 0.5/s of electronic-circuit fills the belt (backpressure)",
+      "message_ru": "Излишек 0.5/с «Электросхема» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.5,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "electronic-circuit",
+      "message": "surplus 0.5/s of electronic-circuit fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Электросхема» (0.5/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.5,
+      "severity": "info"
+    },
+    {
+      "code": "surplus_backpressure",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "message_ru": "Предупреждение: splitter at parent (0, -1) for fork (1, -1) -> (2, -1)/(1, 0)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        -1
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (5, 6) toward (4, 6)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (5, 6) toward (4, 6)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        5,
+        6
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, -1) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        -1
+      ]
+    },
+    {
+      "capacity": 15.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (3, 7) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (3, 7) kept as a side-load belt",
+      "net": "net:copper-cable",
+      "rate": 4.0,
+      "severity": "info",
+      "tile": [
+        3,
+        7
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (4, 7) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [4, 7] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        4,
+        7
+      ]
+    }
+  ]
+}

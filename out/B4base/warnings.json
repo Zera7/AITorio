@@ -1,0 +1,7122 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "advanced-circuit",
+      "message": "surplus 0.0833/s of advanced-circuit (abstract sink)",
+      "message_ru": "Излишек 0.0833/с «Продвинутая схема» (округление)",
+      "mode": "sink",
+      "rate": 0.083333333,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1.67/s of copper-cable (abstract sink)",
+      "message_ru": "Излишек 1.67/с «Медный кабель» (округление)",
+      "mode": "sink",
+      "rate": 1.666666667,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 0.833/s of electronic-circuit (abstract sink)",
+      "message_ru": "Излишек 0.833/с «Электросхема» (округление)",
+      "mode": "sink",
+      "rate": 0.833333333,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "heavy-oil",
+      "message": "surplus 40/s of heavy-oil (abstract sink)",
+      "message_ru": "Побочный продукт «Мазут»: излишек 40/с (абстрактный сток)",
+      "mode": "sink",
+      "rate": 40.0,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "light-oil",
+      "message": "surplus 90/s of light-oil (abstract sink)",
+      "message_ru": "Побочный продукт «Дизельное топливо»: излишек 90/с (абстрактный сток)",
+      "mode": "sink",
+      "rate": 90.0,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "petroleum-gas",
+      "message": "surplus 10/s of petroleum-gas (abstract sink)",
+      "message_ru": "Побочный продукт «Попутный нефтяной газ»: излишек 10/с (абстрактный сток)",
+      "mode": "sink",
+      "rate": 10.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "plastic-bar",
+      "message": "surplus 0.833/s of plastic-bar (abstract sink)",
+      "message_ru": "Излишек 0.833/с «Пластмассовый брусок» (округление)",
+      "mode": "sink",
+      "rate": 0.833333333,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "solid-fuel",
+      "message": "surplus 2/s of solid-fuel (abstract sink)",
+      "message_ru": "Излишек 2/с «Твёрдое топливо» (округление)",
+      "mode": "sink",
+      "rate": 2.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "sulfur",
+      "message": "surplus 1/s of sulfur (abstract sink)",
+      "message_ru": "Излишек 1/с «Сера» (округление)",
+      "mode": "sink",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "byproduct_surplus",
+      "item": "sulfuric-acid",
+      "message": "surplus 45/s of sulfuric-acid (abstract sink)",
+      "message_ru": "Побочный продукт «Серная кислота»: излишек 45/с (абстрактный сток)",
+      "mode": "sink",
+      "rate": 45.0,
+      "severity": "info"
+    },
+    {
+      "capacity": 30.0,
+      "code": "parallel_belt_lines",
+      "item": "copper-plate",
+      "lines": 3,
+      "message": "net 'copper-plate' uses 3 parallel belts for 62.5/s",
+      "message_ru": "Сеть «Медная плита»: 3 параллельных конвейеров для 62.5/с",
+      "rate": 62.5,
+      "severity": "info"
+    },
+    {
+      "capacity": 30.0,
+      "code": "parallel_belt_lines",
+      "item": "copper-cable",
+      "lines": 3,
+      "message": "net 'copper-cable' uses 3 parallel belts for 85.0/s",
+      "message_ru": "Сеть «Медный кабель»: 3 параллельных конвейеров для 85.0/с",
+      "rate": 85.0,
+      "severity": "info"
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "advanced-circuit",
+      "message": "net 'advanced-circuit': cannot join 2 components",
+      "message_ru": "Сеть «Продвинутая схема»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          85,
+          70
+        ]
+      ],
+      "item": "advanced-circuit",
+      "message": "net 'advanced-circuit': cannot connect 1 target(s) at [[85, 70]]",
+      "message_ru": "Сеть «Продвинутая схема»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          85,
+          69
+        ]
+      ],
+      "item": "advanced-circuit",
+      "message": "net 'advanced-circuit' is still split into 2 belt components",
+      "message_ru": "Сеть «Продвинутая схема»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "copper-cable",
+      "message": "net 'copper-cable': cannot join 11 components",
+      "message_ru": "Сеть «Медный кабель»: не удалось подключить 10 терминал(ов)",
+      "severity": "error",
+      "unreachable": 10
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          70,
+          84
+        ],
+        [
+          73,
+          84
+        ],
+        [
+          76,
+          84
+        ],
+        [
+          79,
+          84
+        ],
+        [
+          82,
+          84
+        ],
+        [
+          85,
+          84
+        ],
+        [
+          88,
+          84
+        ],
+        [
+          91,
+          84
+        ],
+        [
+          94,
+          84
+        ]
+      ],
+      "item": "copper-cable",
+      "message": "net 'copper-cable': cannot connect 9 target(s) at [[70, 84], [73, 84], [76, 84], [79, 84], [82, 84], [85, 84], [88, 84], [91, 84]]",
+      "message_ru": "Сеть «Медный кабель»: не удалось подключить 9 терминал(ов)",
+      "severity": "error",
+      "unreachable": 9
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          70,
+          85
+        ],
+        [
+          73,
+          85
+        ],
+        [
+          76,
+          85
+        ],
+        [
+          79,
+          85
+        ],
+        [
+          82,
+          85
+        ],
+        [
+          85,
+          85
+        ],
+        [
+          88,
+          85
+        ],
+        [
+          91,
+          85
+        ],
+        [
+          94,
+          85
+        ]
+      ],
+      "item": "copper-cable",
+      "message": "net 'copper-cable' is still split into 10 belt components",
+      "message_ru": "Сеть «Медный кабель»: не удалось подключить 9 терминал(ов)",
+      "severity": "error",
+      "unreachable": 9
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "electronic-circuit",
+      "message": "net 'electronic-circuit': cannot join 3 components",
+      "message_ru": "Сеть «Электросхема»: не удалось подключить 2 терминал(ов)",
+      "severity": "error",
+      "unreachable": 2
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          89,
+          84
+        ],
+        [
+          92,
+          84
+        ]
+      ],
+      "item": "electronic-circuit",
+      "message": "net 'electronic-circuit': cannot connect 2 target(s) at [[89, 84], [92, 84]]",
+      "message_ru": "Сеть «Электросхема»: не удалось подключить 2 терминал(ов)",
+      "severity": "error",
+      "unreachable": 2
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          89,
+          85
+        ],
+        [
+          92,
+          85
+        ]
+      ],
+      "item": "electronic-circuit",
+      "message": "net 'electronic-circuit' is still split into 3 belt components",
+      "message_ru": "Сеть «Электросхема»: не удалось подключить 2 терминал(ов)",
+      "severity": "error",
+      "unreachable": 2
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "plastic-bar",
+      "message": "net 'plastic-bar': cannot join 2 components",
+      "message_ru": "Сеть «Пластмассовый брусок»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          69,
+          84
+        ]
+      ],
+      "item": "plastic-bar",
+      "message": "net 'plastic-bar': cannot connect 1 target(s) at [[69, 84]]",
+      "message_ru": "Сеть «Пластмассовый брусок»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          69,
+          85
+        ]
+      ],
+      "item": "plastic-bar",
+      "message": "net 'plastic-bar' is still split into 2 belt components",
+      "message_ru": "Сеть «Пластмассовый брусок»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "solid-fuel",
+      "message": "net 'solid-fuel': cannot join 2 components",
+      "message_ru": "Сеть «Твёрдое топливо»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          67,
+          60
+        ]
+      ],
+      "item": "solid-fuel",
+      "message": "net 'solid-fuel': cannot connect 1 target(s) at [[67, 60]]",
+      "message_ru": "Сеть «Твёрдое топливо»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          66,
+          60
+        ]
+      ],
+      "item": "solid-fuel",
+      "message": "net 'solid-fuel' is still split into 2 belt components",
+      "message_ru": "Сеть «Твёрдое топливо»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "steel-plate",
+      "message": "net 'steel-plate': cannot join 13 components",
+      "message_ru": "Сеть «Стальная балка»: не удалось подключить 12 терминал(ов)",
+      "severity": "error",
+      "unreachable": 12
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          88,
+          73
+        ],
+        [
+          91,
+          73
+        ],
+        [
+          94,
+          73
+        ],
+        [
+          97,
+          73
+        ],
+        [
+          100,
+          73
+        ],
+        [
+          103,
+          51
+        ],
+        [
+          103,
+          73
+        ],
+        [
+          106,
+          51
+        ],
+        [
+          106,
+          73
+        ],
+        [
+          109,
+          73
+        ],
+        [
+          112,
+          73
+        ],
+        [
+          115,
+          73
+        ]
+      ],
+      "item": "steel-plate",
+      "message": "net 'steel-plate': cannot connect 12 target(s) at [[88, 73], [91, 73], [94, 73], [97, 73], [100, 73], [103, 51], [103, 73], [106, 51]]",
+      "message_ru": "Сеть «Стальная балка»: не удалось подключить 12 терминал(ов)",
+      "severity": "error",
+      "unreachable": 12
+    },
+    {
+      "code": "belt_unreachable",
+      "coords": [
+        [
+          88,
+          74
+        ],
+        [
+          91,
+          74
+        ],
+        [
+          94,
+          74
+        ],
+        [
+          97,
+          74
+        ],
+        [
+          100,
+          74
+        ],
+        [
+          103,
+          52
+        ],
+        [
+          103,
+          74
+        ],
+        [
+          106,
+          52
+        ],
+        [
+          106,
+          74
+        ],
+        [
+          109,
+          74
+        ],
+        [
+          112,
+          74
+        ],
+        [
+          115,
+          74
+        ]
+      ],
+      "item": "steel-plate",
+      "message": "net 'steel-plate' is still split into 13 belt components",
+      "message_ru": "Сеть «Стальная балка»: не удалось подключить 12 терминал(ов)",
+      "severity": "error",
+      "unreachable": 12
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (69, 77) for fork -> (69, 76)/(70, 76)",
+      "message_ru": "Предупреждение: node-box splitter at (69, 77) for fork -> (69, 76)/(70, 76)",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        69,
+        77
+      ]
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (73, 53) for fork -> (73, 52)/(74, 52)",
+      "message_ru": "Предупреждение: node-box splitter at (73, 53) for fork -> (73, 52)/(74, 52)",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        73,
+        53
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (80, 50) for fork (80, 51) -> (80, 52)/(81, 51)",
+      "message_ru": "Предупреждение: splitter at parent (80, 50) for fork (80, 51) -> (80, 52)/(81, 51)",
+      "net": "net:coal",
+      "severity": "info",
+      "tile": [
+        80,
+        50
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (1, 63) for fork (1, 64) -> (1, 65)/(2, 64)",
+      "message_ru": "Предупреждение: splitter at parent (1, 63) for fork (1, 64) -> (1, 65)/(2, 64)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        63
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (3, 64) for fork (4, 64) -> (5, 64)/(4, 65)",
+      "message_ru": "Предупреждение: splitter at parent (3, 64) for fork (4, 64) -> (5, 64)/(4, 65)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        3,
+        64
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (6, 64) for fork (7, 64) -> (8, 64)/(7, 65)",
+      "message_ru": "Предупреждение: splitter at parent (6, 64) for fork (7, 64) -> (8, 64)/(7, 65)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        6,
+        64
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (9, 64) for fork (10, 64) -> (11, 64)/(10, 65)",
+      "message_ru": "Предупреждение: splitter at parent (9, 64) for fork (10, 64) -> (11, 64)/(10, 65)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        9,
+        64
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (12, 64) for fork (13, 64) -> (14, 64)/(13, 65)",
+      "message_ru": "Предупреждение: splitter at parent (12, 64) for fork (13, 64) -> (14, 64)/(13, 65)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        12,
+        64
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (15, 64) for fork (16, 64) -> (17, 64)/(16, 65)",
+      "message_ru": "Предупреждение: splitter at parent (15, 64) for fork (16, 64) -> (17, 64)/(16, 65)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        15,
+        64
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (18, 64) for fork (19, 64) -> (20, 64)/(19, 65)",
+      "message_ru": "Предупреждение: splitter at parent (18, 64) for fork (19, 64) -> (20, 64)/(19, 65)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        18,
+        64
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (34, 88) for fork (35, 88) -> (36, 88)/(35, 89)",
+      "message_ru": "Предупреждение: splitter at parent (34, 88) for fork (35, 88) -> (36, 88)/(35, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        34,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (37, 88) for fork (38, 88) -> (39, 88)/(38, 89)",
+      "message_ru": "Предупреждение: splitter at parent (37, 88) for fork (38, 88) -> (39, 88)/(38, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        37,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (40, 88) for fork (41, 88) -> (42, 88)/(41, 89)",
+      "message_ru": "Предупреждение: splitter at parent (40, 88) for fork (41, 88) -> (42, 88)/(41, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        40,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (43, 88) for fork (44, 88) -> (45, 88)/(44, 89)",
+      "message_ru": "Предупреждение: splitter at parent (43, 88) for fork (44, 88) -> (45, 88)/(44, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        43,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (46, 88) for fork (47, 88) -> (48, 88)/(47, 89)",
+      "message_ru": "Предупреждение: splitter at parent (46, 88) for fork (47, 88) -> (48, 88)/(47, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        46,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (49, 88) for fork (50, 88) -> (51, 88)/(50, 89)",
+      "message_ru": "Предупреждение: splitter at parent (49, 88) for fork (50, 88) -> (51, 88)/(50, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        49,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (52, 88) for fork (53, 88) -> (54, 88)/(53, 89)",
+      "message_ru": "Предупреждение: splitter at parent (52, 88) for fork (53, 88) -> (54, 88)/(53, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        52,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (55, 88) for fork (56, 88) -> (57, 88)/(56, 89)",
+      "message_ru": "Предупреждение: splitter at parent (55, 88) for fork (56, 88) -> (57, 88)/(56, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        55,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (58, 88) for fork (59, 88) -> (60, 88)/(59, 89)",
+      "message_ru": "Предупреждение: splitter at parent (58, 88) for fork (59, 88) -> (60, 88)/(59, 89)",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        58,
+        88
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (65, 74) for fork (65, 73) -> (65, 72)/(66, 73)",
+      "message_ru": "Предупреждение: splitter at parent (65, 74) for fork (65, 73) -> (65, 72)/(66, 73)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        65,
+        74
+      ]
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (69, 49) for fork -> (69, 48)/(70, 48)",
+      "message_ru": "Предупреждение: node-box splitter at (69, 49) for fork -> (69, 48)/(70, 48)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        69,
+        49
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (79, 37) for fork (79, 36) -> (79, 35)/(80, 36)",
+      "message_ru": "Предупреждение: splitter at parent (79, 37) for fork (79, 36) -> (79, 35)/(80, 36)",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        79,
+        37
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (68, 32) for fork (67, 32) -> (66, 32)/(67, 31)",
+      "message_ru": "Предупреждение: splitter at parent (68, 32) for fork (67, 32) -> (66, 32)/(67, 31)",
+      "net": "net:rocket-fuel",
+      "severity": "info",
+      "tile": [
+        68,
+        32
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (45, 14) for fork (46, 14) -> (47, 14)/(46, 13)",
+      "message_ru": "Предупреждение: splitter at parent (45, 14) for fork (46, 14) -> (47, 14)/(46, 13)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        45,
+        14
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (46, 26) for fork (46, 25) -> (46, 24)/(47, 25)",
+      "message_ru": "Предупреждение: splitter at parent (46, 26) for fork (46, 25) -> (46, 24)/(47, 25)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        46,
+        26
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (48, 3) for fork (49, 3) -> (50, 3)/(49, 4)",
+      "message_ru": "Предупреждение: splitter at parent (48, 3) for fork (49, 3) -> (50, 3)/(49, 4)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        48,
+        3
+      ]
+    },
+    {
+      "code": "splitter_node_box",
+      "message": "node-box splitter at (55, 70) for fork -> (54, 70)/(54, 71)",
+      "message_ru": "Предупреждение: node-box splitter at (55, 70) for fork -> (54, 70)/(54, 71)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        55,
+        70
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (58, 13) for fork (58, 14) -> (58, 15)/(59, 14)",
+      "message_ru": "Предупреждение: splitter at parent (58, 13) for fork (58, 14) -> (58, 15)/(59, 14)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        58,
+        13
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (57, 47) for fork (58, 47) -> (59, 47)/(58, 46)",
+      "message_ru": "Предупреждение: splitter at parent (57, 47) for fork (58, 47) -> (59, 47)/(58, 46)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        57,
+        47
+      ]
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (18, 76) for fork (18, 75) -> (18, 74)/(17, 75)",
+      "message_ru": "Предупреждение: splitter at parent (18, 76) for fork (18, 75) -> (18, 74)/(17, 75)",
+      "net": "net:sulfur",
+      "severity": "info",
+      "tile": [
+        18,
+        76
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:copper-cable:114:82 reoriented to dir 0 at [[113, 83], [114, 83]]",
+      "message_ru": "Предупреждение: splitter splitter:net:copper-cable:114:82 reoriented to dir 0 at [[113, 83], [114, 83]]",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        113,
+        83
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:copper-plate:34:88 reoriented to dir 8 at [[34, 88], [35, 88]]",
+      "message_ru": "Предупреждение: splitter splitter:net:copper-plate:34:88 reoriented to dir 8 at [[34, 88], [35, 88]]",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        34,
+        88
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:copper-plate:61:88 reoriented to dir 4 at [[61, 87], [61, 88]]",
+      "message_ru": "Предупреждение: splitter splitter:net:copper-plate:61:88 reoriented to dir 4 at [[61, 87], [61, 88]]",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        61,
+        87
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:electronic-circuit:66:20 reoriented to dir 4 at [[66, 19], [66, 20]]",
+      "message_ru": "Предупреждение: splitter splitter:net:electronic-circuit:66:20 reoriented to dir 4 at [[66, 19], [66, 20]]",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        66,
+        19
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:electronic-circuit:70:39 reoriented to dir 0 at [[70, 40], [71, 40]]",
+      "message_ru": "Предупреждение: splitter splitter:net:electronic-circuit:70:39 reoriented to dir 0 at [[70, 40], [71, 40]]",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        70,
+        40
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:electronic-circuit:71:37 reoriented to dir 4 at [[71, 38], [71, 39]]",
+      "message_ru": "Предупреждение: splitter splitter:net:electronic-circuit:71:37 reoriented to dir 4 at [[71, 38], [71, 39]]",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        71,
+        38
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:low-density-structure:117:59 reoriented to dir 4 at [[117, 58], [117, 59]]",
+      "message_ru": "Предупреждение: splitter splitter:net:low-density-structure:117:59 reoriented to dir 4 at [[117, 58], [117, 59]]",
+      "net": "net:low-density-structure",
+      "severity": "info",
+      "tile": [
+        117,
+        58
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:processing-unit:88:14 reoriented to dir 0 at [[87, 15], [88, 15]]",
+      "message_ru": "Предупреждение: splitter splitter:net:processing-unit:88:14 reoriented to dir 0 at [[87, 15], [88, 15]]",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        87,
+        15
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:rocket-fuel:68:32 reoriented to dir 8 at [[67, 31], [68, 31]]",
+      "message_ru": "Предупреждение: splitter splitter:net:rocket-fuel:68:32 reoriented to dir 8 at [[67, 31], [68, 31]]",
+      "net": "net:rocket-fuel",
+      "severity": "info",
+      "tile": [
+        67,
+        31
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:solid-fuel:50:77 reoriented to dir 4 at [[50, 76], [50, 77]]",
+      "message_ru": "Предупреждение: splitter splitter:net:solid-fuel:50:77 reoriented to dir 4 at [[50, 76], [50, 77]]",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        50,
+        76
+      ]
+    },
+    {
+      "code": "splitter_reoriented",
+      "message": "splitter splitter:net:sulfur:21:55 reoriented to dir 4 at [[21, 54], [21, 55]]",
+      "message_ru": "Предупреждение: splitter splitter:net:sulfur:21:55 reoriented to dir 4 at [[21, 54], [21, 55]]",
+      "net": "net:sulfur",
+      "severity": "info",
+      "tile": [
+        21,
+        54
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (90, 37) toward (90, 38)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (90, 37) toward (90, 38)",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        90,
+        37
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (46, 10) toward (46, 11)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (46, 10) toward (46, 11)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        46,
+        10
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (70, 48) toward (69, 48)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (70, 48) toward (69, 48)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        70,
+        48
+      ]
+    },
+    {
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (82, 67) toward (82, 66)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (82, 67) toward (82, 66)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        82,
+        67
+      ]
+    },
+    {
+      "code": "orient_row",
+      "direction": 12,
+      "fills": 0,
+      "message": "net:advanced-circuit row y=92 unified to dir 12 (28 tiles, +0 gapfill)",
+      "message_ru": "Предупреждение: net:advanced-circuit row y=92 unified to dir 12 (28 tiles, +0 gapfill)",
+      "net": "net:advanced-circuit",
+      "row_y": 92,
+      "severity": "info"
+    },
+    {
+      "code": "orient_row",
+      "direction": 4,
+      "fills": 0,
+      "message": "net:solid-fuel row y=71 unified to dir 4 (4 tiles, +0 gapfill)",
+      "message_ru": "Предупреждение: net:solid-fuel row y=71 unified to dir 4 (4 tiles, +0 gapfill)",
+      "net": "net:solid-fuel",
+      "row_y": 71,
+      "severity": "info"
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (22, 57)<->(22, 58): turned (22, 58) toward (22, 62)",
+      "message_ru": "Предупреждение: counter-flow at (22, 57)<->(22, 58): turned (22, 58) toward (22, 62)",
+      "net": "net:sulfur",
+      "severity": "info",
+      "tile": [
+        22,
+        58
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (-7, 7)<->(-6, 7): turned (-6, 7) toward (-6, 8)",
+      "message_ru": "Предупреждение: counter-flow at (-7, 7)<->(-6, 7): turned (-6, 7) toward (-6, 8)",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        -6,
+        7
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (90, 37)<->(90, 38): turned (90, 38) toward (89, 38)",
+      "message_ru": "Предупреждение: counter-flow at (90, 37)<->(90, 38): turned (90, 38) toward (89, 38)",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        90,
+        38
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (32, 16)<->(33, 16): turned (33, 16) toward (35, 16)",
+      "message_ru": "Предупреждение: counter-flow at (32, 16)<->(33, 16): turned (33, 16) toward (35, 16)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        33,
+        16
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (43, 53)<->(44, 53): turned (44, 53) toward (47, 53)",
+      "message_ru": "Предупреждение: counter-flow at (43, 53)<->(44, 53): turned (44, 53) toward (47, 53)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        44,
+        53
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (46, 10)<->(46, 11): turned (46, 11) toward (46, 13)",
+      "message_ru": "Предупреждение: counter-flow at (46, 10)<->(46, 11): turned (46, 11) toward (46, 13)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        46,
+        11
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (58, 39)<->(59, 39): turned (59, 39) toward (60, 39)",
+      "message_ru": "Предупреждение: counter-flow at (58, 39)<->(59, 39): turned (59, 39) toward (60, 39)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        59,
+        39
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (87, 44)<->(88, 44): turned (88, 44) toward (88, 45)",
+      "message_ru": "Предупреждение: counter-flow at (87, 44)<->(88, 44): turned (88, 44) toward (88, 45)",
+      "net": "net:plastic-bar",
+      "severity": "info",
+      "tile": [
+        88,
+        44
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (87, 51)<->(88, 51): turned (88, 51) toward (91, 51)",
+      "message_ru": "Предупреждение: counter-flow at (87, 51)<->(88, 51): turned (88, 51) toward (91, 51)",
+      "net": "net:plastic-bar",
+      "severity": "info",
+      "tile": [
+        88,
+        51
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (93, 40)<->(92, 40): turned (92, 40) toward (92, 41)",
+      "message_ru": "Предупреждение: counter-flow at (93, 40)<->(92, 40): turned (92, 40) toward (92, 41)",
+      "net": "net:plastic-bar",
+      "severity": "info",
+      "tile": [
+        92,
+        40
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (69, 48)<->(70, 48): turned (70, 48) toward (71, 48)",
+      "message_ru": "Предупреждение: counter-flow at (69, 48)<->(70, 48): turned (70, 48) toward (71, 48)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        70,
+        48
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (33, 88)<->(32, 88): turned (32, 88) toward (29, 88)",
+      "message_ru": "Предупреждение: counter-flow at (33, 88)<->(32, 88): turned (32, 88) toward (29, 88)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        32,
+        88
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (58,30)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (58,30)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          56,
+          30
+        ],
+        [
+          58,
+          30
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (72,20)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (72,20)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          72,
+          18
+        ],
+        [
+          72,
+          20
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (82,25)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (82,25)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          82,
+          20
+        ],
+        [
+          82,
+          25
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (92,8)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (92,8)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          92,
+          11
+        ],
+        [
+          92,
+          8
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:sulfur: pruned dead underground pair at (-1,78)",
+      "message_ru": "Предупреждение: net:sulfur: pruned dead underground pair at (-1,78)",
+      "net": "net:sulfur",
+      "pair": [
+        [
+          -1,
+          76
+        ],
+        [
+          -1,
+          78
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (120,10)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (120,10)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          120,
+          13
+        ],
+        [
+          120,
+          10
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:sulfur: pruned dead underground pair at (22,58)",
+      "message_ru": "Предупреждение: net:sulfur: pruned dead underground pair at (22,58)",
+      "net": "net:sulfur",
+      "pair": [
+        [
+          22,
+          62
+        ],
+        [
+          22,
+          58
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (27,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (27,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          25,
+          88
+        ],
+        [
+          27,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:solid-fuel: pruned dead underground pair at (33,16)",
+      "message_ru": "Предупреждение: net:solid-fuel: pruned dead underground pair at (33,16)",
+      "net": "net:solid-fuel",
+      "pair": [
+        [
+          35,
+          16
+        ],
+        [
+          33,
+          16
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:solid-fuel: pruned dead underground pair at (40,81)",
+      "message_ru": "Предупреждение: net:solid-fuel: pruned dead underground pair at (40,81)",
+      "net": "net:solid-fuel",
+      "pair": [
+        [
+          40,
+          78
+        ],
+        [
+          40,
+          81
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:solid-fuel: pruned dead underground pair at (46,11)",
+      "message_ru": "Предупреждение: net:solid-fuel: pruned dead underground pair at (46,11)",
+      "net": "net:solid-fuel",
+      "pair": [
+        [
+          46,
+          13
+        ],
+        [
+          46,
+          11
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:solid-fuel: pruned dead underground pair at (44,53)",
+      "message_ru": "Предупреждение: net:solid-fuel: pruned dead underground pair at (44,53)",
+      "net": "net:solid-fuel",
+      "pair": [
+        [
+          47,
+          53
+        ],
+        [
+          44,
+          53
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:solid-fuel: pruned dead underground pair at (51,81)",
+      "message_ru": "Предупреждение: net:solid-fuel: pruned dead underground pair at (51,81)",
+      "net": "net:solid-fuel",
+      "pair": [
+        [
+          51,
+          79
+        ],
+        [
+          51,
+          81
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:rocket-fuel: pruned dead underground pair at (57,3)",
+      "message_ru": "Предупреждение: net:rocket-fuel: pruned dead underground pair at (57,3)",
+      "net": "net:rocket-fuel",
+      "pair": [
+        [
+          57,
+          1
+        ],
+        [
+          57,
+          3
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:advanced-circuit: pruned dead underground pair at (75,31)",
+      "message_ru": "Предупреждение: net:advanced-circuit: pruned dead underground pair at (75,31)",
+      "net": "net:advanced-circuit",
+      "pair": [
+        [
+          77,
+          31
+        ],
+        [
+          75,
+          31
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:rocket-fuel: pruned dead underground pair at (78,62)",
+      "message_ru": "Предупреждение: net:rocket-fuel: pruned dead underground pair at (78,62)",
+      "net": "net:rocket-fuel",
+      "pair": [
+        [
+          78,
+          60
+        ],
+        [
+          78,
+          62
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:processing-unit: pruned dead underground pair at (79,27)",
+      "message_ru": "Предупреждение: net:processing-unit: pruned dead underground pair at (79,27)",
+      "net": "net:processing-unit",
+      "pair": [
+        [
+          79,
+          29
+        ],
+        [
+          79,
+          27
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (88,51)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (88,51)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          91,
+          51
+        ],
+        [
+          88,
+          51
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (95,84)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (95,84)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          98,
+          84
+        ],
+        [
+          95,
+          84
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (99,55)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (99,55)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          99,
+          57
+        ],
+        [
+          99,
+          55
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (24,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (24,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          22,
+          88
+        ],
+        [
+          24,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:advanced-circuit: pruned dead underground pair at (73,18)",
+      "message_ru": "Предупреждение: net:advanced-circuit: pruned dead underground pair at (73,18)",
+      "net": "net:advanced-circuit",
+      "pair": [
+        [
+          75,
+          18
+        ],
+        [
+          73,
+          18
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:advanced-circuit: pruned dead underground pair at (78,31)",
+      "message_ru": "Предупреждение: net:advanced-circuit: pruned dead underground pair at (78,31)",
+      "net": "net:advanced-circuit",
+      "pair": [
+        [
+          80,
+          31
+        ],
+        [
+          78,
+          31
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (21,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (21,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          19,
+          88
+        ],
+        [
+          21,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (18,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (18,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          16,
+          88
+        ],
+        [
+          18,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (15,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (15,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          13,
+          88
+        ],
+        [
+          15,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (12,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (12,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          10,
+          88
+        ],
+        [
+          12,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (9,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (9,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          7,
+          88
+        ],
+        [
+          9,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (6,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (6,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          4,
+          88
+        ],
+        [
+          6,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (3,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (3,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          1,
+          88
+        ],
+        [
+          3,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-2, 8)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-2, 8)",
+      "severity": "info",
+      "tile": [
+        -2,
+        8
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (0, 76)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (0, 76)",
+      "severity": "info",
+      "tile": [
+        0,
+        76
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (0, 88)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (0, 88)",
+      "severity": "info",
+      "tile": [
+        0,
+        88
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:iron-plate: pruned dead underground pair at (-1,88)",
+      "message_ru": "Предупреждение: net:iron-plate: pruned dead underground pair at (-1,88)",
+      "net": "net:iron-plate",
+      "pair": [
+        [
+          -5,
+          88
+        ],
+        [
+          -1,
+          88
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-5, 87)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-5, 87)",
+      "severity": "info",
+      "tile": [
+        -5,
+        87
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-5, 86)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-5, 86)",
+      "severity": "info",
+      "tile": [
+        -5,
+        86
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-5, 85)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-5, 85)",
+      "severity": "info",
+      "tile": [
+        -5,
+        85
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-5, 84)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-5, 84)",
+      "severity": "info",
+      "tile": [
+        -5,
+        84
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-5, 83)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-5, 83)",
+      "severity": "info",
+      "tile": [
+        -5,
+        83
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-5, 82)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-5, 82)",
+      "severity": "info",
+      "tile": [
+        -5,
+        82
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-6, 82)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-6, 82)",
+      "severity": "info",
+      "tile": [
+        -6,
+        82
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (-6, 81)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (-6, 81)",
+      "severity": "info",
+      "tile": [
+        -6,
+        81
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (1, 76)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (1, 76)",
+      "severity": "info",
+      "tile": [
+        1,
+        76
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (2, 76)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (2, 76)",
+      "severity": "info",
+      "tile": [
+        2,
+        76
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (2, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (2, 75)",
+      "severity": "info",
+      "tile": [
+        2,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (3, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (3, 75)",
+      "severity": "info",
+      "tile": [
+        3,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (4, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (4, 75)",
+      "severity": "info",
+      "tile": [
+        4,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (5, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (5, 75)",
+      "severity": "info",
+      "tile": [
+        5,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (6, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (6, 75)",
+      "severity": "info",
+      "tile": [
+        6,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (7, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (7, 75)",
+      "severity": "info",
+      "tile": [
+        7,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (8, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (8, 75)",
+      "severity": "info",
+      "tile": [
+        8,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (9, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (9, 75)",
+      "severity": "info",
+      "tile": [
+        9,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (10, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (10, 75)",
+      "severity": "info",
+      "tile": [
+        10,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (11, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (11, 75)",
+      "severity": "info",
+      "tile": [
+        11,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (12, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (12, 75)",
+      "severity": "info",
+      "tile": [
+        12,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (13, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (13, 75)",
+      "severity": "info",
+      "tile": [
+        13,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:sulfur: pruned dead underground pair at (14,75)",
+      "message_ru": "Предупреждение: net:sulfur: pruned dead underground pair at (14,75)",
+      "net": "net:sulfur",
+      "pair": [
+        [
+          16,
+          75
+        ],
+        [
+          14,
+          75
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (17, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (17, 75)",
+      "severity": "info",
+      "tile": [
+        17,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 57)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 57)",
+      "severity": "info",
+      "tile": [
+        22,
+        57
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 56)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 56)",
+      "severity": "info",
+      "tile": [
+        22,
+        56
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 55)",
+      "severity": "info",
+      "tile": [
+        22,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 63)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 63)",
+      "severity": "info",
+      "tile": [
+        22,
+        63
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 64)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 64)",
+      "severity": "info",
+      "tile": [
+        22,
+        64
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 65)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 65)",
+      "severity": "info",
+      "tile": [
+        22,
+        65
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 66)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 66)",
+      "severity": "info",
+      "tile": [
+        22,
+        66
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 67)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 67)",
+      "severity": "info",
+      "tile": [
+        22,
+        67
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 68)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 68)",
+      "severity": "info",
+      "tile": [
+        22,
+        68
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 69)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 69)",
+      "severity": "info",
+      "tile": [
+        22,
+        69
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 70)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 70)",
+      "severity": "info",
+      "tile": [
+        22,
+        70
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (22, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (22, 71)",
+      "severity": "info",
+      "tile": [
+        22,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (21, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (21, 71)",
+      "severity": "info",
+      "tile": [
+        21,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (21, 72)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (21, 72)",
+      "severity": "info",
+      "tile": [
+        21,
+        72
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (21, 73)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (21, 73)",
+      "severity": "info",
+      "tile": [
+        21,
+        73
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (21, 74)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (21, 74)",
+      "severity": "info",
+      "tile": [
+        21,
+        74
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (20, 74)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (20, 74)",
+      "severity": "info",
+      "tile": [
+        20,
+        74
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (19, 74)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (19, 74)",
+      "severity": "info",
+      "tile": [
+        19,
+        74
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (18, 74)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (18, 74)",
+      "severity": "info",
+      "tile": [
+        18,
+        74
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (18, 75)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (18, 75)",
+      "severity": "info",
+      "tile": [
+        18,
+        75
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (23, 65)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (23, 65)",
+      "severity": "info",
+      "tile": [
+        23,
+        65
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:sulfur: pruned dead underground pair at (24,65)",
+      "message_ru": "Предупреждение: net:sulfur: pruned dead underground pair at (24,65)",
+      "net": "net:sulfur",
+      "pair": [
+        [
+          26,
+          65
+        ],
+        [
+          24,
+          65
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (23, 67)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (23, 67)",
+      "severity": "info",
+      "tile": [
+        23,
+        67
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (27, 65)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (27, 65)",
+      "severity": "info",
+      "tile": [
+        27,
+        65
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:sulfur: pruned dead underground pair at (28,65)",
+      "message_ru": "Предупреждение: net:sulfur: pruned dead underground pair at (28,65)",
+      "net": "net:sulfur",
+      "pair": [
+        [
+          30,
+          65
+        ],
+        [
+          28,
+          65
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (31, 65)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (31, 65)",
+      "severity": "info",
+      "tile": [
+        31,
+        65
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (31, 66)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (31, 66)",
+      "severity": "info",
+      "tile": [
+        31,
+        66
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (31, 67)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (31, 67)",
+      "severity": "info",
+      "tile": [
+        31,
+        67
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (36, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (36, 16)",
+      "severity": "info",
+      "tile": [
+        36,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (37, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (37, 16)",
+      "severity": "info",
+      "tile": [
+        37,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (37, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (37, 17)",
+      "severity": "info",
+      "tile": [
+        37,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (37, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (37, 18)",
+      "severity": "info",
+      "tile": [
+        37,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (37, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (37, 19)",
+      "severity": "info",
+      "tile": [
+        37,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (38, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (38, 19)",
+      "severity": "info",
+      "tile": [
+        38,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (39, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (39, 19)",
+      "severity": "info",
+      "tile": [
+        39,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (40, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (40, 19)",
+      "severity": "info",
+      "tile": [
+        40,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (41, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (41, 19)",
+      "severity": "info",
+      "tile": [
+        41,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (42, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (42, 19)",
+      "severity": "info",
+      "tile": [
+        42,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (43, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (43, 19)",
+      "severity": "info",
+      "tile": [
+        43,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (46, 10)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (46, 10)",
+      "severity": "info",
+      "tile": [
+        46,
+        10
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (46, 9)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (46, 9)",
+      "severity": "info",
+      "tile": [
+        46,
+        9
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (46, 8)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (46, 8)",
+      "severity": "info",
+      "tile": [
+        46,
+        8
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (46, 7)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (46, 7)",
+      "severity": "info",
+      "tile": [
+        46,
+        7
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (46, 6)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (46, 6)",
+      "severity": "info",
+      "tile": [
+        46,
+        6
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (46, 5)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (46, 5)",
+      "severity": "info",
+      "tile": [
+        46,
+        5
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (46, 4)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (46, 4)",
+      "severity": "info",
+      "tile": [
+        46,
+        4
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (48, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (48, 53)",
+      "severity": "info",
+      "tile": [
+        48,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (49, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (49, 53)",
+      "severity": "info",
+      "tile": [
+        49,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (50, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (50, 53)",
+      "severity": "info",
+      "tile": [
+        50,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (51, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (51, 53)",
+      "severity": "info",
+      "tile": [
+        51,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (51, 78)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (51, 78)",
+      "severity": "info",
+      "tile": [
+        51,
+        78
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (51, 77)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (51, 77)",
+      "severity": "info",
+      "tile": [
+        51,
+        77
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (52, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (52, 53)",
+      "severity": "info",
+      "tile": [
+        52,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (53, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (53, 53)",
+      "severity": "info",
+      "tile": [
+        53,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (54, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (54, 53)",
+      "severity": "info",
+      "tile": [
+        54,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (55, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (55, 30)",
+      "severity": "info",
+      "tile": [
+        55,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (54, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (54, 30)",
+      "severity": "info",
+      "tile": [
+        54,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (53, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (53, 30)",
+      "severity": "info",
+      "tile": [
+        53,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (52, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (52, 30)",
+      "severity": "info",
+      "tile": [
+        52,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (51, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (51, 30)",
+      "severity": "info",
+      "tile": [
+        51,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (50, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (50, 30)",
+      "severity": "info",
+      "tile": [
+        50,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (49, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (49, 30)",
+      "severity": "info",
+      "tile": [
+        49,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (48, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (48, 30)",
+      "severity": "info",
+      "tile": [
+        48,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (48, 31)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (48, 31)",
+      "severity": "info",
+      "tile": [
+        48,
+        31
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (48, 32)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (48, 32)",
+      "severity": "info",
+      "tile": [
+        48,
+        32
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (48,33)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (48,33)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          48,
+          35
+        ],
+        [
+          48,
+          33
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (48, 36)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (48, 36)",
+      "severity": "info",
+      "tile": [
+        48,
+        36
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (48,37)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (48,37)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          48,
+          39
+        ],
+        [
+          48,
+          37
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (48, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (48, 40)",
+      "severity": "info",
+      "tile": [
+        48,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (49, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (49, 40)",
+      "severity": "info",
+      "tile": [
+        49,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (50, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (50, 40)",
+      "severity": "info",
+      "tile": [
+        50,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (51, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (51, 40)",
+      "severity": "info",
+      "tile": [
+        51,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (52, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (52, 40)",
+      "severity": "info",
+      "tile": [
+        52,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (53, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (53, 40)",
+      "severity": "info",
+      "tile": [
+        53,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (54, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (54, 40)",
+      "severity": "info",
+      "tile": [
+        54,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (55, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (55, 40)",
+      "severity": "info",
+      "tile": [
+        55,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (56, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (56, 40)",
+      "severity": "info",
+      "tile": [
+        56,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (57, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (57, 40)",
+      "severity": "info",
+      "tile": [
+        57,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (58, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (58, 1)",
+      "severity": "info",
+      "tile": [
+        58,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (58, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (58, 40)",
+      "severity": "info",
+      "tile": [
+        58,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (59,40)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (59,40)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          61,
+          40
+        ],
+        [
+          59,
+          40
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (59, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (59, 1)",
+      "severity": "info",
+      "tile": [
+        59,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (60, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (60, 1)",
+      "severity": "info",
+      "tile": [
+        60,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (61, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (61, 1)",
+      "severity": "info",
+      "tile": [
+        61,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (62, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (62, 1)",
+      "severity": "info",
+      "tile": [
+        62,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:rocket-fuel: pruned dead underground pair at (63,1)",
+      "message_ru": "Предупреждение: net:rocket-fuel: pruned dead underground pair at (63,1)",
+      "net": "net:rocket-fuel",
+      "pair": [
+        [
+          65,
+          1
+        ],
+        [
+          63,
+          1
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (62, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (62, 40)",
+      "severity": "info",
+      "tile": [
+        62,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (63, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (63, 40)",
+      "severity": "info",
+      "tile": [
+        63,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (64, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (64, 40)",
+      "severity": "info",
+      "tile": [
+        64,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (65,40)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (65,40)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          69,
+          40
+        ],
+        [
+          65,
+          40
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 1)",
+      "severity": "info",
+      "tile": [
+        66,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 1)",
+      "severity": "info",
+      "tile": [
+        67,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 63)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 63)",
+      "severity": "info",
+      "tile": [
+        67,
+        63
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:rocket-fuel: pruned dead underground pair at (67,62)",
+      "message_ru": "Предупреждение: net:rocket-fuel: pruned dead underground pair at (67,62)",
+      "net": "net:rocket-fuel",
+      "pair": [
+        [
+          67,
+          58
+        ],
+        [
+          67,
+          62
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 57)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 57)",
+      "severity": "info",
+      "tile": [
+        67,
+        57
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 56)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 56)",
+      "severity": "info",
+      "tile": [
+        67,
+        56
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 55)",
+      "severity": "info",
+      "tile": [
+        67,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 54)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 54)",
+      "severity": "info",
+      "tile": [
+        67,
+        54
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 53)",
+      "severity": "info",
+      "tile": [
+        67,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 52)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 52)",
+      "severity": "info",
+      "tile": [
+        67,
+        52
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 51)",
+      "severity": "info",
+      "tile": [
+        67,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 51)",
+      "severity": "info",
+      "tile": [
+        66,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:rocket-fuel: pruned dead underground pair at (66,50)",
+      "message_ru": "Предупреждение: net:rocket-fuel: pruned dead underground pair at (66,50)",
+      "net": "net:rocket-fuel",
+      "pair": [
+        [
+          66,
+          47
+        ],
+        [
+          66,
+          50
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 46)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 46)",
+      "severity": "info",
+      "tile": [
+        66,
+        46
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 64)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 64)",
+      "severity": "info",
+      "tile": [
+        67,
+        64
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 65)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 65)",
+      "severity": "info",
+      "tile": [
+        67,
+        65
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 66)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 66)",
+      "severity": "info",
+      "tile": [
+        67,
+        66
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 67)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 67)",
+      "severity": "info",
+      "tile": [
+        67,
+        67
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 68)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 68)",
+      "severity": "info",
+      "tile": [
+        67,
+        68
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 69)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 69)",
+      "severity": "info",
+      "tile": [
+        67,
+        69
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 70)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 70)",
+      "severity": "info",
+      "tile": [
+        67,
+        70
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 71)",
+      "severity": "info",
+      "tile": [
+        67,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 71)",
+      "severity": "info",
+      "tile": [
+        66,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (65, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (65, 71)",
+      "severity": "info",
+      "tile": [
+        65,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (64, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (64, 71)",
+      "severity": "info",
+      "tile": [
+        64,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (63, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (63, 71)",
+      "severity": "info",
+      "tile": [
+        63,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (62, 71)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (62, 71)",
+      "severity": "info",
+      "tile": [
+        62,
+        71
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (68, 1)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (68, 1)",
+      "severity": "info",
+      "tile": [
+        68,
+        1
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (68, 2)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (68, 2)",
+      "severity": "info",
+      "tile": [
+        68,
+        2
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:rocket-fuel: pruned dead underground pair at (68,3)",
+      "message_ru": "Предупреждение: net:rocket-fuel: pruned dead underground pair at (68,3)",
+      "net": "net:rocket-fuel",
+      "pair": [
+        [
+          68,
+          5
+        ],
+        [
+          68,
+          3
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 5)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 5)",
+      "severity": "info",
+      "tile": [
+        67,
+        5
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (67, 6)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (67, 6)",
+      "severity": "info",
+      "tile": [
+        67,
+        6
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 6)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 6)",
+      "severity": "info",
+      "tile": [
+        66,
+        6
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 7)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 7)",
+      "severity": "info",
+      "tile": [
+        66,
+        7
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 8)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 8)",
+      "severity": "info",
+      "tile": [
+        66,
+        8
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 9)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 9)",
+      "severity": "info",
+      "tile": [
+        66,
+        9
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 10)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 10)",
+      "severity": "info",
+      "tile": [
+        66,
+        10
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 11)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 11)",
+      "severity": "info",
+      "tile": [
+        66,
+        11
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 12)",
+      "severity": "info",
+      "tile": [
+        66,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (66, 13)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (66, 13)",
+      "severity": "info",
+      "tile": [
+        66,
+        13
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:rocket-fuel: pruned dead underground pair at (66,14)",
+      "message_ru": "Предупреждение: net:rocket-fuel: pruned dead underground pair at (66,14)",
+      "net": "net:rocket-fuel",
+      "pair": [
+        [
+          66,
+          16
+        ],
+        [
+          66,
+          14
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (65, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (65, 16)",
+      "severity": "info",
+      "tile": [
+        65,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (65, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (65, 17)",
+      "severity": "info",
+      "tile": [
+        65,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (64, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (64, 17)",
+      "severity": "info",
+      "tile": [
+        64,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (63, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (63, 17)",
+      "severity": "info",
+      "tile": [
+        63,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (62, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (62, 17)",
+      "severity": "info",
+      "tile": [
+        62,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (61, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (61, 17)",
+      "severity": "info",
+      "tile": [
+        61,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (60, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (60, 17)",
+      "severity": "info",
+      "tile": [
+        60,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (59, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (59, 17)",
+      "severity": "info",
+      "tile": [
+        59,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (58, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (58, 17)",
+      "severity": "info",
+      "tile": [
+        58,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (72, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (72, 17)",
+      "severity": "info",
+      "tile": [
+        72,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (72, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (72, 16)",
+      "severity": "info",
+      "tile": [
+        72,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (71, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (71, 16)",
+      "severity": "info",
+      "tile": [
+        71,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (70, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (70, 16)",
+      "severity": "info",
+      "tile": [
+        70,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (69, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (69, 16)",
+      "severity": "info",
+      "tile": [
+        69,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (76, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (76, 18)",
+      "severity": "info",
+      "tile": [
+        76,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 18)",
+      "severity": "info",
+      "tile": [
+        77,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (78, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (78, 18)",
+      "severity": "info",
+      "tile": [
+        78,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (78, 59)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (78, 59)",
+      "severity": "info",
+      "tile": [
+        78,
+        59
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (78, 58)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (78, 58)",
+      "severity": "info",
+      "tile": [
+        78,
+        58
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (78, 57)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (78, 57)",
+      "severity": "info",
+      "tile": [
+        78,
+        57
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (78, 56)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (78, 56)",
+      "severity": "info",
+      "tile": [
+        78,
+        56
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 56)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 56)",
+      "severity": "info",
+      "tile": [
+        77,
+        56
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 55)",
+      "severity": "info",
+      "tile": [
+        77,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (76, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (76, 55)",
+      "severity": "info",
+      "tile": [
+        76,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (75, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (75, 55)",
+      "severity": "info",
+      "tile": [
+        75,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (74, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (74, 55)",
+      "severity": "info",
+      "tile": [
+        74,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (73, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (73, 55)",
+      "severity": "info",
+      "tile": [
+        73,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (72, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (72, 55)",
+      "severity": "info",
+      "tile": [
+        72,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (71, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (71, 55)",
+      "severity": "info",
+      "tile": [
+        71,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (71, 54)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (71, 54)",
+      "severity": "info",
+      "tile": [
+        71,
+        54
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (71, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (71, 53)",
+      "severity": "info",
+      "tile": [
+        71,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (71, 52)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (71, 52)",
+      "severity": "info",
+      "tile": [
+        71,
+        52
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (71, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (71, 51)",
+      "severity": "info",
+      "tile": [
+        71,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (70, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (70, 51)",
+      "severity": "info",
+      "tile": [
+        70,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (69, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (69, 51)",
+      "severity": "info",
+      "tile": [
+        69,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (68, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (68, 51)",
+      "severity": "info",
+      "tile": [
+        68,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (79, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (79, 18)",
+      "severity": "info",
+      "tile": [
+        79,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (79, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (79, 30)",
+      "severity": "info",
+      "tile": [
+        79,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (79, 31)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (79, 31)",
+      "severity": "info",
+      "tile": [
+        79,
+        31
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:processing-unit: pruned dead underground pair at (79,32)",
+      "message_ru": "Предупреждение: net:processing-unit: pruned dead underground pair at (79,32)",
+      "net": "net:processing-unit",
+      "pair": [
+        [
+          79,
+          35
+        ],
+        [
+          79,
+          32
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (79, 36)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (79, 36)",
+      "severity": "info",
+      "tile": [
+        79,
+        36
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (80, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (80, 18)",
+      "severity": "info",
+      "tile": [
+        80,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (81, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (81, 18)",
+      "severity": "info",
+      "tile": [
+        81,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (82, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (82, 18)",
+      "severity": "info",
+      "tile": [
+        82,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (83, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (83, 18)",
+      "severity": "info",
+      "tile": [
+        83,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (83, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (83, 19)",
+      "severity": "info",
+      "tile": [
+        83,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (83, 20)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (83, 20)",
+      "severity": "info",
+      "tile": [
+        83,
+        20
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 50)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 50)",
+      "severity": "info",
+      "tile": [
+        88,
+        50
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 49)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 49)",
+      "severity": "info",
+      "tile": [
+        88,
+        49
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 48)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 48)",
+      "severity": "info",
+      "tile": [
+        88,
+        48
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 47)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 47)",
+      "severity": "info",
+      "tile": [
+        88,
+        47
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 46)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 46)",
+      "severity": "info",
+      "tile": [
+        88,
+        46
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 45)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 45)",
+      "severity": "info",
+      "tile": [
+        88,
+        45
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (88,44)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (88,44)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          90,
+          44
+        ],
+        [
+          88,
+          44
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (87, 44)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (87, 44)",
+      "severity": "info",
+      "tile": [
+        87,
+        44
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (91, 44)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (91, 44)",
+      "severity": "info",
+      "tile": [
+        91,
+        44
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (92, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (92, 12)",
+      "severity": "info",
+      "tile": [
+        92,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (91, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (91, 12)",
+      "severity": "info",
+      "tile": [
+        91,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (90, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (90, 12)",
+      "severity": "info",
+      "tile": [
+        90,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (89, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (89, 12)",
+      "severity": "info",
+      "tile": [
+        89,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 12)",
+      "severity": "info",
+      "tile": [
+        88,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (87, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (87, 12)",
+      "severity": "info",
+      "tile": [
+        87,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (86, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (86, 12)",
+      "severity": "info",
+      "tile": [
+        86,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (85, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (85, 12)",
+      "severity": "info",
+      "tile": [
+        85,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (84, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (84, 12)",
+      "severity": "info",
+      "tile": [
+        84,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (83, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (83, 12)",
+      "severity": "info",
+      "tile": [
+        83,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (82, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (82, 12)",
+      "severity": "info",
+      "tile": [
+        82,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (81, 12)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (81, 12)",
+      "severity": "info",
+      "tile": [
+        81,
+        12
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (81,13)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (81,13)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          81,
+          15
+        ],
+        [
+          81,
+          13
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (92, 44)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (92, 44)",
+      "severity": "info",
+      "tile": [
+        92,
+        44
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (92, 43)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (92, 43)",
+      "severity": "info",
+      "tile": [
+        92,
+        43
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (92, 42)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (92, 42)",
+      "severity": "info",
+      "tile": [
+        92,
+        42
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (91, 42)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (91, 42)",
+      "severity": "info",
+      "tile": [
+        91,
+        42
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (91, 43)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (91, 43)",
+      "severity": "info",
+      "tile": [
+        91,
+        43
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:advanced-circuit: pruned dead underground pair at (90,43)",
+      "message_ru": "Предупреждение: net:advanced-circuit: pruned dead underground pair at (90,43)",
+      "net": "net:advanced-circuit",
+      "pair": [
+        [
+          88,
+          43
+        ],
+        [
+          90,
+          43
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (87, 43)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (87, 43)",
+      "severity": "info",
+      "tile": [
+        87,
+        43
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (86, 43)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (86, 43)",
+      "severity": "info",
+      "tile": [
+        86,
+        43
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:advanced-circuit: pruned dead underground pair at (85,43)",
+      "message_ru": "Предупреждение: net:advanced-circuit: pruned dead underground pair at (85,43)",
+      "net": "net:advanced-circuit",
+      "pair": [
+        [
+          83,
+          43
+        ],
+        [
+          85,
+          43
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (82, 43)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (82, 43)",
+      "severity": "info",
+      "tile": [
+        82,
+        43
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:advanced-circuit: pruned dead underground pair at (81,43)",
+      "message_ru": "Предупреждение: net:advanced-circuit: pruned dead underground pair at (81,43)",
+      "net": "net:advanced-circuit",
+      "pair": [
+        [
+          77,
+          43
+        ],
+        [
+          81,
+          43
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (76, 43)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (76, 43)",
+      "severity": "info",
+      "tile": [
+        76,
+        43
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 44)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 44)",
+      "severity": "info",
+      "tile": [
+        77,
+        44
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 45)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 45)",
+      "severity": "info",
+      "tile": [
+        77,
+        45
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 46)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 46)",
+      "severity": "info",
+      "tile": [
+        77,
+        46
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 47)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 47)",
+      "severity": "info",
+      "tile": [
+        77,
+        47
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:advanced-circuit: pruned dead underground pair at (77,48)",
+      "message_ru": "Предупреждение: net:advanced-circuit: pruned dead underground pair at (77,48)",
+      "net": "net:advanced-circuit",
+      "pair": [
+        [
+          77,
+          50
+        ],
+        [
+          77,
+          48
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (76, 50)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (76, 50)",
+      "severity": "info",
+      "tile": [
+        76,
+        50
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (75, 50)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (75, 50)",
+      "severity": "info",
+      "tile": [
+        75,
+        50
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (75, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (75, 51)",
+      "severity": "info",
+      "tile": [
+        75,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (74, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (74, 51)",
+      "severity": "info",
+      "tile": [
+        74,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (74, 52)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (74, 52)",
+      "severity": "info",
+      "tile": [
+        74,
+        52
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (92, 41)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (92, 41)",
+      "severity": "info",
+      "tile": [
+        92,
+        41
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (92,40)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (92,40)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          90,
+          40
+        ],
+        [
+          92,
+          40
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (92, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (92, 51)",
+      "severity": "info",
+      "tile": [
+        92,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (93, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (93, 40)",
+      "severity": "info",
+      "tile": [
+        93,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (93, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (93, 51)",
+      "severity": "info",
+      "tile": [
+        93,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (94,51)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (94,51)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          96,
+          51
+        ],
+        [
+          94,
+          51
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (97, 51)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (97, 51)",
+      "severity": "info",
+      "tile": [
+        97,
+        51
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (97, 52)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (97, 52)",
+      "severity": "info",
+      "tile": [
+        97,
+        52
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (98,52)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (98,52)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          102,
+          52
+        ],
+        [
+          98,
+          52
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (98, 85)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (98, 85)",
+      "severity": "info",
+      "tile": [
+        98,
+        85
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (98, 86)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (98, 86)",
+      "severity": "info",
+      "tile": [
+        98,
+        86
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (98, 87)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (98, 87)",
+      "severity": "info",
+      "tile": [
+        98,
+        87
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (98, 88)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (98, 88)",
+      "severity": "info",
+      "tile": [
+        98,
+        88
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (98, 89)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (98, 89)",
+      "severity": "info",
+      "tile": [
+        98,
+        89
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (98, 90)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (98, 90)",
+      "severity": "info",
+      "tile": [
+        98,
+        90
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:electronic-circuit: pruned dead underground pair at (98,91)",
+      "message_ru": "Предупреждение: net:electronic-circuit: pruned dead underground pair at (98,91)",
+      "net": "net:electronic-circuit",
+      "pair": [
+        [
+          98,
+          95
+        ],
+        [
+          98,
+          91
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (97, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (97, 95)",
+      "severity": "info",
+      "tile": [
+        97,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (96, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (96, 95)",
+      "severity": "info",
+      "tile": [
+        96,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (95, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (95, 95)",
+      "severity": "info",
+      "tile": [
+        95,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (94, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (94, 95)",
+      "severity": "info",
+      "tile": [
+        94,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (93, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (93, 95)",
+      "severity": "info",
+      "tile": [
+        93,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (92, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (92, 95)",
+      "severity": "info",
+      "tile": [
+        92,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (91, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (91, 95)",
+      "severity": "info",
+      "tile": [
+        91,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (90, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (90, 95)",
+      "severity": "info",
+      "tile": [
+        90,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (89, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (89, 95)",
+      "severity": "info",
+      "tile": [
+        89,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (88, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (88, 95)",
+      "severity": "info",
+      "tile": [
+        88,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (87, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (87, 95)",
+      "severity": "info",
+      "tile": [
+        87,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (86, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (86, 95)",
+      "severity": "info",
+      "tile": [
+        86,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (85, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (85, 95)",
+      "severity": "info",
+      "tile": [
+        85,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (84, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (84, 95)",
+      "severity": "info",
+      "tile": [
+        84,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (83, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (83, 95)",
+      "severity": "info",
+      "tile": [
+        83,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (82, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (82, 95)",
+      "severity": "info",
+      "tile": [
+        82,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (81, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (81, 95)",
+      "severity": "info",
+      "tile": [
+        81,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (80, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (80, 95)",
+      "severity": "info",
+      "tile": [
+        80,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (79, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (79, 95)",
+      "severity": "info",
+      "tile": [
+        79,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (78, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (78, 95)",
+      "severity": "info",
+      "tile": [
+        78,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (77, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (77, 95)",
+      "severity": "info",
+      "tile": [
+        77,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (76, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (76, 95)",
+      "severity": "info",
+      "tile": [
+        76,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (75, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (75, 95)",
+      "severity": "info",
+      "tile": [
+        75,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (74, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (74, 95)",
+      "severity": "info",
+      "tile": [
+        74,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (73, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (73, 95)",
+      "severity": "info",
+      "tile": [
+        73,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (72, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (72, 95)",
+      "severity": "info",
+      "tile": [
+        72,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (71, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (71, 95)",
+      "severity": "info",
+      "tile": [
+        71,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (70, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (70, 95)",
+      "severity": "info",
+      "tile": [
+        70,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (69, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (69, 95)",
+      "severity": "info",
+      "tile": [
+        69,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (68, 95)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (68, 95)",
+      "severity": "info",
+      "tile": [
+        68,
+        95
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (100, 57)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (100, 57)",
+      "severity": "info",
+      "tile": [
+        100,
+        57
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (102, 53)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (102, 53)",
+      "severity": "info",
+      "tile": [
+        102,
+        53
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (102, 54)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (102, 54)",
+      "severity": "info",
+      "tile": [
+        102,
+        54
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (102, 55)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (102, 55)",
+      "severity": "info",
+      "tile": [
+        102,
+        55
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (102, 56)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (102, 56)",
+      "severity": "info",
+      "tile": [
+        102,
+        56
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (102, 57)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (102, 57)",
+      "severity": "info",
+      "tile": [
+        102,
+        57
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (121, 13)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (121, 13)",
+      "severity": "info",
+      "tile": [
+        121,
+        13
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (122, 13)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (122, 13)",
+      "severity": "info",
+      "tile": [
+        122,
+        13
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (122, 14)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (122, 14)",
+      "severity": "info",
+      "tile": [
+        122,
+        14
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (122, 15)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (122, 15)",
+      "severity": "info",
+      "tile": [
+        122,
+        15
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (122, 16)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (122, 16)",
+      "severity": "info",
+      "tile": [
+        122,
+        16
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (122, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (122, 17)",
+      "severity": "info",
+      "tile": [
+        122,
+        17
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (122, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (122, 18)",
+      "severity": "info",
+      "tile": [
+        122,
+        18
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (122, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (122, 19)",
+      "severity": "info",
+      "tile": [
+        122,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (121, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (121, 19)",
+      "severity": "info",
+      "tile": [
+        121,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (120, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (120, 19)",
+      "severity": "info",
+      "tile": [
+        120,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_underground",
+      "message": "net:plastic-bar: pruned dead underground pair at (119,19)",
+      "message_ru": "Предупреждение: net:plastic-bar: pruned dead underground pair at (119,19)",
+      "net": "net:plastic-bar",
+      "pair": [
+        [
+          117,
+          19
+        ],
+        [
+          119,
+          19
+        ]
+      ],
+      "severity": "info"
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (116, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (116, 19)",
+      "severity": "info",
+      "tile": [
+        116,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (115, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (115, 19)",
+      "severity": "info",
+      "tile": [
+        115,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (114, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (114, 19)",
+      "severity": "info",
+      "tile": [
+        114,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (113, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (113, 19)",
+      "severity": "info",
+      "tile": [
+        113,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (112, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (112, 19)",
+      "severity": "info",
+      "tile": [
+        112,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (111, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (111, 19)",
+      "severity": "info",
+      "tile": [
+        111,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (110, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (110, 19)",
+      "severity": "info",
+      "tile": [
+        110,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (109, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (109, 19)",
+      "severity": "info",
+      "tile": [
+        109,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 19)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 19)",
+      "severity": "info",
+      "tile": [
+        108,
+        19
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 20)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 20)",
+      "severity": "info",
+      "tile": [
+        108,
+        20
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 21)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 21)",
+      "severity": "info",
+      "tile": [
+        108,
+        21
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 22)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 22)",
+      "severity": "info",
+      "tile": [
+        108,
+        22
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 23)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 23)",
+      "severity": "info",
+      "tile": [
+        108,
+        23
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 24)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 24)",
+      "severity": "info",
+      "tile": [
+        108,
+        24
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 25)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 25)",
+      "severity": "info",
+      "tile": [
+        108,
+        25
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 26)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 26)",
+      "severity": "info",
+      "tile": [
+        108,
+        26
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 27)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 27)",
+      "severity": "info",
+      "tile": [
+        108,
+        27
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 28)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 28)",
+      "severity": "info",
+      "tile": [
+        108,
+        28
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 29)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 29)",
+      "severity": "info",
+      "tile": [
+        108,
+        29
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 30)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 30)",
+      "severity": "info",
+      "tile": [
+        108,
+        30
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 31)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 31)",
+      "severity": "info",
+      "tile": [
+        108,
+        31
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 32)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 32)",
+      "severity": "info",
+      "tile": [
+        108,
+        32
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 33)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 33)",
+      "severity": "info",
+      "tile": [
+        108,
+        33
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 34)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 34)",
+      "severity": "info",
+      "tile": [
+        108,
+        34
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 35)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 35)",
+      "severity": "info",
+      "tile": [
+        108,
+        35
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 36)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 36)",
+      "severity": "info",
+      "tile": [
+        108,
+        36
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 37)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 37)",
+      "severity": "info",
+      "tile": [
+        108,
+        37
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 38)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 38)",
+      "severity": "info",
+      "tile": [
+        108,
+        38
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 39)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 39)",
+      "severity": "info",
+      "tile": [
+        108,
+        39
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 40)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 40)",
+      "severity": "info",
+      "tile": [
+        108,
+        40
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 41)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 41)",
+      "severity": "info",
+      "tile": [
+        108,
+        41
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 42)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 42)",
+      "severity": "info",
+      "tile": [
+        108,
+        42
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 43)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 43)",
+      "severity": "info",
+      "tile": [
+        108,
+        43
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 44)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 44)",
+      "severity": "info",
+      "tile": [
+        108,
+        44
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 45)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 45)",
+      "severity": "info",
+      "tile": [
+        108,
+        45
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 46)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 46)",
+      "severity": "info",
+      "tile": [
+        108,
+        46
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 47)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 47)",
+      "severity": "info",
+      "tile": [
+        108,
+        47
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 48)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 48)",
+      "severity": "info",
+      "tile": [
+        108,
+        48
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 49)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 49)",
+      "severity": "info",
+      "tile": [
+        108,
+        49
+      ]
+    },
+    {
+      "code": "prune_dead_chain",
+      "message": "pruned dead-end belt at (108, 50)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (108, 50)",
+      "severity": "info",
+      "tile": [
+        108,
+        50
+      ]
+    },
+    {
+      "code": "underground_output_straightened",
+      "message": "pair ug:-3:7:-6:7: output set straight 12",
+      "message_ru": "Предупреждение: pair ug:-3:7:-6:7: output set straight 12",
+      "pair": "ug:-3:7:-6:7",
+      "severity": "info",
+      "tile": [
+        -6,
+        7
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [
+        [
+          -7,
+          8
+        ]
+      ],
+      "message": "pair ug:-3:7:-6:7: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:-3:7:-6:7: output reconnected to its row",
+      "pair": "ug:-3:7:-6:7",
+      "severity": "info",
+      "tile": [
+        -6,
+        7
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [],
+      "message": "pair ug:29:88:32:88: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:29:88:32:88: output reconnected to its row",
+      "pair": "ug:29:88:32:88",
+      "severity": "info",
+      "tile": [
+        32,
+        88
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [],
+      "message": "pair ug:57:33:57:35: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:57:33:57:35: output reconnected to its row",
+      "pair": "ug:57:33:57:35",
+      "severity": "info",
+      "tile": [
+        57,
+        35
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [],
+      "message": "pair ug:66:41:66:43: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:66:41:66:43: output reconnected to its row",
+      "pair": "ug:66:41:66:43",
+      "severity": "info",
+      "tile": [
+        66,
+        43
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [
+        [
+          73,
+          84
+        ]
+      ],
+      "message": "pair ug:69:84:71:84: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:69:84:71:84: output reconnected to its row",
+      "pair": "ug:69:84:71:84",
+      "severity": "info",
+      "tile": [
+        71,
+        84
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [],
+      "message": "pair ug:79:43:79:41: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:79:43:79:41: output reconnected to its row",
+      "pair": "ug:79:43:79:41",
+      "severity": "info",
+      "tile": [
+        79,
+        41
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [],
+      "message": "pair ug:81:55:79:55: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:81:55:79:55: output reconnected to its row",
+      "pair": "ug:81:55:79:55",
+      "severity": "info",
+      "tile": [
+        79,
+        55
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [],
+      "message": "pair ug:87:36:87:32: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:87:36:87:32: output reconnected to its row",
+      "pair": "ug:87:36:87:32",
+      "severity": "info",
+      "tile": [
+        87,
+        32
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [],
+      "message": "pair ug:88:23:88:19: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:88:23:88:19: output reconnected to its row",
+      "pair": "ug:88:23:88:19",
+      "severity": "info",
+      "tile": [
+        88,
+        19
+      ]
+    },
+    {
+      "code": "underground_output_straightened",
+      "message": "pair ug:90:42:90:38: output set straight 0",
+      "message_ru": "Предупреждение: pair ug:90:42:90:38: output set straight 0",
+      "pair": "ug:90:42:90:38",
+      "severity": "info",
+      "tile": [
+        90,
+        38
+      ]
+    },
+    {
+      "code": "underground_output_repair",
+      "connectors": [
+        [
+          89,
+          37
+        ]
+      ],
+      "message": "pair ug:90:42:90:38: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:90:42:90:38: output reconnected to its row",
+      "pair": "ug:90:42:90:38",
+      "severity": "info",
+      "tile": [
+        90,
+        38
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (0, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (0, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:iron-plate",
+      "severity": "info",
+      "tile": [
+        0,
+        88
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (1, 64) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, 64) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        1,
+        64
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (4, 64) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (4, 64) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        4,
+        64
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (4, 72) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [4, 72] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        4,
+        72
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (4, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [4, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        4,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (5, 87) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (5, 87) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        5,
+        87
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (7, 64) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (7, 64) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        7,
+        64
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (7, 72) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [7, 72] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        7,
+        72
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (7, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [7, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        7,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (8, 87) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (8, 87) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        8,
+        87
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (10, 64) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (10, 64) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        10,
+        64
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (10, 72) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [10, 72] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        10,
+        72
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (10, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [10, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        10,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (11, 87) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (11, 87) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        11,
+        87
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (13, 64) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (13, 64) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        13,
+        64
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (13, 72) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [13, 72] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        13,
+        72
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (13, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [13, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        13,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (14, 87) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (14, 87) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        14,
+        87
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (16, 64) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (16, 64) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        16,
+        64
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (16, 72) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [16, 72] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        16,
+        72
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (16, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [16, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        16,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (17, 87) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (17, 87) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        17,
+        87
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (18, 75) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (18, 75) feeds one sink; kept as a side-load belt",
+      "net": "net:sulfur",
+      "severity": "info",
+      "tile": [
+        18,
+        75
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (19, 64) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (19, 64) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        19,
+        64
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (19, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [19, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        19,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (20, 65) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (20, 65) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        20,
+        65
+      ]
+    },
+    {
+      "code": "splitter_skipped_4way",
+      "message": "4-way junction at (20, 87) left as plain belts",
+      "message_ru": "Перекрёсток 4-way без разделителя: 4-way junction at (20, 87) left as plain belts",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        20,
+        87
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (22, 65) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (22, 65) kept as a side-load belt",
+      "net": "net:sulfur",
+      "rate": 6.0,
+      "severity": "info",
+      "tile": [
+        22,
+        65
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (22, 67) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (22, 67) kept as a side-load belt",
+      "net": "net:sulfur",
+      "rate": 6.0,
+      "severity": "info",
+      "tile": [
+        22,
+        67
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (22, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [22, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        22,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (23, 87) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (23, 87) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        23,
+        87
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (25, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [25, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        25,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (26, 87) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (26, 87) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        26,
+        87
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (28, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [28, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        28,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (29, 95) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (29, 95) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        29,
+        95
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (34, 95) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (34, 95) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        34,
+        95
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (35, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (35, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        35,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (35, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [35, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        35,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (38, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (38, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        38,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (38, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [38, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        38,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (40, 77) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (40, 77) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        40,
+        77
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (41, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (41, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        41,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (41, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [41, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        41,
+        96
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (44, 16) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (44, 16) kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "rate": 12.0,
+      "severity": "info",
+      "tile": [
+        44,
+        16
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (44, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (44, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        44,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (44, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [44, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        44,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (46, 3) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (46, 3) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        46,
+        3
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (46, 14) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (46, 14) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        46,
+        14
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (46, 25) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (46, 25) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        46,
+        25
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (46, 38) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (46, 38) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        46,
+        38
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (47, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (47, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        47,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (47, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [47, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        47,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (49, 3) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (49, 3) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        49,
+        3
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (49, 37) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (49, 37) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        49,
+        37
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (50, 4) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (50, 4) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        50,
+        4
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (50, 37) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (50, 37) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        50,
+        37
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (50, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (50, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        50,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (50, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [50, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        50,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (53, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (53, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        53,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (53, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [53, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        53,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (54, 71) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (54, 71) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        54,
+        71
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (55, 53) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (55, 53) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        55,
+        53
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (55, 70) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (55, 70) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        55,
+        70
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (56, 60) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (56, 60) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        56,
+        60
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (56, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (56, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        56,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (56, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [56, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        56,
+        96
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (57, 25) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (57, 25) kept as a side-load belt",
+      "net": "net:rocket-fuel",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        57,
+        25
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (57, 32) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (57, 32) feeds one sink; kept as a side-load belt",
+      "net": "net:rocket-fuel",
+      "severity": "info",
+      "tile": [
+        57,
+        32
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (57, 36) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (57, 36) kept as a side-load belt",
+      "net": "net:rocket-fuel",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        57,
+        36
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (58, 6) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (58, 6) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        58,
+        6
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (58, 14) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (58, 14) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        58,
+        14
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (58, 47) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (58, 47) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        58,
+        47
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (59, 5) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [59, 5] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        59,
+        5
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (59, 6) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (59, 6) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        59,
+        6
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (59, 15) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (59, 15) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        59,
+        15
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (59, 46) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (59, 46) feeds one sink; kept as a side-load belt",
+      "net": "net:solid-fuel",
+      "severity": "info",
+      "tile": [
+        59,
+        46
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (59, 88) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (59, 88) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        59,
+        88
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (59, 96) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [59, 96] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:copper-cable",
+      "severity": "info",
+      "tile": [
+        59,
+        96
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (65, 73) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (65, 73) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        65,
+        73
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (67, 32) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (67, 32) kept as a side-load belt",
+      "net": "net:rocket-fuel",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        67,
+        32
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (67, 51) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (67, 51) feeds one sink; kept as a side-load belt",
+      "net": "net:rocket-fuel",
+      "severity": "info",
+      "tile": [
+        67,
+        51
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (68, 16) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (68, 16) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        68,
+        16
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (68, 91) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (68, 91) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        68,
+        91
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (69, 49) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (69, 49) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        69,
+        49
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (69, 77) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (69, 77) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        69,
+        77
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (69, 92) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [69, 92] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        69,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (70, 48) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (70, 48) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        70,
+        48
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (70, 76) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (70, 76) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        70,
+        76
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (71, 39) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (71, 39) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        71,
+        39
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (71, 40) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (71, 40) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        71,
+        40
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (72, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (72, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        72,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (73, 53) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (73, 53) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        73,
+        53
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (74, 52) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (74, 52) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        74,
+        52
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (75, 68) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (75, 68) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        75,
+        68
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (75, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (75, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        75,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (76, 67) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (76, 67) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        76,
+        67
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (76, 68) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (76, 68) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        76,
+        68
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (77, 67) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (77, 67) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        77,
+        67
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (77, 68) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (77, 68) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        77,
+        68
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (77, 76) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (77, 76) feeds one sink; kept as a side-load belt",
+      "net": "net:coal",
+      "severity": "info",
+      "tile": [
+        77,
+        76
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (78, 4) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (78, 4) feeds one sink; kept as a side-load belt",
+      "net": "net:rocket-fuel",
+      "severity": "info",
+      "tile": [
+        78,
+        4
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (78, 67) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (78, 67) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        78,
+        67
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (78, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (78, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        78,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (79, 36) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (79, 36) feeds one sink; kept as a side-load belt",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        79,
+        36
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (79, 38) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [79, 38] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        79,
+        38
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (80, 51) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (80, 51) feeds one sink; kept as a side-load belt",
+      "net": "net:coal",
+      "severity": "info",
+      "tile": [
+        80,
+        51
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (81, 20) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (81, 20) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        81,
+        20
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (81, 40) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (81, 40) feeds one sink; kept as a side-load belt",
+      "net": "net:coal",
+      "severity": "info",
+      "tile": [
+        81,
+        40
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (81, 52) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (81, 52) feeds one sink; kept as a side-load belt",
+      "net": "net:coal",
+      "severity": "info",
+      "tile": [
+        81,
+        52
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (81, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (81, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        81,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (83, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (83, 19) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        83,
+        19
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (83, 62) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (83, 62) kept as a side-load belt",
+      "net": "net:processing-unit",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        83,
+        62
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (84, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (84, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        84,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (85, 32) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (85, 32) feeds one sink; kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "severity": "info",
+      "tile": [
+        85,
+        32
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (87, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (87, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        87,
+        92
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (88, 16) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [88, 16] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        88,
+        16
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (89, 30) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (89, 30) feeds one sink; kept as a side-load belt",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        89,
+        30
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (89, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (89, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        89,
+        72
+      ]
+    },
+    {
+      "code": "splitter_fallback",
+      "message": "junction at (90, 29) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [90, 29] оставлен обычным конвейером (нет места для разделителя)",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        90,
+        29
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (90, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (90, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        90,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (92, 66) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (92, 66) feeds one sink; kept as a side-load belt",
+      "net": "net:coal",
+      "severity": "info",
+      "tile": [
+        92,
+        66
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (92, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (92, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        92,
+        72
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (92, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (92, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        92,
+        81
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (93, 92) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (93, 92) kept as a side-load belt",
+      "net": "net:advanced-circuit",
+      "rate": 2.083333,
+      "severity": "info",
+      "tile": [
+        93,
+        92
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (95, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (95, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        95,
+        72
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (95, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (95, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        95,
+        81
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (98, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (98, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        98,
+        72
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (98, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (98, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        98,
+        81
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (101, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (101, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        101,
+        81
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (102, 57) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (102, 57) feeds one sink; kept as a side-load belt",
+      "net": "net:plastic-bar",
+      "severity": "info",
+      "tile": [
+        102,
+        57
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (104, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (104, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        104,
+        72
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (104, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (104, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        104,
+        81
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (107, 59) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (107, 59) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        107,
+        59
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (107, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (107, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        107,
+        72
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (107, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (107, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        107,
+        81
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (109, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (109, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        109,
+        72
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (110, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (110, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        110,
+        72
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (110, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (110, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        110,
+        81
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (113, 72) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (113, 72) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-plate",
+      "severity": "info",
+      "tile": [
+        113,
+        72
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (113, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (113, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        113,
+        81
+      ]
+    },
+    {
+      "capacity": 30.0,
+      "code": "splitter_skipped_sideload",
+      "message": "low-rate merge at (116, 81) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (116, 81) kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "rate": 1.0,
+      "severity": "info",
+      "tile": [
+        116,
+        81
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (117, 80) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (117, 80) feeds one sink; kept as a side-load belt",
+      "net": "net:low-density-structure",
+      "severity": "info",
+      "tile": [
+        117,
+        80
+      ]
+    }
+  ]
+}

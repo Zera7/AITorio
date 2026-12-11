@@ -1,0 +1,502 @@
+"""Placement: naive grid, sequence-pair + simulated annealing, Pareto (W4)."""
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import dataclass
+
+from .config import Config
+from .model import BlockInstance, Placement, PlacementBlock, Plan
+
+
+@dataclass
+class EdgeSpec:
+    item: str
+    src_node: str
+    sink_node: str
+    rate: float
+    weight: float
+
+
+@dataclass
+class PlacementContext:
+    blocks: list[BlockInstance]
+    dims: list[tuple[int, int]]  # inflated w,h
+    real_dims: list[tuple[int, int]]
+    nodes: dict[str, list[int]]
+    edges: list[EdgeSpec]
+    inp_local: list[dict[str, tuple[int, int]]]
+    out_local: list[dict[str, tuple[int, int]]]
+
+
+def build_context(blocks: list[BlockInstance], plan: Plan, cfg: Config) -> PlacementContext:
+    gap = cfg.place.gap
+    dims = [(b.width + gap, b.height + gap) for b in blocks]
+    real = [(b.width, b.height) for b in blocks]
+    nodes: dict[str, list[int]] = {}
+    for i, b in enumerate(blocks):
+        nodes.setdefault(f"node:{b.recipe}", []).append(i)
+    inp_local: list[dict[str, tuple[int, int]]] = []
+    out_local: list[dict[str, tuple[int, int]]] = []
+    for b in blocks:
+        im, om = {}, {}
+        for p in b.ports:
+            if p.role == "input":
+                im[p.item] = (p.x, p.y)
+            else:
+                om[p.item] = (p.x, p.y)
+        inp_local.append(im)
+        out_local.append(om)
+    edges: list[EdgeSpec] = []
+    for e in plan.edges:
+        if e.sink.startswith("backpressure:"):
+            # Dead-end surplus does not pull the producing block toward the edge.
+            continue
+        if e.source.startswith("supplied:") or e.sink.startswith("product:") or e.sink.startswith("sink:"):
+            # terminals are peripheral; approximate with a fixed anchor later
+            src_node = e.source.replace("supplied:", "supplied:")
+            sink_node = e.sink
+        else:
+            src_node, sink_node = e.source, e.sink
+        w = plan.values.get(e.item, 1.0) * e.rate
+        edges.append(EdgeSpec(e.item, src_node, sink_node, e.rate, w))
+    return PlacementContext(blocks, dims, real, nodes, edges, inp_local, out_local)
+
+
+def _coords_from_sequence_pair(order_plus: list[int], order_minus: list[int],
+                               dims: list[tuple[int, int]]):
+    n = len(order_plus)
+    {b: i for i, b in enumerate(order_plus)}
+    pos_minus = {b: i for i, b in enumerate(order_minus)}
+    x = [0] * n
+    y = [0] * n
+    # process in plus order: all constraints go from earlier to later in plus
+    for bi, b in enumerate(order_plus):
+        # incoming constraints from earlier a
+        for ai in range(bi):
+            a = order_plus[ai]
+            if pos_minus[a] < pos_minus[b]:
+                # a left of b
+                x[b] = max(x[b], x[a] + dims[a][0])
+            else:
+                y[b] = max(y[b], y[a] + dims[a][1])
+    return x, y
+
+
+def _bbox(x, y, dims, real=False):
+    if not x:
+        return 0, 0, 0, 0
+    minx = min(x)
+    miny = min(y)
+    maxx = max(x[i] + dims[i][0] for i in range(len(x)))
+    maxy = max(y[i] + dims[i][1] for i in range(len(x)))
+    return minx, miny, maxx, maxy
+
+
+def _evaluate_placement(x, y, ctx: PlacementContext, lam: float, refs: tuple[float, float]):
+    area_ref, transport_ref = refs
+    minx, miny, maxx, maxy = _bbox(x, y, ctx.real_dims)
+    area = max(1, (maxx - minx) * (maxy - miny))
+    # HPWL over edges using real port positions
+    transport = 0.0
+    for e in ctx.edges:
+        pts = []
+        if e.src_node in ctx.nodes:
+            for bi in ctx.nodes[e.src_node]:
+                if e.item in ctx.out_local[bi]:
+                    lx, ly = ctx.out_local[bi][e.item]
+                    pts.append((x[bi] + lx, y[bi] + ly))
+        else:
+            pts.append((minx, (miny + maxy) // 2))
+        if e.sink_node in ctx.nodes:
+            for bi in ctx.nodes[e.sink_node]:
+                if e.item in ctx.inp_local[bi]:
+                    lx, ly = ctx.inp_local[bi][e.item]
+                    pts.append((x[bi] + lx, y[bi] + ly))
+        else:
+            pts.append((maxx, (miny + maxy) // 2))
+        if len(pts) >= 2:
+            xs = [p[0] for p in pts]
+            ys = [p[1] for p in pts]
+            transport += e.weight * ((max(xs) - min(xs)) + (max(ys) - min(ys)))
+    w = maxx - minx
+    h = maxy - miny
+    aspect = abs(w - h) / max(w, h, 1)
+    j = area / max(area_ref, 1) + lam * transport / max(transport_ref, 1e-9) + 0.05 * aspect
+    breakdown = {
+        "area": area,
+        "area_norm": area / max(area_ref, 1),
+        "transport": transport,
+        "transport_norm": transport / max(transport_ref, 1e-9),
+        "aspect": aspect,
+        "J": j,
+    }
+    return j, breakdown
+
+
+def _initial_orders(n: int):
+    plus = list(range(n))
+    minus = list(range(n))
+    return plus, minus
+
+
+def naive_placement(blocks: list[BlockInstance], plan: Plan, cfg: Config) -> Placement:
+    """PLC-00 topological placement v0: one block per row (a single column).
+
+    Deliberately unoptimised — the plan explicitly allows the baseline to be large;
+    simulated annealing then folds it into a compact 2D packing.
+    """
+    ctx = build_context(blocks, plan, cfg)
+    n = len(blocks)
+    order = _topo_block_order(blocks, plan)
+    ch = max((d[1] for d in ctx.dims), default=1)
+    x, y = [0] * n, [0] * n
+    for rank, i in enumerate(order):
+        x[i] = 0
+        y[i] = rank * ch
+    minx, miny, maxx, maxy = _bbox(x, y, ctx.real_dims)
+    area = max(1, (maxx - minx) * (maxy - miny))
+    _, br = _evaluate_placement(x, y, ctx, 1.0, (area, 1.0))
+    transport = br["transport"]
+    j, br = _evaluate_placement(x, y, ctx, cfg.lam, (area, max(transport, 1e-9)))
+    p = Placement(blocks=[], bbox={"min_x": minx, "min_y": miny, "max_x": maxx, "max_y": maxy,
+                                  "width": maxx - minx, "height": maxy - miny, "area": area},
+                  seed=cfg.seed, lambda_=cfg.lam, cost=round(j, 6),
+                  cost_breakdown={k: round(v, 6) for k, v in br.items()}, method="naive")
+    for i, b in enumerate(blocks):
+        p.blocks.append(PlacementBlock(block_id=b.block_id, x=x[i], y=y[i], width=b.width, height=b.height))
+    p.blocks.sort(key=lambda z: z.block_id)
+    p._refs = (area, max(transport, 1e-9))  # type: ignore[attr-defined]
+    return p
+
+
+def _topo_block_order(blocks: list[BlockInstance], plan: Plan) -> list[int]:
+    """Order blocks so producers come before consumers (then by block id)."""
+    recipes = sorted({b.recipe for b in blocks})
+    adj: dict[str, set[str]] = {r: set() for r in recipes}
+    indeg: dict[str, int] = {r: 0 for r in recipes}
+    for e in plan.edges:
+        if e.source.startswith("node:") and e.sink.startswith("node:"):
+            a = e.source[len("node:"):]
+            b = e.sink[len("node:"):]
+            if a in adj and b in adj and b not in adj[a]:
+                adj[a].add(b)
+                indeg[b] += 1
+    import heapq as _hq
+
+    ready = [r for r in recipes if indeg[r] == 0]
+    _hq.heapify(ready)
+    order: list[str] = []
+    while ready:
+        r = _hq.heappop(ready)
+        order.append(r)
+        for m in sorted(adj[r]):
+            indeg[m] -= 1
+            if indeg[m] == 0:
+                _hq.heappush(ready, m)
+    rank = {r: i for i, r in enumerate(order)}
+    idx = list(range(len(blocks)))
+    idx.sort(key=lambda i: (rank.get(blocks[i].recipe, 10**6), blocks[i].block_id))
+    return idx
+
+
+def _grid_sequence_pair(blocks: list[BlockInstance], n: int) -> tuple[list[int], list[int]]:
+    order = sorted(range(n), key=lambda i: blocks[i].block_id)
+    return _order_to_sequence_pair(order, n)
+
+
+def _order_to_sequence_pair(order: list[int], n: int, cols: int | None = None) -> tuple[list[int], list[int]]:
+    if cols is None:
+        cols = max(1, math.ceil(math.sqrt(n)))
+    rows: list[list[int]] = [order[r * cols:(r + 1) * cols] for r in range((n + cols - 1) // cols)]
+    plus = [i for row in rows for i in row]
+    minus = [i for row in reversed(rows) for i in row]
+    return plus, minus
+
+
+def _weight_matrix(blocks: list[BlockInstance], plan: Plan, ctx: PlacementContext):
+    import numpy as np
+
+    n = len(blocks)
+    W = np.zeros((n, n), dtype=float)
+    maxw = 1.0
+    for spec in ctx.edges:
+        if spec.src_node.startswith("node:") and spec.sink_node.startswith("node:"):
+            a = spec.src_node[len("node:"):]
+            bnode = spec.sink_node[len("node:"):]
+            for i in ctx.nodes.get(a, []):
+                for j in ctx.nodes.get(bnode, []):
+                    W[i, j] += spec.weight
+                    W[j, i] += spec.weight
+                    maxw = max(maxw, spec.weight)
+    by_recipe: dict[str, list[int]] = {}
+    for i, blk in enumerate(blocks):
+        by_recipe.setdefault(blk.recipe, []).append(i)
+    for idxs in by_recipe.values():
+        for p in range(len(idxs)):
+            for q in range(p + 1, len(idxs)):
+                W[idxs[p], idxs[q]] += 0.1 * maxw
+                W[idxs[q], idxs[p]] += 0.1 * maxw
+    return W
+
+
+def _connectivity_order(blocks: list[BlockInstance], plan: Plan, ctx: PlacementContext) -> list[int]:
+    import numpy as np
+
+    n = len(blocks)
+    W = _weight_matrix(blocks, plan, ctx)
+    deg = W.sum(axis=1)
+    L = np.diag(deg) - W
+    try:
+        vals, vecs = np.linalg.eigh(L)
+        fiedler = vecs[:, 1] if len(vals) > 1 else vecs[:, 0]
+        order = list(np.argsort(fiedler))
+    except Exception:
+        order = sorted(range(n), key=lambda i: blocks[i].block_id)
+    return [int(i) for i in order]
+
+
+def _qap_order(blocks: list[BlockInstance], plan: Plan, ctx: PlacementContext, cols: int) -> list[int]:
+    """Greedy quadratic assignment: most-connected blocks first, cells chosen to minimise distance."""
+    n = len(blocks)
+    if n == 0:
+        return []
+    W = _weight_matrix(blocks, plan, ctx)
+    rows = (n + cols - 1) // cols
+    cells = [(r, c) for r in range(rows) for c in range(cols)]
+    deg = W.sum(axis=1)
+    start = int(max(range(n), key=lambda i: (deg[i], -i)))
+    occupied: dict[int, tuple[int, int]] = {start: cells[0]}
+    free = set(range(1, n))
+    remaining = set(range(n)) - {start}
+    while remaining:
+        best = None
+        for cand in sorted(remaining):
+            for ci in sorted(free):
+                cx, cy = cells[ci]
+                cost = 0.0
+                for nb, (px, py) in occupied.items():
+                    w = W[cand, nb]
+                    if w > 0:
+                        cost += w * (abs(cx - px) + abs(cy - py))
+                key = (cost, blocks[cand].block_id, ci)
+                if best is None or key < best[0]:
+                    best = (key, cand, ci)
+        assert best is not None
+        _, cand, ci = best
+        occupied[cand] = cells[ci]
+        free.discard(ci)
+        remaining.discard(cand)
+    cell_index = {b: cells.index(pos) for b, pos in occupied.items()}
+    return sorted(occupied.keys(), key=lambda b: cell_index[b])
+
+
+def _best_initial(blocks, plan, ctx, lam, refs):
+    n = len(blocks)
+    cols_base = max(3, int(math.ceil(math.sqrt(n))))
+    cols_range = sorted({max(2, cols_base + d) for d in (-3, -2, -1, 0, 1, 2, 3, 4)})
+    orders = [sorted(range(n), key=lambda i: blocks[i].block_id),
+              _topo_block_order(blocks, plan),
+              _connectivity_order(blocks, plan, ctx)]
+    for cols in cols_range:
+        orders.append(_qap_order(blocks, plan, ctx, cols))
+        orders.append(list(reversed(_qap_order(blocks, plan, ctx, cols))))
+    candidates = []
+    for order in orders:
+        for cols in cols_range:
+            plus, minus = _order_to_sequence_pair(order, n, cols)
+            x, y = _coords_from_sequence_pair(plus, minus, ctx.dims)
+            j, br = _evaluate_placement(x, y, ctx, lam, refs)
+            candidates.append((j, plus, minus, br))
+    candidates.sort(key=lambda c: c[0])
+    j, plus, minus, br = candidates[0]
+    return plus, minus, j, br
+
+
+def anneal(blocks: list[BlockInstance], plan: Plan, cfg: Config, lam: float,
+           refs: tuple[float, float], seed: int) -> tuple[Placement, float]:
+    ctx = build_context(blocks, plan, cfg)
+    n = len(blocks)
+    if n == 0:
+        return Placement(method="sa"), 0.0
+    rng = random.Random(seed)
+    plus, minus, cur_j, cur_br = _best_initial(blocks, plan, ctx, lam, refs)
+    x, y = _coords_from_sequence_pair(plus, minus, ctx.dims)
+    best = (list(plus), list(minus), cur_j, cur_br)
+    # budget scales inversely with n^2 (sequence pair evaluation is O(n^2))
+    budget = max(400, min(cfg.place.sa_iterations, 6_000_000 // max(1, n * n)))
+    t0 = max(0.05, cur_j)
+    t_end = 0.005
+    for it in range(budget):
+        frac = it / max(1, budget - 1)
+        temp = t0 * (t_end / t0) ** frac
+        new_plus, new_minus = list(plus), list(minus)
+        r = rng.random()
+        if r < 0.4:
+            i, j = rng.randrange(n), rng.randrange(n)
+            if i == j:
+                continue
+            new_plus[i], new_plus[j] = new_plus[j], new_plus[i]
+        elif r < 0.8:
+            i, j = rng.randrange(n), rng.randrange(n)
+            if i == j:
+                continue
+            new_minus[i], new_minus[j] = new_minus[j], new_minus[i]
+        else:
+            seq = new_plus if rng.random() < 0.5 else new_minus
+            src = rng.randrange(n)
+            dst = rng.randrange(n)
+            if src == dst:
+                continue
+            val = seq.pop(src)
+            seq.insert(dst, val)
+        nx, ny = _coords_from_sequence_pair(new_plus, new_minus, ctx.dims)
+        nj, nbr = _evaluate_placement(nx, ny, ctx, lam, refs)
+        if nj <= cur_j or rng.random() < math.exp(-(nj - cur_j) / max(temp, 1e-9)):
+            plus, minus, cur_j, cur_br = new_plus, new_minus, nj, nbr
+            x, y = nx, ny
+            if nj < best[2]:
+                best = (list(plus), list(minus), nj, nbr)
+    bp, bm, bj, bbr = best
+    x, y = _coords_from_sequence_pair(bp, bm, ctx.dims)
+    minx, miny, maxx, maxy = _bbox(x, y, ctx.real_dims)
+    p = Placement(
+        blocks=[], bbox={"min_x": minx, "min_y": miny, "max_x": maxx, "max_y": maxy,
+                         "width": maxx - minx, "height": maxy - miny,
+                         "area": max(0, (maxx - minx) * (maxy - miny))},
+        seed=seed, lambda_=lam, cost=round(bj, 6),
+        cost_breakdown={k: round(v, 6) for k, v in bbr.items()}, method="sa")
+    for i, b in enumerate(blocks):
+        p.blocks.append(PlacementBlock(block_id=b.block_id, x=x[i], y=y[i], width=b.width, height=b.height))
+    p.blocks.sort(key=lambda z: z.block_id)
+    return p, bj
+
+
+def pareto(blocks: list[BlockInstance], plan: Plan, cfg: Config, refs: tuple[float, float]):
+    points: list[dict] = []
+    for lam in cfg.place.pareto_lambdas:
+        p, j = anneal(blocks, plan, cfg, lam, refs, cfg.seed + int(lam * 1000))
+        if cfg.place.compact:
+            p = compact_placement(blocks, p, cfg, refs)
+            j = p.cost
+        br = p.cost_breakdown
+        area = int(br.get("area") or 0)
+        transport = round(float(br.get("transport") or 0.0), 6)
+        points.append({"lambda": lam, "J": round(j, 6), "area": area,
+                       "transport": transport, "seed": p.seed, "method": p.method})
+    # dedup + nondominated (minimize area, transport)
+    uniq: list[dict] = []
+    for pt in sorted(points, key=lambda z: (z["area"], z["transport"], z["lambda"])):
+        if not any(abs(pt["area"] - u["area"]) <= 1 and abs(pt["transport"] - u["transport"]) <= 1e-6
+                   for u in uniq):
+            uniq.append(pt)
+    front: list[dict] = []
+    for a in uniq:
+        dominated = False
+        for b in uniq:
+            if b is a:
+                continue
+            if (b["area"] <= a["area"] and b["transport"] <= a["transport"]
+                    and (b["area"] < a["area"] or b["transport"] < a["transport"])):
+                dominated = True
+                break
+        if not dominated:
+            front.append(a)
+    return {"schema_version": "aitorio/1.0", "points": points, "front": front}
+
+
+def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Config,
+                      refs: tuple[float, float] | None = None) -> Placement:
+    """Slide blocks left/up and collapse empty rows/columns (deterministic).
+
+    Blocks keep ``place.gap`` tiles of routing channel between them; no ports
+    move relative to their block, so routing sees a valid, overlap-free layout.
+    """
+    if not blocks:
+        return placement
+    by_id = {b.block_id: b for b in blocks}
+    pos = {pb.block_id: [pb.x, pb.y] for pb in placement.blocks}
+    dims = {b.block_id: (b.width, b.height) for b in blocks}
+    ids = sorted(by_id)
+    spacing = max(0, int(cfg.place.gap))
+
+    for _ in range(8):
+        changed = False
+        # left: the block with the smallest current x moves first.  The nearest
+        # left neighbour that shares a row sets the lower bound.
+        for a in sorted(ids, key=lambda z: (pos[z][0], pos[z][1], z)):
+            nx = 0
+            for b in ids:
+                if b == a:
+                    continue
+                if pos[b][0] + dims[b][0] <= pos[a][0]:
+                    ay, ah = pos[a][1], dims[a][1]
+                    by, bh = pos[b][1], dims[b][1]
+                    if not (ay + ah + spacing <= by or by + bh + spacing <= ay):
+                        nx = max(nx, pos[b][0] + dims[b][0] + spacing)
+            if nx < pos[a][0]:
+                pos[a][0] = nx
+                changed = True
+        # up
+        for a in sorted(ids, key=lambda z: (pos[z][1], pos[z][0], z)):
+            ny = 0
+            for b in ids:
+                if b == a:
+                    continue
+                if pos[b][1] + dims[b][1] <= pos[a][1]:
+                    ax, aw = pos[a][0], dims[a][0]
+                    bx, bw = pos[b][0], dims[b][0]
+                    if not (ax + aw + spacing <= bx or bx + bw + spacing <= ax):
+                        ny = max(ny, pos[b][1] + dims[b][1] + spacing)
+            if ny < pos[a][1]:
+                pos[a][1] = ny
+                changed = True
+        if not changed:
+            break
+    # normalise origin to zero
+    minx = min(pos[i][0] for i in ids)
+    miny = min(pos[i][1] for i in ids)
+    for i in ids:
+        pos[i][0] -= minx
+        pos[i][1] -= miny
+    # recompute bbox + cost from real dimensions
+    xs = [(pos[i][0], dims[i][0]) for i in ids]
+    ys = [(pos[i][1], dims[i][1]) for i in ids]
+    minx = min(x for x, _ in xs)
+    miny = min(y for y, _ in ys)
+    maxx = max(x + w for x, w in xs)
+    maxy = max(y + h for y, h in ys)
+    area = max(0, (maxx - minx) * (maxy - miny))
+    area_ref: float
+    transport_ref: float
+    if refs is None:
+        area_ref, transport_ref = float(max(area, 1)), 1.0
+    else:
+        area_ref, transport_ref = refs
+    breakdown = dict(placement.cost_breakdown)
+    breakdown.update({
+        "area": area,
+        "area_norm": area / max(area_ref, 1),
+        "transport_norm": float(breakdown.get("transport", 0.0)) / max(transport_ref, 1e-9),
+        "J": area / max(area_ref, 1)
+        + placement.lambda_ * float(breakdown.get("transport", 0.0)) / max(transport_ref, 1e-9),
+        "compacted": 1.0,
+    })
+    out = placement.model_copy(update={
+        "blocks": [PlacementBlock(block_id=i, x=pos[i][0], y=pos[i][1],
+                                  width=dims[i][0], height=dims[i][1]) for i in ids],
+        "bbox": {"min_x": minx, "min_y": miny, "max_x": maxx, "max_y": maxy,
+                 "width": maxx - minx, "height": maxy - miny, "area": area},
+        "cost": round(breakdown["J"], 6),
+        "cost_breakdown": {k: round(v, 6) for k, v in breakdown.items()},
+    })
+    return out
+
+
+def apply_placement(blocks: list[BlockInstance], placement: Placement) -> list[BlockInstance]:
+    pos = {pb.block_id: (pb.x, pb.y) for pb in placement.blocks}
+    out = []
+    for b in blocks:
+        x, y = pos.get(b.block_id, (b.x, b.y))
+        out.append(b.model_copy(update={"x": x, "y": y}))
+    return out

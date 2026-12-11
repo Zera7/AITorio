@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    }
+  ],
+  "errors": 0,
+  "infos": 2,
+  "issues": [
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 2.5/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 2.5/с «Медный кабель» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1.5/s of electronic-circuit (rounding overflow)",
+      "message_ru": "Излишек 1.5/с «Электросхема» (округление)",
+      "severity": "info",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "pass",
+  "warnings": 0
+}

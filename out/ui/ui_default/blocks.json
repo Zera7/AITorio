@@ -1,0 +1,693 @@
+{
+  "blocks": [
+    {
+      "block_id": "blk:copper-cable:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "copper-cable": 5.0
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 5.0,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "copper-cable",
+      "template": "assembling-machine-3|copper-plate|copper-cable|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 33,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-cable:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "copper-cable": 5.0
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 5.0,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "copper-cable",
+      "template": "assembling-machine-3|copper-plate|copper-cable|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 44,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-plate:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 11,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:2",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 22,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:3",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 33,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:4",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 44,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:5",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-plate:6",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 11,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-plate:7",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "copper-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "copper-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "copper-plate",
+      "template": "electric-furnace|copper-ore|copper-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 22,
+      "y": 11
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 7.5,
+        "iron-plate": 2.5
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "electronic-circuit": 2.5
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 2.5,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "direction": 8,
+          "flow": 7.5,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-cable_1",
+          "role": "input",
+          "side": "N",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "rate": 2.5,
+      "recipe": "electronic-circuit",
+      "template": "assembling-machine-3|copper-cable,iron-plate|electronic-circuit|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 44,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "iron-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "iron-plate",
+      "template": "electric-furnace|iron-ore|iron-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 0,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "iron-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "iron-plate",
+      "template": "electric-furnace|iron-ore|iron-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 11,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:2",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "iron-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "iron-plate",
+      "template": "electric-furnace|iron-ore|iron-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 22,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:3",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "iron-ore": 0.625
+      },
+      "machine": "electric-furnace",
+      "machines": 1,
+      "outputs": {
+        "iron-plate": 0.625
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-plate_100",
+          "role": "output",
+          "side": "E",
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 4,
+          "flow": 0.625,
+          "item": "iron-ore",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-ore_0",
+          "role": "input",
+          "side": "W",
+          "x": 0,
+          "y": 3
+        }
+      ],
+      "rate": 0.625,
+      "recipe": "iron-plate",
+      "template": "electric-furnace|iron-ore|iron-plate|||express-transport-belt|bulk-inserter|pipe",
+      "width": 7,
+      "x": 33,
+      "y": 22
+    }
+  ],
+  "schema_version": "aitorio/1.0"
+}

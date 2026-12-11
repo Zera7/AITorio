@@ -1,0 +1,146 @@
+{
+  "bbox": {
+    "area": 1479,
+    "height": 29,
+    "max_x": 51,
+    "max_y": 29,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 51
+  },
+  "blocks": [
+    {
+      "block_id": "blk:copper-cable:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 33,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-cable:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 44,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-plate:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:2",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 22,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:3",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 33,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:4",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 44,
+      "y": 0
+    },
+    {
+      "block_id": "blk:copper-plate:5",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-plate:6",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 11
+    },
+    {
+      "block_id": "blk:copper-plate:7",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 22,
+      "y": 11
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 44,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 11,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:2",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 22,
+      "y": 22
+    },
+    {
+      "block_id": "blk:iron-plate:3",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 33,
+      "y": 22
+    }
+  ],
+  "cost": 1.750743,
+  "cost_breakdown": {
+    "J": 1.750743,
+    "area": 1479.0,
+    "area_norm": 1.312334,
+    "aspect": 0.431373,
+    "transport": 1299.5,
+    "transport_norm": 0.41684
+  },
+  "lambda_": 1.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1234
+}

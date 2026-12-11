@@ -1,0 +1,43 @@
+{
+  "bbox": {
+    "area": 280,
+    "height": 7,
+    "max_x": 40,
+    "max_y": 7,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 40
+  },
+  "blocks": [
+    {
+      "block_id": "blk:automation-science-pack:0",
+      "height": 7,
+      "rotated": false,
+      "width": 30,
+      "x": 10,
+      "y": 0
+    },
+    {
+      "block_id": "blk:iron-gear-wheel:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "cost": 1.280863,
+  "cost_breakdown": {
+    "J": 1.280863,
+    "area": 280,
+    "area_norm": 0.54902,
+    "aspect": 0.825,
+    "compacted": 1.0,
+    "transport": 130.99999,
+    "transport_norm": 0.731844
+  },
+  "lambda_": 1.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1234
+}

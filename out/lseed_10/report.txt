@@ -1,0 +1,210 @@
+статус: fail  ошибок=16 предупреждений=0 информации=193
+  [ошибка] overlap: Пересечение объектов в тайле [31, 7] (2 объектов) @[31, 7] [belt:net:iron-gear-wheel:31:7,splitter:net:iron-gear-wheel:31:7]
+  [ошибка] overlap: Пересечение объектов в тайле [36, 7] (2 объектов) @[36, 7] [belt:net:iron-gear-wheel:36:7,splitter:net:iron-gear-wheel:36:7]
+  [ошибка] inserter_output_no_belt: Нет конвейера под выходом манипулятора: blk:logistic-science-pack:10:out_ins_1_2 drops onto (64, 18) without its own belt @[64, 18] [blk:logistic-science-pack:10:out_ins_1_2]
+  [информация] through_output: Выход сбрасывает предмет напрямую на транзитный конвейер @[1, 6] [belt:copper-cable:1:6]
+  [информация] rounding_surplus: Излишек 1/с «Медный кабель» заполнит конвейер
+  [информация] rounding_surplus: Излишек 1/с «Конвейер» заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Медный кабель» (1/с) заполнит конвейер
+  [информация] surplus_backpressure: Излишек «Конвейер» (1/с) заполнит конвейер
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output: «Медный кабель»: 1 выход(ов) на транзитном конвейере в ряду y=6
+  [информация] through_output_fallback: «Медный кабель»: выход оставлен на стабе в ряду y=6 (no free tile for the end turn at (3, 6))
+  [информация] through_output_fallback: «Железная шестерня»: выход оставлен на стабе в ряду y=6 (no free tile for the end turn at (15, 6))
+  [информация] through_output_fallback: «Железная шестерня»: выход оставлен на стабе в ряду y=6 (head-on transit belt at (17, 7))
+  [информация] through_output_fallback: «Железная шестерня»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (underground endpoint at (52, 19))
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (underground endpoint at (63, 19))
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] through_output_fallback: «Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=18 (apron is not a straight same-net run)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (3, 8) for fork (3, 9) -> (3, 10)/(4, 9)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (40, -1) for fork (41, -1) -> (42, -1)/(41, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (43, -1) for fork (44, -1) -> (45, -1)/(44, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (46, -1) for fork (47, -1) -> (48, -1)/(47, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (49, -1) for fork (50, -1) -> (51, -1)/(50, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (52, -1) for fork (53, -1) -> (54, -1)/(53, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (55, -1) for fork (56, -1) -> (57, -1)/(56, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (58, -1) for fork (59, -1) -> (60, -1)/(59, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (61, -1) for fork (62, -1) -> (63, -1)/(62, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (24, 11) for fork (25, 11) -> (26, 11)/(25, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (27, 11) for fork (28, 11) -> (29, 11)/(28, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (30, 11) for fork (31, 11) -> (32, 11)/(31, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (33, 11) for fork (34, 11) -> (35, 11)/(34, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (36, 11) for fork (37, 11) -> (38, 11)/(37, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (39, 11) for fork (40, 11) -> (41, 11)/(40, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (42, 11) for fork (43, 11) -> (44, 11)/(43, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (45, 11) for fork (46, 11) -> (47, 11)/(46, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (48, 11) for fork (49, 11) -> (50, 11)/(49, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (51, 11) for fork (52, 11) -> (53, 11)/(52, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (59, 11) for fork (60, 11) -> (61, 11)/(60, 12)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (31, 7) for fork (32, 7) -> (33, 7)/(32, 6)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (36, 7) for fork (37, 7) -> (38, 7)/(37, 6)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (-1, 14) for fork (-1, 15) -> (-1, 16)/(0, 15)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (11, -1) for fork (12, -1) -> (13, -1)/(12, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (14, -1) for fork (15, -1) -> (16, -1)/(15, 0)
+  [информация] splitter_at_parent: Предупреждение: splitter at parent (17, -1) for fork (18, -1) -> (19, -1)/(18, 0)
+  [информация] splitter_node_box: Предупреждение: node-box splitter at (64, 18) for fork -> (64, 19)/(65, 19)
+  [информация] splitter_reoriented: Предупреждение: splitter splitter:net:logistic-science-pack:64:18 reoriented to dir 4 at [[64, 18], [64, 19]]
+  [информация] reorient_dead_end: Предупреждение: reoriented dead-end belt (30, -3) toward (30, -2)
+  [информация] orient_row: Предупреждение: net:iron-gear-wheel row y=7 unified to dir 4 (23 tiles, +2 gapfill)
+  [информация] counter_flow_fixed: Предупреждение: counter-flow at (30, -3)<->(30, -2): turned (30, -2) toward (29, -2)
+  [информация] prune_dead_underground: Предупреждение: net:copper-cable: pruned dead underground pair at (67,7)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (66, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (65, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (64, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (63, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (62, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (61, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (60, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (59, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (58, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (57, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (56, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (55, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (54, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (53, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (52, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (51, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (50, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (49, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (48, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (47, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (46, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (45, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (44, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (43, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (42, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (41, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (40, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (39, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (38, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (37, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (36, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (35, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (34, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (33, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (32, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (31, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (30, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (29, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (28, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (27, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (26, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (25, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (24, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (23, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (22, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (21, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (20, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (19, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (18, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (17, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (16, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (15, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (14, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (13, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (12, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (11, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (10, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (9, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (8, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (7, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (6, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (5, 9)
+  [информация] prune_dead_chain: Предупреждение: pruned dead-end belt at (4, 9)
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (-1, 15) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (0, 16) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (1, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (3, 6) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (3, 7) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (3, 9) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (4, -2) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (12, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (14, 18) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (15, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_4way: Перекрёсток 4-way без разделителя: 4-way junction at (15, 7) left as plain belts
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (18, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (18, 7) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (25, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (27, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (28, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (30, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (31, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (32, 7) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (33, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (34, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (36, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (37, 7) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (37, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (38, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (39, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (40, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (40, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (41, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (42, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (43, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (43, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (44, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (45, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (46, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (46, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (47, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (48, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (49, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (49, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (50, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (51, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (52, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (52, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (53, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (53, 19) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (55, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (56, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (58, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (59, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (59, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (60, 11) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (61, 8) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (62, -1) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (62, 20) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (64, 19) kept as a side-load belt
+  [информация] splitter_skipped_sidetap: Боковой отвод без разделителя: side-tap at (65, 18) feeds one sink; kept as a side-load belt
+  [информация] splitter_skipped_sideload: Слияние на боковой вход без разделителя: low-rate merge at (66, 7) kept as a side-load belt
+  [ошибка] underground_direction: Направления входа и выхода подземного конвейера различаются [belt:iron-gear-wheel:30:0,belt:iron-gear-wheel:30:-2]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:iron-gear-wheel:30:0 is side-loaded (half throughput) at 3.00/30.0/s @[30, 0] [belt:iron-gear-wheel:30:0]
+  [информация] underground_side_entry: Неизвестное замечание: underground input belt:transport-belt:37:0 is side-loaded (half throughput) at 2.00/30.0/s @[37, 0] [belt:transport-belt:37:0]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:copper-plate:-1:-2 merges into a perpendicular belt at (-1,-3) (tile merge, not an exit side) @[-1, -3] [belt:copper-plate:-1:-2]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:iron-plate:-2:0 merges into a perpendicular belt at (-2,-1) (tile merge, not an exit side) @[-2, -1] [belt:iron-plate:-2:0]
+  [ошибка] underground_exit_not_straight: Неизвестное замечание: pair ug:30:0:30:-2 output belt:iron-gear-wheel:30:-2 direction 12 != tunnel direction 0 @[30, -2] [belt:iron-gear-wheel:30:-2,belt:iron-gear-wheel:30:0]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:transport-belt:37:-2 merges into a perpendicular belt at (37,-3) (tile merge, not an exit side) @[37, -3] [belt:transport-belt:37:-2]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:automation-science-pack:65:7 merges into a perpendicular belt at (66,7) (tile merge, not an exit side) @[66, 7] [belt:automation-science-pack:65:7]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:automation-science-pack:66:10 merges into a perpendicular belt at (66,11) (tile merge, not an exit side) @[66, 11] [belt:automation-science-pack:66:10]
+  [информация] underground_output_side_load: Неизвестное замечание: underground output belt:logistic-science-pack:69:6 merges into a perpendicular belt at (69,5) (tile merge, not an exit side) @[69, 5] [belt:logistic-science-pack:69:6]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:automation-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[70, 1]]) @[70, 1]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:automation-science-pack: 10 producer(s) cannot reach any sink (first: [[39, 6], [42, 6], [45, 6], [48, 6], [51, 6], [54, 6]]) @[39, 6]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:copper-plate: 11/12 sink(s) not reachable by directed flow (first: [[38, 0], [41, 0], [44, 0], [47, 0], [50, 0], [53, 0]]) @[38, 0]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-gear-wheel: 8/12 sink(s) not reachable by directed flow (first: [[43, 6], [46, 6], [49, 6], [52, 6], [55, 6], [58, 6]]) @[43, 6]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:iron-plate: 2/6 sink(s) not reachable by directed flow (first: [[0, 15], [15, 18]]) @[0, 15]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:logistic-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[70, 5]]) @[70, 5]
+  [ошибка] flow_unreachable_producer: Неизвестное замечание: net net:logistic-science-pack: 11 producer(s) cannot reach any sink (first: [[26, 18], [29, 18], [32, 18], [35, 18], [38, 18], [41, 18]]) @[26, 18]
+  [ошибка] flow_unreachable_sink: Неизвестное замечание: net net:transport-belt: 11/12 sink(s) not reachable by directed flow (first: [[24, 18], [27, 18], [30, 18], [33, 18], [36, 18], [39, 18]]) @[24, 18]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:automation-science-pack:66:11 at (66, 11) feeds logistic-science-pack net net:logistic-science-pack at (67, 11) @[67, 11] [belt:automation-science-pack:66:11,belt:logistic-science-pack:67:11]
+  [ошибка] cross_net_output: Неизвестное замечание: belt belt:logistic-science-pack:65:19 at (65, 19) feeds transport-belt net net:transport-belt at (65, 20) @[65, 20] [belt:logistic-science-pack:65:19,belt:transport-belt:65:20]
+  [ошибка] splitter_output_lost: Неизвестное замечание: splitter splitter:net:copper-cable:3:8 output cell (4, 8) drops into emptiness at (4, 9) @[4, 9] [splitter:net:copper-cable:3:8]

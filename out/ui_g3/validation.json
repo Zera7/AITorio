@@ -1,0 +1,60 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    },
+    {
+      "name": "underground"
+    },
+    {
+      "name": "splitters"
+    }
+  ],
+  "errors": 1,
+  "infos": 1,
+  "issues": [
+    {
+      "code": "overlap",
+      "entity_ids": [
+        "belt:iron-plate:-2:5",
+        "pipe:sulfuric-acid:-2:5"
+      ],
+      "message": "entities overlap at (-2, 5): belt:iron-plate:-2:5, pipe:sulfuric-acid:-2:5",
+      "message_ru": "Пересечение объектов в тайле [-2, 5] (2 объектов)",
+      "severity": "error",
+      "tile": [
+        -2,
+        5
+      ]
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.025/s of processing-unit (rounding overflow)",
+      "message_ru": "Излишек 0.025/с «Процессор» (округление)",
+      "severity": "info",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "fail",
+  "warnings": 0
+}

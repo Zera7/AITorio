@@ -1,0 +1,395 @@
+{
+  "bbox": {
+    "area": 3575,
+    "height": 65,
+    "max_x": 55,
+    "max_y": 65,
+    "min_x": 0,
+    "min_y": 0,
+    "width": 55
+  },
+  "blocks": [
+    {
+      "block_id": "blk:advanced-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:advanced-circuit:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 8,
+      "y": 0
+    },
+    {
+      "block_id": "blk:advanced-circuit:2",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 16,
+      "y": 0
+    },
+    {
+      "block_id": "blk:advanced-circuit:3",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 24,
+      "y": 0
+    },
+    {
+      "block_id": "blk:advanced-circuit:4",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 32,
+      "y": 0
+    },
+    {
+      "block_id": "blk:advanced-circuit:5",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 40,
+      "y": 0
+    },
+    {
+      "block_id": "blk:advanced-circuit:6",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 8
+    },
+    {
+      "block_id": "blk:advanced-circuit:7",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 8,
+      "y": 8
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:0",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 16,
+      "y": 8
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:1",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 26,
+      "y": 8
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:2",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 36,
+      "y": 8
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:3",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 46,
+      "y": 8
+    },
+    {
+      "block_id": "blk:advanced-oil-processing:4",
+      "height": 9,
+      "rotated": false,
+      "width": 9,
+      "x": 0,
+      "y": 16
+    },
+    {
+      "block_id": "blk:chemical-science-pack:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 10,
+      "y": 18
+    },
+    {
+      "block_id": "blk:chemical-science-pack:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 18,
+      "y": 18
+    },
+    {
+      "block_id": "blk:chemical-science-pack:2",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 26,
+      "y": 18
+    },
+    {
+      "block_id": "blk:chemical-science-pack:3",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 34,
+      "y": 18
+    },
+    {
+      "block_id": "blk:chemical-science-pack:4",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 42,
+      "y": 18
+    },
+    {
+      "block_id": "blk:chemical-science-pack:5",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 26
+    },
+    {
+      "block_id": "blk:chemical-science-pack:6",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 8,
+      "y": 26
+    },
+    {
+      "block_id": "blk:chemical-science-pack:7",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 16,
+      "y": 26
+    },
+    {
+      "block_id": "blk:chemical-science-pack:8",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 24,
+      "y": 26
+    },
+    {
+      "block_id": "blk:chemical-science-pack:9",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 32,
+      "y": 26
+    },
+    {
+      "block_id": "blk:copper-cable:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 40,
+      "y": 26
+    },
+    {
+      "block_id": "blk:copper-cable:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 34
+    },
+    {
+      "block_id": "blk:copper-cable:2",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 8,
+      "y": 34
+    },
+    {
+      "block_id": "blk:copper-cable:3",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 16,
+      "y": 34
+    },
+    {
+      "block_id": "blk:copper-cable:4",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 24,
+      "y": 34
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 32,
+      "y": 34
+    },
+    {
+      "block_id": "blk:electronic-circuit:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 40,
+      "y": 34
+    },
+    {
+      "block_id": "blk:engine-unit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 42
+    },
+    {
+      "block_id": "blk:engine-unit:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 8,
+      "y": 42
+    },
+    {
+      "block_id": "blk:engine-unit:2",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 16,
+      "y": 42
+    },
+    {
+      "block_id": "blk:engine-unit:3",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 24,
+      "y": 42
+    },
+    {
+      "block_id": "blk:engine-unit:4",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 32,
+      "y": 42
+    },
+    {
+      "block_id": "blk:engine-unit:5",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 40,
+      "y": 42
+    },
+    {
+      "block_id": "blk:engine-unit:6",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 50
+    },
+    {
+      "block_id": "blk:engine-unit:7",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 8,
+      "y": 50
+    },
+    {
+      "block_id": "blk:engine-unit:8",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 16,
+      "y": 50
+    },
+    {
+      "block_id": "blk:iron-gear-wheel:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 24,
+      "y": 50
+    },
+    {
+      "block_id": "blk:light-oil-cracking:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 32,
+      "y": 50
+    },
+    {
+      "block_id": "blk:light-oil-cracking:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 40,
+      "y": 50
+    },
+    {
+      "block_id": "blk:pipe:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 0,
+      "y": 58
+    },
+    {
+      "block_id": "blk:plastic-bar:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 8,
+      "y": 58
+    },
+    {
+      "block_id": "blk:plastic-bar:1",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 16,
+      "y": 58
+    },
+    {
+      "block_id": "blk:sulfur:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 24,
+      "y": 58
+    }
+  ],
+  "cost": 1.889232,
+  "cost_breakdown": {
+    "J": 1.889232,
+    "area": 3575,
+    "area_norm": 0.869195,
+    "aspect": 0.179104,
+    "compacted": 1.0,
+    "transport": 80284.423536,
+    "transport_norm": 0.340012
+  },
+  "lambda_": 3.0,
+  "method": "sa",
+  "schema_version": "aitorio/1.0",
+  "seed": 1234
+}

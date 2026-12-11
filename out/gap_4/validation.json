@@ -1,0 +1,1283 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    },
+    {
+      "name": "underground"
+    },
+    {
+      "name": "feeds"
+    },
+    {
+      "name": "directed_flow"
+    },
+    {
+      "name": "cross_net"
+    },
+    {
+      "name": "counter_flow"
+    },
+    {
+      "name": "dead_ends"
+    },
+    {
+      "name": "pipe_pairs"
+    },
+    {
+      "name": "net_connectivity"
+    },
+    {
+      "name": "entity_on_terminal"
+    },
+    {
+      "name": "inserter_belt_target"
+    },
+    {
+      "name": "through_outputs"
+    },
+    {
+      "name": "underground_exits"
+    },
+    {
+      "name": "splitters"
+    }
+  ],
+  "errors": 31,
+  "infos": 99,
+  "issues": [
+    {
+      "code": "inserter_output_no_belt",
+      "entity_ids": [
+        "blk:automation-science-pack:0:out_ins_9_2"
+      ],
+      "message": "blk:automation-science-pack:0:out_ins_9_2 drops onto (51, 6) without its own belt",
+      "message_ru": "Нет конвейера под выходом манипулятора: blk:automation-science-pack:0:out_ins_9_2 drops onto (51, 6) without its own belt",
+      "severity": "error",
+      "tile": [
+        51,
+        6
+      ]
+    },
+    {
+      "code": "inserter_output_no_belt",
+      "entity_ids": [
+        "blk:logistic-science-pack:10:out_ins_1_2"
+      ],
+      "message": "blk:logistic-science-pack:10:out_ins_1_2 drops onto (52, 17) without its own belt",
+      "message_ru": "Нет конвейера под выходом манипулятора: blk:logistic-science-pack:10:out_ins_1_2 drops onto (52, 17) without its own belt",
+      "severity": "error",
+      "tile": [
+        52,
+        17
+      ]
+    },
+    {
+      "code": "through_output",
+      "entity_ids": [
+        "belt:iron-gear-wheel:1:17"
+      ],
+      "message": "through output out_iron-gear-wheel_0_1 drops onto the transit belt at (1, 17)",
+      "message_ru": "Выход сбрасывает предмет напрямую на транзитный конвейер",
+      "severity": "info",
+      "tile": [
+        1,
+        17
+      ]
+    },
+    {
+      "code": "through_output",
+      "entity_ids": [
+        "belt:iron-gear-wheel:4:17"
+      ],
+      "message": "through output out_iron-gear-wheel_1_1 drops onto the transit belt at (4, 17)",
+      "message_ru": "Выход сбрасывает предмет напрямую на транзитный конвейер",
+      "severity": "info",
+      "tile": [
+        4,
+        17
+      ]
+    },
+    {
+      "code": "through_output",
+      "entity_ids": [
+        "belt:iron-gear-wheel:7:17"
+      ],
+      "message": "through output out_iron-gear-wheel_2_1 drops onto the transit belt at (7, 17)",
+      "message_ru": "Выход сбрасывает предмет напрямую на транзитный конвейер",
+      "severity": "info",
+      "tile": [
+        7,
+        17
+      ]
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1/s of copper-cable fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Медный кабель» заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1/s of transport-belt fills the belt (backpressure)",
+      "message_ru": "Излишек 1/с «Конвейер» заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "surplus_backpressure",
+      "entity_ids": [],
+      "message": "surplus 1/s of copper-cable fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Медный кабель» (1/с) заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "surplus_backpressure",
+      "entity_ids": [],
+      "message": "surplus 1/s of transport-belt fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Конвейер» (1/с) заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_input_fallback",
+      "entity_ids": [],
+      "message": "'copper-plate': through input kept as a stub (row y=0): bus row y=-1 is not a straight E/W run",
+      "message_ru": "Предупреждение: «Медная плита»",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): underground endpoint at (50, 7)",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (underground endpoint at (50, 7))",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'automation-science-pack': through output kept as a stub (row y=6): apron is not a straight same-net run",
+      "message_ru": "«Автоматизационный исследовательский пакет»: выход оставлен на стабе в ряду y=6 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'copper-cable': through output kept as a stub (row y=28): head-on transit belt at (2, 29)",
+      "message_ru": "«Медный кабель»: выход оставлен на стабе в ряду y=28 (head-on transit belt at (2, 29))",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'copper-cable': through output kept as a stub (row y=28): head-on transit belt at (3, 29)",
+      "message_ru": "«Медный кабель»: выход оставлен на стабе в ряду y=28 (head-on transit belt at (3, 29))",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output",
+      "entity_ids": [],
+      "message": "'iron-gear-wheel': 3 output(s) drop directly onto the transit belt at y=17 (x 1..7)",
+      "message_ru": "«Железная шестерня»: 3 выход(ов) на транзитном конвейере в ряду y=17",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): underground endpoint at (41, 18)",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (underground endpoint at (41, 18))",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): underground endpoint at (51, 18)",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (underground endpoint at (51, 18))",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "through_output_fallback",
+      "entity_ids": [],
+      "message": "'logistic-science-pack': through output kept as a stub (row y=17): apron is not a straight same-net run",
+      "message_ru": "«Логистический исследовательский пакет»: выход оставлен на стабе в ряду y=17 (apron is not a straight same-net run)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_node_box",
+      "entity_ids": [],
+      "message": "node-box splitter at (51, 6) for fork -> (51, 7)/(52, 7)",
+      "message_ru": "Предупреждение: node-box splitter at (51, 6) for fork -> (51, 7)/(52, 7)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_node_box",
+      "entity_ids": [],
+      "message": "node-box splitter at (-2, 1) for fork -> (-2, 2)/(-1, 2)",
+      "message_ru": "Предупреждение: node-box splitter at (-2, 1) for fork -> (-2, 2)/(-1, 2)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_at_parent",
+      "entity_ids": [],
+      "message": "splitter at parent (11, 21) for fork (12, 21) -> (13, 21)/(12, 20)",
+      "message_ru": "Предупреждение: splitter at parent (11, 21) for fork (12, 21) -> (13, 21)/(12, 20)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_at_parent",
+      "entity_ids": [],
+      "message": "splitter at parent (21, 7) for fork (22, 7) -> (23, 7)/(22, 6)",
+      "message_ru": "Предупреждение: splitter at parent (21, 7) for fork (22, 7) -> (23, 7)/(22, 6)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_at_parent",
+      "entity_ids": [],
+      "message": "splitter at parent (1, 9) for fork (1, 10) -> (1, 11)/(2, 10)",
+      "message_ru": "Предупреждение: splitter at parent (1, 9) for fork (1, 10) -> (1, 11)/(2, 10)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_at_parent",
+      "entity_ids": [],
+      "message": "splitter at parent (3, 10) for fork (4, 10) -> (5, 10)/(4, 11)",
+      "message_ru": "Предупреждение: splitter at parent (3, 10) for fork (4, 10) -> (5, 10)/(4, 11)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_node_box",
+      "entity_ids": [],
+      "message": "node-box splitter at (52, 17) for fork -> (52, 18)/(53, 18)",
+      "message_ru": "Предупреждение: node-box splitter at (52, 17) for fork -> (52, 18)/(53, 18)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_reoriented",
+      "entity_ids": [],
+      "message": "splitter splitter:net:automation-science-pack:51:6 reoriented to dir 4 at [[51, 6], [51, 7]]",
+      "message_ru": "Предупреждение: splitter splitter:net:automation-science-pack:51:6 reoriented to dir 4 at [[51, 6], [51, 7]]",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_reoriented",
+      "entity_ids": [],
+      "message": "splitter splitter:net:copper-plate:-2:1 reoriented to dir 0 at [[-4, -1], [-3, -1]]",
+      "message_ru": "Предупреждение: splitter splitter:net:copper-plate:-2:1 reoriented to dir 0 at [[-4, -1], [-3, -1]]",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_reoriented",
+      "entity_ids": [],
+      "message": "splitter splitter:net:inserter:18:9 reoriented to dir 8 at [[17, 9], [18, 9]]",
+      "message_ru": "Предупреждение: splitter splitter:net:inserter:18:9 reoriented to dir 8 at [[17, 9], [18, 9]]",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_reoriented",
+      "entity_ids": [],
+      "message": "splitter splitter:net:logistic-science-pack:52:17 reoriented to dir 4 at [[52, 17], [52, 18]]",
+      "message_ru": "Предупреждение: splitter splitter:net:logistic-science-pack:52:17 reoriented to dir 4 at [[52, 17], [52, 18]]",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_reoriented",
+      "entity_ids": [],
+      "message": "splitter splitter:net:transport-belt:17:19 reoriented to dir 0 at [[16, 20], [17, 20]]",
+      "message_ru": "Предупреждение: splitter splitter:net:transport-belt:17:19 reoriented to dir 0 at [[16, 20], [17, 20]]",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "prune_dead_chain",
+      "entity_ids": [],
+      "message": "pruned dead-end belt at (52, 7)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (52, 7)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "prune_dead_chain",
+      "entity_ids": [],
+      "message": "pruned dead-end belt at (52, 6)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (52, 6)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "prune_dead_chain",
+      "entity_ids": [],
+      "message": "pruned dead-end belt at (53, 18)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (53, 18)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "prune_dead_chain",
+      "entity_ids": [],
+      "message": "pruned dead-end belt at (53, 17)",
+      "message_ru": "Предупреждение: pruned dead-end belt at (53, 17)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sideload",
+      "entity_ids": [],
+      "message": "low-rate merge at (-2, 2) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (-2, 2) kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (-1, 3) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (-1, 3) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (0, 4) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (0, 4) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (0, 28) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (0, 28) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (1, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (1, 21) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, 21) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_fallback",
+      "entity_ids": [],
+      "message": "junction at (1, 29) kept as a plain belt (no room for splitter)",
+      "message_ru": "Стык [1, 29] оставлен обычным конвейером (нет места для разделителя)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (4, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (4, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_4way",
+      "entity_ids": [],
+      "message": "4-way junction at (7, 10) left as plain belts",
+      "message_ru": "Перекрёсток 4-way без разделителя: 4-way junction at (7, 10) left as plain belts",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (12, 21) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (12, 21) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (16, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (16, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (17, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (17, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (19, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (19, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (20, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (20, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (22, 7) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (22, 7) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (22, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (22, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (23, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (23, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (25, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (25, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (25, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (25, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (26, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (26, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (28, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (28, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (28, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (28, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (29, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (29, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (31, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (31, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (31, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (31, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (32, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (32, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (34, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (34, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (34, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (34, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (35, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (35, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (37, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (37, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (37, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (37, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (38, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (38, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (40, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (40, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (40, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (40, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (41, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (41, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sideload",
+      "entity_ids": [],
+      "message": "low-rate merge at (42, 18) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (42, 18) kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (43, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (43, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (46, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (46, 8) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (47, 19) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (47, 19) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (48, 10) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (48, 10) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sideload",
+      "entity_ids": [],
+      "message": "low-rate merge at (51, 7) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (51, 7) kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (52, 6) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (52, 6) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sideload",
+      "entity_ids": [],
+      "message": "low-rate merge at (52, 18) kept as a side-load belt",
+      "message_ru": "Слияние на боковой вход без разделителя: low-rate merge at (52, 18) kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "entity_ids": [],
+      "message": "side-tap at (53, 17) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (53, 17) feeds one sink; kept as a side-load belt",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "underground_side_entry",
+      "entity_ids": [
+        "belt:automation-science-pack:52:1"
+      ],
+      "message": "underground input belt:automation-science-pack:52:1 is side-loaded (half throughput) at 1.00/30.0/s",
+      "message_ru": "Неизвестное замечание: underground input belt:automation-science-pack:52:1 is side-loaded (half throughput) at 1.00/30.0/s",
+      "severity": "info",
+      "tile": [
+        52,
+        1
+      ]
+    },
+    {
+      "code": "underground_side_entry",
+      "entity_ids": [
+        "belt:copper-cable:-2:5"
+      ],
+      "message": "underground input belt:copper-cable:-2:5 is side-loaded (half throughput) at 4.00/30.0/s",
+      "message_ru": "Неизвестное замечание: underground input belt:copper-cable:-2:5 is side-loaded (half throughput) at 4.00/30.0/s",
+      "severity": "info",
+      "tile": [
+        -2,
+        5
+      ]
+    },
+    {
+      "code": "underground_side_entry",
+      "entity_ids": [
+        "belt:copper-plate:-2:21"
+      ],
+      "message": "underground input belt:copper-plate:-2:21 is side-loaded (half throughput) at 3.00/30.0/s",
+      "message_ru": "Неизвестное замечание: underground input belt:copper-plate:-2:21 is side-loaded (half throughput) at 3.00/30.0/s",
+      "severity": "info",
+      "tile": [
+        -2,
+        21
+      ]
+    },
+    {
+      "code": "underground_side_entry",
+      "entity_ids": [
+        "belt:iron-gear-wheel:8:21"
+      ],
+      "message": "underground input belt:iron-gear-wheel:8:21 is side-loaded (half throughput) at 3.00/30.0/s",
+      "message_ru": "Неизвестное замечание: underground input belt:iron-gear-wheel:8:21 is side-loaded (half throughput) at 3.00/30.0/s",
+      "severity": "info",
+      "tile": [
+        8,
+        21
+      ]
+    },
+    {
+      "code": "underground_output_side_load",
+      "entity_ids": [
+        "belt:copper-plate:0:21"
+      ],
+      "message": "underground output belt:copper-plate:0:21 merges into a perpendicular belt at (1,21) (tile merge, not an exit side)",
+      "message_ru": "Неизвестное замечание: underground output belt:copper-plate:0:21 merges into a perpendicular belt at (1,21) (tile merge, not an exit side)",
+      "severity": "info",
+      "tile": [
+        1,
+        21
+      ]
+    },
+    {
+      "code": "underground_output_side_load",
+      "entity_ids": [
+        "belt:copper-cable:-2:0"
+      ],
+      "message": "underground output belt:copper-cable:-2:0 merges into a perpendicular belt at (-2,-1) (tile merge, not an exit side)",
+      "message_ru": "Неизвестное замечание: underground output belt:copper-cable:-2:0 merges into a perpendicular belt at (-2,-1) (tile merge, not an exit side)",
+      "severity": "info",
+      "tile": [
+        -2,
+        -1
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_1_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_1_0 at (26, 0) is not fed: no copper-plate belt at (26, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_1_0 at (26, 0) is not fed: no copper-plate belt at (26, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        26,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_2_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_2_0 at (29, 0) is not fed: no copper-plate belt at (29, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_2_0 at (29, 0) is not fed: no copper-plate belt at (29, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        29,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_3_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_3_0 at (32, 0) is not fed: no copper-plate belt at (32, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_3_0 at (32, 0) is not fed: no copper-plate belt at (32, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        32,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_4_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_4_0 at (35, 0) is not fed: no copper-plate belt at (35, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_4_0 at (35, 0) is not fed: no copper-plate belt at (35, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        35,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_5_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_5_0 at (38, 0) is not fed: no copper-plate belt at (38, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_5_0 at (38, 0) is not fed: no copper-plate belt at (38, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        38,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_6_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_6_0 at (41, 0) is not fed: no copper-plate belt at (41, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_6_0 at (41, 0) is not fed: no copper-plate belt at (41, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        41,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_7_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_7_0 at (44, 0) is not fed: no copper-plate belt at (44, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_7_0 at (44, 0) is not fed: no copper-plate belt at (44, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        44,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_8_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_8_0 at (47, 0) is not fed: no copper-plate belt at (47, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_8_0 at (47, 0) is not fed: no copper-plate belt at (47, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        47,
+        0
+      ]
+    },
+    {
+      "code": "stub_unfed",
+      "entity_ids": [
+        "blk:automation-science-pack:0:in_belt_9_0"
+      ],
+      "message": "input stub blk:automation-science-pack:0:in_belt_9_0 at (50, 0) is not fed: no copper-plate belt at (50, -1) pointing into it",
+      "message_ru": "Неизвестное замечание: input stub blk:automation-science-pack:0:in_belt_9_0 at (50, 0) is not fed: no copper-plate belt at (50, -1) pointing into it",
+      "severity": "error",
+      "tile": [
+        50,
+        0
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:automation-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[56, 1]])",
+      "message_ru": "Неизвестное замечание: net net:automation-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[56, 1]])",
+      "severity": "error",
+      "tile": [
+        56,
+        1
+      ]
+    },
+    {
+      "code": "flow_unreachable_producer",
+      "entity_ids": [],
+      "message": "net net:automation-science-pack: 9 producer(s) cannot reach any sink (first: [[24, 6], [27, 6], [30, 6], [33, 6], [36, 6], [39, 6]])",
+      "message_ru": "Неизвестное замечание: net net:automation-science-pack: 9 producer(s) cannot reach any sink (first: [[24, 6], [27, 6], [30, 6], [33, 6], [36, 6], [39, 6]])",
+      "severity": "error",
+      "tile": [
+        24,
+        6
+      ]
+    },
+    {
+      "code": "flow_unreachable_producer",
+      "entity_ids": [],
+      "message": "net net:copper-cable: 1 producer(s) cannot reach any sink (first: [[4, 28]])",
+      "message_ru": "Неизвестное замечание: net net:copper-cable: 1 producer(s) cannot reach any sink (first: [[4, 28]])",
+      "severity": "error",
+      "tile": [
+        4,
+        28
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:copper-plate: 10/12 sink(s) not reachable by directed flow (first: [[26, 0], [29, 0], [32, 0], [35, 0], [38, 0], [41, 0]])",
+      "message_ru": "Неизвестное замечание: net net:copper-plate: 10/12 sink(s) not reachable by directed flow (first: [[26, 0], [29, 0], [32, 0], [35, 0], [38, 0], [41, 0]])",
+      "severity": "error",
+      "tile": [
+        26,
+        0
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:inserter: 10/12 sink(s) not reachable by directed flow (first: [[14, 11], [23, 11], [26, 11], [29, 11], [32, 11], [35, 11]])",
+      "message_ru": "Неизвестное замечание: net net:inserter: 10/12 sink(s) not reachable by directed flow (first: [[14, 11], [23, 11], [26, 11], [29, 11], [32, 11], [35, 11]])",
+      "severity": "error",
+      "tile": [
+        14,
+        11
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:iron-gear-wheel: 10/12 sink(s) not reachable by directed flow (first: [[28, 6], [31, 6], [34, 6], [37, 6], [40, 6], [43, 6]])",
+      "message_ru": "Неизвестное замечание: net net:iron-gear-wheel: 10/12 sink(s) not reachable by directed flow (first: [[28, 6], [31, 6], [34, 6], [37, 6], [40, 6], [43, 6]])",
+      "severity": "error",
+      "tile": [
+        28,
+        6
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:iron-plate: 5/6 sink(s) not reachable by directed flow (first: [[14, 6], [1, 11], [4, 11], [7, 11], [10, 25]])",
+      "message_ru": "Неизвестное замечание: net net:iron-plate: 5/6 sink(s) not reachable by directed flow (first: [[14, 6], [1, 11], [4, 11], [7, 11], [10, 25]])",
+      "severity": "error",
+      "tile": [
+        14,
+        6
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:logistic-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[56, 5]])",
+      "message_ru": "Неизвестное замечание: net net:logistic-science-pack: 1/1 sink(s) not reachable by directed flow (first: [[56, 5]])",
+      "severity": "error",
+      "tile": [
+        56,
+        5
+      ]
+    },
+    {
+      "code": "flow_unreachable_producer",
+      "entity_ids": [],
+      "message": "net net:logistic-science-pack: 11 producer(s) cannot reach any sink (first: [[15, 17], [18, 17], [21, 17], [24, 17], [27, 17], [30, 17]])",
+      "message_ru": "Неизвестное замечание: net net:logistic-science-pack: 11 producer(s) cannot reach any sink (first: [[15, 17], [18, 17], [21, 17], [24, 17], [27, 17], [30, 17]])",
+      "severity": "error",
+      "tile": [
+        15,
+        17
+      ]
+    },
+    {
+      "code": "flow_unreachable_sink",
+      "entity_ids": [],
+      "message": "net net:transport-belt: 10/12 sink(s) not reachable by directed flow (first: [[13, 17], [22, 17], [25, 17], [28, 17], [31, 17], [34, 17]])",
+      "message_ru": "Неизвестное замечание: net net:transport-belt: 10/12 sink(s) not reachable by directed flow (first: [[13, 17], [22, 17], [25, 17], [28, 17], [31, 17], [34, 17]])",
+      "severity": "error",
+      "tile": [
+        13,
+        17
+      ]
+    },
+    {
+      "code": "cross_net_output",
+      "entity_ids": [
+        "belt:copper-plate:-1:2",
+        "belt:iron-plate:-1:3"
+      ],
+      "message": "belt belt:copper-plate:-1:2 at (-1, 2) feeds iron-plate net net:iron-plate at (-1, 3)",
+      "message_ru": "Неизвестное замечание: belt belt:copper-plate:-1:2 at (-1, 2) feeds iron-plate net net:iron-plate at (-1, 3)",
+      "severity": "error",
+      "tile": [
+        -1,
+        3
+      ]
+    },
+    {
+      "code": "splitter_output_lost",
+      "entity_ids": [
+        "splitter:net:automation-science-pack:51:6"
+      ],
+      "message": "splitter splitter:net:automation-science-pack:51:6 output cell (51, 6) drops into emptiness at (52, 6)",
+      "message_ru": "Неизвестное замечание: splitter splitter:net:automation-science-pack:51:6 output cell (51, 6) drops into emptiness at (52, 6)",
+      "severity": "error",
+      "tile": [
+        52,
+        6
+      ]
+    },
+    {
+      "code": "splitter_output_lost",
+      "entity_ids": [
+        "splitter:net:automation-science-pack:51:6"
+      ],
+      "message": "splitter splitter:net:automation-science-pack:51:6 output cell (51, 7) drops into emptiness at (52, 7)",
+      "message_ru": "Неизвестное замечание: splitter splitter:net:automation-science-pack:51:6 output cell (51, 7) drops into emptiness at (52, 7)",
+      "severity": "error",
+      "tile": [
+        52,
+        7
+      ]
+    },
+    {
+      "code": "splitter_output_lost",
+      "entity_ids": [
+        "splitter:net:logistic-science-pack:52:17"
+      ],
+      "message": "splitter splitter:net:logistic-science-pack:52:17 output cell (52, 17) drops into emptiness at (53, 17)",
+      "message_ru": "Неизвестное замечание: splitter splitter:net:logistic-science-pack:52:17 output cell (52, 17) drops into emptiness at (53, 17)",
+      "severity": "error",
+      "tile": [
+        53,
+        17
+      ]
+    },
+    {
+      "code": "splitter_output_lost",
+      "entity_ids": [
+        "splitter:net:logistic-science-pack:52:17"
+      ],
+      "message": "splitter splitter:net:logistic-science-pack:52:17 output cell (52, 18) drops into emptiness at (53, 18)",
+      "message_ru": "Неизвестное замечание: splitter splitter:net:logistic-science-pack:52:17 output cell (52, 18) drops into emptiness at (53, 18)",
+      "severity": "error",
+      "tile": [
+        53,
+        18
+      ]
+    },
+    {
+      "code": "counter_flow",
+      "entity_ids": [
+        "belt:copper-cable:3:29",
+        "belt:copper-cable:4:29"
+      ],
+      "message": "belts belt:copper-cable:3:29 (3, 29) and belt:copper-cable:4:29 (4, 29) point into each other",
+      "message_ru": "Неизвестное замечание: belts belt:copper-cable:3:29 (3, 29) and belt:copper-cable:4:29 (4, 29) point into each other",
+      "severity": "error",
+      "tile": [
+        3,
+        29
+      ]
+    },
+    {
+      "code": "belt_disconnected",
+      "entity_ids": [],
+      "message": "net net:automation-science-pack has 2 disconnected belt components (source linked; first tiles: (52, 1))",
+      "message_ru": "Сеть конвейера разорвана: net net:automation-science-pack has 2 disconnected belt components (source linked; first tiles: (52, 1))",
+      "severity": "error",
+      "tile": [
+        52,
+        1
+      ]
+    },
+    {
+      "code": "belt_disconnected",
+      "entity_ids": [],
+      "message": "net net:logistic-science-pack has 2 disconnected belt components (source linked; first tiles: (53, 5))",
+      "message_ru": "Сеть конвейера разорвана: net net:logistic-science-pack has 2 disconnected belt components (source linked; first tiles: (53, 5))",
+      "severity": "error",
+      "tile": [
+        53,
+        5
+      ]
+    },
+    {
+      "code": "splitter_no_output",
+      "entity_ids": [
+        "splitter:net:automation-science-pack:51:6"
+      ],
+      "message": "splitter:net:automation-science-pack:51:6 has no belt on its output side",
+      "message_ru": "Нет конвейера на выходе разделителя: splitter:net:automation-science-pack:51:6 has no belt on its output side",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "splitter_no_output",
+      "entity_ids": [
+        "splitter:net:logistic-science-pack:52:17"
+      ],
+      "message": "splitter:net:logistic-science-pack:52:17 has no belt on its output side",
+      "message_ru": "Нет конвейера на выходе разделителя: splitter:net:logistic-science-pack:52:17 has no belt on its output side",
+      "severity": "error",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "fail",
+  "warnings": 0
+}

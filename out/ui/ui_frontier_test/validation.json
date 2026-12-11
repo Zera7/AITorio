@@ -1,0 +1,158 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    },
+    {
+      "name": "underground"
+    },
+    {
+      "name": "feeds"
+    },
+    {
+      "name": "directed_flow"
+    },
+    {
+      "name": "cross_net"
+    },
+    {
+      "name": "counter_flow"
+    },
+    {
+      "name": "dead_ends"
+    },
+    {
+      "name": "pipe_pairs"
+    },
+    {
+      "name": "pipe_network"
+    },
+    {
+      "name": "net_connectivity"
+    },
+    {
+      "name": "entity_on_terminal"
+    },
+    {
+      "name": "inserter_belt_target"
+    },
+    {
+      "name": "underground_exits"
+    },
+    {
+      "name": "splitters"
+    }
+  ],
+  "errors": 0,
+  "infos": 8,
+  "issues": [
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.025/s of processing-unit fills the belt (backpressure)",
+      "message_ru": "Излишек 0.025/с «Процессор» заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "surplus_backpressure",
+      "entity_ids": [],
+      "message": "surplus 0.025/s of processing-unit fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Процессор» (0.025/с) заполнит конвейер",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "reorient_dead_end",
+      "entity_ids": [],
+      "message": "reoriented dead-end belt (-1, 8) toward (-1, 7)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (-1, 8) toward (-1, 7)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "counter_flow_fixed",
+      "entity_ids": [],
+      "message": "counter-flow at (-1, 8)<->(-1, 7): turned (-1, 7) toward (0, 7)",
+      "message_ru": "Предупреждение: counter-flow at (-1, 8)<->(-1, 7): turned (-1, 7) toward (0, 7)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "underground_output_straightened",
+      "entity_ids": [],
+      "message": "pair ug:-1:2:-1:7: output set straight 8",
+      "message_ru": "Предупреждение: pair ug:-1:2:-1:7: output set straight 8",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "underground_output_repair",
+      "entity_ids": [],
+      "message": "pair ug:-1:2:-1:7: output reconnected to its row",
+      "message_ru": "Предупреждение: pair ug:-1:2:-1:7: output reconnected to its row",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "underground_entry_unfed",
+      "entity_ids": [
+        "belt:copper-cable:-2:3"
+      ],
+      "message": "underground input belt:copper-cable:-2:3 has no belt feeding it",
+      "message_ru": "Неизвестное замечание: underground input belt:copper-cable:-2:3 has no belt feeding it",
+      "severity": "warning",
+      "tile": [
+        -2,
+        3
+      ]
+    },
+    {
+      "code": "underground_output_side_load",
+      "entity_ids": [
+        "belt:advanced-circuit:-1:7"
+      ],
+      "message": "underground output belt:advanced-circuit:-1:7 merges into a perpendicular belt at (-1,8) (tile merge, not an exit side)",
+      "message_ru": "Неизвестное замечание: underground output belt:advanced-circuit:-1:7 merges into a perpendicular belt at (-1,8) (tile merge, not an exit side)",
+      "severity": "info",
+      "tile": [
+        -1,
+        8
+      ]
+    },
+    {
+      "code": "underground_output_side_load",
+      "entity_ids": [
+        "belt:copper-cable:-2:0"
+      ],
+      "message": "underground output belt:copper-cable:-2:0 merges into a perpendicular belt at (-2,-1) (tile merge, not an exit side)",
+      "message_ru": "Неизвестное замечание: underground output belt:copper-cable:-2:0 merges into a perpendicular belt at (-2,-1) (tile merge, not an exit side)",
+      "severity": "info",
+      "tile": [
+        -2,
+        -1
+      ]
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "pass",
+  "warnings": 1
+}

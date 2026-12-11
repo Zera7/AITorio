@@ -1,0 +1,37 @@
+{
+  "schema_version": "aitorio/1.0",
+  "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "copper-cable",
+      "message": "surplus 1/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 1/с «Медный кабель» (округление)",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
+      "item": "transport-belt",
+      "message": "surplus 1/s of transport-belt (rounding overflow)",
+      "message_ru": "Излишек 1/с «Конвейер» (округление)",
+      "rate": 1.0,
+      "severity": "info"
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "logistic-science-pack",
+      "message": "net 'logistic-science-pack': cannot connect (33, 17)",
+      "message_ru": "Сеть «Логистический исследовательский пакет»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    },
+    {
+      "code": "belt_unreachable",
+      "item": "logistic-science-pack",
+      "message": "net 'logistic-science-pack': cannot connect (36, 17)",
+      "message_ru": "Сеть «Логистический исследовательский пакет»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "unreachable": 1
+    }
+  ]
+}

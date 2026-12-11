@@ -1,0 +1,166 @@
+{
+  "checks": [
+    {
+      "name": "geometry"
+    },
+    {
+      "name": "capacity"
+    },
+    {
+      "name": "mixing"
+    },
+    {
+      "name": "power"
+    },
+    {
+      "name": "inserter_reach"
+    },
+    {
+      "name": "mass_balance"
+    },
+    {
+      "name": "cross_stage"
+    },
+    {
+      "name": "underground"
+    },
+    {
+      "name": "splitters"
+    }
+  ],
+  "errors": 4,
+  "infos": 12,
+  "issues": [
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.104/s of advanced-circuit (rounding overflow)",
+      "message_ru": "Излишек 0.104/с «Продвинутая схема» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.0417/s of chemical-science-pack (rounding overflow)",
+      "message_ru": "Излишек 0.0417/с «Химический исследовательский пакет» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 3.33/s of copper-cable (rounding overflow)",
+      "message_ru": "Излишек 3.33/с «Медный кабель» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1.67/s of electronic-circuit (rounding overflow)",
+      "message_ru": "Излишек 1.67/с «Электросхема» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.0833/s of engine-unit (rounding overflow)",
+      "message_ru": "Излишек 0.0833/с «Твердотопливный двигатель» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "byproduct_surplus",
+      "entity_ids": [],
+      "message": "surplus 25/s of heavy-oil (byproduct, abstract sink)",
+      "message_ru": "Побочный продукт «Мазут»: излишек 25/с (абстрактный сток)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1.38/s of iron-gear-wheel (rounding overflow)",
+      "message_ru": "Излишек 1.38/с «Железная шестерня» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 15/s of light-oil (rounding overflow)",
+      "message_ru": "Излишек 15/с «Дизельное топливо» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 5/s of petroleum-gas (rounding overflow)",
+      "message_ru": "Излишек 5/с «Попутный нефтяной газ» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.25/s of pipe (rounding overflow)",
+      "message_ru": "Излишек 0.25/с «Труба» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 0.667/s of plastic-bar (rounding overflow)",
+      "message_ru": "Излишек 0.667/с «Пластмассовый брусок» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "rounding_surplus",
+      "entity_ids": [],
+      "message": "surplus 1.48/s of sulfur (rounding overflow)",
+      "message_ru": "Излишек 1.48/с «Сера» (округление)",
+      "severity": "info",
+      "tile": null
+    },
+    {
+      "code": "belt_unreachable",
+      "entity_ids": [],
+      "message": "net 'iron-plate': cannot join 2 components",
+      "message_ru": "Сеть «Железная плита»: не удалось подключить 1 терминал(ов)",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "belt_unreachable",
+      "entity_ids": [],
+      "message": "net 'pipe': cannot join 7 components",
+      "message_ru": "Сеть «Труба»: не удалось подключить 6 терминал(ов)",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "belt_unreachable",
+      "entity_ids": [],
+      "message": "net 'plastic-bar': cannot join 4 components",
+      "message_ru": "Сеть «Пластмассовый брусок»: не удалось подключить 3 терминал(ов)",
+      "severity": "error",
+      "tile": null
+    },
+    {
+      "code": "belt_unreachable",
+      "entity_ids": [],
+      "message": "net 'steel-plate': cannot join 5 components",
+      "message_ru": "Сеть «Стальная балка»: не удалось подключить 4 терминал(ов)",
+      "severity": "error",
+      "tile": null
+    }
+  ],
+  "schema_version": "aitorio/1.0",
+  "status": "fail",
+  "warnings": 0
+}

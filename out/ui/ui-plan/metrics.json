@@ -1,0 +1,67 @@
+{
+  "area_bbox": 495,
+  "area_used": 264,
+  "bbox": {
+    "area": 495,
+    "height": 11,
+    "max_x": 43,
+    "max_y": 8,
+    "min_x": -2,
+    "min_y": -3,
+    "width": 45
+  },
+  "belt_tiles": 121,
+  "belts_by_item": {
+    "automation-science-pack": {
+      "length_cost": 17.966663,
+      "tiles": 49.0
+    },
+    "copper-plate": {
+      "length_cost": 1.466667,
+      "tiles": 44.0
+    },
+    "iron-gear-wheel": {
+      "length_cost": 2.0,
+      "tiles": 60.0
+    },
+    "iron-plate": {
+      "length_cost": 0.266667,
+      "tiles": 4.0
+    }
+  },
+  "counts": {
+    "belt": 121,
+    "inserter": 32,
+    "machine": 11,
+    "pole": 12
+  },
+  "energy_total": 825000.0,
+  "flows": {
+    "automation-science-pack": 1.0,
+    "copper-plate": 1.0,
+    "iron-gear-wheel": 1.0,
+    "iron-plate": 2.0
+  },
+  "inserter_count": 32,
+  "machine_count": 11,
+  "machines_by_recipe": {
+    "automation-science-pack": 10,
+    "iron-gear-wheel": 1
+  },
+  "pipe_tiles": 0,
+  "pipes_by_fluid": {},
+  "pole_count": 12,
+  "power_coverage": 1.0,
+  "schema_version": "aitorio/1.0",
+  "surplus": {},
+  "transport_cost": 21.699997,
+  "underground_blocked_entries": 0,
+  "underground_front_entries": 0,
+  "underground_side_entries": 1,
+  "underground_side_rate": 1.0,
+  "underground_unfed_entries": 0,
+  "warnings": 44,
+  "weighted_belt_cost": 21.699997,
+  "weighted_pipe_cost": 0.0,
+  "wire_length": 56.7633
+}
