@@ -423,7 +423,16 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
     pos = {pb.block_id: [pb.x, pb.y] for pb in placement.blocks}
     dims = {b.block_id: (b.width, b.height) for b in blocks}
     ids = sorted(by_id)
-    spacing = max(0, int(cfg.place.gap))
+    base_spacing = max(0, int(cfg.place.gap))
+    rowbus_ids = {b.block_id for b in blocks
+                  if str(b.template).startswith("parallel|rowbus|")}
+
+    def spacing_between(a: str, b: str) -> int:
+        # Row-bus blocks only need one routing lane between their facing
+        # stubs; keep the configured gap for every other pair.
+        if a in rowbus_ids and b in rowbus_ids:
+            return min(base_spacing, 1)
+        return base_spacing
 
     for _ in range(8):
         changed = False
@@ -435,6 +444,7 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
                 if b == a:
                     continue
                 if pos[b][0] + dims[b][0] <= pos[a][0]:
+                    spacing = spacing_between(a, b)
                     ay, ah = pos[a][1], dims[a][1]
                     by, bh = pos[b][1], dims[b][1]
                     if not (ay + ah + spacing <= by or by + bh + spacing <= ay):
@@ -449,6 +459,7 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
                 if b == a:
                     continue
                 if pos[b][1] + dims[b][1] <= pos[a][1]:
+                    spacing = spacing_between(a, b)
                     ax, aw = pos[a][0], dims[a][0]
                     bx, bw = pos[b][0], dims[b][0]
                     if not (ax + aw + spacing <= bx or bx + bw + spacing <= ax):
@@ -526,8 +537,13 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
                 west.setdefault(b.block_id, []).append(p.y)
             elif p.role == "output" and p.side == "E":
                 east.setdefault(b.block_id, []).append(p.y)
-    spacing = max(0, int(cfg.place.gap))
+    base_spacing = max(0, int(cfg.place.gap))
     ids = sorted(pos)
+
+    def spacing_between(a: str, b: str) -> int:
+        if a in row_ids and b in row_ids:
+            return min(base_spacing, 1)
+        return base_spacing
 
     def placement_ok(moved: str, nx: int, ny: int) -> bool:
         x, y = nx, ny
@@ -535,6 +551,7 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
         for other in ids:
             if other == moved:
                 continue
+            spacing = spacing_between(moved, other)
             ox, oy = pos[other]
             ow, oh = dims[other]
             h_sep = (x + w + spacing <= ox) or (ox + ow + spacing <= x)
