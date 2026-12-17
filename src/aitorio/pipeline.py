@@ -712,6 +712,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
                         general_base_entities, general_base_blocks, plan, reg, cfg,
                         general_terminals, []))
                 draft = Layout(
+                    config=_feature_config(cfg),
                     entities=general_entities, blocks=general_base_blocks,
                     bbox=_bbox_of(general_entities, set()),
                     nets=general_nets + list(pipe_nets), wires=list(wires),
