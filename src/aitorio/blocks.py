@@ -864,6 +864,188 @@ def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[
     return tpl
 
 
+def _ns_lane_plan(parallel_items: list[str], flows: dict[str, float],
+                  rate_fast: float, rate_lh: float, W: int, H: int) -> dict | None:
+    """Plan arms on one N/S edge: one fast near lane plus one LH far lane."""
+    counts = Counter(parallel_items)
+    if not counts:
+        return {"near": None, "far": None}
+    if sum(counts.values()) > W:
+        return None
+    items = sorted(counts)
+    if len(items) == 1:
+        item = items[0]
+        n_arms = counts[item]
+        if n_arms * rate_fast + 1e-9 < flows.get(item, 0.0):
+            return None
+        return {"near": (item, n_arms), "far": None}
+    if len(items) == 2:
+        if H < 2:
+            return None
+        for far_item in items:
+            near_item = items[1] if far_item == items[0] else items[0]
+            n_far, n_near = counts[far_item], counts[near_item]
+            if n_far * rate_lh + 1e-9 < flows.get(far_item, 0.0):
+                continue
+            if n_near * rate_fast + 1e-9 < flows.get(near_item, 0.0):
+                continue
+            return {"near": (near_item, n_near), "far": (far_item, n_far)}
+    return None
+
+
+def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str],
+                                  item_outputs: list[str], parallel_in: list[str],
+                                  parallel_out: list[str], inserter: str,
+                                  lh_inserter: str, rate_fast: float, rate_lh: float,
+                                  flows_in: dict[str, float], flows_out: dict[str, float],
+                                  count: int, belt: str = "transport-belt") -> BlockTemplate | None:
+    """Compact N/S row with internal horizontal bus rows and aggregate stubs.
+
+    Inputs are wired on north lanes (near fast, far long-handed), outputs on
+    south lanes.  Unlike the per-machine row template, every item/role shares
+    one continuous internal bus and exposes a single west/east stub, so the
+    global router only draws short links between blocks and terminals.
+    """
+    if not item_inputs or not item_outputs:
+        return None
+    W, H = machine.width, machine.height
+    in_plan = _ns_lane_plan(parallel_in, flows_in, rate_fast, rate_lh, W, H)
+    out_plan = _ns_lane_plan(parallel_out, flows_out, rate_fast, rate_lh, W, H)
+    if in_plan is None or out_plan is None:
+        return None
+    key = "parallel|rowbus|" + "|".join([
+        machine.name, ",".join(sorted(item_inputs)), ",".join(sorted(item_outputs)),
+        ",".join(sorted(parallel_in)), ",".join(sorted(parallel_out)),
+        inserter, lh_inserter, belt, repr(rate_fast), repr(rate_lh),
+        flow_key(flows_in), flow_key(flows_out), str(count),
+    ])
+    if key in _TEMPLATE_CACHE:
+        return _TEMPLATE_CACHE[key]
+    max_lanes_n = 2 if in_plan["far"] is not None else 1
+    max_lanes_s = 2 if out_plan["far"] is not None else 1
+    my = 1 + max_lanes_n
+    width = count * W + 1
+    height = my + H + max_lanes_s + 1
+    n_ins_row = my - 1
+    s_ins_row = my + H
+    near_n_row = my - 2
+    far_n_row = my - 3
+    near_s_row = my + H + 1
+    far_s_row = my + H + 2
+    entities: list[LocalEntity] = []
+    ports: list[LocalPort] = []
+    arm_counts: Counter[tuple[str, str]] = Counter()
+    exposed: dict[tuple[str, str], tuple[int, int, int, str]] = {}
+    for k in range(count):
+        mx = 1 + k * W
+        entities.append(LocalEntity(f"machine_{k}", machine.name, "machine", mx, my, W, H, 0,
+                                    True, {"recipe": recipe.name}))
+
+    def add_arm(prefix: str, k: int, idx: int, name: str, x: int, y: int, direction: int,
+                role: str, item: str, pickup_direction: int, dist: int) -> None:
+        entities.append(LocalEntity(
+            f"{prefix}_{k}_{idx}", name, "inserter", x, y, 1, 1, direction, True, {
+                "role": role, "item": item, "pickup_direction": pickup_direction,
+                "drop_direction": direction, "pickup_distance": dist, "drop_distance": dist}))
+        arm_counts[(role, item)] += 1
+
+    def add_belt(eid: str, x: int, y: int, direction: int, item: str, role: str) -> None:
+        entities.append(LocalEntity(
+            eid, belt, "belt", x, y, 1, 1, direction, False,
+            {"item": item, "lane": True, "role": role}))
+
+    # north inputs: near fast lane + optional far long-handed lane
+    in_near = in_plan["near"]
+    in_far = in_plan["far"]
+    near_off = _slot_offsets(in_near[1], W) if in_near else []
+    far_off = _slot_offsets(in_far[1], W, set(near_off)) if in_far else []
+    in_port_xs: dict[str, list[int]] = {}
+    if in_near is not None:
+        item, n = in_near
+        for k in range(count):
+            mx = 1 + k * W
+            for idx, off in enumerate(near_off):
+                x = mx + off
+                add_arm("nin", k, idx, inserter, x, n_ins_row, DIR_S,
+                        "input", item, DIR_N, 1)
+                in_port_xs.setdefault(item, []).append(x)
+    if in_far is not None:
+        item, n = in_far
+        for k in range(count):
+            mx = 1 + k * W
+            for idx, off in enumerate(far_off):
+                x = mx + off
+                add_arm("nfin", k, idx, lh_inserter, x, n_ins_row, DIR_S,
+                        "input", item, DIR_N, 2)
+                in_port_xs.setdefault(item, []).append(x)
+    if in_near is not None:
+        item = in_near[0]
+        hi = max(in_port_xs[item])
+        for x in range(0, hi + 1):
+            add_belt(f"inb_{item}_{x}_{near_n_row}", x, near_n_row, DIR_E, item,
+                     "input_stub" if x == 0 else "input_port")
+        exposed[("input", item)] = (0, near_n_row, DIR_E, "W")
+    if in_far is not None:
+        item = in_far[0]
+        hi = max(in_port_xs[item])
+        for x in range(0, hi + 1):
+            add_belt(f"inf_{item}_{x}_{far_n_row}", x, far_n_row, DIR_E, item,
+                     "input_stub" if x == 0 else "input_port")
+        exposed[("input", item)] = (0, far_n_row, DIR_E, "W")
+
+    # south outputs: near fast lane + optional far long-handed lane
+    out_near = out_plan["near"]
+    out_far = out_plan["far"]
+    out_near_off = _slot_offsets(out_near[1], W) if out_near else []
+    out_far_off = _slot_offsets(out_far[1], W, set(out_near_off)) if out_far else []
+    out_port_xs: dict[str, list[int]] = {}
+    if out_near is not None:
+        item, n = out_near
+        for k in range(count):
+            mx = 1 + k * W
+            for idx, off in enumerate(out_near_off):
+                x = mx + off
+                add_arm("sout", k, idx, inserter, x, s_ins_row, DIR_S,
+                        "output", item, DIR_N, 1)
+                out_port_xs.setdefault(item, []).append(x)
+    if out_far is not None:
+        item, n = out_far
+        for k in range(count):
+            mx = 1 + k * W
+            for idx, off in enumerate(out_far_off):
+                x = mx + off
+                add_arm("sfout", k, idx, lh_inserter, x, s_ins_row, DIR_S,
+                        "output", item, DIR_N, 2)
+                out_port_xs.setdefault(item, []).append(x)
+    if out_near is not None:
+        item = out_near[0]
+        lo = min(out_port_xs[item])
+        hi = width - 1
+        for x in range(lo, hi + 1):
+            add_belt(f"outb_{item}_{x}_{near_s_row}", x, near_s_row, DIR_E, item,
+                     "output_stub" if x == hi else "output_port")
+        exposed[("output", item)] = (hi, near_s_row, DIR_E, "E")
+    if out_far is not None:
+        item = out_far[0]
+        lo = min(out_port_xs[item])
+        hi = width - 1
+        for x in range(lo, hi + 1):
+            add_belt(f"outf_{item}_{x}_{far_s_row}", x, far_s_row, DIR_E, item,
+                     "output_stub" if x == hi else "output_port")
+        exposed[("output", item)] = (hi, far_s_row, DIR_E, "E")
+
+    for (role, item), (px, py, pd, side) in sorted(exposed.items()):
+        arms_total = arm_counts[(role, item)]
+        if arms_total <= 0:
+            continue
+        ports.append(LocalPort(
+            f"{role[:2]}_{item}_agg", side, px, py, pd, "item", item, role, -1,
+            arms=arms_total))
+    tpl = BlockTemplate(key, width, height, entities, ports, (1, my), W, H)
+    _TEMPLATE_CACHE[key] = tpl
+    return tpl
+
+
 def _parallel_row_template(machine, recipe: Recipe, inputs: list[str], outputs: list[str],
                            belt: str, inserter: str, count: int, compact: bool) -> BlockTemplate:
     """One feed and one drain service a row of single-input, single-output machines."""
@@ -909,6 +1091,12 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     rate = inserter_rate(reg, inserter, bonus, bulk_bonus)
     pipe = cfg.tiers.pipe_max or "pipe"
     blocks: list[BlockInstance] = []
+    item_only_nodes = all(not any(_recipe_items(reg.recipes[n.recipe], reg)[2:])
+                          for n in plan.nodes)
+    total_machines = sum(n.machines for n in plan.nodes)
+    small_item_chain = (not cfg.place.compact_ports and cfg.place.gap >= 2
+                        and len(plan.nodes) > 1 and total_machines <= 12
+                        and item_only_nodes and "long-handed-inserter" in reg.inserters)
     for node in plan.nodes:
         recipe = reg.recipes[node.recipe]
         choice = select_machine(recipe, cfg, reg)
@@ -933,6 +1121,23 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
         parallel_out = _parallel_items(item_out, outputs, rate)
         max_count = min(cfg.place.max_block_machines,
                         cfg.place.recipe_row_limits.get(node.recipe, cfg.place.max_block_machines))
+        if small_item_chain and not (fluid_in or fluid_out) and item_in and item_out:
+            lh_inserter = "long-handed-inserter"
+            lh_rate = inserter_rate(reg, lh_inserter, bonus, bulk_bonus)
+            chunk_tpls: list[tuple[int, int, BlockTemplate]] = []
+            for start in range(0, node.machines, max_count):
+                count = min(max_count, node.machines - start)
+                bus_tpl = make_compact_bus_row_template(
+                    machine, recipe, item_in, item_out, parallel_in, parallel_out,
+                    inserter, lh_inserter, rate, lh_rate, inputs, outputs, count, belt)
+                if bus_tpl is None:
+                    chunk_tpls = []
+                    break
+                chunk_tpls.append((start, count, bus_tpl))
+            if chunk_tpls:
+                for start, count, bus_tpl in chunk_tpls:
+                    blocks.append(_make_block(node, recipe, bus_tpl, start, count, inputs, outputs))
+                continue
         if (item_in, item_out) != (parallel_in, parallel_out):
             if (len(item_in) == len(item_out) == 1 and not (fluid_in or fluid_out)
                     and max(len(parallel_in), len(parallel_out)) <= machine.width and node.machines > 1):
@@ -1035,6 +1240,14 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
         inputs = _parallel_items(item_in, block.inputs, rate)
         outputs = _parallel_items(item_out, block.outputs, rate)
         belt = cfg.tiers.belt_max or "transport-belt"
+        if block.template.startswith("parallel|rowbus|"):
+            lh_inserter = "long-handed-inserter"
+            tpl = make_compact_bus_row_template(
+                machine, recipe, item_in, item_out, inputs, outputs, inserter,
+                lh_inserter, rate, inserter_rate(reg, lh_inserter, bonus, bulk_bonus),
+                block.inputs, block.outputs, block.machines, belt)
+            if tpl is not None:
+                return tpl
         if block.template.startswith("parallel|row|"):
             return _parallel_row_template(machine, recipe, inputs, outputs, belt, inserter,
                                           block.machines, cfg.place.compact_ports)

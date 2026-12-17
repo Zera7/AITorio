@@ -498,6 +498,139 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
     return out
 
 
+def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement, cfg: Config,
+                              refs: tuple[float, float] | None = None) -> Placement:
+    """Shift row blocks so no neighbour covers another block's external ports.
+
+    A compact bus-row block exposes item stubs on its west (inputs) and east
+    (outputs) edges.  If a neighbouring block sits on the same rows to the left
+    of west stubs (or to the right of east stubs), routing is forced into
+    detours/tunnels.  Move the blocker by the smallest vertical shift that
+    clears all affected stub rows while keeping the gap between blocks.
+    """
+    row_ids = {b.block_id for b in blocks
+               if str(b.template).startswith("parallel|rowbus|")}
+    if not row_ids or len(blocks) < 2:
+        return placement
+    pos = {pb.block_id: [pb.x, pb.y] for pb in placement.blocks}
+    dims = {b.block_id: (b.width, b.height) for b in blocks}
+    west: dict[str, list[int]] = {}
+    east: dict[str, list[int]] = {}
+    for b in blocks:
+        if b.block_id not in row_ids:
+            continue
+        for p in b.ports:
+            if p.kind != "item":
+                continue
+            if p.role == "input" and p.side == "W":
+                west.setdefault(b.block_id, []).append(p.y)
+            elif p.role == "output" and p.side == "E":
+                east.setdefault(b.block_id, []).append(p.y)
+    spacing = max(0, int(cfg.place.gap))
+    ids = sorted(pos)
+
+    def placement_ok(moved: str, nx: int, ny: int) -> bool:
+        x, y = nx, ny
+        w, h = dims[moved]
+        for other in ids:
+            if other == moved:
+                continue
+            ox, oy = pos[other]
+            ow, oh = dims[other]
+            h_sep = (x + w + spacing <= ox) or (ox + ow + spacing <= x)
+            v_sep = (y + h + spacing <= oy) or (oy + oh + spacing <= y)
+            if not (h_sep or v_sep):
+                return False
+        return True
+
+    def shift_clear(blocker: str, port_ys: list[int], owner_y: int) -> bool:
+        if not port_ys:
+            return False
+        bx, by = pos[blocker]
+        bw, bh = dims[blocker]
+        if not any(by <= owner_y + py < by + bh for py in port_ys):
+            return False
+        min_gy = owner_y + min(port_ys)
+        max_gy = owner_y + max(port_ys)
+        options = sorted(
+            [(abs(max_gy + 1 - by), max_gy + 1),
+             (abs(by - (min_gy - bh)), min_gy - bh)],
+            key=lambda pair: (pair[0], pair[1]))
+        for _dist, ny in options:
+            if ny == by:
+                continue
+            if placement_ok(blocker, bx, ny):
+                pos[blocker][1] = ny
+                return True
+        return False
+
+    for _ in range(4 * len(ids) + 4):
+        changed = False
+        # Left neighbours blocking west input stubs.
+        for b_id in sorted(west):
+            bx, by = pos[b_id]
+            bw, bh = dims[b_id]
+            for gy_local in sorted(west[b_id]):
+                gy = by + gy_local
+                for a_id in sorted(ids):
+                    if a_id == b_id or a_id not in row_ids:
+                        continue
+                    ax, ay = pos[a_id]
+                    aw, ah = dims[a_id]
+                    if ax + aw <= bx and ay <= gy < ay + ah:
+                        if shift_clear(a_id, west[b_id], by):
+                            changed = True
+                        break
+        # Right neighbours blocking east output stubs.
+        for a_id in sorted(east):
+            ax, ay = pos[a_id]
+            aw, ah = dims[a_id]
+            for gy_local in sorted(east[a_id]):
+                gy = ay + gy_local
+                for c_id in sorted(ids):
+                    if c_id == a_id or c_id not in row_ids:
+                        continue
+                    cx, cy = pos[c_id]
+                    cw, ch = dims[c_id]
+                    if cx >= ax + aw and cy <= gy < cy + ch:
+                        if shift_clear(c_id, east[a_id], ay):
+                            changed = True
+                        break
+        if not changed:
+            break
+    # normalise origin and refresh placement box
+    minx = min(pos[i][0] for i in ids)
+    miny = min(pos[i][1] for i in ids)
+    for i in ids:
+        pos[i][0] -= minx
+        pos[i][1] -= miny
+    xs = [(pos[i][0], dims[i][0]) for i in ids]
+    ys = [(pos[i][1], dims[i][1]) for i in ids]
+    minx = min(x for x, _ in xs)
+    miny = min(y for y, _ in ys)
+    maxx = max(x + w for x, w in xs)
+    maxy = max(y + h for y, h in ys)
+    area = max(0, (maxx - minx) * (maxy - miny))
+    area_ref, transport_ref = refs if refs is not None else (float(max(area, 1)), 1.0)
+    breakdown = dict(placement.cost_breakdown)
+    breakdown.update({
+        "area": area,
+        "area_norm": area / max(area_ref, 1),
+        "transport_norm": float(breakdown.get("transport", 0.0)) / max(transport_ref, 1e-9),
+        "J": area / max(area_ref, 1)
+        + placement.lambda_ * float(breakdown.get("transport", 0.0)) / max(transport_ref, 1e-9),
+        "compacted": 1.0,
+    })
+    return placement.model_copy(update={
+        "blocks": [PlacementBlock(block_id=i, x=pos[i][0], y=pos[i][1],
+                                  width=dims[i][0], height=dims[i][1]) for i in ids],
+        "bbox": {"min_x": minx, "min_y": miny, "max_x": maxx, "max_y": maxy,
+                 "width": maxx - minx, "height": maxy - miny, "area": area},
+        "cost": round(breakdown["J"], 6),
+        "cost_breakdown": {k: round(v, 6) for k, v in breakdown.items()},
+    })
+
+
 def apply_placement(blocks: list[BlockInstance], placement: Placement) -> list[BlockInstance]:
     pos = {pb.block_id: (pb.x, pb.y) for pb in placement.blocks}
     out = []

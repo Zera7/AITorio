@@ -22,7 +22,14 @@ from .i18n import warning_message_ru
 from .lp import build_plan
 from .mixed_fronts import copper_supply_rows, prepare_mixed_ports, reserve_production_space
 from .model import BBox, Layout, Plan, Registry
-from .placement import anneal, apply_placement, compact_placement, naive_placement, pareto
+from .placement import (
+    anneal,
+    apply_placement,
+    compact_placement,
+    naive_placement,
+    pareto,
+    resolve_row_port_blocking,
+)
 from .routing import (
     DIRS,
     Terminal,
@@ -158,7 +165,8 @@ def _sink_surplus(plan: Plan) -> set[str]:
 def _place_terminals(entities, plan: Plan, bbox: BBox, occupied: set[tuple[int, int]],
                      reg: Registry, *, copper_outlets: int = 1,
                      inlet_belt: str = "", copper_rows: tuple[int, ...] = (),
-                     preferred_rows: dict[str, list[int]] | None = None) -> list[Terminal]:
+                     preferred_rows: dict[str, list[int]] | None = None,
+                     preferred_consumer_rows: dict[str, list[int]] | None = None) -> list[Terminal]:
     terms: list[Terminal] = []
     # producers = supplied items (fluids are handled by fluid terminals)
     left_x = bbox.min_x - 3
@@ -206,18 +214,29 @@ def _place_terminals(entities, plan: Plan, bbox: BBox, occupied: set[tuple[int, 
     right_x = bbox.max_x + 3
     y = bbox.min_y + 1
     consumers = sorted(set(plan.products) | set(plan.surplus))
+    pref_out = preferred_consumer_rows or {}
+    used_consumer_rows: set[int] = set()
     for item in consumers:
         if item in reg.fluids:
             continue
         backpressure = item not in plan.products and plan.surplus_mode.get(item) == "backpressure"
-        while (right_x, y) in occupied:
-            y += 1
+        aligned = False
+        candidates = sorted(set(pref_out.get(item, [])), key=lambda yy: (abs(yy - y), yy))
+        for cand in candidates:
+            if (right_x, cand) not in occupied and cand not in used_consumer_rows:
+                y = cand
+                aligned = True
+                break
+        if not aligned:
+            while (right_x, y) in occupied or y in used_consumer_rows:
+                y += 1
         t = Terminal(item=item, x=right_x, y=y, role="consumer", kind="item",
                      name="product-terminal", entity_id=f"terminal:product:{item}",
                      policy="surplus_backpressure" if backpressure else "",
                      materialize=not backpressure)
         terms.append(t)
         occupied.add((right_x, y))
+        used_consumer_rows.add(y)
         y += 2
     return terms
 
@@ -321,7 +340,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
 
     blocks0 = build_blocks(plan, reg, cfg)
     compact_layout = bool(cfg.place.compact_ports) or any(
-        str(b.template).startswith("parallel|multi|") for b in blocks0)
+        str(b.template).startswith(("parallel|multi|", "parallel|rowbus|")) for b in blocks0)
     if (reroute_auto or zoned) and cfg.name == "B4":
         # Size the service corridors before SA so its Pareto placements include them.
         blocks0 = reserve_production_space(blocks0, cfg.place.gap)
@@ -333,6 +352,8 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
         placement, _ = anneal(blocks0, plan, cfg, cfg.lam, refs, cfg.seed)
     if cfg.place.compact and not zoned:
         placement = compact_placement(blocks0, placement, cfg, refs)
+    if any(str(b.template).startswith("parallel|rowbus|") for b in blocks0):
+        placement = resolve_row_port_blocking(blocks0, placement, cfg, refs)
     blocks = apply_placement(blocks0, placement)
     write_json(out / "blocks.json", {"schema_version": "aitorio/1.0",
                                      "blocks": [b.model_dump() for b in blocks]})
@@ -348,17 +369,24 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     occ, _ = build_belt_occupancy(entities)
     split_supply = (reroute_auto or zoned) and cfg.name == "B4"
     line_input_rows: dict[str, list[int]] = {}
+    line_output_rows: dict[str, list[int]] = {}
     for block in blocks:
-        if not str(block.template).startswith("parallel|multi|"):
+        template = str(block.template)
+        if not (template.startswith("parallel|multi|") or template.startswith("parallel|rowbus|")):
             continue
         for port in block.ports:
-            if port.kind == "item" and port.role == "input" and port.side == "W":
+            if port.kind != "item":
+                continue
+            if port.role == "input" and port.side == "W":
                 line_input_rows.setdefault(port.item, []).append(port.y)
+            elif port.role == "output" and port.side == "E":
+                line_output_rows.setdefault(port.item, []).append(port.y)
     item_terms = _place_terminals(
         entities, plan, bbox, occ, reg, copper_outlets=3 if split_supply else 1,
         inlet_belt=cfg.tiers.belt_max or "transport-belt",
         copper_rows=copper_supply_rows(blocks, 3) if split_supply else (),
         preferred_rows=line_input_rows if line_input_rows else None,
+        preferred_consumer_rows=line_output_rows if line_output_rows else None,
     )
     fluid_terms = _fluid_terminals(plan, bbox, occ, reg)
     terminals = item_terms + fluid_terms
