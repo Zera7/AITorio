@@ -17,6 +17,9 @@ class TierConfig(BaseModel):
     belt_deny: list[str] = Field(default_factory=list)
     inserter_max: str | None = None
     inserter_deny: list[str] = Field(default_factory=list)
+    # Extra items per swing from "inserter capacity bonus" research.  Applied
+    # only to stack-capable inserters (bulk/stack); ordinary inserters ignore it.
+    inserter_capacity_bonus: int = Field(default=0, ge=0)
     pole_max: str | None = None
     pole_types: list[str] = Field(default_factory=list)
     pole_deny: list[str] = Field(default_factory=list)

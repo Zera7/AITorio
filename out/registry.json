@@ -1450,7 +1450,8 @@
       "items_per_s": 2.4,
       "name": "bulk-inserter",
       "reach": 1.0,
-      "rotation_speed": 0.04
+      "rotation_speed": 0.04,
+      "stack_size": 4
     },
     "burner-inserter": {
       "items_per_s": 0.78,
@@ -1480,7 +1481,8 @@
       "items_per_s": 2.4,
       "name": "stack-inserter",
       "reach": 1.0,
-      "rotation_speed": 0.04
+      "rotation_speed": 0.04,
+      "stack_size": 4
     }
   },
   "items": {

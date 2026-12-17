@@ -904,7 +904,8 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     """
     belt = cfg.tiers.belt_max or "transport-belt"
     inserter = cfg.tiers.inserter_max or "inserter"
-    rate = inserter_rate(reg, inserter)
+    bonus = cfg.tiers.inserter_capacity_bonus
+    rate = inserter_rate(reg, inserter, bonus)
     pipe = cfg.tiers.pipe_max or "pipe"
     blocks: list[BlockInstance] = []
     for node in plan.nodes:
@@ -943,7 +944,7 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
             if (not (fluid_in or fluid_out) and node.machines > 1 and len(plan.nodes) == 1
                     and "long-handed-inserter" in reg.inserters):
                 lh_inserter = "long-handed-inserter"
-                lh_rate = inserter_rate(reg, lh_inserter)
+                lh_rate = inserter_rate(reg, lh_inserter, bonus)
                 for start in range(0, node.machines, max_count):
                     count = min(max_count, node.machines - start)
                     multi_tpl = make_parallel_multi_row_template(
@@ -1027,7 +1028,8 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
     item_in, item_out, fluid_in, fluid_out = _recipe_items(recipe, reg)
     if block.template.startswith("parallel|"):
         inserter = cfg.tiers.inserter_max or "inserter"
-        rate = inserter_rate(reg, inserter)
+        bonus = cfg.tiers.inserter_capacity_bonus
+        rate = inserter_rate(reg, inserter, bonus)
         inputs = _parallel_items(item_in, block.inputs, rate)
         outputs = _parallel_items(item_out, block.outputs, rate)
         belt = cfg.tiers.belt_max or "transport-belt"
@@ -1038,7 +1040,7 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             lh_inserter = "long-handed-inserter"
             tpl = make_parallel_multi_row_template(
                 machine, recipe, item_in, item_out, inputs, outputs, inserter,
-                lh_inserter, rate, inserter_rate(reg, lh_inserter),
+                lh_inserter, rate, inserter_rate(reg, lh_inserter, bonus),
                 block.inputs, block.outputs, block.machines,
                 cfg.tiers.belt_max or "transport-belt")
             if tpl is not None:

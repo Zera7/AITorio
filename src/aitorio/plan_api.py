@@ -305,6 +305,7 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
             "weights": dict(DEFAULT_WEIGHTS),
             "machines": default_machines,
             "inserter_max": "fast-inserter" if "fast-inserter" in reg.inserters else "inserter",
+            "inserter_capacity_bonus": 0,
             "pole_max": "substation" if "substation" in reg.poles else "small-electric-pole",
             "pole_types": ["substation"] if "substation" in reg.poles else ["small-electric-pole"],
         },
@@ -381,9 +382,16 @@ def config_from_payload(payload: dict[str, Any], reg: Registry) -> dict[str, Any
     if pole_max not in reg.poles:
         pole_max = pole_types[0]
     default_inserter = "fast-inserter" if "fast-inserter" in reg.inserters else "inserter"
+    try:
+        capacity_bonus = int(tiers_in.get("inserter_capacity_bonus") or 0)
+    except (TypeError, ValueError) as exc:
+        raise PlanPayloadError("tiers.inserter_capacity_bonus: must be a non-negative integer") from exc
+    if capacity_bonus < 0:
+        raise PlanPayloadError("tiers.inserter_capacity_bonus: must be a non-negative integer")
     tiers = {
         "belt_max": tiers_in.get("belt_max") or "transport-belt",
         "inserter_max": tiers_in.get("inserter_max") or default_inserter,
+        "inserter_capacity_bonus": capacity_bonus,
         "pole_max": pole_max,
         "pole_types": pole_types,
         "pipe_max": tiers_in.get("pipe_max") or "pipe",

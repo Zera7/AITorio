@@ -851,6 +851,7 @@
         },
         machines: Object.assign({}, asObject(defaults.machines)),
         inserter_max: typeof defaults.inserter_max === "string" ? defaults.inserter_max : "",
+        inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(defaults.inserter_capacity_bonus, 0))),
         pole_max: typeof defaults.pole_max === "string" ? defaults.pole_max : "",
         pole_types: asArray(defaults.pole_types).map(String),
       },
@@ -1122,9 +1123,11 @@
     for (const cb of checks) {
       if (cb.checked && cb.dataset.tierPole) poleTypes.push(cb.dataset.tierPole);
     }
+    const bonus = $("plan-tier-bonus");
     return {
       belt_max: belt ? belt.value : "",
       inserter_max: inserter ? inserter.value : "",
+      inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(bonus ? bonus.value : 0, 0))),
       pole_types: poleTypes,
     };
   }
@@ -1473,6 +1476,23 @@
       box.appendChild(row);
     }
 
+    const bonusRow = makeEl("div", "plan-tier-row");
+    const bonusLabel = makeEl("label", "", "Бонус ёмкости манипуляторов");
+    bonusLabel.htmlFor = "plan-tier-bonus";
+    bonusLabel.title = "Дополнительные предметы в пачке от исследований inserter capacity bonus (только для массовых/пакетных манипуляторов)";
+    bonusRow.appendChild(bonusLabel);
+    const bonusInput = document.createElement("input");
+    bonusInput.id = "plan-tier-bonus";
+    bonusInput.type = "number";
+    bonusInput.min = "0";
+    bonusInput.step = "1";
+    bonusInput.value = String(Math.max(0, Math.trunc(numOr(
+      asObject(planOptions.defaults).inserter_capacity_bonus !== undefined
+        ? asObject(planOptions.defaults).inserter_capacity_bonus
+        : currentTiers.inserter_capacity_bonus, 0))));
+    bonusRow.appendChild(bonusInput);
+    box.appendChild(bonusRow);
+
     const polesBlock = makeEl("div", "plan-tier-block");
     polesBlock.appendChild(makeEl("div", "plan-tier-label", "Столбы (разрешённые типы)"));
     const poles = makeEl("div", "plan-poles");
@@ -1558,6 +1578,7 @@
         tiers: {
           belt_max: tiers.belt_max,
           inserter_max: tiers.inserter_max,
+          inserter_capacity_bonus: tiers.inserter_capacity_bonus,
           pole_types: tiers.pole_types,
         },
         weights: {

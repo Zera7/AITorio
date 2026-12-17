@@ -110,6 +110,8 @@ def _feature_config(cfg: Config) -> dict:
         d.get("place", {}).pop("production_corridor", None)
     if not cfg.place.recipe_row_limits:
         d.get("place", {}).pop("recipe_row_limits", None)
+    if not cfg.tiers.inserter_capacity_bonus:
+        d.get("tiers", {}).pop("inserter_capacity_bonus", None)
     return d
 
 
@@ -729,9 +731,28 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
                 for w in candidate_warnings:
                     if isinstance(w, dict):
                         w["message_ru"] = warning_message_ru(w, reg.display)
+                candidate_entities = list(fluid_candidate.entities)
+                candidate_wires = list(fluid_candidate.wires)
+                candidate_power = dict(fluid_candidate.meta.get("power", power_report))
+                if (not any(e.kind == "pole" for e in candidate_entities)
+                        and any(e.electric and e.kind in ("machine", "inserter", "pump")
+                                for e in candidate_entities)):
+                    # Compact layouts defer power placement until after item
+                    # routing, so the pre-route snapshot has no poles yet.
+                    occ_c, _ = build_belt_occupancy(candidate_entities)
+                    for term in general_terminals:
+                        occ_c.add((term.x, term.y))
+                    poles_c, wires_c, power_c = place_power(
+                        candidate_entities, cfg, reg, occ_c, prefer_inside=compact_layout)
+                    candidate_entities.extend(poles_c)
+                    candidate_wires = wires_c
+                    candidate_power = power_c
                 candidate = fluid_candidate.model_copy(update={
+                    "entities": sorted(candidate_entities, key=lambda e: (e.layer, e.entity_id)),
+                    "wires": sorted(candidate_wires, key=lambda w: w.wire_id),
+                    "meta": {**fluid_candidate.meta, "power": candidate_power},
                     "warnings": candidate_warnings,
-                    "bbox": _bbox_of(fluid_candidate.entities, set()),
+                    "bbox": _bbox_of(candidate_entities, set()),
                 })
                 candidate_report = validate_layout(candidate, plan, candidate.blocks, reg)
                 candidate_issues = [i for i in candidate_report.issues

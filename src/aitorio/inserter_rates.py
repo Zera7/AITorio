@@ -7,16 +7,21 @@ from collections import defaultdict
 from .model import Machine, Recipe, Registry
 
 
-def inserter_rate(registry: Registry, name: str) -> float:
+def inserter_rate(registry: Registry, name: str, capacity_bonus: int = 0) -> float:
     tier = registry.inserters.get(name)
-    return tier.items_per_s if tier is not None else 0.0
+    if tier is None:
+        return 0.0
+    if tier.stack_size > 1:
+        return tier.items_per_s * (tier.stack_size + max(0, int(capacity_bonus)))
+    return tier.items_per_s
 
 
 def required_inserters(flow: float, rate: float) -> int:
     return max(0, math.ceil(flow / rate - 1e-9))
 
 
-def inserter_limited_speed(machine: Machine, recipe: Recipe, registry: Registry, inserter: str) -> float:
+def inserter_limited_speed(machine: Machine, recipe: Recipe, registry: Registry, inserter: str,
+                           capacity_bonus: int = 0) -> float:
     """Maximum crafting speed serviceable by the machine's item perimeter."""
     reserved: set[int] = set()
     amounts: list[float] = []
@@ -31,7 +36,7 @@ def inserter_limited_speed(machine: Machine, recipe: Recipe, registry: Registry,
         amounts.extend(items.values())
     if not amounts:
         return machine.crafting_speed
-    rate = inserter_rate(registry, inserter)
+    rate = inserter_rate(registry, inserter, capacity_bonus)
     spans = {0: machine.width, 4: machine.height, 8: machine.width, 12: machine.height}
     slots = sum(count for side, count in spans.items() if side not in reserved)
     if rate <= 0 or slots < len(amounts):

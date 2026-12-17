@@ -93,6 +93,8 @@ class InserterTier(BaseModel):
     rotation_speed: float = 0.014
     items_per_s: float = 0.84
     reach: float = 1.0
+    # Base stack size per swing (1 for ordinary inserters, >1 for bulk/stack).
+    stack_size: int = 1
 
 
 class PipeTier(BaseModel):

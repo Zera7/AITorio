@@ -443,11 +443,16 @@ def _parse_logistics(dump: dict[str, Any]):
     inserters: dict[str, InserterTier] = {}
     for name, p in dump.get("inserter", {}).items():
         rot = float(p.get("rotation_speed", 0.014) or 0.014)
+        stack_size = int(p.get("stack_size", 0) or 0)
+        if stack_size <= 0:
+            bonus = int(p.get("stack_size_bonus", 0) or 0)
+            stack_size = bonus if bonus > 0 else (4 if p.get("bulk") else 1)
         inserters[name] = InserterTier(
             name=name,
             rotation_speed=rot,
             items_per_s=rot * 60.0,
             reach=float(abs((p.get("pickup_position") or [0, -1])[1]) or 1.0),
+            stack_size=max(1, stack_size),
         )
     pipes: dict[str, PipeTier] = {}
     pg_proto = (dump.get("pipe-to-ground", {}) or {}).get("pipe-to-ground") or {}
