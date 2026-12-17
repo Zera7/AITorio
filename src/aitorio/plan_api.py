@@ -57,11 +57,7 @@ def _display(reg: Registry, name: str) -> str:
     return reg.display.get(f"item:{name}") or reg.display.get(f"fluid:{name}") or name
 
 
-def frontier_payload(targets: dict[str, float], produced: list[str] | None, reg: Registry,
-                     machines: dict[str, str] | None = None,
-                     recipe_choices: dict[str, str] | None = None,
-                     max_depth: int = 64, max_calls: int = 20000) -> dict[str, Any]:
-    """Build a Helmod-like production frontier: flat unique nodes with rates and machines."""
+def _clean_targets(targets: dict[str, Any] | None, reg: Registry) -> dict[str, float]:
     clean_targets: dict[str, float] = {}
     for item, rate in (targets or {}).items():
         if item not in reg.items and item not in reg.fluids:
@@ -75,6 +71,15 @@ def frontier_payload(targets: dict[str, float], produced: list[str] | None, reg:
         clean_targets[item] = value
     if not clean_targets:
         raise PlanPayloadError("targets: at least one target product is required")
+    return clean_targets
+
+
+def frontier_payload(targets: dict[str, float], produced: list[str] | None, reg: Registry,
+                     machines: dict[str, str] | None = None,
+                     recipe_choices: dict[str, str] | None = None,
+                     max_depth: int = 64, max_calls: int = 20000) -> dict[str, Any]:
+    """Build a Helmod-like production frontier: flat unique nodes with rates and machines."""
+    clean_targets = _clean_targets(targets, reg)
 
     produced_in = set(str(x) for x in (produced or []))
     for item in produced_in:
@@ -120,8 +125,6 @@ def frontier_payload(targets: dict[str, float], produced: list[str] | None, reg:
             node["parents"].add(parent)
         node["ancestors"] |= ancestors
         node["ancestors"].discard(item)
-        if node["order"] == 0:
-            node["order"] = order
         # min depth
         if node["rate"] == rate:
             node["depth"] = depth
@@ -174,11 +177,6 @@ def frontier_payload(targets: dict[str, float], produced: list[str] | None, reg:
         node = agg.get(item)
         if node and node["produced"] and not node["raw"]:
             effective.add(item)
-    for item in sorted(agg):
-        node = agg[item]
-        if node["produced"] and node["cycle"]:
-            # cycle nodes stay produced for LP but are not expandable in the UI
-            pass
 
     supplied = sorted(set(agg) - effective)
     allowed: set[str] = set()
@@ -318,17 +316,7 @@ def config_from_payload(payload: dict[str, Any], reg: Registry) -> dict[str, Any
     targets = payload.get("targets") or {}
     if not isinstance(targets, dict) or not targets:
         raise PlanPayloadError("targets: at least one target product is required")
-    clean_targets: dict[str, float] = {}
-    for item, rate in targets.items():
-        if item not in reg.items and item not in reg.fluids:
-            raise PlanPayloadError(f"targets: unknown item/fluid '{item}'")
-        try:
-            value = float(rate)
-        except (TypeError, ValueError) as exc:
-            raise PlanPayloadError(f"targets.{item}: rate must be a number") from exc
-        if value <= 0:
-            raise PlanPayloadError(f"targets.{item}: rate must be > 0")
-        clean_targets[item] = value
+    clean_targets = _clean_targets(targets, reg)
 
     machines: dict[str, str] = {}
     for category, machine in (payload.get("machines") or {}).items():

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import heapq
 import math
-import os
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 
@@ -1336,11 +1335,6 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
         res = router.route_item_net(srcs, snks, through_sinks=frozenset(through_snk),
                                     through_sources=frozenset(through_src),
                                     surface_goals=cur_approaches)
-        if os.environ.get("AITORIO_DEBUG_ITEM") == item:
-            import sys as _sys
-            print(f"[dbg] item={item} srcs={srcs} snks={snks} "
-                  f"tiles={sorted(res.tile_set)} unreach={getattr(res,'unreachable_targets',None)}",
-                  file=_sys.stderr)
         for tile in sorted(res.tile_set):
             if tile in hard:
                 # A fixed entity (port stub, machine, terminal) already lives
@@ -5811,8 +5805,6 @@ def route_fluid_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: C
                 all_pipe_tiles.add(tt)
                 continue
             if tt in hard_occ:
-                if os.environ.get("AITORIO_FLUID_DEBUG"):
-                    print(f"[fluid] {fluid}: skip hard_occ path tile {tt}")
                 continue
             e = Entity(entity_id=f"pipe:{fluid}:{tt[0]}:{tt[1]}", name=pipe_name, kind="pipe",
                        x=tt[0], y=tt[1], width=1, height=1, direction=0, layer="pipes",
@@ -5825,12 +5817,6 @@ def route_fluid_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: C
             fluid, tiles, new_entities, entities, all_pipe_tiles,
             hard_occ | foreign_adj | other_ports_adj | other_ports_adj2,
             terminals_all, bounds, reg, surface_name=pipe_name)
-        if os.environ.get("AITORIO_FLUID_DEBUG"):
-            my_pipes = {(e.x, e.y) for e in new_entities if e.kind == "pipe" and e.fluid == fluid}
-            orphan = [s for s in snks
-                      if not any((s[0] + dx, s[1] + dy) in my_pipes for dx, dy in _PIPE_NEIGH)]
-            if orphan:
-                print(f"[fluid] {fluid}: sinks with no adjacent pipe {sorted(orphan)}")
         if unreachable:
             warnings.append({
                 "code": "fluid_port_unreachable", "severity": "error", "fluid": fluid,

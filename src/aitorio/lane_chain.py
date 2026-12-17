@@ -1,10 +1,12 @@
 """Compact one-line lane-sharing item chain.
 
-All machines stand in one horizontal line.  The left producers share one
-dual-lane supplied-input row above them and a vertical supplier feed on the
-far left; their outputs merge onto one dual-lane belt below the machine row
-that feeds the consumer row.  Every coordinate is derived from instantiated
-block ports and the plan DAG (no recipe/item/coordinate hard-coding).
+All machines stand in one horizontal line.  In the two-producer variant the
+left producers share one dual-lane supplied-input row above them and a vertical
+supplier feed on the far left; their outputs merge onto one dual-lane belt
+below the machine row that feeds the consumer row.  The multi-stage variant
+lays internal row buses directly from the inserted block geometry.  Every
+coordinate is derived from instantiated block ports and the plan DAG (no
+recipe/item/coordinate hard-coding).
 """
 from __future__ import annotations
 
@@ -18,12 +20,44 @@ from .routing import place_power
 DIR_N, DIR_E, DIR_S, DIR_W = 0, 4, 8, 12
 _DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
 
+_PRODUCER_PREFIX = "lane|producer|"
+_CONSUMER_PREFIX = "lane|row|"
+_LINE_PREFIX = "lane|line|"
+
 
 def _producer_line_key(b: BlockInstance) -> tuple[int, str]:
     """Leftmost producer is the one with west-edge unique inputs."""
     has_unique = any(p.kind == "item" and p.role == "input" and p.x < 0
                      for p in b.ports)
     return (0 if has_unique else 1, b.recipe)
+
+
+def _producer_blocks(blocks: list[BlockInstance]) -> list[BlockInstance]:
+    return sorted([b for b in blocks if str(b.template).startswith(_PRODUCER_PREFIX)],
+                  key=_producer_line_key)
+
+
+def _consumer_rows(blocks: list[BlockInstance]) -> list[BlockInstance]:
+    return [b for b in blocks if str(b.template).startswith(_CONSUMER_PREFIX)]
+
+
+def _port_ref(block_id: str, port: Port) -> PortRef:
+    return PortRef(block_id=block_id, port_id=port.port_id, x=port.x, y=port.y,
+                   direction=port.direction)
+
+
+def _terminal_ref(terminal_id: str, x: int, y: int, direction: int = DIR_E) -> PortRef:
+    return PortRef(block_id=terminal_id, port_id=terminal_id, x=x, y=y, direction=direction)
+
+
+def _companions(item: str, mixed_pairs: set[tuple[str, str]]) -> list[str]:
+    out: set[str] = set()
+    for a, b in mixed_pairs:
+        if a == item:
+            out.add(b)
+        elif b == item:
+            out.add(a)
+    return sorted(out)
 
 
 def _bbox_of(entities: list[Entity]) -> BBox:
@@ -38,6 +72,25 @@ def _bbox_of(entities: list[Entity]) -> BBox:
                 width=maxx - minx, height=maxy - miny, area=(maxx - minx) * (maxy - miny))
 
 
+def _stamp_occupied(occupied: set[tuple[int, int]], e: Entity) -> None:
+    for dx in range(e.width):
+        for dy in range(e.height):
+            occupied.add((e.x + dx, e.y + dy))
+
+
+def _backpressure_warnings(plan: Plan) -> list[dict]:
+    warnings: list[dict] = []
+    for item, surplus in sorted(plan.surplus.items()):
+        if plan.surplus_mode.get(item) == "backpressure":
+            warnings.append({
+                "code": "surplus_backpressure", "severity": "info", "item": item,
+                "rate": round(float(surplus), 6), "mode": "backpressure",
+                "message": f"surplus {surplus:.3g}/s of {item} fills the belt; "
+                           f"no terminal is routed",
+            })
+    return warnings
+
+
 def _terminal_entity(item: str, role: str, kind: str, x: int, y: int,
                      entity_id: str) -> Entity:
     return Entity(
@@ -49,6 +102,8 @@ def _terminal_entity(item: str, role: str, kind: str, x: int, y: int,
 
 
 class _Builder:
+    """Place lane-chain belts, terminals and nets on top of instantiated blocks."""
+
     def __init__(self, entities: list[Entity], blocks: list[BlockInstance],
                  plan: Plan, reg: Registry, cfg: Config):
         self.entities = entities
@@ -66,9 +121,7 @@ class _Builder:
         for e in self.entities:
             if e.virtual or e.kind not in ("machine", "inserter", "belt", "splitter", "pipe"):
                 continue
-            for dx in range(e.width):
-                for dy in range(e.height):
-                    self.occupied.add((e.x + dx, e.y + dy))
+            _stamp_occupied(self.occupied, e)
 
     def add_belt(self, x: int, y: int, direction: int, item: str,
                  role: str | None = None, lanes: list[str] | None = None) -> Entity:
@@ -92,6 +145,16 @@ class _Builder:
         self.new_entities.append(entity)
         return entity
 
+    def add_net(self, item: str, rate: float, source: PortRef, sinks: list[PortRef],
+                tiles: list[list[int]], *, mixed_with: list[str] | None = None,
+                deficit: float = 0.0) -> None:
+        self.nets.append(Net(
+            net_id=f"net:{item}", kind="belt", item=item, rate=rate,
+            capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
+            source=source, sinks=sinks, tiles=tiles,
+            mixed_with=mixed_with or [], deficit=deficit,
+        ))
+
     def place_terminal(self, base: tuple[int, int], item: str, role: str,
                        entity_id: str, offsets: list[tuple[int, int]]) -> tuple[int, int]:
         for dx, dy in offsets:
@@ -105,9 +168,8 @@ class _Builder:
         raise RuntimeError(f"lane chain: no compact terminal slot near {base} for {item}")
 
     def build_supply(self) -> None:
-        producers = sorted(
-            [b for b in self.blocks if str(b.template).startswith("lane|producer|")],
-            key=_producer_line_key)
+        """Lay the shared dual-lane input row and unique producer feeds."""
+        producers = _producer_blocks(self.blocks)
         inputs: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
         for b in producers:
             for p in b.ports:
@@ -134,21 +196,16 @@ class _Builder:
                 [(-1, 0), (0, -1), (0, 1), (1, 0), (-1, -1)])
         for item in shared:
             sinks = sorted(inputs[item], key=lambda pair: (pair[1].x, pair[1].y))
-            refs = [PortRef(block_id=b.block_id, port_id=p.port_id, x=p.x, y=p.y,
-                            direction=p.direction) for b, p in sinks]
+            refs = [_port_ref(b.block_id, p) for b, p in sinks]
             tx, ty = shared_term_pos[item]
+            terminal_id = f"terminal:supplied:{item}"
             rate = round(sum(p.flow for _, p in sinks), 9)
             tiles = set(shared_tiles) | {(tx, ty)} | {(p.x, p.y) for _, p in sinks}
-            self.nets.append(Net(
-                net_id=f"net:{item}", kind="belt", item=item, rate=rate,
-                capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
-                source=PortRef(block_id=f"terminal:supplied:{item}",
-                               port_id=f"terminal:supplied:{item}", x=tx, y=ty,
-                               direction=DIR_E),
-                sinks=refs, tiles=[[x, y] for x, y in sorted(tiles)],
-                mixed_with=[other for other in shared if other != item],
-                deficit=0.0,
-            ))
+            self.add_net(
+                item, rate, _terminal_ref(terminal_id, tx, ty), refs,
+                [[x, y] for x, y in sorted(tiles)],
+                mixed_with=[other for other in shared if other != item], deficit=0.0,
+            )
         for item in unique:
             sinks = inputs[item]
             if len(sinks) != 1:
@@ -158,24 +215,18 @@ class _Builder:
             tx, ty = self.place_terminal(
                 (p.x, p.y), item, "producer", f"terminal:supplied:{item}",
                 [(-1, 0), (0, -1), (0, 1), (1, 0)])
+            terminal_id = f"terminal:supplied:{item}"
             rate = round(p.flow, 9)
             tiles = {(p.x, p.y), (tx, ty)}
-            self.nets.append(Net(
-                net_id=f"net:{item}", kind="belt", item=item, rate=rate,
-                capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
-                source=PortRef(block_id=f"terminal:supplied:{item}",
-                               port_id=f"terminal:supplied:{item}", x=tx, y=ty,
-                               direction=DIR_E),
-                sinks=[PortRef(block_id=b.block_id, port_id=p.port_id, x=p.x, y=p.y,
-                               direction=p.direction)],
-                tiles=[[x, y] for x, y in sorted(tiles)], deficit=0.0,
-            ))
+            self.add_net(
+                item, rate, _terminal_ref(terminal_id, tx, ty), [_port_ref(b.block_id, p)],
+                [[x, y] for x, y in sorted(tiles)], deficit=0.0,
+            )
 
     def build_outputs(self) -> None:
-        producers = sorted(
-            [b for b in self.blocks if str(b.template).startswith("lane|producer|")],
-            key=_producer_line_key)
-        consumers = [b for b in self.blocks if str(b.template).startswith("lane|row|")]
+        """Merge producer outputs onto one dual-lane belt feeding the consumer."""
+        producers = _producer_blocks(self.blocks)
+        consumers = _consumer_rows(self.blocks)
         if len(producers) != 2 or len(consumers) != 1:
             raise RuntimeError("lane chain: expected two producers and one consumer")
         consumer = consumers[0]
@@ -216,15 +267,11 @@ class _Builder:
             other = lane_items[1 - idx]
             rate = round(max(port.flow, sink.flow), 9)
             tiles = set(route_tiles[item]) | {(port.x, port.y), (sink.x, sink.y)}
-            self.nets.append(Net(
-                net_id=f"net:{item}", kind="belt", item=item, rate=rate,
-                capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
-                source=PortRef(block_id=pb.block_id, port_id=port.port_id,
-                               x=port.x, y=port.y, direction=port.direction),
-                sinks=[PortRef(block_id=consumer.block_id, port_id=sink.port_id,
-                               x=sink.x, y=sink.y, direction=sink.direction)],
-                tiles=[[x, y] for x, y in sorted(tiles)], mixed_with=[other],
-            ))
+            self.add_net(
+                item, rate, _port_ref(pb.block_id, port),
+                [_port_ref(consumer.block_id, sink)],
+                [[x, y] for x, y in sorted(tiles)], mixed_with=[other],
+            )
         product_port = next((q for q in consumer.ports
                              if q.kind == "item" and q.role == "output"), None)
         if product_port is None or product_port.item is None:
@@ -235,36 +282,17 @@ class _Builder:
             (product_port.x, product_port.y), item, "consumer", entity_id,
             [(1, 0), (0, -1), (0, 1), (-1, 0)])
         rate = round(max(product_port.flow, self.plan.products.get(item, 0.0)), 9)
-        self.nets.append(Net(
-            net_id=f"net:{item}", kind="belt", item=item, rate=rate,
-            capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
-            source=PortRef(block_id=consumer.block_id, port_id=product_port.port_id,
-                           x=product_port.x, y=product_port.y, direction=product_port.direction),
-            sinks=[PortRef(block_id=entity_id, port_id=entity_id, x=tx, y=ty,
-                           direction=DIR_E)],
-            tiles=[[product_port.x, product_port.y], [tx, ty]],
-        ))
+        self.add_net(
+            item, rate, _port_ref(consumer.block_id, product_port),
+            [_terminal_ref(entity_id, tx, ty)],
+            [[product_port.x, product_port.y], [tx, ty]],
+        )
 
 
-    def build_multichain(self) -> None:
-        consumers = [b for b in self.blocks if str(b.template).startswith("lane|row|")]
-        if len(consumers) != 1:
-            raise RuntimeError("lane multi-chain: expected one consumer row")
-        consumer = consumers[0]
-        in_ports = [p for p in consumer.ports if p.kind == "item" and p.role == "input"]
-        out_ports = [p for p in consumer.ports if p.kind == "item" and p.role == "output"]
-        if len(in_ports) != 2 or len(out_ports) != 1:
-            raise RuntimeError("lane multi-chain: unsupported consumer ports")
-        bottom_y = in_ports[0].y
-        top_y = out_ports[0].y
-        consumer_input_items = {p.item for p in in_ports}
-        product_item = out_ports[0].item
-        if product_item is None:
-            raise RuntimeError("lane multi-chain: missing product item")
-        inserters: dict[str, list[Entity]] = defaultdict(list)
-        for e in self.entities:
-            if e.kind == "inserter" and e.block_id:
-                inserters[e.block_id].append(e)
+    def _arm_tiles(
+        self,
+    ) -> tuple[dict[str, list[tuple[int, int]]], dict[str, list[tuple[int, int]]]]:
+        """Collect pickup/drop tiles of input/output inserters keyed by item."""
         input_pickups: dict[str, list[tuple[int, int]]] = defaultdict(list)
         output_drops: dict[str, list[tuple[int, int]]] = defaultdict(list)
         for e in self.entities:
@@ -284,24 +312,24 @@ class _Builder:
             elif role == "output":
                 for item in items:
                     output_drops[item].append(drop_tile)
-        source_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
-        sink_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
-        for b in self.blocks:
-            for p in b.ports:
-                if p.kind != "item":
-                    continue
-                (source_ports if p.role == "output" else sink_ports)[p.item].append((b, p))
+        return input_pickups, output_drops
+
+    def _multi_intervals(
+        self,
+        input_pickups: dict[str, list[tuple[int, int]]],
+        output_drops: dict[str, list[tuple[int, int]]],
+        source_ports: dict[str, list[tuple[BlockInstance, Port]]],
+        sink_ports: dict[str, list[tuple[BlockInstance, Port]]],
+        consumer: BlockInstance,
+        consumer_input_items: set[str],
+        product_item: str,
+        top_y: int,
+        bottom_y: int,
+    ) -> dict[str, tuple[int, int, int]]:
+        """Derive each item's horizontal bus interval on the top/bottom row."""
         all_items = sorted(set(self.plan.supplied) | set(self.plan.products)
                            | set(source_ports) | set(sink_ports))
-        row_y: dict[str, int] = {}
         intervals: dict[str, tuple[int, int, int]] = {}
-        mixed_pairs: set[tuple[str, str]] = set()
-        for e in self.entities:
-            if e.kind == "belt" and len(e.lanes) >= 2:
-                for i in range(len(e.lanes)):
-                    for j in range(i + 1, len(e.lanes)):
-                        ia, ib = sorted((e.lanes[i], e.lanes[j]))
-                        mixed_pairs.add((ia, ib))
         for item in all_items:
             tiles = input_pickups.get(item, []) + output_drops.get(item, [])
             if not tiles:
@@ -312,7 +340,6 @@ class _Builder:
             y = next(iter(ys))
             if y not in (top_y, bottom_y):
                 raise RuntimeError(f"lane multi-chain: unexpected row {y} for {item}")
-            row_y[item] = y
             if item == product_item:
                 continue
             if item in self.plan.supplied:
@@ -332,6 +359,19 @@ class _Builder:
             if end < start:
                 raise RuntimeError(f"lane multi-chain: empty interval for {item}")
             intervals[item] = (y, start, end)
+        return intervals
+
+    def _lay_multi_rows(
+        self, intervals: dict[str, tuple[int, int, int]],
+    ) -> tuple[dict[str, set[tuple[int, int]]], set[tuple[str, str]]]:
+        """Place eastbound row buses for all intervals and return tile sets."""
+        mixed_pairs: set[tuple[str, str]] = set()
+        for e in self.entities:
+            if e.kind == "belt" and len(e.lanes) >= 2:
+                for i in range(len(e.lanes)):
+                    for j in range(i + 1, len(e.lanes)):
+                        ia, ib = sorted((e.lanes[i], e.lanes[j]))
+                        mixed_pairs.add((ia, ib))
         item_tiles: dict[str, set[tuple[int, int]]] = defaultdict(set)
         for y in sorted({v[0] for v in intervals.values()}):
             row_items = [(it, s, e) for it, (_yy, s, e) in intervals.items() if _yy == y]
@@ -352,40 +392,57 @@ class _Builder:
                     raise RuntimeError(f"lane multi-chain: >2 items on row {y} at x={x}")
                 for it in active:
                     item_tiles[it].add((x, y))
+        return item_tiles, mixed_pairs
 
-        def companions(item: str) -> list[str]:
-            out: set[str] = set()
-            for a, b in mixed_pairs:
-                if a == item:
-                    out.add(b)
-                elif b == item:
-                    out.add(a)
-            return sorted(out)
+    def build_multichain(self) -> None:
+        """Lay top/bottom row buses for a multi-stage lane line."""
+        consumers = _consumer_rows(self.blocks)
+        if len(consumers) != 1:
+            raise RuntimeError("lane multi-chain: expected one consumer row")
+        consumer = consumers[0]
+        in_ports = [p for p in consumer.ports if p.kind == "item" and p.role == "input"]
+        out_ports = [p for p in consumer.ports if p.kind == "item" and p.role == "output"]
+        if len(in_ports) != 2 or len(out_ports) != 1:
+            raise RuntimeError("lane multi-chain: unsupported consumer ports")
+        bottom_y = in_ports[0].y
+        top_y = out_ports[0].y
+        consumer_input_items = {p.item for p in in_ports}
+        product_item = out_ports[0].item
+        if product_item is None:
+            raise RuntimeError("lane multi-chain: missing product item")
+        input_pickups, output_drops = self._arm_tiles()
+        source_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
+        sink_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
+        for b in self.blocks:
+            for p in b.ports:
+                if p.kind != "item":
+                    continue
+                (source_ports if p.role == "output" else sink_ports)[p.item].append((b, p))
+        intervals = self._multi_intervals(
+            input_pickups, output_drops, source_ports, sink_ports, consumer,
+            consumer_input_items, product_item, top_y, bottom_y)
+        item_tiles, mixed_pairs = self._lay_multi_rows(intervals)
 
         for item in sorted(self.plan.supplied):
             if item not in intervals:
                 raise RuntimeError(f"lane multi-chain: missing supplied interval {item}")
             y, start, _end = intervals[item]
+            terminal_id = f"terminal:supplied:{item}"
             tx, ty = self.place_terminal(
-                (start, y), item, "producer", f"terminal:supplied:{item}",
+                (start, y), item, "producer", terminal_id,
                 [(-1, 0), (0, -1), (0, 1), (1, 0), (-1, -1), (1, -1)])
             sinks = sorted(sink_ports.get(item, []),
                            key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
             if not sinks:
                 raise RuntimeError(f"lane multi-chain: supplied item {item} has no sinks")
-            refs = [PortRef(block_id=b.block_id, port_id=p.port_id, x=p.x, y=p.y,
-                            direction=p.direction) for b, p in sinks]
+            refs = [_port_ref(b.block_id, p) for b, p in sinks]
             rate = round(sum(p.flow for _, p in sinks), 9)
             net_tiles = set(item_tiles[item]) | {(tx, ty)} | {(p.x, p.y) for _, p in sinks}
-            self.nets.append(Net(
-                net_id=f"net:{item}", kind="belt", item=item, rate=rate,
-                capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
-                source=PortRef(block_id=f"terminal:supplied:{item}",
-                               port_id=f"terminal:supplied:{item}", x=tx, y=ty,
-                               direction=DIR_E),
-                sinks=refs, tiles=[[x, y] for x, y in sorted(net_tiles)],
-                mixed_with=companions(item), deficit=0.0,
-            ))
+            self.add_net(
+                item, rate, _terminal_ref(terminal_id, tx, ty), refs,
+                [[x, y] for x, y in sorted(net_tiles)],
+                mixed_with=_companions(item, mixed_pairs), deficit=0.0,
+            )
         for item in sorted(set(source_ports) - {product_item}):
             sources = source_ports[item]
             sinks = sorted(sink_ports.get(item, []),
@@ -398,32 +455,24 @@ class _Builder:
             net_tiles = set(item_tiles.get(item, set()))
             net_tiles.update((p.x, p.y) for _, p in sources)
             net_tiles.update((p.x, p.y) for _, p in sinks)
-            refs = [PortRef(block_id=b.block_id, port_id=p.port_id, x=p.x, y=p.y,
-                            direction=p.direction) for b, p in sinks]
-            self.nets.append(Net(
-                net_id=f"net:{item}", kind="belt", item=item, rate=rate,
-                capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
-                source=PortRef(block_id=sb.block_id, port_id=sp.port_id,
-                               x=sp.x, y=sp.y, direction=sp.direction),
-                sinks=refs, tiles=[[x, y] for x, y in sorted(net_tiles)],
-                mixed_with=companions(item),
-            ))
+            refs = [_port_ref(b.block_id, p) for b, p in sinks]
+            self.add_net(
+                item, rate, _port_ref(sb.block_id, sp), refs,
+                [[x, y] for x, y in sorted(net_tiles)],
+                mixed_with=_companions(item, mixed_pairs),
+            )
         port = out_ports[0]
         entity_id = f"terminal:product:{product_item}"
         tx, ty = self.place_terminal(
             (port.x, port.y), product_item, "consumer", entity_id,
             [(1, 0), (0, -1), (0, 1), (-1, 0)])
         rate = round(max(port.flow, self.plan.products.get(product_item, 0.0)), 9)
-        self.nets.append(Net(
-            net_id=f"net:{product_item}", kind="belt", item=product_item, rate=rate,
-            capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
-            source=PortRef(block_id=consumer.block_id, port_id=port.port_id,
-                           x=port.x, y=port.y, direction=port.direction),
-            sinks=[PortRef(block_id=entity_id, port_id=entity_id, x=tx, y=ty,
-                           direction=DIR_E)],
-            tiles=[[port.x, port.y], [tx, ty]],
-                mixed_with=companions(product_item),
-            ))
+        self.add_net(
+            product_item, rate, _port_ref(consumer.block_id, port),
+            [_terminal_ref(entity_id, tx, ty)],
+            [[port.x, port.y], [tx, ty]],
+            mixed_with=_companions(product_item, mixed_pairs),
+        )
 
 
 def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
@@ -440,7 +489,7 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
     pole_name = max(allowed, key=lambda n: (reg.poles[n].supply_area,
                                             reg.poles[n].wire_reach, n))
     pole = reg.poles[pole_name]
-    R = int(math.floor(pole.supply_area))
+    supply_radius = int(math.floor(pole.supply_area))
     elec = [e for e in entities if e.electric and e.kind in ("machine", "inserter", "pump")]
     if not elec:
         return [], [], {"pole_count": 0, "coverage": 1.0}
@@ -460,8 +509,8 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
         return None
 
     def covers(px: int, py: int, e: Entity) -> bool:
-        return (e.x - R <= px < e.x + e.width + R
-                and e.y - R <= py < e.y + e.height + R)
+        return (e.x - supply_radius <= px < e.x + e.width + supply_radius
+                and e.y - supply_radius <= py < e.y + e.height + supply_radius)
 
     full = (1 << len(elec)) - 1
     masks = []
@@ -503,7 +552,6 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
     if best is None:
         return None
     chosen = sorted(best[1])
-    reach = pole.wire_reach
     wires: list[Wire] = []
     if len(chosen) > 1:
         d = math.dist(chosen[0], chosen[1])
@@ -524,8 +572,9 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
 def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
                      plan: Plan, reg: Registry, cfg: Config,
                      method: str = "sa") -> Layout:
+    """Complete a lane-chain layout: buses, terminals, power and backpressure warnings."""
     builder = _Builder(list(entities), blocks, plan, reg, cfg)
-    if any(str(b.template).startswith("lane|line|") for b in blocks):
+    if any(str(b.template).startswith(_LINE_PREFIX) for b in blocks):
         builder.build_multichain()
     else:
         builder.build_supply()
@@ -534,9 +583,7 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
     occupied: set[tuple[int, int]] = set()
     for e in all_entities:
         if e.kind in ("machine", "inserter", "belt", "splitter", "pipe", "pole"):
-            for dx in range(e.width):
-                for dy in range(e.height):
-                    occupied.add((e.x + dx, e.y + dy))
+            _stamp_occupied(occupied, e)
         elif e.kind == "terminal":
             occupied.add((e.x, e.y))
     inside_power = _place_inside_power(all_entities, occupied, cfg, reg)
@@ -547,14 +594,7 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
             all_entities, cfg, reg, occupied, prefer_inside=bool(cfg.place.compact))
     all_entities.extend(poles)
     warnings: list[dict] = list(plan.warnings)
-    for item, surplus in sorted(plan.surplus.items()):
-        if plan.surplus_mode.get(item) == "backpressure":
-            warnings.append({
-                "code": "surplus_backpressure", "severity": "info", "item": item,
-                "rate": round(float(surplus), 6), "mode": "backpressure",
-                "message": f"surplus {surplus:.3g}/s of {item} fills the belt; "
-                           f"no terminal is routed",
-            })
+    warnings.extend(_backpressure_warnings(plan))
     bbox = _bbox_of(all_entities)
     return Layout(
         config=cfg.model_dump(mode="json"),

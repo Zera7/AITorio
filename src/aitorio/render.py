@@ -61,6 +61,7 @@ def _item_color(item: str | None) -> str:
 
 
 def _lane_center(e: Entity, lane: int) -> tuple[float, float]:
+    """Return the tile-centre anchor of one belt lane (E/W or N/S)."""
     if int(e.direction) in (4, 12):
         return e.x + 0.5, e.y + (0.25 if lane == 0 else 0.75)
     return e.x + (0.25 if lane == 0 else 0.75), e.y + 0.5
@@ -214,7 +215,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                             "data-direction": str(e.direction),
                             "data-net": f"net:{item}",
                         })
-                body_row = {4: 0, 12: 1, 0: 2, 8: 3}.get(int(e.direction) % 16, 0)
+                body_row = _BELT_ROWS.get(int(e.direction) % 16, 0)
                 row = int(e.sprite_row) if e.sprite_row is not None else body_row
                 ET.SubElement(g, "image", {
                     "href": f"/api/sprites/{e.name}?row={body_row}&frame=0",
@@ -244,7 +245,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                 })
                 # Belt surface under every footprint cell, then the structure.
                 belt_name = str(extra.get("belt") or "transport-belt")
-                belt_row = {4: 0, 12: 1, 0: 2, 8: 3}.get(int(e.direction) % 16, 0)
+                belt_row = _BELT_ROWS.get(int(e.direction) % 16, 0)
                 for i in range(e.width):
                     for j in range(e.height):
                         ET.SubElement(g, "image", {
@@ -557,7 +558,7 @@ def render_png(layout: Layout, reg: Registry, path: str | Path, tile_px: int = T
         if e.kind == "belt" and ug in ("input", "output"):
             x, y = px(e.x, e.y)
             # belt surface underneath, then the real underground structure
-            surface_row = {4: 0, 12: 1, 0: 2, 8: 3}.get(int(e.direction) % 16, 0)
+            surface_row = _BELT_ROWS.get(int(e.direction) % 16, 0)
             base = get_sprite(e.name, e.direction, surface_row)
             if base is not None:
                 side = tile_px * 2
@@ -578,7 +579,7 @@ def render_png(layout: Layout, reg: Registry, path: str | Path, tile_px: int = T
                                    y + tile_px // 2 - ug_spr.height // 2), ug_spr)
         elif e.kind == "belt":
             x, y = px(e.x, e.y)
-            body_row = {4: 0, 12: 1, 0: 2, 8: 3}.get(int(e.direction) % 16, 0)
+            body_row = _BELT_ROWS.get(int(e.direction) % 16, 0)
             row = int(e.sprite_row) if e.sprite_row is not None else body_row
             side = max(1, tile_px * 2)
             drawn = False
@@ -626,7 +627,7 @@ def render_png(layout: Layout, reg: Registry, path: str | Path, tile_px: int = T
         wpx, hpx = e.width * tile_px, e.height * tile_px
         extra = e.extra or {}
         belt_name = extra.get("belt") or "transport-belt"
-        belt_row = {4: 0, 12: 1, 0: 2, 8: 3}.get(int(e.direction) % 16, 0)
+        belt_row = _BELT_ROWS.get(int(e.direction) % 16, 0)
         under = get_sprite(belt_name, e.direction, belt_row)
         if under is not None:
             side = tile_px * 2

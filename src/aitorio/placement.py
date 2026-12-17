@@ -54,7 +54,7 @@ def build_context(blocks: list[BlockInstance], plan: Plan, cfg: Config) -> Place
             continue
         if e.source.startswith("supplied:") or e.sink.startswith("product:") or e.sink.startswith("sink:"):
             # terminals are peripheral; approximate with a fixed anchor later
-            src_node = e.source.replace("supplied:", "supplied:")
+            src_node = e.source
             sink_node = e.sink
         else:
             src_node, sink_node = e.source, e.sink
@@ -66,7 +66,6 @@ def build_context(blocks: list[BlockInstance], plan: Plan, cfg: Config) -> Place
 def _coords_from_sequence_pair(order_plus: list[int], order_minus: list[int],
                                dims: list[tuple[int, int]]):
     n = len(order_plus)
-    {b: i for i, b in enumerate(order_plus)}
     pos_minus = {b: i for i, b in enumerate(order_minus)}
     x = [0] * n
     y = [0] * n
@@ -856,55 +855,70 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
     })
 
 
+def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
+    """Topologically order multi-stage line blocks left to right."""
+    by_id = {b.block_id: b for b in blocks}
+    produced: dict[str, set[str]] = {}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind == "item" and p.role == "output":
+                produced.setdefault(p.item, set()).add(b.block_id)
+    deps: dict[str, set[str]] = {b.block_id: set() for b in blocks}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind == "item" and p.role == "input":
+                deps[b.block_id].update(x for x in produced.get(p.item, set())
+                                        if x != b.block_id)
+    order: list[str] = []
+    remaining = set(by_id)
+    while remaining:
+        ready = sorted([bid for bid in remaining if not (deps[bid] & remaining)],
+                       key=lambda bid: by_id[bid].recipe)
+        if not ready:
+            return None
+        for bid in ready:
+            order.append(bid)
+            remaining.discard(bid)
+    pos: dict[str, tuple[int, int]] = {}
+    cx = 0
+    for bid in order:
+        b = by_id[bid]
+        pos[bid] = (cx, 0)
+        cx += b.width
+    return pos
+
+
+def _lane_row_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
+    """Lay producers left and the consumer row right for a two-producer chain."""
+    def line_key(b: BlockInstance) -> tuple[int, str]:
+        has_unique = any(p.kind == "item" and p.role == "input" and p.x < 0
+                         for p in b.ports)
+        return (0 if has_unique else 1, b.recipe)
+
+    producers = sorted([b for b in blocks
+                        if str(b.template).startswith("lane|producer|")],
+                       key=line_key)
+    consumers = [b for b in blocks if str(b.template).startswith("lane|row|")]
+    if len(producers) < 1 or len(consumers) != 1:
+        return None
+    pos: dict[str, tuple[int, int]] = {}
+    cx = 0
+    for b in producers:
+        pos[b.block_id] = (cx, 0)
+        cx += b.width
+    consumer = consumers[0]
+    pos[consumer.block_id] = (cx, 0)
+    return pos
+
+
 def layout_lane_chain(blocks: list[BlockInstance], cfg: Config) -> Placement:
     """Lay producer machines and the consumer row in one horizontal line."""
-    pos: dict[str, tuple[int, int]] = {}
     if any(str(b.template).startswith("lane|line|") for b in blocks):
-        by_id = {b.block_id: b for b in blocks}
-        produced: dict[str, set[str]] = {}
-        for b in blocks:
-            for p in b.ports:
-                if p.kind == "item" and p.role == "output":
-                    produced.setdefault(p.item, set()).add(b.block_id)
-        deps: dict[str, set[str]] = {b.block_id: set() for b in blocks}
-        for b in blocks:
-            for p in b.ports:
-                if p.kind == "item" and p.role == "input":
-                    deps[b.block_id].update(x for x in produced.get(p.item, set())
-                                            if x != b.block_id)
-        order: list[str] = []
-        remaining = set(by_id)
-        while remaining:
-            ready = sorted([bid for bid in remaining if not (deps[bid] & remaining)],
-                           key=lambda bid: by_id[bid].recipe)
-            if not ready:
-                return naive_placement(blocks, Plan(), cfg)
-            for bid in ready:
-                order.append(bid)
-                remaining.discard(bid)
-        cx = 0
-        for bid in order:
-            b = by_id[bid]
-            pos[bid] = (cx, 0)
-            cx += b.width
+        pos = _lane_line_positions(blocks)
     else:
-        def line_key(b: BlockInstance) -> tuple[int, str]:
-            has_unique = any(p.kind == "item" and p.role == "input" and p.x < 0
-                             for p in b.ports)
-            return (0 if has_unique else 1, b.recipe)
-
-        producers = sorted([b for b in blocks
-                            if str(b.template).startswith("lane|producer|")],
-                           key=line_key)
-        consumers = [b for b in blocks if str(b.template).startswith("lane|row|")]
-        if len(producers) < 1 or len(consumers) != 1:
-            return naive_placement(blocks, Plan(), cfg)
-        cx = 0
-        for b in producers:
-            pos[b.block_id] = (cx, 0)
-            cx += b.width
-        consumer = consumers[0]
-        pos[consumer.block_id] = (cx, 0)
+        pos = _lane_row_positions(blocks)
+    if pos is None:
+        return naive_placement(blocks, Plan(), cfg)
     dims = {b.block_id: (b.width, b.height) for b in blocks}
     maxx = max(pos[i][0] + dims[i][0] for i in pos)
     maxy = max(pos[i][1] + dims[i][1] for i in pos)

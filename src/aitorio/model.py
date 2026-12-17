@@ -319,14 +319,15 @@ class Net(BaseModel):
     # fill up instead of being routed to a terminal.
     policy: str = ""
 
-    def end_coords(self):
-        pts = []
+    def end_coords(self) -> list[tuple[int, int]]:
+        """Return source/sink and first/last tile coordinates of this net."""
+        pts: list[tuple[int, int]] = []
         if self.source:
             pts.append((self.source.x, self.source.y))
         pts.extend((s.x, s.y) for s in self.sinks)
         if self.tiles:
-            pts.append(tuple(self.tiles[0]))
-            pts.append(tuple(self.tiles[-1]))
+            pts.append((self.tiles[0][0], self.tiles[0][1]))
+            pts.append((self.tiles[-1][0], self.tiles[-1][1]))
         return pts
 
 

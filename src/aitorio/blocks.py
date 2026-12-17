@@ -20,6 +20,7 @@ class BlockError(Exception):
 DIR_N, DIR_E, DIR_S, DIR_W = 0, 4, 8, 12
 SIDE_DIR = {"N": DIR_N, "E": DIR_E, "S": DIR_S, "W": DIR_W}
 DIR_SIDE = {v: k for k, v in SIDE_DIR.items()}
+LONG_HANDED_INSERTER = "long-handed-inserter"
 
 
 @dataclass
@@ -355,6 +356,27 @@ def _spread(k: int, span: int) -> list[int]:
     return [round(i * (span - 1) / (k - 1)) for i in range(k)]
 
 
+def _edge_arm_dirs(side: str, role: str) -> tuple[int, int, int]:
+    """Return (inserter, pickup, drop) directions for an N/S edge arm."""
+    if side == "N":
+        if role == "input":
+            return DIR_S, DIR_N, DIR_S
+        return DIR_N, DIR_S, DIR_N
+    if role == "input":
+        return DIR_N, DIR_S, DIR_N
+    return DIR_S, DIR_N, DIR_S
+
+
+def _edge_item_role(item: str, item_inputs: list[str], item_outputs: list[str]) -> str:
+    return "input" if item in item_inputs and item not in item_outputs else "output"
+
+
+def _lane_belt(eid: str, belt: str, x: int, y: int, direction: int,
+               item: str, role: str) -> LocalEntity:
+    return LocalEntity(eid, belt, "belt", x, y, 1, 1, direction, False,
+                       {"item": item, "lane": True, "role": role})
+
+
 def _add_item_port(entities, ports, side, along, mx, my, W, H, item, role, inserter, belt, idx):
     if side == "W":
         ins_x, ins_y = mx - 1, my + along
@@ -617,7 +639,7 @@ def _line_arm_plan(W: int, H: int, item_in: list[str], item_out: list[str],
                 output_far = sum(1 for lane in ("top", "far")
                                  if lane_item[lane] is not None
                                  and roles[lane_item[lane] or ""] == "output")
-                score = (total_arms, output_far, ec, "")  # type: ignore[assignment]
+                score = (total_arms, output_far, ec)
                 cand = (score, e_item, ec, lane_item, lane_n, residual)
                 if best is None or cand[0] < best[0]:
                     best = cand
@@ -653,6 +675,12 @@ def _effective_per(plan: Plan, node, recipe: Recipe, *,
     return per
 
 
+def _lane_plan_ready(plan: Plan, rate: float) -> bool:
+    """Common preconditions for compact lane-chain plan recognition."""
+    return (rate > 0 and len(plan.products) == 1
+            and all(mode == "backpressure" for mode in plan.surplus_mode.values()))
+
+
 def _lane_chain_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict | None:
     """Recognize a compact two-producer -> one-consumer item chain.
 
@@ -660,11 +688,7 @@ def _lane_chain_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dic
     single-machine producers left, one consumer row right, with shared inputs
     on one dual-lane supply row and outputs merged onto one dual-lane belt.
     """
-    if rate <= 0 or len(plan.nodes) != 3:
-        return None
-    if not plan.products or len(plan.products) != 1:
-        return None
-    if any(mode != "backpressure" for mode in plan.surplus_mode.values()):
+    if len(plan.nodes) != 3 or not _lane_plan_ready(plan, rate):
         return None
     nodes = {n.node_id: n for n in plan.nodes}
     out_edges: dict[str, list[str]] = {}
@@ -858,11 +882,7 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
 
 def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict | None:
     """Plan a multi-stage line of single-machine producers and one consumer row."""
-    if not (4 <= len(plan.nodes) <= 8) or rate <= 0:
-        return None
-    if not plan.products or len(plan.products) != 1:
-        return None
-    if any(mode != "backpressure" for mode in plan.surplus_mode.values()):
+    if not (4 <= len(plan.nodes) <= 8) or not _lane_plan_ready(plan, rate):
         return None
     nodes = {n.node_id: n for n in plan.nodes}
     recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
@@ -1132,17 +1152,9 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                                     W, H, 0, True, {"recipe": recipe.name}))
         for side, spec in (("top", top_spec), ("bottom", bottom_spec)):
             y = 1 if side == "top" else bottom_ins_y
+            edge = "N" if side == "top" else "S"
             for idx, (off, role, item) in enumerate(spec):
-                if role == "input":
-                    if side == "top":
-                        direction, pickup, drop = DIR_S, DIR_N, DIR_S
-                    else:
-                        direction, pickup, drop = DIR_N, DIR_S, DIR_N
-                else:
-                    if side == "top":
-                        direction, pickup, drop = DIR_N, DIR_S, DIR_N
-                    else:
-                        direction, pickup, drop = DIR_S, DIR_N, DIR_S
+                direction, pickup, drop = _edge_arm_dirs(edge, role)
                 entities.append(LocalEntity(
                     f"{side}_{k}_{idx}", inserter, "inserter", mx + off, y, 1, 1,
                     direction, True, {
@@ -1227,10 +1239,9 @@ def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[
                 "drop_direction": direction, "pickup_distance": dist, "drop_distance": dist}))
         arm_counts[(role, item)] += 1
 
-    def add_belt(eid: str, x: int, y: int, direction: int, item: str, **extra) -> None:
-        payload = {"item": item, "lane": True}
-        payload.update(extra)
-        entities.append(LocalEntity(eid, belt, "belt", x, y, 1, 1, direction, False, payload))
+    def add_belt(eid: str, x: int, y: int, direction: int, item: str,
+                 role: str = "") -> None:
+        entities.append(_lane_belt(eid, belt, x, y, direction, item, role))
 
     def add_splitter(eid: str, x: int, y: int, item: str) -> None:
         entities.append(LocalEntity(
@@ -1255,7 +1266,7 @@ def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[
     top_offsets = _slot_offsets(top_n, W) if top_item else []
     top_ports: list[tuple[int, int]] = []
     if top_item is not None:
-        top_role = "input" if (top_item in item_inputs and top_item not in item_outputs) else "output"
+        top_role = _edge_item_role(top_item, item_inputs, item_outputs)
         for k in range(count):
             mx = 3 + k * (W + 2)
             for idx, off in enumerate(top_offsets):
@@ -1291,8 +1302,8 @@ def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[
     # trunk row from x=0 to last port column
     last_col = port_cols[-1]
     far_item_pre = lane_item["far"]
-    far_role_pre = ("input" if far_item_pre is not None and far_item_pre in item_inputs
-                    and far_item_pre not in item_outputs else "output") if far_item_pre else ""
+    far_role_pre = ("" if far_item_pre is None
+                    else _edge_item_role(far_item_pre, item_inputs, item_outputs))
     connect_far = (has_far and far_item_pre == e_item and far_role_pre == "input"
                    and plan["residual"].get(e_item, 0.0) > 1e-9)
     splitter_cols = {port_cols[k] - 1: k for k in range(count - 1)}
@@ -1320,9 +1331,7 @@ def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[
     far_n = lane_n["far"]
     far_offsets = _slot_offsets(far_n, W) if far_item else []
     if far_item is not None:
-        far_role = "input" if (far_item in item_inputs and far_item not in item_outputs) else "output"
-        if far_item in item_outputs and far_item not in item_inputs:
-            far_role = "output"
+        far_role = _edge_item_role(far_item, item_inputs, item_outputs)
         far_ports = []
         for k in range(count):
             mx = 3 + k * (W + 2)
@@ -1356,9 +1365,7 @@ def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[
     near_n = lane_n["near"]
     near_offsets = _slot_offsets(near_n, W) if near_item else []
     if near_item is not None:
-        near_role = "input" if (near_item in item_inputs and near_item not in item_outputs) else "output"
-        if near_item in item_outputs and near_item not in item_inputs:
-            near_role = "output"
+        near_role = _edge_item_role(near_item, item_inputs, item_outputs)
         near_ports = []
         for k in range(count):
             mx = 3 + k * (W + 2)
@@ -1492,9 +1499,7 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
         arm_counts[(role, item)] += 1
 
     def add_belt(eid: str, x: int, y: int, direction: int, item: str, role: str) -> None:
-        entities.append(LocalEntity(
-            eid, belt, "belt", x, y, 1, 1, direction, False,
-            {"item": item, "lane": True, "role": role}))
+        entities.append(_lane_belt(eid, belt, x, y, direction, item, role))
 
     def build_side(side: str, plan: dict, role: str) -> None:
         near = plan["near"]
@@ -1503,6 +1508,7 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
         far_off = _slot_offsets(far[1], W, set(near_off)) if far else []
         port_xs: dict[str, list[int]] = {}
         ins_y = n_ins_row if side == "N" else s_ins_row
+        direction, pickup, _drop = _edge_arm_dirs(side, role)
         for lane_i, entry in enumerate((near, far)):
             if entry is None:
                 continue
@@ -1510,12 +1516,6 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
             offsets = near_off if lane_i == 0 else far_off
             dist = 1 if lane_i == 0 else 2
             prefix = ("n" if side == "N" else "s") + ("in" if role == "input" else "out")
-            if role == "input":
-                direction = DIR_S if side == "N" else DIR_N
-                pickup = DIR_N if side == "N" else DIR_S
-            else:
-                direction = DIR_N if side == "N" else DIR_S
-                pickup = DIR_S if side == "N" else DIR_N
             for k in range(count):
                 mx = k * W
                 for idx, off in enumerate(offsets):
@@ -1626,9 +1626,7 @@ def make_compact_sides_template(machine, recipe: Recipe, item_inputs: list[str],
     exposed: dict[tuple[str, str], tuple[int, int, int, str]] = {}
 
     def add_belt(eid: str, x: int, y: int, direction: int, item: str, role: str) -> None:
-        entities.append(LocalEntity(
-            eid, belt, "belt", x, y, 1, 1, direction, False,
-            {"item": item, "lane": True, "role": role}))
+        entities.append(_lane_belt(eid, belt, x, y, direction, item, role))
 
     def add_arm(eid: str, x: int, y: int, direction: int, role: str, item: str,
                 pickup: int) -> None:
@@ -1643,12 +1641,7 @@ def make_compact_sides_template(machine, recipe: Recipe, item_inputs: list[str],
             offsets = _slot_offsets(n_arms, W)
             ins_y = y_m - 1 if side == "N" else y_m + H
             row = y_m - 2 if side == "N" else y_m + H + 1
-            if role == "input":
-                direction = DIR_S if side == "N" else DIR_N
-                pickup = DIR_N if side == "N" else DIR_S
-            else:
-                direction = DIR_N if side == "N" else DIR_S
-                pickup = DIR_S if side == "N" else DIR_N
+            direction, pickup, _drop = _edge_arm_dirs(side, role)
             xs = [x_m + off for off in offsets]
             for i, x in enumerate(xs):
                 add_arm(f"s_{item}_{role}_{i}", x, ins_y, direction, role, item, pickup)
@@ -1740,6 +1733,32 @@ def _parallel_row_template(machine, recipe: Recipe, inputs: list[str], outputs: 
     return replace(base, key="parallel|" + base.key, entities=entities, ports=ports)
 
 
+def _select_bus_templates(
+    machine, recipe: Recipe, item_in: list[str], item_out: list[str],
+    parallel_in: list[str], parallel_out: list[str], inserter: str,
+    lh_inserter: str, rate: float, lh_rate: float,
+    inputs: dict[str, float], outputs: dict[str, float],
+    max_count: int, machines: int, belt: str, pref_flip: bool,
+) -> list[tuple[int, int, BlockTemplate]]:
+    """Pick the first row-bus orientation that fits all machine chunks."""
+    for flipped_opt in (pref_flip, not pref_flip):
+        trial: list[tuple[int, int, BlockTemplate]] = []
+        ok = True
+        for start in range(0, machines, max_count):
+            count = min(max_count, machines - start)
+            bus_tpl = make_compact_bus_row_template(
+                machine, recipe, item_in, item_out, parallel_in, parallel_out,
+                inserter, lh_inserter, rate, lh_rate, inputs, outputs, count, belt,
+                flipped=flipped_opt)
+            if bus_tpl is None:
+                ok = False
+                break
+            trial.append((start, count, bus_tpl))
+        if ok and trial:
+            return trial
+    return []
+
+
 def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     """Group identical-recipe machines into compact rows (up to ``max_block_machines``).
 
@@ -1760,7 +1779,7 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     total_machines = sum(n.machines for n in plan.nodes)
     small_item_chain = (not cfg.place.compact_ports and cfg.place.gap >= 2
                         and len(plan.nodes) > 1 and total_machines <= 12
-                        and item_only_nodes and "long-handed-inserter" in reg.inserters)
+                        and item_only_nodes and LONG_HANDED_INSERTER in reg.inserters)
     lane_plan = _lane_chain_plan(plan, reg, cfg, rate) if small_item_chain else None
     line_plan = (_lane_line_plan(plan, reg, cfg, rate)
                  if small_item_chain and lane_plan is None else None)
@@ -1835,26 +1854,12 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                                       inputs, outputs))
             continue
         if small_item_chain and not (fluid_in or fluid_out) and item_in and item_out:
-            lh_inserter = "long-handed-inserter"
+            lh_inserter = LONG_HANDED_INSERTER
             lh_rate = inserter_rate(reg, lh_inserter, bonus, bulk_bonus)
-            pref_flip = node_flipped(node.node_id)
-            chosen: list[tuple[int, int, BlockTemplate]] = []
-            for flipped_opt in (pref_flip, not pref_flip):
-                trial: list[tuple[int, int, BlockTemplate]] = []
-                ok = True
-                for start in range(0, node.machines, max_count):
-                    count = min(max_count, node.machines - start)
-                    bus_tpl = make_compact_bus_row_template(
-                        machine, recipe, item_in, item_out, parallel_in, parallel_out,
-                        inserter, lh_inserter, rate, lh_rate, inputs, outputs, count, belt,
-                        flipped=flipped_opt)
-                    if bus_tpl is None:
-                        ok = False
-                        break
-                    trial.append((start, count, bus_tpl))
-                if ok and trial:
-                    chosen = trial
-                    break
+            chosen = _select_bus_templates(
+                machine, recipe, item_in, item_out, parallel_in, parallel_out,
+                inserter, lh_inserter, rate, lh_rate, inputs, outputs,
+                max_count, node.machines, belt, node_flipped(node.node_id))
             if chosen:
                 for start, count, bus_tpl in chosen:
                     blocks.append(_make_block(node, recipe, bus_tpl, start, count, inputs, outputs))
@@ -1876,8 +1881,8 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                     blocks.append(_make_block(node, recipe, tpl, start, count, inputs, outputs))
                 continue
             if (not (fluid_in or fluid_out) and node.machines > 1 and len(plan.nodes) == 1
-                    and "long-handed-inserter" in reg.inserters):
-                lh_inserter = "long-handed-inserter"
+                    and LONG_HANDED_INSERTER in reg.inserters):
+                lh_inserter = LONG_HANDED_INSERTER
                 lh_rate = inserter_rate(reg, lh_inserter, bonus, bulk_bonus)
                 for start in range(0, node.machines, max_count):
                     count = min(max_count, node.machines - start)
@@ -1903,7 +1908,7 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                 if cfg.place.compact_ports:
                     tpl = make_compact_row_template(
                         machine, recipe, item_in, item_out, belt, inserter,
-                        "long-handed-inserter", count, cfg.place.split_input_sides)
+                        LONG_HANDED_INSERTER, count, cfg.place.split_input_sides)
                 elif count > 1:
                     tpl = make_row_template(machine, recipe, item_in, item_out, belt, inserter, count,
                                             cfg.place.split_input_sides)
@@ -1960,6 +1965,9 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
     recipe = reg.recipes[block.recipe]
     machine = reg.machines[block.machine]
     item_in, item_out, fluid_in, fluid_out = _recipe_items(recipe, reg)
+    belt = cfg.tiers.belt_max or "transport-belt"
+    inserter = cfg.tiers.inserter_max or "inserter"
+    pipe = cfg.tiers.pipe_max or "pipe"
     if block.template.startswith("lane|"):
         parts = str(block.template).split("|")
         if parts[1] == "producer":
@@ -1976,15 +1984,13 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7])
     if block.template.startswith("parallel|"):
-        inserter = cfg.tiers.inserter_max or "inserter"
         bonus = cfg.tiers.inserter_capacity_bonus
         bulk_bonus = cfg.tiers.bulk_inserter_capacity_bonus
         rate = inserter_rate(reg, inserter, bonus, bulk_bonus)
         inputs = _parallel_items(item_in, block.inputs, rate)
         outputs = _parallel_items(item_out, block.outputs, rate)
-        belt = cfg.tiers.belt_max or "transport-belt"
         if block.template.startswith("parallel|rowbus|"):
-            lh_inserter = "long-handed-inserter"
+            lh_inserter = LONG_HANDED_INSERTER
             flipped = block.template.rsplit("|", 1)[-1] == "flip"
             tpl = make_compact_bus_row_template(
                 machine, recipe, item_in, item_out, inputs, outputs, inserter,
@@ -2002,30 +2008,25 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             return _parallel_row_template(machine, recipe, inputs, outputs, belt, inserter,
                                           block.machines, cfg.place.compact_ports)
         if block.template.startswith("parallel|multi|"):
-            lh_inserter = "long-handed-inserter"
+            lh_inserter = LONG_HANDED_INSERTER
             tpl = make_parallel_multi_row_template(
                 machine, recipe, item_in, item_out, inputs, outputs, inserter,
                 lh_inserter, rate, inserter_rate(reg, lh_inserter, bonus, bulk_bonus),
-                block.inputs, block.outputs, block.machines,
-                cfg.tiers.belt_max or "transport-belt")
+                block.inputs, block.outputs, block.machines, belt)
             if tpl is not None:
                 return tpl
         return _parallel_template(machine, recipe, inputs, outputs, fluid_in, fluid_out,
-                                  belt, inserter, cfg.tiers.pipe_max or "pipe")
+                                  belt, inserter, pipe)
     if block.template.startswith("compact|"):
         return make_compact_row_template(
-            machine, recipe, item_in, item_out, cfg.tiers.belt_max or "transport-belt",
-            cfg.tiers.inserter_max or "inserter", "long-handed-inserter",
-            block.machines, cfg.place.split_input_sides)
+            machine, recipe, item_in, item_out, belt, inserter,
+            LONG_HANDED_INSERTER, block.machines, cfg.place.split_input_sides)
     if block.template.startswith("row|"):
         return make_row_template(machine, recipe, item_in, item_out,
-                                 cfg.tiers.belt_max or "transport-belt",
-                                 cfg.tiers.inserter_max or "inserter", block.machines,
+                                 belt, inserter, block.machines,
                                  cfg.place.split_input_sides)
     return make_template(machine, recipe, item_in, item_out, fluid_in, fluid_out,
-                         cfg.tiers.belt_max or "transport-belt",
-                         cfg.tiers.inserter_max or "inserter",
-                         cfg.tiers.pipe_max or "pipe")
+                         belt, inserter, pipe)
 
 
 def instantiate(blocks: list[BlockInstance], reg: Registry, cfg: Config) -> tuple[list[Entity], list[BlockInstance]]:

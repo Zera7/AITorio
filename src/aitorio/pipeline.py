@@ -22,7 +22,7 @@ from .i18n import warning_message_ru
 from .lane_chain import build_lane_chain
 from .lp import build_plan
 from .mixed_fronts import copper_supply_rows, prepare_mixed_ports, reserve_production_space
-from .model import BBox, Layout, Plan, Registry
+from .model import BBox, Entity, Layout, Plan, Registry
 from .placement import (
     anneal,
     apply_placement,
@@ -167,13 +167,7 @@ def _feature_metrics(metrics, cfg: Config) -> dict:
     return d
 
 
-def _sink_surplus(plan: Plan) -> set[str]:
-    """Surplus items that still need a terminal (sink policy)."""
-    return {item for item in plan.surplus
-            if plan.surplus_mode.get(item, "sink") != "backpressure"}
-
-
-def _place_terminals(entities, plan: Plan, bbox: BBox, occupied: set[tuple[int, int]],
+def _place_terminals(plan: Plan, bbox: BBox, occupied: set[tuple[int, int]],
                      reg: Registry, *, copper_outlets: int = 1,
                      inlet_belt: str = "", copper_rows: tuple[int, ...] = (),
                      preferred_rows: dict[str, list[int]] | None = None,
@@ -307,6 +301,35 @@ def _repair_item_networks(layout: Layout, plan: Plan, reg: Registry, cfg: Config
         repower=repower)
 
 
+def _build_lane_chain_layout(cfg: Config, reg: Registry, out: Path, plan: Plan,
+                             blocks0, method: str, pareto_enabled: bool) -> dict:
+    """Build and write all artifacts for the compact lane-chain layout path."""
+    placement = layout_lane_chain(blocks0, cfg)
+    blocks = apply_placement(blocks0, placement)
+    write_json(out / "blocks.json", {"schema_version": "aitorio/1.0",
+                                     "blocks": [b.model_dump() for b in blocks]})
+    write_json(out / "placement.json", placement.model_dump())
+    if pareto_enabled:
+        write_json(out / "pareto.json", {"schema_version": "aitorio/1.0",
+                                         "points": [], "front": []})
+    entities, blocks = instantiate(blocks, reg, cfg)
+    layout = build_lane_chain(entities, blocks, plan, reg, cfg, method=method)
+    layout = layout.model_copy(update={"config": _feature_config(cfg)})
+    for warning in layout.warnings:
+        warning["message_ru"] = warning_message_ru(warning, reg.display)
+    write_json(out / "layout.json", _feature_layout(layout, cfg))
+    metrics = compute_metrics(layout, plan, reg, plan.values)
+    write_json(out / "metrics.json", _feature_metrics(metrics, cfg))
+    report = validate_layout(layout, plan, blocks, reg)
+    write_json(out / "validation.json", report.model_dump())
+    write_json(out / "warnings.json", {"schema_version": "aitorio/1.0",
+                                       "warnings": layout.warnings})
+    (out / "report.txt").write_text(report_text(report) + "\n", encoding="utf-8")
+    return {"layout": layout, "plan": plan, "placement": placement, "registry": reg,
+            "metrics": metrics, "validation": report, "blocks": blocks,
+            "out_dir": str(out), "routing_report": None}
+
+
 def repair_layout_candidate(layout: Layout, plan: Plan, reg: Registry, cfg: Config):
     """Run the experimental transactions on a finished, reproducible layout."""
     from .fluid_ports import align_fluid_ports, connect_fluid_outputs
@@ -357,30 +380,8 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
 
     blocks0 = build_blocks(plan, reg, cfg)
     if blocks0 and all(str(b.template).startswith("lane|") for b in blocks0):
-        placement = layout_lane_chain(blocks0, cfg)
-        blocks = apply_placement(blocks0, placement)
-        write_json(out / "blocks.json", {"schema_version": "aitorio/1.0",
-                                         "blocks": [b.model_dump() for b in blocks]})
-        write_json(out / "placement.json", placement.model_dump())
-        if pareto_enabled:
-            write_json(out / "pareto.json", {"schema_version": "aitorio/1.0",
-                                             "points": [], "front": []})
-        entities, blocks = instantiate(blocks, reg, cfg)
-        layout = build_lane_chain(entities, blocks, plan, reg, cfg, method=method)
-        layout = layout.model_copy(update={"config": _feature_config(cfg)})
-        for warning in layout.warnings:
-            warning["message_ru"] = warning_message_ru(warning, reg.display)
-        write_json(out / "layout.json", _feature_layout(layout, cfg))
-        metrics = compute_metrics(layout, plan, reg, plan.values)
-        write_json(out / "metrics.json", _feature_metrics(metrics, cfg))
-        report = validate_layout(layout, plan, blocks, reg)
-        write_json(out / "validation.json", report.model_dump())
-        write_json(out / "warnings.json", {"schema_version": "aitorio/1.0",
-                                           "warnings": layout.warnings})
-        (out / "report.txt").write_text(report_text(report) + "\n", encoding="utf-8")
-        return {"layout": layout, "plan": plan, "placement": placement, "registry": reg,
-                "metrics": metrics, "validation": report, "blocks": blocks,
-                "out_dir": str(out), "routing_report": None}
+        return _build_lane_chain_layout(cfg, reg, out, plan, blocks0, method,
+                                        pareto_enabled)
     compact_layout = bool(cfg.place.compact_ports) or any(
         str(b.template).startswith(("parallel|multi|", "parallel|rowbus|", "parallel|sides|"))
         for b in blocks0)
@@ -436,7 +437,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
             elif port.role == "output" and port.side == "E":
                 line_output_rows.setdefault(port.item, []).append(port.y)
     item_terms = _place_terminals(
-        entities, plan, bbox, occ, reg, copper_outlets=3 if split_supply else 1,
+        plan, bbox, occ, reg, copper_outlets=3 if split_supply else 1,
         inlet_belt=cfg.tiers.belt_max or "transport-belt",
         copper_rows=copper_supply_rows(blocks, 3) if split_supply else (),
         preferred_rows=line_input_rows if line_input_rows else None,
@@ -460,8 +461,6 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     sectioned = split_supply and cfg.place.recipe_row_limits.get("copper-cable") == 3
     section_poles = []
     if sectioned:
-        from .model import Entity
-
         # All three lanes occupy the red row's north wall. Keep a tile within
         # reach of each pair of machines before the receiver combs are routed.
         red_inputs = sorted((p for b in blocks if b.recipe == "advanced-circuit" for p in b.ports
@@ -674,36 +673,21 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     belt_warn = belt_warn + input_warn + input_warn2
     entities, fold_warn = fold_through_outputs(entities, belt_nets, blocks, cfg, reg)
     belt_warn = belt_warn + fold_warn
-    def _trace(label):
-        import os
-        spec = os.environ.get("AITORIO_TRACE_TILES")
-        if not spec:
-            return
-        tiles = {tuple(int(v) for v in p.split(",")) for p in spec.split(";")}
-        have = {(e.x, e.y) for e in entities
-                if e.kind == "belt" and (e.x, e.y) in tiles}
-        print(f"[trace] {label}: {sorted(have)}", file=__import__("sys").stderr)
-    _trace("after-fold")
     splitters, splitter_warn, splitter_removed = place_splitters(entities, belt_nets, reg, cfg)
     if splitter_removed:
         entities = [e for e in entities if e.entity_id not in splitter_removed]
     entities.extend(splitters)
-    _trace("after-splitters")
     # Directed branch repair: a belt cannot fork, so insert a splitter at the
     # parent of each 2-child fork (splitter-at-parent).  This is what makes the
     # oriented tree actually directed (F02/F04).
     entities, branch_warn = repair_directed_branches(
         entities, belt_nets, reg, prefer_reserved_boxes=cfg.route.trunk_directed)
-    _trace("after-branch")
     entities, split_warn = repair_splitter_back(entities, belt_nets, reg)
-    _trace("after-branch+splitback")
     belt_warn = belt_warn + branch_warn + split_warn + reorient_dead_ends(
         entities, belt_nets, fix_inserter_dead_ends=cfg.route.trunk_directed)
-    _trace("after-reorient1")
     entities, stitch_warn = stitch_folded_rows(entities, belt_nets, reg)
     entities, orient_warn = orient_folded_rows(
         entities, belt_nets, block_splitter_cells=cfg.route.trunk_directed or split_supply)
-    _trace("after-orient")
     assign_warn: list[dict] = []
     if cfg.route.trunk_directed:
         # Pre-planned junction boxes: assign each splitter's two outputs to
@@ -712,14 +696,12 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
         entities, assign_warn = assign_splitter_outputs(entities, belt_nets)
     belt_warn = belt_warn + stitch_warn + orient_warn + assign_warn + fix_counter_flows(
         entities, belt_nets)
-    _trace("after-counterflow")
     # Row unification and counter-flow repair can leave a leftover leaf pointing
     # into empty ground (e.g. the feeder chain of a compact lane).  Re-run the
     # dead-end orientation as the final directed-flow pass.
     belt_warn = belt_warn + reorient_dead_ends(
         entities, belt_nets, fix_inserter_dead_ends=cfg.route.trunk_directed)
     entities, prune_warn = prune_dead_tails(entities, belt_nets)
-    _trace("after-prune")
     # A later row pass may have rotated an underground output to feed a side
     # row; restore the collinear exit and reconnect it (a valid pair is a no-op).
     entities, ug_pair_warn = repair_underground_pairs(entities, belt_nets)
@@ -953,8 +935,6 @@ def _pipe_retry_improves(entities, pipes, nets, warnings, retry_entities, retry_
 
 
 def _terminal_entity(t: Terminal):
-    from .model import Entity
-
     extra = {"role": t.role, "kind": t.kind}
     if t.logical_terminal:
         extra.update(logical_terminal=t.logical_terminal, belt_name=t.belt_name)

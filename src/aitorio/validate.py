@@ -225,11 +225,8 @@ def _check_geometry(layout: Layout, cb: _CB):
         # poles are overhead: they may share a tile with belts/pipes (never with machines)
         if "pole" in kinds and kinds <= {"pole", "belt", "pipe"}:
             continue
-        if kinds == {"belt"}:
-            if any(e.extra.get("underground") for e in es):
-                continue
-            if len({e.net_id for e in es}) > 1 and any(e.extra.get("underground") for e in es):
-                continue
+        if kinds == {"belt"} and any(e.extra.get("underground") for e in es):
+            continue
         if kinds <= {"belt", "pipe"} and any(e.extra.get("underground") for e in es):
             continue
         cb.add("error", "overlap", f"entities overlap at {tile}: " + ", ".join(e.entity_id for e in es),
@@ -312,7 +309,6 @@ def _check_power(layout: Layout, reg: Registry, cb: _CB):
     if not poles:
         cb.add("error", "power_no_poles", "electric entities exist but no poles placed")
         return
-    {p.name: p for p in poles}
     # coverage: recomputed independently of the router
     for e in elec:
         ok = False
