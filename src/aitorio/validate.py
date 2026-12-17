@@ -966,7 +966,7 @@ def _check_directed_flow(layout: Layout, cb: _CB):
             producer_refs.append((n.source.x, n.source.y))
         # Compact layouts may give one supplied item several abstract source
         # terminals (one per consumer row); every one is a valid seed.
-        for te in _active_entities(layout):
+        for te in layout.entities:
             if (te.kind == "terminal" and te.item == n.item
                     and str((te.extra or {}).get("role") or "") == "producer"):
                 producer_refs.append((te.x, te.y))
@@ -1512,6 +1512,10 @@ def _check_net_connectivity(layout: Layout, cb: _CB):
         refs: list[tuple[int, int]] = []
         if n.source is not None:
             refs.append((n.source.x, n.source.y))
+        for te in layout.entities:
+            if (te.kind == "terminal" and te.item == n.item
+                    and str((te.extra or {}).get("role") or "") == "producer"):
+                refs.append((te.x, te.y))
         refs.extend((s.x, s.y) for s in n.sinks)
         nodes = set(tiles) | set(refs)
         if not nodes:

@@ -180,7 +180,7 @@ class Router:
                  underground_max: int = 4, require_front: bool = True,
                  side_penalty: float = 200.0, blocked_penalty: float = 2000.0,
                  allow_side: bool = True, avoid_endpoint_interiors: bool = False,
-                 avoid_exit_branches: bool = False):
+                 avoid_exit_branches: bool = False, allow_underground: bool = True):
         self.hard = hard        # machines, inserters, poles, splitter cells, port stubs, terminals
         self.soft = soft        # foreign belts/pipes: may be crossed *under* by a belt tunnel
         self.occupied = hard    # backward-compat alias
@@ -205,6 +205,7 @@ class Router:
         self.side_penalty = max(0.0, side_penalty)
         self.blocked_penalty = max(0.0, blocked_penalty)
         self.allow_side = allow_side
+        self.allow_underground = allow_underground
         # When on, an underground interior may never be placed on a tile that is
         # already a pair endpoint (input/output structure) of any net: two
         # tunnels then share a tile and one "cuts" the other.
@@ -391,7 +392,7 @@ class Router:
                         if surfaceable and n not in self.no_enter:
                             options.append((-1, 0, 0, md, 1.0))
                         behind = (tile[0] - dx, tile[1] - dy)
-                        if (tunnelable and not just_exited
+                        if (self.allow_underground and tunnelable and not just_exited
                                 # A sink apron must point into its input stub.
                                 and tile not in sink_directions
                                 and tile not in self.used_ep
@@ -902,7 +903,8 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                     blocked_penalty=cfg.route.underground_blocked_penalty,
                     allow_side=cfg.route.allow_side_entry,
                     avoid_endpoint_interiors=True,
-                    avoid_exit_branches=True)
+                    avoid_exit_branches=True,
+                    allow_underground=cfg.route.allow_underground)
 
     # --- collect compact item ports ----------------------------------------
     prod_ports: dict[str, list[tuple[int, int, int]]] = defaultdict(list)
@@ -1456,7 +1458,8 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
                     side_penalty=cfg.route.underground_side_penalty,
                     blocked_penalty=cfg.route.underground_blocked_penalty,
                     allow_side=cfg.route.allow_side_entry,
-                    avoid_endpoint_interiors=bool(cfg.place.split_input_sides))
+                    avoid_endpoint_interiors=bool(cfg.place.split_input_sides),
+                    allow_underground=cfg.route.allow_underground)
 
     # collect producers/consumers per item from block ports
     prod_ports: dict[str, list[tuple[int, int, int]]] = defaultdict(list)
@@ -1677,7 +1680,40 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
                     break
         route_srcs = [s for i, s in enumerate(srcs) if i not in matched_src]
         route_snks = [s for i, s in enumerate(snks) if i not in matched_snk]
-        if route_srcs and route_snks:
+        term_src_tiles = {(t.x, t.y) for t in terminals
+                          if t.kind == "item" and t.role == "producer"}
+        pair_mode = (skip_virtual_sinks and len(route_srcs) == len(route_snks) >= 2
+                     and all((s[0], s[1]) in term_src_tiles for s in route_srcs))
+        if pair_mode:
+            # One abstract terminal per consumer row: route each pair on its
+            # own instead of stitching unrelated source rows into one tree.
+            src_left = list(route_srcs)
+            snk_left = list(route_snks)
+            res = RouteResult({}, set())
+            while src_left and snk_left:
+                best_pair = None
+                for si, src in enumerate(src_left):
+                    for ti, snk in enumerate(snk_left):
+                        dist = abs(src[0] - snk[0]) + abs(src[1] - snk[1])
+                        cand = (dist, src[1], snk[1], si, ti)
+                        if best_pair is None or cand < best_pair:
+                            best_pair = cand
+                assert best_pair is not None
+                _d, _sy, _ty, si, ti = best_pair
+                one = router.route_item_net([src_left.pop(si)], [snk_left.pop(ti)],
+                                            extra_blockers=other_aprons,
+                                            through_sinks=frozenset(through_snk),
+                                            through_sources=frozenset(through_src))
+                res.tile_set |= one.tile_set
+                for tile, direction in one.tiles.items():
+                    res.tiles.setdefault(tile, direction)
+                res.underground.update(one.underground)
+                res.crossings |= one.crossings
+                res.removed |= one.removed
+                res.overflow += one.overflow
+            res.unreachable = 0  # type: ignore[attr-defined]
+            res.unreachable_targets = []  # type: ignore[attr-defined]
+        elif route_srcs and route_snks:
             res = router.route_item_net(route_srcs, route_snks, extra_blockers=other_aprons,
                                         through_sinks=frozenset(through_snk),
                                         through_sources=frozenset(through_src))
