@@ -476,6 +476,9 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
             occ0.update((pole.x + i, pole.y + j) for i in range(pole.width) for j in range(pole.height))
     else:
         pole_entities = None
+    general_base_entities = [e.model_copy(deep=True) for e in entities]
+    general_base_blocks = [b.model_copy(deep=True) for b in blocks]
+    general_terminals = list(terminals)
     # Route fluids first so pipe manifolds get clean corridors; belts route around them.
     pipe_options = {"item_fronts": item_fronts, "fluid_fronts": fluid_fronts} if item_fronts or fluid_fronts else {}
     pipe_entities, pipe_nets, pipe_warn, flow_report = route_fluid_nets(
@@ -664,6 +667,59 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
               **({"independent_supply": supply_replacement} if supply_replacement else {})},
     )
     routing_report = None
+    if (not zoned and not reroute_auto and reroute_net is None and expanded is None
+            and not sectioned and not pre_routed_items and not cfg.route.trunk_directed):
+        initial_report = validate_layout(layout, plan, blocks, reg)
+        initial_issues = [i for i in initial_report.issues
+                          if i.severity in ("error", "warning")]
+        if initial_issues:
+            from .general_routing import route_item_nets_general
+            from .native_fluid_routing import route_native_fluid_ports
+            from .router_v2 import RoutingFailure
+
+            general_report: dict = {}
+            try:
+                general_entities, general_nets, general_warn, general_report = (
+                    route_item_nets_general(
+                        general_base_entities, general_base_blocks, plan, reg, cfg,
+                        general_terminals, []))
+                draft = Layout(
+                    entities=general_entities, blocks=general_base_blocks,
+                    bbox=_bbox_of(general_entities, set()),
+                    nets=general_nets + list(pipe_nets), wires=list(wires),
+                    meta={"seed": cfg.seed, "method": method, "power": power_report,
+                          "fluid_flow": flow_report},
+                )
+                fluid_candidate, fluid_errors = route_native_fluid_ports(
+                    draft, reg, margin=max(cfg.place.margin, 6))
+                if fluid_errors:
+                    raise RoutingFailure(
+                        "native fluid routing pending: "
+                        + str(fluid_errors[:3]))
+            except RoutingFailure as exc:
+                general_report = {"reason": str(exc)}
+            else:
+                candidate_warnings = list(plan.warnings) + general_warn
+                for w in candidate_warnings:
+                    if isinstance(w, dict):
+                        w["message_ru"] = warning_message_ru(w, reg.display)
+                candidate = fluid_candidate.model_copy(update={
+                    "warnings": candidate_warnings,
+                    "bbox": _bbox_of(fluid_candidate.entities, set()),
+                })
+                candidate_report = validate_layout(candidate, plan, candidate.blocks, reg)
+                candidate_issues = [i for i in candidate_report.issues
+                                    if i.severity in ("error", "warning")]
+                power_ok = (candidate.meta.get("power", {}).get("coverage", 1.0)
+                            >= layout.meta.get("power", {}).get("coverage", 1.0))
+                if (len(candidate_issues) < len(initial_issues) and power_ok
+                        and candidate_report.errors <= initial_report.errors):
+                    layout = candidate
+                    blocks = candidate.blocks
+                    general_report = {**general_report,
+                                      "candidate_issues": len(candidate_issues)}
+            if general_report.get("candidate_issues") is not None:
+                layout.meta["general_item_router"] = general_report
     if zoned and reroute_net is None:
         from .native_fluid_routing import route_native_fluid_ports
         from .production_overflow import install_overflow_valves, prioritize_item_consumers, stitch_b3_acid

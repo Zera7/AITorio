@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from heapq import heapify, heappop, heappush
 from itertools import count
 from time import perf_counter
@@ -172,6 +172,8 @@ class SearchSpace:
     tunnel_entries: set[Tile]
     gap: int
     bounds: tuple[int, int, int, int]
+    allow_start_tunnel: bool = False
+    fork_penalty_enabled: bool = False
 
     def free(self, tile: Tile) -> bool:
         x, y = tile
@@ -194,9 +196,10 @@ def search(space: SearchSpace, starts: dict[State, Tile], goals: dict[Tile, set[
         return max(left-x, 0, x-right) + max(top-y, 0, y-bottom)
 
     serial = count()
-    costs = {state: 0 for state in starts}
+    costs: dict[State, float] = {state: 0.0 for state in starts}
     previous: dict[State, State] = {}
-    queue = [(remaining(state[0]), 0, next(serial), state) for state in starts]
+    queue: list[tuple[float, float, int, State]] = [
+        (float(remaining(state[0])), 0.0, next(serial), state) for state in starts]
     heapify(queue)
     expanded = 0
     while queue and expanded < limit:
@@ -214,20 +217,33 @@ def search(space: SearchSpace, starts: dict[State, Tile], goals: dict[Tile, set[
             return path[::-1], starts[state]
         if tile in goals:
             continue
-        options = []
+        options: list[tuple[State, float]] = []
         headings = (incoming,) if exit_ else (incoming, (incoming + 4) % 16, (incoming + 12) % 16)
         for heading in headings:
             nxt = step(tile, heading)
             if space.free(nxt) or heading in goals.get(nxt, ()):
-                options.append(((nxt, heading, False), 1 + (heading != incoming)))
-        if not exit_ and state not in starts and space.gap and tile not in space.interiors and tile not in space.same_net:
+                weight = 1.0 + float(heading != incoming)
+                if space.fork_penalty_enabled and space.free(nxt):
+                    open_sides = 0
+                    for side_heading in ((heading + 4) % 16, (heading + 12) % 16):
+                        side = step(nxt, side_heading)
+                        out = step(side, heading)
+                        if space.free(side) and space.free(out):
+                            open_sides += 1
+                    if open_sides == 0:
+                        weight += 3.0
+                    elif open_sides == 1:
+                        weight += 1.0
+                options.append(((nxt, heading, False), weight))
+        if (not exit_ and (space.allow_start_tunnel or state not in starts)
+                and space.gap and tile not in space.interiors and tile not in space.same_net):
             for gap in range(1, space.gap + 1):
                 under = step(tile, incoming, gap)
                 if under in space.same_net or under in space.tunnel_entries or under in space.interiors:
                     break
                 dst = step(tile, incoming, gap + 1)
                 if space.free(dst) and dst not in goals and dst not in space.interiors:
-                    options.append(((dst, incoming, True), gap + 3))
+                    options.append(((dst, incoming, True), float(gap + 3)))
         for next_state, weight in options:
             if excluded and (state, next_state) in excluded:
                 continue
@@ -264,10 +280,10 @@ def path_conflict(path: list[State]) -> Transition | None:
     return None
 
 
-def find_path(space, starts, goals, counters):
+def find_path(space, starts, goals, counters, limit=STATE_LIMIT):
     excluded = set()
     for _ in range(4):
-        result = search(space, starts, goals, counters, excluded=excluded)
+        result = search(space, starts, goals, counters, limit=limit, excluded=excluded)
         if result is None:
             return None
         conflict = path_conflict(result[0])
@@ -286,6 +302,9 @@ class Network:
         self.interiors = set(interiors)
         self.entries = set(tunnel_entries)
         self.own_interiors: set[Tile] = set()
+        self.same_net_extra: set[Tile] = set()
+        self.no_fork_after: set[Tile] = set()
+        self.avoid_entry_fork = False
         self.anchors = anchors
         self.fixed = {e.tile for e in sources + sinks} | set(anchors)
         self.graph = nx.DiGraph()
@@ -293,6 +312,9 @@ class Network:
         self.forks: dict[Tile, Tile] = {}
         self.directions: dict[Tile, int] = {}
         self.primary_tile: Tile | None = None
+        self.allow_start_tunnel = False
+        self.fork_penalty_enabled = False
+        self.state_limit = STATE_LIMIT
         self.gap = gap
         self.counters = counters
         coords = occupied | self.fixed
@@ -301,8 +323,11 @@ class Network:
 
     def space(self, extra=()):
         network = set(self.graph) | set(self.anchors)
-        return SearchSpace(self.occupied | network | self.fixed | self.own_interiors | set(extra), network,
-                           self.interiors, self.entries, self.gap, self.bounds)
+        same_net = network | self.same_net_extra
+        return SearchSpace(self.occupied | network | self.fixed | self.own_interiors | set(extra), same_net,
+                           self.interiors, self.entries, self.gap, self.bounds,
+                           allow_start_tunnel=self.allow_start_tunnel,
+                           fork_penalty_enabled=self.fork_penalty_enabled)
 
     def add(self, path: list[State]):
         tiles = [state[0] for state in path]
@@ -327,7 +352,8 @@ class Network:
         return {(ep.tile, heading, False): ep.tile for heading in DIRS}
 
     def primary(self, source: Endpoint, sink: Endpoint):
-        result = find_path(self.space(), self.source_start(source), self.goal(sink), self.counters)
+        result = find_path(self.space(), self.source_start(source), self.goal(sink),
+                           self.counters, limit=self.state_limit)
         if result is None:
             self.unreachable("primary path unavailable", sink, source)
         path, _ = result
@@ -375,6 +401,10 @@ class Network:
                 continue
             if prev in self.forks or prev in self.forks.values():
                 continue
+            if prev in self.no_fork_after:
+                continue
+            if self.avoid_entry_fork and nxt in self.entries:
+                continue
             for side_heading in ((heading + 4) % 16, (heading + 12) % 16):
                 side = step(main, side_heading)
                 out = step(side, heading)
@@ -382,8 +412,10 @@ class Network:
                         and side not in space.interiors and out != prev):
                     starts[(out, heading, False)] = main
         # A branch may not route back across its own splitter's second cell.
+        space = replace(space, allow_start_tunnel=False)
         while starts:
-            result = find_path(space, starts, self.goal(sink), self.counters)
+            result = find_path(space, starts, self.goal(sink), self.counters,
+                               limit=self.state_limit)
             if result is None:
                 break
             path, main = result
@@ -422,9 +454,11 @@ class Network:
             if best < len(receivers) or min(coverage.values()) < best:
                 preferred = {tile: headings for tile, headings in goals.items() if coverage[tile] == best}
                 if preferred != goals:
-                    result = find_path(space, starts, preferred, self.counters)
+                    result = find_path(space, starts, preferred, self.counters,
+                                       limit=self.state_limit)
         if result is None:
-            result = find_path(space, starts, goals, self.counters)
+            result = find_path(space, starts, goals, self.counters,
+                               limit=self.state_limit)
         if result is None:
             self.unreachable("no legal side-load merge", source)
         path, _ = result

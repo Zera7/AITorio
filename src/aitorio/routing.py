@@ -5740,12 +5740,22 @@ def place_power(entities: list[Entity], cfg: Config, reg: Registry,
                 a = par[a]
             return a
 
-        for i in range(len(ps)):
-            for j in range(i + 1, len(ps)):
-                if math.dist(ps[i], ps[j]) <= reach + 1e-9:
-                    ri, rj = f(i), f(j)
-                    if ri != rj:
-                        par[ri] = rj
+        cell = max(reach, 1e-9)
+        grid: dict[tuple[int, int], list[int]] = {}
+        for idx, (px, py) in enumerate(ps):
+            key = (int(math.floor(px / cell)), int(math.floor(py / cell)))
+            grid.setdefault(key, []).append(idx)
+        for i, (px, py) in enumerate(ps):
+            cx, cy = int(math.floor(px / cell)), int(math.floor(py / cell))
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for j in grid.get((cx + dx, cy + dy), ()):
+                        if j <= i:
+                            continue
+                        if math.dist((px, py), ps[j]) <= reach + 1e-9:
+                            ri, rj = f(i), f(j)
+                            if ri != rj:
+                                par[ri] = rj
         return len({f(i) for i in range(len(ps))}) == 1
 
     if len(poles_xy) > 1:
