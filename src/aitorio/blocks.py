@@ -761,13 +761,19 @@ def _lane_chain_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dic
     if m1.width < len(shared) or unique1 and len(unique1) > m1.height:
         return None
     lane_order = [p_out[p1.node_id][0], p_out[p2.node_id][0]]
+    direct_item = lane_order[1]
+    width = m1.width
     return {
         p1.node_id: {"kind": "producer", "shared": shared,
                      "unique": unique1, "output": p_out[p1.node_id][0],
-                     "output_dist": 1},
+                     "output_dist": 1,
+                     "output_off": (width - 1 if p_out[p1.node_id][0] == direct_item
+                                    else width // 2)},
         p2.node_id: {"kind": "producer", "shared": shared,
                      "unique": unique2, "output": p_out[p2.node_id][0],
-                     "output_dist": 1},
+                     "output_dist": 1,
+                     "output_off": (width - 1 if p_out[p2.node_id][0] == direct_item
+                                    else width // 2)},
         consumer.node_id: {"kind": "consumer", "inputs": lane_order,
                            "output": c_out[0]},
     }
@@ -775,12 +781,15 @@ def _lane_chain_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dic
 
 def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str],
                                 unique_items: list[str], output_item: str,
-                                inserter: str, output_dist: int = 1) -> BlockTemplate:
+                                inserter: str, output_dist: int = 1,
+                                output_off: int | None = None) -> BlockTemplate:
     """Single-machine line template: shared inputs on top, unique left, output bottom."""
     W, H = machine.width, machine.height
+    if output_off is None:
+        output_off = W // 2
     key = "lane|producer|" + "|".join([
         machine.name, recipe.name, ",".join(shared_items), ",".join(unique_items),
-        output_item, inserter, str(output_dist),
+        output_item, inserter, str(output_dist), str(output_off),
     ])
     if key in _TEMPLATE_CACHE:
         return _TEMPLATE_CACHE[key]
@@ -809,7 +818,7 @@ def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str]
                 "drop_direction": DIR_E, "pickup_distance": 1, "drop_distance": 1}))
         ports.append(LocalPort(f"in_{item}_agg", "W", -2, row, DIR_E, "item", item,
                                "input", -1, arms=1))
-    out_x = W // 2
+    out_x = output_off
     out_y = 2 + H
     out_name = inserter if output_dist == 1 else LONG_HANDED_INSERTER
     entities.append(LocalEntity(
@@ -1946,7 +1955,7 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
             if info["kind"] == "producer":
                 lane_tpl = make_lane_producer_template(
                     machine, recipe, info["shared"], info["unique"], info["output"],
-                    inserter, info.get("output_dist", 1))
+                    inserter, info.get("output_dist", 1), info.get("output_off"))
                 blocks.append(_make_block(node, recipe, lane_tpl, 0, 1, inputs, outputs))
             else:
                 lane_tpl = make_lane_row_template(
@@ -2089,7 +2098,8 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             return make_lane_producer_template(
                 machine, recipe, parts[4].split(","),
                 parts[5].split(",") if parts[5] else [],
-                parts[6], parts[7], int(parts[8]) if len(parts) > 8 else 1)
+                parts[6], parts[7], int(parts[8]) if len(parts) > 8 else 1,
+                int(parts[9]) if len(parts) > 9 else None)
         if parts[1] == "row":
             return make_lane_row_template(
                 machine, recipe, parts[4].split(","), parts[5], parts[6], parts[7],

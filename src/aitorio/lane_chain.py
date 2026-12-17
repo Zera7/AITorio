@@ -224,20 +224,22 @@ class _Builder:
             raise RuntimeError("lane chain: consumer input ports must align on one row")
         loop_x = loop_port.x
         direct_x = direct_port.x
+        center_x = direct_x - 2
         target_x = direct_x - 1
-        if target_x <= loop_x:
+        if center_x <= loop_x:
             raise RuntimeError("lane chain: no space for shared-row side-load loop")
         loop_tiles: set[tuple[int, int]] = set()
         self.add_belt(loop_x, bottom_y, DIR_E, loop_item, role="input_port")
         loop_tiles.add((loop_x, bottom_y))
         self.add_belt(loop_x + 1, bottom_y, DIR_N, loop_item, role="input_port")
         loop_tiles.add((loop_x + 1, bottom_y))
-        for x in range(loop_x + 1, target_x):
-            direction = DIR_E
-            self.add_belt(x, bottom_y - 1, direction, loop_item, role="input_port")
+        for x in range(loop_x + 1, center_x):
+            self.add_belt(x, bottom_y - 1, DIR_E, loop_item, role="input_port")
             loop_tiles.add((x, bottom_y - 1))
-        self.add_belt(target_x, bottom_y - 1, DIR_S, loop_item, role="input_port")
-        loop_tiles.add((target_x, bottom_y - 1))
+        self.add_belt(center_x, bottom_y - 1, DIR_S, loop_item, role="input_port")
+        loop_tiles.add((center_x, bottom_y - 1))
+        self.add_belt(center_x, bottom_y, DIR_E, loop_item, role="input_port")
+        loop_tiles.add((center_x, bottom_y))
         shared_tiles: set[tuple[int, int]] = set()
         for x in range(target_x, consumer.x):
             self.add_belt(x, bottom_y, DIR_E, "", role="input_port",
