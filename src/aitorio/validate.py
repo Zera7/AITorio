@@ -516,8 +516,10 @@ def _check_lane_purity(layout: Layout, cb: _CB):
             if nxt in tile_entity:
                 incoming_belts[nxt].append(((e.x, e.y), e))
     # Bare belt starts without a modelled source carry their item on both lanes.
+    # Explicitly empty/unfed belt tiles (for example the painted center tile of
+    # a side-load hook) carry no phantom flow.
     for tile, e in tile_entity.items():
-        if declared_lanes(e) is not None:
+        if declared_lanes(e) is not None or (e.extra or {}).get("empty"):
             continue
         arr = ensure(tile)
         if tile not in incoming_belts and not arr[0] and not arr[1] and e.item:

@@ -873,15 +873,16 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
             f"in_row_{x}", belt, "belt", x, in_row, 1, 1, DIR_E, False, {
                 "lanes": list(input_items), "role": "input_port"}))
     min_out_x = W // 2
-    for x in range(min_out_x, width):
+    max_out_x = (count - 1) * W + W // 2
+    for x in range(min_out_x, max_out_x + 1):
         entities.append(LocalEntity(
             f"out_row_{x}", belt, "belt", x, 0, 1, 1, DIR_E, False, {
                 "item": output_item,
-                "role": "output_stub" if x == width - 1 else "output_port"}))
+                "role": "output_stub" if x == max_out_x else "output_port"}))
     for idx, item in enumerate(input_items):
         ports.append(LocalPort(f"in_{item}_agg", "S", 0, in_row, DIR_E, "item", item,
                                "input", idx, arms=count))
-    ports.append(LocalPort(f"ou_{output_item}_agg", "N", width - 1, 0, DIR_E,
+    ports.append(LocalPort(f"ou_{output_item}_agg", "N", max_out_x, 0, DIR_E,
                            "item", output_item, "output", -1, arms=count))
     tpl = BlockTemplate(key, width, height, entities, ports, (0, 2), W, H)
     _TEMPLATE_CACHE[key] = tpl
