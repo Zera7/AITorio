@@ -629,6 +629,228 @@ def _line_arm_plan(W: int, H: int, item_in: list[str], item_out: list[str],
     }
 
 
+def _effective_per(plan: Plan, node, recipe: Recipe, *,
+                   allow_intermediate: bool = False) -> float:
+    """Per-machine craft rate after back-pressure throttling.
+
+    A machine whose single result is back-pressured can only run at the demand
+    that actually leaves the node.  The lane-chain compact path scales throttled
+    intermediate nodes too; legacy plans keep their historical final-target
+    behaviour so benchmark layouts stay byte-identical.
+    """
+    per = node.rate / node.machines if node.machines else 0.0
+    if len(recipe.results) == 1 and node.machines:
+        result = recipe.results[0]
+        throttled = (result.name in plan.products
+                     or (allow_intermediate and result.name in plan.surplus))
+        backpressured = plan.surplus_mode.get(result.name) == "backpressure" and throttled
+        if backpressured:
+            delivered = sum(e.rate for e in plan.edges if e.source == node.node_id
+                            and not e.sink.startswith("backpressure:"))
+            if delivered > 0:
+                per = min(per, delivered / result.amount / node.machines)
+    return per
+
+
+def _lane_chain_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict | None:
+    """Recognize a compact two-producer -> one-consumer item chain.
+
+    Returns per-node template parameters when the plan fits the lane-sharing
+    template family: two single-machine suppliers feeding one consumer row,
+    two distinct intermediate items that can share one belt (one per lane),
+    and back-pressure surplus (so the consumer only draws its target flow).
+    """
+    if rate <= 0 or len(plan.nodes) != 3:
+        return None
+    if not plan.products or len(plan.products) != 1:
+        return None
+    if any(mode != "backpressure" for mode in plan.surplus_mode.values()):
+        return None
+    nodes = {n.node_id: n for n in plan.nodes}
+    out_edges: dict[str, list[str]] = {}
+    for e in plan.edges:
+        if e.source in nodes and e.sink in nodes:
+            out_edges.setdefault(e.source, []).append(e.sink)
+    consumers = [n for n in plan.nodes if not out_edges.get(n.node_id)]
+    if len(consumers) != 1:
+        return None
+    consumer = consumers[0]
+    producers = sorted([n for n in plan.nodes if n.node_id != consumer.node_id
+                        and consumer.node_id in out_edges.get(n.node_id, [])],
+                       key=lambda n: n.recipe)
+    if len(producers) != 2 or any(out_edges.get(p.node_id) != [consumer.node_id]
+                                  for p in producers):
+        return None
+    if any(p.machines != 1 for p in producers):
+        return None
+    if consumer.machines <= 0 or consumer.machines > cfg.place.max_block_machines:
+        return None
+    recipes = {n.node_id: reg.recipes[n.recipe] for n in plan.nodes}
+    item_io = {nid: _recipe_items(recipes[nid], reg) for nid in nodes}
+    if any(fin or fout for _, _, fin, fout in item_io.values()):
+        return None
+    per = {nid: _effective_per(plan, nodes[nid], recipes[nid], allow_intermediate=True)
+           for nid in nodes}
+    flows: dict[str, tuple[dict[str, float], dict[str, float]]] = {}
+    for nid in nodes:
+        r = recipes[nid]
+        ins = {i.name: i.amount * per[nid] for i in r.ingredients if i.type == "item"}
+        outs = {o.name: o.amount * per[nid] for o in r.results if o.type == "item"}
+        flows[nid] = (ins, outs)
+    # Producers are single-machine rows with at most three one-arm inputs.
+    p_in: dict[str, list[str]] = {}
+    p_out: dict[str, list[str]] = {}
+    for p in producers:
+        nid = p.node_id
+        item_in, item_out, _, _ = item_io[nid]
+        if len(item_in) > 3 or len(item_out) != 1:
+            return None
+        if any(flows[nid][0].get(it, 0.0) > rate + 1e-9 or
+               flows[nid][1].get(it, 0.0) > rate + 1e-9 for it in set(item_in + item_out)):
+            return None
+        p_in[nid] = list(item_in)
+        p_out[nid] = list(item_out)
+    c_in, c_out, _, _ = item_io[consumer.node_id]
+    if len(c_out) != 1 or len(c_in) != 2:
+        return None
+    if set(c_in) != {p_out[p.node_id][0] for p in producers}:
+        return None
+    if len({p_out[p.node_id][0] for p in producers}) != 2:
+        return None
+    if any(flows[consumer.node_id][0].get(it, 0.0) > rate + 1e-9 or
+           flows[consumer.node_id][1].get(it, 0.0) > rate + 1e-9 for it in c_in + c_out):
+        return None
+    if any(p_in[p.node_id] and not set(p_in[p.node_id]) <= set(plan.supplied)
+           for p in producers):
+        return None
+    # Symmetric input ordering: unique inputs on the outer rows, shared inputs
+    # mirrored in the second block so their intervals are nested (planar).
+    p1, p2 = producers[0], producers[1]
+    s1 = set(p_in[p1.node_id])
+    s2 = set(p_in[p2.node_id])
+    shared = sorted(s1 & s2)
+    order1 = sorted(s1 - s2) + shared
+    order2 = list(reversed(shared)) + sorted(s2 - s1)
+    if len(order1) > 3 or len(order2) > 3:
+        return None
+    lane_order = [p_out[p1.node_id][0], p_out[p2.node_id][0]]
+    return {
+        p1.node_id: {"kind": "producer", "inputs": order1,
+                     "output": p_out[p1.node_id][0]},
+        p2.node_id: {"kind": "producer", "inputs": order2,
+                     "output": p_out[p2.node_id][0]},
+        consumer.node_id: {"kind": "consumer", "inputs": lane_order,
+                           "output": c_out[0]},
+    }
+
+
+def make_lane_producer_template(machine, recipe: Recipe, input_items: list[str],
+                                output_item: str, inserter: str, belt: str) -> BlockTemplate:
+    """Single-machine side-bus template with ordered west input ports.
+
+    Inputs and one output use one fast arm each (back-pressure scaled flows);
+    all input stubs sit on the west edge on consecutive rows so a shared
+    supply bus can feed several stacked producers without crossing.
+    """
+    W, H = machine.width, machine.height
+    key = "lane|producer|" + "|".join([
+        machine.name, recipe.name, ",".join(input_items), output_item, inserter, belt,
+    ])
+    if key in _TEMPLATE_CACHE:
+        return _TEMPLATE_CACHE[key]
+    if not input_items or len(input_items) > H:
+        raise BlockError(f"{recipe.name}: lane producer needs 1..{H} inputs")
+    out_row = H // 2
+    width = W + 4
+    height = H
+    entities: list[LocalEntity] = [
+        LocalEntity("machine_0", machine.name, "machine", 2, 0, W, H, 0, True,
+                    {"recipe": recipe.name}),
+        LocalEntity("out_belt", belt, "belt", width - 1, out_row, 1, 1, DIR_E, False,
+                    {"item": output_item, "role": "output_stub"}),
+        LocalEntity("out_ins", inserter, "inserter", width - 2, out_row, 1, 1, DIR_E, True, {
+            "role": "output", "item": output_item, "pickup_direction": DIR_W,
+            "drop_direction": DIR_E, "pickup_distance": 1, "drop_distance": 1}),
+    ]
+    ports: list[LocalPort] = []
+    for idx, item in enumerate(input_items):
+        entities.append(LocalEntity(f"in_belt_{idx}", belt, "belt", 0, idx, 1, 1,
+                                    DIR_E, False, {"item": item, "role": "input_stub"}))
+        entities.append(LocalEntity(f"in_ins_{idx}", inserter, "inserter", 1, idx, 1, 1,
+                                    DIR_E, True, {
+                                        "role": "input", "item": item,
+                                        "pickup_direction": DIR_W, "drop_direction": DIR_E,
+                                        "pickup_distance": 1, "drop_distance": 1}))
+        ports.append(LocalPort(f"in_{item}_agg", "W", 0, idx, DIR_E, "item", item,
+                               "input", -1, arms=1))
+    ports.append(LocalPort(f"ou_{output_item}_agg", "E", width - 1, out_row, DIR_E,
+                           "item", output_item, "output", -1, arms=1))
+    tpl = BlockTemplate(key, width, height, entities, ports, (2, 0), W, H)
+    _TEMPLATE_CACHE[key] = tpl
+    return tpl
+
+
+def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
+                           output_item: str, inserter: str, belt: str,
+                           count: int) -> BlockTemplate:
+    """Machine row whose two input items share one belt row on separate lanes.
+
+    One fast inserter per item/machine picks from the lane row; a single
+    shared belt entity per tile carries both lane items.  Output is the usual
+    eastbound row bus with one aggregate east port.
+    """
+    W, H = machine.width, machine.height
+    key = "lane|row|" + "|".join([
+        machine.name, recipe.name, ",".join(input_items), output_item,
+        inserter, belt, str(count),
+    ])
+    if key in _TEMPLATE_CACHE:
+        return _TEMPLATE_CACHE[key]
+    if len(input_items) != 2 or W < 2 or count < 1:
+        raise BlockError(f"{recipe.name}: lane row needs two input items")
+    width = count * W
+    out_ins_row = 2 + H
+    out_row = 3 + H
+    height = 4 + H
+    entities: list[LocalEntity] = []
+    ports: list[LocalPort] = []
+    for k in range(count):
+        mx = k * W
+        entities.append(LocalEntity(f"machine_{k}", machine.name, "machine", mx, 2,
+                                    W, H, 0, True, {"recipe": recipe.name}))
+        for idx, item in enumerate(input_items):
+            entities.append(LocalEntity(
+                f"in_ins_{k}_{idx}", inserter, "inserter", mx + idx, 1, 1, 1,
+                DIR_S, True, {
+                    "role": "input", "item": item, "pickup_direction": DIR_N,
+                    "drop_direction": DIR_S, "pickup_distance": 1, "drop_distance": 1}))
+        ox = mx + W // 2
+        entities.append(LocalEntity(
+            f"out_ins_{k}", inserter, "inserter", ox, out_ins_row, 1, 1, DIR_S, True, {
+                "role": "output", "item": output_item, "pickup_direction": DIR_N,
+                "drop_direction": DIR_S, "pickup_distance": 1, "drop_distance": 1}))
+    max_in_x = (count - 1) * W + (len(input_items) - 1)
+    for x in range(0, max_in_x + 1):
+        entities.append(LocalEntity(
+            f"in_row_{x}", belt, "belt", x, 0, 1, 1, DIR_E, False, {
+                "lanes": list(input_items),
+                "role": "input_stub" if x == 0 else "input_port"}))
+    min_out_x = W // 2
+    for x in range(min_out_x, width):
+        entities.append(LocalEntity(
+            f"out_row_{x}", belt, "belt", x, out_row, 1, 1, DIR_E, False, {
+                "item": output_item,
+                "role": "output_stub" if x == width - 1 else "output_port"}))
+    for idx, item in enumerate(input_items):
+        ports.append(LocalPort(f"in_{item}_agg", "W", 0, 0, DIR_E, "item", item,
+                               "input", idx, arms=count))
+    ports.append(LocalPort(f"ou_{output_item}_agg", "E", width - 1, out_row, DIR_E,
+                           "item", output_item, "output", -1, arms=count))
+    tpl = BlockTemplate(key, width, height, entities, ports, (0, 2), W, H)
+    _TEMPLATE_CACHE[key] = tpl
+    return tpl
+
+
 def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[str],
                                      item_outputs: list[str], parallel_in: list[str],
                                      parallel_out: list[str], inserter: str,
@@ -1226,6 +1448,7 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     small_item_chain = (not cfg.place.compact_ports and cfg.place.gap >= 2
                         and len(plan.nodes) > 1 and total_machines <= 12
                         and item_only_nodes and "long-handed-inserter" in reg.inserters)
+    lane_plan = _lane_chain_plan(plan, reg, cfg, rate) if small_item_chain else None
     node_ids = {n.node_id for n in plan.nodes}
     consumers: dict[str, list[str]] = {}
     for edge in plan.edges:
@@ -1256,15 +1479,8 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
             raise BlockError(f"no machine for {node.recipe}")
         item_in, item_out, fluid_in, fluid_out = _recipe_items(recipe, reg)
         machine = reg.machines[node.machine]
-        per = node.rate / node.machines if node.machines else 0.0
-        # A machine dedicated to a final target can slow down when its planned
-        # rounding surplus backpressures. Its arms only need to serve demand.
-        if len(recipe.results) == 1 and node.machines:
-            result = recipe.results[0]
-            if result.name in plan.products and plan.surplus_mode.get(result.name) == "backpressure":
-                delivered = sum(e.rate for e in plan.edges if e.source == node.node_id
-                                and not e.sink.startswith("backpressure:"))
-                per = min(per, delivered / result.amount / node.machines)
+        per = _effective_per(plan, node, recipe,
+                             allow_intermediate=bool(lane_plan and node.node_id in lane_plan))
         inputs = {i.name: round(i.amount * per, 9) for i in recipe.ingredients}
         outputs = {r.name: round(r.amount * per, 9) for r in recipe.results}
         if (item_in or item_out) and (rate <= 0 or inserter in cfg.tiers.inserter_deny):
@@ -1273,6 +1489,19 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
         parallel_out = _parallel_items(item_out, outputs, rate)
         max_count = min(cfg.place.max_block_machines,
                         cfg.place.recipe_row_limits.get(node.recipe, cfg.place.max_block_machines))
+        if lane_plan and node.node_id in lane_plan:
+            info = lane_plan[node.node_id]
+            if info["kind"] == "producer":
+                lane_tpl = make_lane_producer_template(
+                    machine, recipe, info["inputs"], info["output"], inserter, belt)
+                blocks.append(_make_block(node, recipe, lane_tpl, 0, 1, inputs, outputs))
+            else:
+                lane_tpl = make_lane_row_template(
+                    machine, recipe, info["inputs"], info["output"], inserter, belt,
+                    node.machines)
+                blocks.append(_make_block(node, recipe, lane_tpl, 0, node.machines,
+                                          inputs, outputs))
+            continue
         if small_item_chain and not (fluid_in or fluid_out) and item_in and item_out:
             lh_inserter = "long-handed-inserter"
             lh_rate = inserter_rate(reg, lh_inserter, bonus, bulk_bonus)
@@ -1399,6 +1628,15 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
     recipe = reg.recipes[block.recipe]
     machine = reg.machines[block.machine]
     item_in, item_out, fluid_in, fluid_out = _recipe_items(recipe, reg)
+    if block.template.startswith("lane|"):
+        parts = str(block.template).split("|")
+        if parts[1] == "producer":
+            return make_lane_producer_template(
+                machine, recipe, parts[4].split(","), parts[5], parts[6], parts[7])
+        if parts[1] == "row":
+            return make_lane_row_template(
+                machine, recipe, parts[4].split(","), parts[5], parts[6], parts[7],
+                int(parts[8]))
     if block.template.startswith("parallel|"):
         inserter = cfg.tiers.inserter_max or "inserter"
         bonus = cfg.tiers.inserter_capacity_bonus
@@ -1477,15 +1715,18 @@ def instantiate(blocks: list[BlockInstance], reg: Registry, cfg: Config) -> tupl
                     product=product if le.kind == "machine" else None,
                     products=products if le.kind == "machine" else [],
                     item=le.extra.get("item"), fluid=le.extra.get("fluid"),
+                    lanes=list(le.extra.get("lanes") or []),
                     net_id=(f"net:{le.extra['item']}" if le.kind in ("belt", "splitter")
-                            and tpl.key.startswith("parallel|") else None),
+                            and tpl.key.startswith(("parallel|", "lane|"))
+                            and le.extra.get("item") else None),
                     pickup_direction=le.extra.get("pickup_direction"),
                     drop_direction=le.extra.get("drop_direction"),
                     pickup_distance=le.extra.get("pickup_distance", 1),
                     drop_distance=le.extra.get("drop_distance", 1),
                     block_id=block.block_id, electric=le.electric,
                     extra={k: v for k, v in le.extra.items()
-                           if k not in ("item", "fluid", "pickup_direction", "drop_direction")},
+                           if k not in ("item", "fluid", "lanes",
+                                        "pickup_direction", "drop_direction")},
                 )
             )
         abs_ports = [

@@ -24,6 +24,27 @@ def _active_entities(layout: Layout):
     return [e for e in layout.entities if not e.virtual]
 
 
+def _lane_items(e: Entity) -> list[str]:
+    """Items carried by a belt entity (shared lane tile or ordinary belt)."""
+    if e.lanes:
+        return [it for it in e.lanes if it]
+    return [e.item] if e.item else []
+
+
+def _entity_net_ids(e: Entity) -> set[str]:
+    if e.lanes:
+        return {f"net:{it}" for it in e.lanes if it}
+    return {e.net_id} if e.net_id else set()
+
+
+def _belt_carries(e: Entity, item: str | None) -> bool:
+    if not item:
+        return True
+    if e.lanes:
+        return item in e.lanes
+    return e.net_id == f"net:{item}"
+
+
 # ---------------------------------------------------------------------------
 # Pipe-to-ground helpers (fluids)
 # ---------------------------------------------------------------------------
@@ -218,9 +239,10 @@ def _check_geometry(layout: Layout, cb: _CB):
 def _check_capacity(layout: Layout, cb: _CB):
     for n in layout.nets:
         if n.kind == "belt":
-            if n.rate > n.capacity * (1 + 1e-6):
+            cap = n.capacity * (0.5 if n.mixed_with else 1.0)
+            if n.rate > cap * (1 + 1e-6):
                 cb.add("error", "belt_capacity",
-                       f"net {n.net_id} rate {n.rate:.3f}/s > capacity {n.capacity:.3f}/s", [], None)
+                       f"net {n.net_id} rate {n.rate:.3f}/s > capacity {cap:.3f}/s", [], None)
         else:
             if n.deficit > max(1e-6, 0.01 * max(n.rate, 1e-9)):
                 cb.add("error", "fluid_deficit",
@@ -257,15 +279,29 @@ def _check_mixing(layout: Layout, cb: _CB):
         fluids = {G.nodes[n]["fluid"] for n in comp}
         if len(fluids) > 1:
             cb.add("error", "fluid_mixing", f"pipe component mixes fluids {sorted(fluids)}")
-    # surface belts must not carry two items on one tile (underground entries
-    # and exits are surface belts; intermediate tiles have no belt entity)
-    surf: dict[tuple[int, int], set[str]] = defaultdict(set)
+    # Surface belts: one item per lane.  Different items may share a tile as
+    # long as they stay on separate lanes (``Entity.lanes``); two items on the
+    # same lane are a mixing error.
+    lane_occ: dict[tuple[int, int, int], set[str]] = defaultdict(set)
     for e in _active_entities(layout):
-        if e.kind == "belt" and e.item:
-            surf[(e.x, e.y)].add(e.item)
-    for tile, items in surf.items():
+        if e.kind != "belt":
+            continue
+        if e.lanes:
+            if len(e.lanes) != 2 or any(not it for it in e.lanes):
+                cb.add("error", "belt_mixing",
+                       f"belt tile {(e.x, e.y)} has invalid lane assignment {e.lanes}",
+                       [e.entity_id], [e.x, e.y])
+                continue
+            for lane, it in enumerate(e.lanes):
+                lane_occ[(e.x, e.y, lane)].add(it)
+        elif e.item:
+            for lane in (0, 1):
+                lane_occ[(e.x, e.y, lane)].add(e.item)
+    for (x, y, lane), items in lane_occ.items():
         if len(items) > 1:
-            cb.add("error", "belt_mixing", f"belt tile {tile} carries multiple items {sorted(items)}", [], list(tile))
+            cb.add("error", "belt_mixing",
+                   f"belt tile {(x, y)} lane {lane} carries multiple items {sorted(items)}",
+                   [], [x, y])
 
 
 def _check_power(layout: Layout, reg: Registry, cb: _CB):
@@ -395,7 +431,11 @@ def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _C
                 continue
             belt_item = belt.item or net_items.get(belt.net_id or "")
             for needs_role, item in requirements[machine.entity_id]:
-                if role != needs_role or (belt_item and belt_item != item) or (arm.item and arm.item != item):
+                if belt.lanes:
+                    belt_ok = item in belt.lanes
+                else:
+                    belt_ok = not belt_item or belt_item == item
+                if role != needs_role or not belt_ok or (arm.item and arm.item != item):
                     continue
                 key = machine.entity_id, role, item
                 variable = model.addVariable(lb=0, ub=rate)
@@ -747,11 +787,23 @@ def _check_input_stubs(layout: Layout, cb: _CB):
         dx, dy = DIRS.get(d, (0, 1))
         p = (e.x, e.y)
         feeder = belt_map.get((e.x - dx, e.y - dy))
-        fed = (feeder is not None and feeder.net_id == e.net_id
-               and int(feeder.direction) == d)
+        items = _lane_items(e)
+        if e.lanes:
+            fed = feeder is not None and int(feeder.direction) == d and all(
+                _belt_carries(feeder, item) for item in items)
+        else:
+            fed = (feeder is not None and feeder.net_id == e.net_id
+                   and int(feeder.direction) == d)
+        if not fed and not e.lanes:
+            fe = tiles.get((e.x - dx, e.y - dy))
+            if (fe is not None and fe.kind == "splitter" and fe.net_id == e.net_id
+                    and int(fe.direction) == d):
+                fed = True
         if e.extra.get("lane"):
             fed = any(
-                nb.net_id == e.net_id and _forward(tile, nb) == p and e.direction != REV[heading]
+                (any(_belt_carries(nb, it) for it in items)
+                 if e.lanes else nb.net_id == e.net_id)
+                and _forward(tile, nb) == p and e.direction != REV[heading]
                 for heading, (vx, vy) in DIRS.items()
                 if (nb := tiles.get(tile := (e.x - vx, e.y - vy))) is not None
                 and nb.extra.get("underground") != "input"
@@ -894,9 +946,8 @@ def _has_flow_context(layout: Layout) -> bool:
 def _check_directed_flow(layout: Layout, cb: _CB):
     """Directed producer -> sink reachability over the real flow edges.
 
-    Edges: belt ``t -> t+dir`` (same net), splitter cell ``c -> c+dir``, and an
-    underground ``input -> output`` teleport.  Union-find connectivity is not
-    enough: a belt that turns away from its branch still touches it.  Every
+    Edges: belt ``t -> t+dir`` (same net or matching lane item), splitter cell
+    ``c -> c+dir``, and an underground ``input -> output`` teleport.  Every
     sink must be reachable from a producer, and every producer must reach at
     least one sink (multi-producer nets included).
     """
@@ -914,34 +965,20 @@ def _check_directed_flow(layout: Layout, cb: _CB):
     for _pid, r in pairs.items():
         if "input" in r and "output" in r:
             teleport[r["input"]] = r["output"]
-    adj: dict[tuple[int, int], set[tuple[int, int]]] = defaultdict(set)
-    radj: dict[tuple[int, int], set[tuple[int, int]]] = defaultdict(set)
-    for t, e in tile_ent.items():
-        nxt: tuple[int, int] | None
-        if t in teleport:
-            nxt = teleport[t]
-        else:
-            if e.extra.get("underground") == "input":
-                continue
-            nxt = _forward(t, e)
-            dest = tile_ent.get(nxt) if nxt is not None else None
-            if dest is None or dest.net_id != e.net_id or dest.extra.get("underground") == "output":
-                continue
-            if dest.direction == REV.get(e.direction) or (dest.kind == "splitter" and dest.direction != e.direction):
-                continue
-        assert nxt is not None
-        adj[t].add(nxt)
-        radj[nxt].add(t)
-    # A splitter routes items between its own footprint cells (merge/split).
-    for e in _active_entities(layout):
-        if e.kind != "splitter":
-            continue
-        cs = [c for c in entity_tiles(e) if c in tile_ent]
-        for a in cs:
-            for b in cs:
-                if a != b:
-                    adj[a].add(b)
-                    radj[b].add(a)
+    tile_nets = {t: _entity_net_ids(e) for t, e in tile_ent.items()}
+
+    def edge_allowed(t: tuple[int, int], e: Entity, nxt: tuple[int, int],
+                     net_id: str) -> bool:
+        dest = tile_ent.get(nxt)
+        if dest is None or net_id not in tile_nets.get(nxt, set()):
+            return False
+        if dest.extra.get("underground") == "output":
+            return False
+        if dest.direction == REV.get(e.direction):
+            return False
+        if dest.kind == "splitter" and dest.direction != e.direction:
+            return False
+        return True
 
     def seed_from_ref(p: tuple[int, int], net_tiles: set[tuple[int, int]]) -> set[tuple[int, int]]:
         if p in net_tiles:
@@ -957,21 +994,44 @@ def _check_directed_flow(layout: Layout, cb: _CB):
         if n.kind != "belt":
             continue
         net_id = n.net_id
-        net_tiles = {t for t, e in tile_ent.items() if e.net_id == net_id}
+        net_tiles = {t for t, e in tile_ent.items() if net_id in tile_nets.get(t, set())}
         if not net_tiles:
             continue
+        adj: dict[tuple[int, int], set[tuple[int, int]]] = defaultdict(set)
+        radj: dict[tuple[int, int], set[tuple[int, int]]] = defaultdict(set)
+        for t, e in tile_ent.items():
+            if net_id not in tile_nets.get(t, set()):
+                continue
+            nxt: tuple[int, int] | None
+            if t in teleport:
+                nxt = teleport[t]
+            else:
+                if e.extra.get("underground") == "input":
+                    continue
+                nxt = _forward(t, e)
+                if nxt is None or not edge_allowed(t, e, nxt, net_id):
+                    continue
+            adj[t].add(nxt)
+            radj[nxt].add(t)
+        for e in _active_entities(layout):
+            if e.kind != "splitter" or e.net_id != net_id:
+                continue
+            cs = [c for c in entity_tiles(e) if c in tile_ent]
+            for a in cs:
+                for b in cs:
+                    if a != b:
+                        adj[a].add(b)
+                        radj[b].add(a)
         producer_tiles: set[tuple[int, int]] = set()
         producer_refs: list[tuple[int, int]] = []
         if n.source is not None:
             producer_refs.append((n.source.x, n.source.y))
-        # Compact layouts may give one supplied item several abstract source
-        # terminals (one per consumer row); every one is a valid seed.
         for te in layout.entities:
             if (te.kind == "terminal" and te.item == n.item
                     and str((te.extra or {}).get("role") or "") == "producer"):
                 producer_refs.append((te.x, te.y))
         for t, e in tile_ent.items():
-            if e.net_id != net_id:
+            if net_id not in tile_nets.get(t, set()):
                 continue
             ex = e.extra or {}
             role = str(ex.get("role") or "")
@@ -1010,7 +1070,6 @@ def _check_directed_flow(layout: Layout, cb: _CB):
                    f"net {n.net_id}: {len(bad_sinks)}/{len(sinks)} sink(s) not "
                    f"reachable by directed flow (first: {[list(s) for s in bad_sinks[:6]]})",
                    [], list(bad_sinks[0]))
-        # reverse reachability: can each producer reach any sink?
         to_sink: set[tuple[int, int]] = set()
         dq = deque()
         for s in sinks:
@@ -1021,7 +1080,8 @@ def _check_directed_flow(layout: Layout, cb: _CB):
             for dx, dy in DIRS.values():
                 nb = (s[0] - dx, s[1] - dy)
                 e = tile_ent.get(nb)
-                if (e is not None and e.net_id == net_id and e.extra.get("underground") != "input"
+                if (e is not None and net_id in tile_nets.get(nb, set())
+                        and e.extra.get("underground") != "input"
                         and _forward(nb, e) == s and nb not in to_sink):
                     to_sink.add(nb)
                     dq.append(nb)
@@ -1089,10 +1149,12 @@ def _check_cross_net(layout: Layout, blocks, cb: _CB):
             continue
         if ne is None:
             continue
-        if ne.net_id and e.net_id and ne.net_id != e.net_id and ne.item and e.item \
-                and ne.item != e.item:
+        e_items = set(_lane_items(e))
+        ne_items = set(_lane_items(ne))
+        if e_items and ne_items and not e_items <= ne_items:
             cb.add("error", "cross_net_output",
-                   f"belt {e.entity_id} at {t} feeds {ne.item} net {ne.net_id} at {nxt}",
+                   f"belt {e.entity_id} at {t} feeds {sorted(ne_items)} net "
+                   f"{ne.net_id or sorted(_entity_net_ids(ne))} at {nxt}",
                    [e.entity_id, ne.entity_id], list(nxt))
     for t, e in sorted(cells.items(), key=lambda kv: kv[1].entity_id):
         nxt = _forward(t, e)
@@ -1482,8 +1544,9 @@ def _check_net_connectivity(layout: Layout, cb: _CB):
     by_net: dict[str, list[Entity]] = defaultdict(list)
     pair_endpoints: dict[str, list[tuple[int, int]]] = defaultdict(list)
     for e in ents:
-        if e.kind in ("belt", "splitter") and e.net_id:
-            by_net[e.net_id].append(e)
+        if e.kind in ("belt", "splitter"):
+            for net_id in sorted(_entity_net_ids(e)):
+                by_net[net_id].append(e)
             if e.kind == "belt" and e.extra.get("pair_id"):
                 pair_endpoints[str(e.extra["pair_id"])].append((e.x, e.y))
 
@@ -1596,14 +1659,14 @@ def _check_inserter_belt_target(layout: Layout, cb: _CB):
         drop = (e.x + ddx * ddist, e.y + ddy * ddist)
         if role == "output":
             belt = belts.get(drop)
-            if belt is None or (net_id and belt.net_id != net_id):
+            if belt is None or (net_id and not _belt_carries(belt, item)):
                 cb.add("error", "inserter_output_no_belt",
                        f"{e.entity_id} drops onto {drop} without its own belt",
                        [e.entity_id], list(drop))
         elif role == "input":
             belt = belts.get(pickup)
             sp = splitter_tiles.get(pickup)
-            ok = belt is not None and (not net_id or belt.net_id == net_id)
+            ok = belt is not None and (not net_id or _belt_carries(belt, item))
             if not ok:
                 ok = bool(sp is not None and (sp.extra or {}).get("belt")
                           and (not net_id or sp.net_id == net_id))
@@ -1712,6 +1775,11 @@ def _check_splitters(layout: Layout, reg: Registry, cb: _CB):
                 belt_tiles.add((x.x, x.y))
             elif x.kind == "splitter":
                 belt_tiles |= set(entity_tiles(x))
+        for x in layout.entities:
+            if (x.kind == "terminal" and x.item == e.item
+                    and str((x.extra or {}).get("role") or "") == "producer"
+                    and e.net_id == f"net:{e.item}"):
+                belt_tiles.add((x.x, x.y))
         neighbour = False
         for cell in entity_tiles(e):
             for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):

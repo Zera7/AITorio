@@ -856,6 +856,39 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
     })
 
 
+def layout_lane_chain(blocks: list[BlockInstance], cfg: Config) -> Placement:
+    """Stack single-machine lane producers left and the lane consumer right."""
+    producers = sorted([b for b in blocks
+                        if str(b.template).startswith("lane|producer|")],
+                       key=lambda b: b.recipe)
+    consumers = [b for b in blocks if str(b.template).startswith("lane|row|")]
+    if len(producers) < 1 or len(consumers) != 1:
+        return naive_placement(blocks, Plan(), cfg)
+    pos: dict[str, tuple[int, int]] = {}
+    y = 0
+    for b in producers:
+        pos[b.block_id] = (0, y)
+        y += b.height
+    cx = max(b.width for b in producers) + 2
+    consumer = consumers[0]
+    pos[consumer.block_id] = (cx, 0)
+    dims = {b.block_id: (b.width, b.height) for b in blocks}
+    maxx = max(pos[i][0] + dims[i][0] for i in pos)
+    maxy = max(pos[i][1] + dims[i][1] for i in pos)
+    area = maxx * maxy
+    return Placement(
+        blocks=[PlacementBlock(block_id=b.block_id, x=pos[b.block_id][0],
+                               y=pos[b.block_id][1], width=b.width, height=b.height)
+                for b in sorted(blocks, key=lambda z: z.block_id)],
+        bbox={"min_x": 0, "min_y": 0, "max_x": maxx, "max_y": maxy,
+              "width": maxx, "height": maxy, "area": area},
+        seed=cfg.seed, lambda_=cfg.lam, cost=round(float(area), 6),
+        cost_breakdown={"area": area, "area_norm": 1.0, "transport": 0.0,
+                        "transport_norm": 0.0, "J": float(area)},
+        method="lane_chain",
+    )
+
+
 def apply_placement(blocks: list[BlockInstance], placement: Placement) -> list[BlockInstance]:
     pos = {pb.block_id: (pb.x, pb.y) for pb in placement.blocks}
     out = []

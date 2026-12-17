@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .data import find_installation
-from .model import Layout, Registry
+from .model import Entity, Layout, Registry
 
 TILE = 32
 ICON_VERSION = "0.9"  # cache-busting for /api/icons after the crop change
@@ -60,6 +60,12 @@ def _item_color(item: str | None) -> str:
     return ITEM_COLORS.get(item or "", "#888888")
 
 
+def _lane_center(e: Entity, lane: int) -> tuple[float, float]:
+    if int(e.direction) in (4, 12):
+        return e.x + 0.5, e.y + (0.25 if lane == 0 else 0.75)
+    return e.x + (0.25 if lane == 0 else 0.75), e.y + 0.5
+
+
 def icon_positions(layout: Layout) -> list[tuple[float, float, str]]:
     """Alt-mode icon anchors at object centres (machines, terminals, stubs)."""
     out: dict[tuple[int, int, str], tuple[float, float, str]] = {}
@@ -70,10 +76,16 @@ def icon_positions(layout: Layout) -> list[tuple[float, float, str]]:
         elif e.kind == "terminal" and e.item:
             key = (int(e.x), int(e.y), e.item)
             out[key] = (e.x + 0.5, e.y + 0.5, e.item)
-        elif e.kind == "belt" and e.item and (e.extra or {}).get("role") in (
+        elif e.kind == "belt" and (e.extra or {}).get("role") in (
                 "input_stub", "output_stub"):
-            key = (int(e.x), int(e.y), e.item)
-            out[key] = (e.x + 0.5, e.y + 0.5, e.item)
+            if e.lanes:
+                for lane, item in enumerate(e.lanes):
+                    cx, cy = _lane_center(e, lane)
+                    key = (int(e.x), int(e.y), f"{item}@{lane}")
+                    out[key] = (cx, cy, item)
+            elif e.item:
+                key = (int(e.x), int(e.y), e.item)
+                out[key] = (e.x + 0.5, e.y + 0.5, e.item)
     return sorted(out.values(), key=lambda z: (z[1], z[0], z[2]))
 
 
@@ -184,6 +196,24 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                     "data-through": "1" if (e.extra or {}).get("through") else "",
                     "data-sprite-row": str(e.sprite_row if e.sprite_row is not None else ""),
                 })
+                if e.lanes:
+                    horizontal = int(e.direction) in (4, 12)
+                    for lane, item in enumerate(e.lanes):
+                        lx = e.x if horizontal else e.x + lane * 0.5
+                        ly = e.y + lane * 0.5 if horizontal else e.y
+                        lw = 1.0 if horizontal else 0.5
+                        lh = 0.5 if horizontal else 1.0
+                        ET.SubElement(g, "rect", {
+                            "x": str(lx * TILE), "y": str(ly * TILE),
+                            "width": str(lw * TILE), "height": str(lh * TILE),
+                            "fill": _item_color(item), "opacity": "0.85",
+                            "class": "belt-lane", "data-id": e.entity_id,
+                            "data-kind": "belt", "data-lane": str(lane),
+                            "data-item": item,
+                            "data-x": str(e.x), "data-y": str(e.y),
+                            "data-direction": str(e.direction),
+                            "data-net": f"net:{item}",
+                        })
                 body_row = {4: 0, 12: 1, 0: 2, 8: 3}.get(int(e.direction) % 16, 0)
                 row = int(e.sprite_row) if e.sprite_row is not None else body_row
                 ET.SubElement(g, "image", {
@@ -571,6 +601,17 @@ def render_png(layout: Layout, reg: Registry, path: str | Path, tile_px: int = T
             if not drawn:
                 col = _hex(_item_color(e.item))
                 draw.rectangle([x + 2, y + 2, x + tile_px - 2, y + tile_px - 2], fill=col)
+            if e.lanes:
+                horizontal = int(e.direction) in (4, 12)
+                for lane, item in enumerate(e.lanes):
+                    half = tile_px // 2
+                    if horizontal:
+                        box = [x + 3, y + lane * half + 2, x + tile_px - 3,
+                               y + (lane + 1) * half - 2]
+                    else:
+                        box = [x + lane * half + 2, y + 3,
+                               x + (lane + 1) * half - 2, y + tile_px - 3]
+                    draw.rectangle(box, fill=_hex(_item_color(item)))
         elif e.kind == "pipe":
             x, y = px(e.x, e.y)
             col = _fluid_color(reg, e.fluid)

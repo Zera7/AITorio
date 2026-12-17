@@ -264,6 +264,10 @@ class Entity(BaseModel):
     product: str | None = None
     products: list[str] = Field(default_factory=list)
     item: str | None = None
+    # Shared belt tile: lane index (0/1) -> item name.  Empty for ordinary
+    # single-item belts (which carry ``item``).  A tile may therefore carry two
+    # different items as long as they stay on separate lanes.
+    lanes: list[str] = Field(default_factory=list)
     fluid: str | None = None
     flow: float | None = None
     capacity: float | None = None

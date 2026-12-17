@@ -19,6 +19,7 @@ from .blocks import build_blocks, instantiate
 from .config import Config, config_to_dict
 from .data import load_registry, parse_registry, save_registry
 from .i18n import warning_message_ru
+from .lane_chain import build_lane_chain
 from .lp import build_plan
 from .mixed_fronts import copper_supply_rows, prepare_mixed_ports, reserve_production_space
 from .model import BBox, Layout, Plan, Registry
@@ -26,6 +27,7 @@ from .placement import (
     anneal,
     apply_placement,
     compact_placement,
+    layout_lane_chain,
     layout_stacked_sides_chain,
     naive_placement,
     pareto,
@@ -140,6 +142,10 @@ def _feature_layout(layout: Layout, cfg: Config) -> dict:
             e.pop("pickup_distance", None)
         if e.get("drop_distance", 1) == 1:
             e.pop("drop_distance", None)
+        # Lane-sharing metadata is omitted on ordinary single-item belts so
+        # legacy goldens stay byte-identical.
+        if not e.get("lanes"):
+            e.pop("lanes", None)
         # New pipe-to-ground fields are omitted at their defaults so the golden
         # B0/B1 layouts stay byte-identical.
         if e.get("pair_id") is None:
@@ -348,6 +354,31 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     write_json(out / "plan.json", plan.model_dump())
 
     blocks0 = build_blocks(plan, reg, cfg)
+    if blocks0 and all(str(b.template).startswith("lane|") for b in blocks0):
+        placement = layout_lane_chain(blocks0, cfg)
+        blocks = apply_placement(blocks0, placement)
+        write_json(out / "blocks.json", {"schema_version": "aitorio/1.0",
+                                         "blocks": [b.model_dump() for b in blocks]})
+        write_json(out / "placement.json", placement.model_dump())
+        if pareto_enabled:
+            write_json(out / "pareto.json", {"schema_version": "aitorio/1.0",
+                                             "points": [], "front": []})
+        entities, blocks = instantiate(blocks, reg, cfg)
+        layout = build_lane_chain(entities, blocks, plan, reg, cfg, method=method)
+        layout = layout.model_copy(update={"config": _feature_config(cfg)})
+        for warning in layout.warnings:
+            warning["message_ru"] = warning_message_ru(warning, reg.display)
+        write_json(out / "layout.json", _feature_layout(layout, cfg))
+        metrics = compute_metrics(layout, plan, reg, plan.values)
+        write_json(out / "metrics.json", _feature_metrics(metrics, cfg))
+        report = validate_layout(layout, plan, blocks, reg)
+        write_json(out / "validation.json", report.model_dump())
+        write_json(out / "warnings.json", {"schema_version": "aitorio/1.0",
+                                           "warnings": layout.warnings})
+        (out / "report.txt").write_text(report_text(report) + "\n", encoding="utf-8")
+        return {"layout": layout, "plan": plan, "placement": placement, "registry": reg,
+                "metrics": metrics, "validation": report, "blocks": blocks,
+                "out_dir": str(out), "routing_report": None}
     compact_layout = bool(cfg.place.compact_ports) or any(
         str(b.template).startswith(("parallel|multi|", "parallel|rowbus|", "parallel|sides|"))
         for b in blocks0)
@@ -383,6 +414,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     split_supply = (reroute_auto or zoned) and cfg.name == "B4"
     line_input_rows: dict[str, list[int]] = {}
     line_output_rows: dict[str, list[int]] = {}
+    total_machines = sum(node.machines for node in plan.nodes)
     for block in blocks:
         template = str(block.template)
         if not template.startswith(("parallel|multi|", "parallel|rowbus|", "parallel|sides|")):
@@ -407,7 +439,9 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
         copper_rows=copper_supply_rows(blocks, 3) if split_supply else (),
         preferred_rows=line_input_rows if line_input_rows else None,
         preferred_consumer_rows=line_output_rows if line_output_rows else None,
-        multi_outlets_from_rows=any(
+        multi_outlets_from_rows=(
+            len(plan.nodes) > 3 or total_machines > 12
+        ) and any(
             str(block.template).startswith(("parallel|rowbus|", "parallel|sides|"))
             for block in blocks),
     )
