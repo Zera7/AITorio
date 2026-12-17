@@ -4180,6 +4180,115 @@ def assign_splitter_outputs(entities: list[Entity],
     return entities, warnings
 
 
+def eliminate_underground_pairs(entities: list[Entity]) -> list[Entity]:
+    """Replace short underground pairs with surface belt detours when possible.
+
+    Keeps every existing entity; only pairs whose endpoints can be connected
+    through free surface tiles are converted to plain belts.  This removes
+    tunnel side-load turn artifacts on simple compact chains.
+    """
+    from collections import deque
+    ents = list(entities)
+    dirs4 = ((0, (0, -1)), (4, (1, 0)), (8, (0, 1)), (12, (-1, 0)))
+    pairs: dict[str, dict[str, Entity]] = defaultdict(dict)
+    for e in ents:
+        if e.kind == "belt":
+            pid = (e.extra or {}).get("pair_id")
+            role = (e.extra or {}).get("underground")
+            if pid and role in ("input", "output"):
+                pairs[str(pid)][str(role)] = e
+    all_pairs = list(pairs.items())
+    pair_interior: dict[str, set[tuple[int, int]]] = {}
+    for pid, roles in all_pairs:
+        inp, outp = roles.get("input"), roles.get("output")
+        if inp is None or outp is None:
+            continue
+        dx, dy = DIRS.get(int(inp.direction), (0, 0))
+        steps = max(abs(outp.x - inp.x), abs(outp.y - inp.y))
+        pair_interior[pid] = {(inp.x + dx * k, inp.y + dy * k) for k in range(1, steps)}
+    for pid, roles in all_pairs:
+        inp, outp = roles.get("input"), roles.get("output")
+        if inp is None or outp is None or inp is outp:
+            continue
+        sx, sy, tx, ty = inp.x, inp.y, outp.x, outp.y
+        occ: set[tuple[int, int]] = set()
+        ent_map: dict[tuple[int, int], Entity] = {}
+        for e in ents:
+            if e.kind in ("belt", "splitter", "pipe"):
+                occ.add((e.x, e.y))
+                ent_map[(e.x, e.y)] = e
+            elif e.kind in ("machine", "inserter", "pole", "terminal", "pump"):
+                for i in range(e.width):
+                    for j in range(e.height):
+                        occ.add((e.x + i, e.y + j))
+                        ent_map[(e.x + i, e.y + j)] = e
+        start, goal = (sx, sy), (tx, ty)
+        pair_interior.pop(pid, None)
+        other_interiors: set[tuple[int, int]] = set().union(*pair_interior.values())
+        minx = min(e.x for e in ents) - 8
+        maxx = max(e.x + e.width for e in ents) + 8
+        miny = min(e.y for e in ents) - 8
+        maxy = max(e.y + e.height for e in ents) + 8
+
+        def free(t: tuple[int, int], start=start, goal=goal, minx=minx, maxx=maxx,
+                 miny=miny, maxy=maxy, occ=occ, other_interiors=other_interiors) -> bool:
+            if t in (start, goal):
+                return True
+            if t in other_interiors:
+                return False
+            if not (minx <= t[0] <= maxx and miny <= t[1] <= maxy):
+                return False
+            return t not in occ
+
+        q: deque[tuple[int, int]] = deque([start])
+        parent: dict[tuple[int, int], tuple[int, int] | None] = {start: None}
+        while q:
+            cur = q.popleft()
+            if cur == goal:
+                break
+            for _d, (dx, dy) in dirs4:
+                nb = (cur[0] + dx, cur[1] + dy)
+                if nb in parent or not free(nb):
+                    continue
+                parent[nb] = cur
+                q.append(nb)
+        if goal not in parent:
+            continue
+        path: list[tuple[int, int]] = []
+        node: tuple[int, int] | None = goal
+        while node is not None:
+            path.append(node)
+            node = parent.get(node)
+        path.reverse()
+        if len(path) < 2:
+            continue
+        # Remove the two tunnel endpoints and add plain belts along the path.
+        remove_ids = {inp.entity_id, outp.entity_id}
+        ents = [e for e in ents if e.entity_id not in remove_ids]
+        path_dirs: dict[tuple[int, int], int] = {}
+        for i, tile in enumerate(path[:-1]):
+            nxt = path[i + 1]
+            path_dirs[tile] = next(d for d, (dx, dy) in dirs4
+                                   if (tile[0] + dx, tile[1] + dy) == nxt)
+        path_dirs[path[-1]] = int(outp.direction)
+        for tile in path:
+            eid = (f"belt:{inp.item}:{tile[0]}:{tile[1]}"
+                   if tile not in (start, goal) else f"belt:surface:{pid}:{tile[0]}:{tile[1]}")
+            existing = next((e for e in ents if e.kind == "belt" and (e.x, e.y) == tile), None)
+            if existing is not None:
+                existing.direction = path_dirs[tile]
+                existing.extra = {k: v for k, v in (existing.extra or {}).items()
+                                  if k not in ("pair_id", "underground", "pair_dist")}
+                continue
+            ents.append(Entity(
+                entity_id=eid, name=inp.name, kind="belt", x=tile[0], y=tile[1],
+                width=1, height=1, direction=path_dirs[tile], layer="belts",
+                item=inp.item, net_id=inp.net_id, electric=False, extra={}))
+        # After conversion this pair is now surface; its old interior nodes are
+        # no longer reserved.
+    return ents
+
+
 def repair_underground_pairs(entities: list[Entity],
                              nets: list[Net]) -> tuple[list[Entity], list[dict]]:
     """Keep both ends of an underground pair straight and fed.

@@ -38,6 +38,7 @@ from .routing import (
     assign_belt_shapes,
     assign_splitter_outputs,
     build_belt_occupancy,
+    eliminate_underground_pairs,
     enforce_front_entries,
     extend_stub_branches,
     fix_counter_flows,
@@ -875,6 +876,12 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
             if not strict_issues(candidate, plan, reg):
                 candidate.bbox = _bbox_of(candidate.entities, set())
                 layout = candidate
+    surface_entities = eliminate_underground_pairs(layout.entities)
+    if len(surface_entities) != len(layout.entities):
+        layout = layout.model_copy(update={
+            "entities": sorted(surface_entities, key=lambda e: (e.layer, e.entity_id)),
+            "bbox": _bbox_of(surface_entities, set()),
+        })
     if routing_report is not None:
         write_json(out / "router-v2.json", routing_report)
     write_json(out / "layout.json", _feature_layout(layout, cfg))
