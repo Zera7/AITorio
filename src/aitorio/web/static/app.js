@@ -849,6 +849,10 @@
           beta: numOr(rawWeights.beta, 1),
           lambda_: numOr(rawWeights.lambda_, 1),
         },
+        machines: Object.assign({}, asObject(defaults.machines)),
+        inserter_max: typeof defaults.inserter_max === "string" ? defaults.inserter_max : "",
+        pole_max: typeof defaults.pole_max === "string" ? defaults.pole_max : "",
+        pole_types: asArray(defaults.pole_types).map(String),
       },
     };
   }
@@ -1417,7 +1421,8 @@
         select.disabled = true;
         select.value = "";
       } else {
-        const wanted = currentMachines[catId];
+        const defaultMachines = asObject(asObject(planOptions.defaults).machines);
+        const wanted = defaultMachines[catId] || currentMachines[catId];
         if (!setPlanSelectValue(select, wanted)) {
           setPlanSelectValue(select, planDefaultMachine(catId, machines));
         }
@@ -1461,7 +1466,8 @@
         select.disabled = true;
         select.value = "";
       } else {
-        setPlanSelectValue(select, currentTiers[def.key]);
+        const defaults = asObject(planOptions.defaults);
+        setPlanSelectValue(select, defaults[def.key] || currentTiers[def.key]);
       }
       row.appendChild(select);
       box.appendChild(row);
@@ -1472,8 +1478,13 @@
     const poles = makeEl("div", "plan-poles");
     poles.id = "plan-tier-poles";
 
-    const wanted = asArray(currentTiers.pole_types).map(String);
-    if (!wanted.length && currentTiers.pole_max) wanted.push(String(currentTiers.pole_max));
+    const defaults = asObject(planOptions.defaults);
+    const wanted = asArray(defaults.pole_types).map(String);
+    if (!wanted.length) {
+      const currentWanted = asArray(currentTiers.pole_types).map(String);
+      if (!currentWanted.length && currentTiers.pole_max) currentWanted.push(String(currentTiers.pole_max));
+      wanted.push(...currentWanted);
+    }
     const wantedSet = new Set(wanted);
     const choices = asArray(planOptions.tiers.poles);
     if (!wantedSet.size && choices.length) wantedSet.add(String(choices[0].id));

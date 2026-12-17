@@ -277,6 +277,19 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
         "poles": [{"id": n, "display": d("entity", n)} for n in sorted(reg.poles)],
         "pipes": [{"id": n, "display": d("entity", n)} for n in sorted(reg.pipes)],
     }
+    default_machines: dict[str, str] = {}
+    for c, ms in categories.items():
+        if not ms:
+            continue
+        if "assembling-machine-3" in ms:
+            default_machines[c] = "assembling-machine-3"
+        else:
+            default_machines[c] = min(
+                ms, key=lambda name: (
+                    -reg.machines[name].crafting_speed,
+                    reg.machines[name].width * reg.machines[name].height,
+                    name,
+                ))
     return {
         "items": items,
         "fluids": fluids,
@@ -287,7 +300,14 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
         "categories": [{"id": c, "category": c, "display": d("category", c),
                         "machines": sorted(ms)} for c, ms in sorted(categories.items())],
         "current": current or {},
-        "defaults": {"seed": 1234, "weights": dict(DEFAULT_WEIGHTS)},
+        "defaults": {
+            "seed": 1234,
+            "weights": dict(DEFAULT_WEIGHTS),
+            "machines": default_machines,
+            "inserter_max": "fast-inserter" if "fast-inserter" in reg.inserters else "inserter",
+            "pole_max": "substation" if "substation" in reg.poles else "small-electric-pole",
+            "pole_types": ["substation"] if "substation" in reg.poles else ["small-electric-pole"],
+        },
     }
 
 
@@ -347,21 +367,23 @@ def config_from_payload(payload: dict[str, Any], reg: Registry) -> dict[str, Any
 
     tiers_in = payload.get("tiers") or {}
     raw_poles = tiers_in.get("pole_types")
+    default_pole = "substation" if "substation" in reg.poles else "small-electric-pole"
     if raw_poles is None:
-        pole_types = [str(tiers_in.get("pole_max") or "small-electric-pole")]
+        pole_types = [str(tiers_in.get("pole_max") or default_pole)]
     else:
         pole_types = [str(x) for x in raw_poles]
         if not pole_types:
-            pole_types = [str(tiers_in.get("pole_max") or "small-electric-pole")]
+            pole_types = [str(tiers_in.get("pole_max") or default_pole)]
     for pole in pole_types:
         if pole not in reg.poles:
             raise PlanPayloadError(f"tiers.pole_types: unknown pole '{pole}'")
     pole_max = str(tiers_in.get("pole_max") or pole_types[0])
     if pole_max not in reg.poles:
         pole_max = pole_types[0]
+    default_inserter = "fast-inserter" if "fast-inserter" in reg.inserters else "inserter"
     tiers = {
         "belt_max": tiers_in.get("belt_max") or "transport-belt",
-        "inserter_max": tiers_in.get("inserter_max") or "inserter",
+        "inserter_max": tiers_in.get("inserter_max") or default_inserter,
         "pole_max": pole_max,
         "pole_types": pole_types,
         "pipe_max": tiers_in.get("pipe_max") or "pipe",
