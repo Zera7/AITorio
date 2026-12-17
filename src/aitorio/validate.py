@@ -435,7 +435,11 @@ def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _C
                     belt_ok = item in belt.lanes
                 else:
                     belt_ok = not belt_item or belt_item == item
-                if role != needs_role or not belt_ok or (arm.item and arm.item != item):
+                if arm.items:
+                    arm_ok = item in arm.items
+                else:
+                    arm_ok = not arm.item or arm.item == item
+                if role != needs_role or not belt_ok or not arm_ok:
                     continue
                 key = machine.entity_id, role, item
                 variable = model.addVariable(lb=0, ub=rate)
@@ -1647,8 +1651,9 @@ def _check_inserter_belt_target(layout: Layout, cb: _CB):
         if e.kind != "inserter":
             continue
         role = str((e.extra or {}).get("role") or "")
-        item = (e.extra or {}).get("item")
-        net_id = f"net:{item}" if item else None
+        item = e.item or (e.extra or {}).get("item")
+        items = list(e.items) if e.items else ([item] if item else [])
+        net_id = f"net:{item}" if len(items) == 1 and item else None
         pick_dir = e.pickup_direction if e.pickup_direction is not None else e.direction
         drop_dir = e.drop_direction if e.drop_direction is not None else e.direction
         pdist = max(1, int(e.pickup_distance))
@@ -1659,17 +1664,18 @@ def _check_inserter_belt_target(layout: Layout, cb: _CB):
         drop = (e.x + ddx * ddist, e.y + ddy * ddist)
         if role == "output":
             belt = belts.get(drop)
-            if belt is None or (net_id and not _belt_carries(belt, item)):
+            ok = belt is not None and (not items or all(_belt_carries(belt, it) for it in items))
+            if not ok:
                 cb.add("error", "inserter_output_no_belt",
                        f"{e.entity_id} drops onto {drop} without its own belt",
                        [e.entity_id], list(drop))
         elif role == "input":
             belt = belts.get(pickup)
             sp = splitter_tiles.get(pickup)
-            ok = belt is not None and (not net_id or _belt_carries(belt, item))
-            if not ok:
+            ok = belt is not None and (not items or all(_belt_carries(belt, it) for it in items))
+            if not ok and len(items) <= 1:
                 ok = bool(sp is not None and (sp.extra or {}).get("belt")
-                          and (not net_id or sp.net_id == net_id))
+                          and (net_id is None or sp.net_id == net_id))
             if not ok:
                 cb.add("error", "inserter_belt_target",
                        f"{e.entity_id} picks from {pickup} without a belt",

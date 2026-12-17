@@ -146,6 +146,8 @@ def _feature_layout(layout: Layout, cfg: Config) -> dict:
         # legacy goldens stay byte-identical.
         if not e.get("lanes"):
             e.pop("lanes", None)
+        if not e.get("items"):
+            e.pop("items", None)
         # New pipe-to-ground fields are omitted at their defaults so the golden
         # B0/B1 layouts stay byte-identical.
         if e.get("pair_id") is None:

@@ -857,19 +857,23 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
 
 
 def layout_lane_chain(blocks: list[BlockInstance], cfg: Config) -> Placement:
-    """Stack single-machine lane producers left and the lane consumer right."""
+    """Lay producer machines and the consumer row in one horizontal line."""
+    def line_key(b: BlockInstance) -> tuple[int, str]:
+        has_unique = any(p.kind == "item" and p.role == "input" and p.x < 0
+                         for p in b.ports)
+        return (0 if has_unique else 1, b.recipe)
+
     producers = sorted([b for b in blocks
                         if str(b.template).startswith("lane|producer|")],
-                       key=lambda b: b.recipe)
+                       key=line_key)
     consumers = [b for b in blocks if str(b.template).startswith("lane|row|")]
     if len(producers) < 1 or len(consumers) != 1:
         return naive_placement(blocks, Plan(), cfg)
     pos: dict[str, tuple[int, int]] = {}
-    y = 0
+    cx = 0
     for b in producers:
-        pos[b.block_id] = (0, y)
-        y += b.height
-    cx = max(b.width for b in producers) + 2
+        pos[b.block_id] = (cx, 0)
+        cx += b.width
     consumer = consumers[0]
     pos[consumer.block_id] = (cx, 0)
     dims = {b.block_id: (b.width, b.height) for b in blocks}

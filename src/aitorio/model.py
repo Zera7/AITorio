@@ -264,6 +264,9 @@ class Entity(BaseModel):
     product: str | None = None
     products: list[str] = Field(default_factory=list)
     item: str | None = None
+    # Multi-item inserter arm: list of items this arm may pick/drop.  Empty
+    # for ordinary item-specific arms (which carry ``item``).
+    items: list[str] = Field(default_factory=list)
     # Shared belt tile: lane index (0/1) -> item name.  Empty for ordinary
     # single-item belts (which carry ``item``).  A tile may therefore carry two
     # different items as long as they stay on separate lanes.

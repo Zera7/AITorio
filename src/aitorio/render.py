@@ -309,6 +309,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                     "data-x": str(e.x), "data-y": str(e.y), "data-direction": str(e.direction),
                     "data-pickup-direction": str(pickup), "data-drop-direction": str(drop),
                     "data-role": role or "", "data-item": e.item or "",
+                    **({"data-items": ",".join(e.items)} if e.items else {}),
                 })
                 if (ddx, ddy) != (0, 0):
                     hx, hy = dxc, dyc
