@@ -321,12 +321,12 @@ def _check_mixing(layout: Layout, cb: _CB):
 
 
 def _lane_far_lane(target_direction: int, offset: tuple[int, int]) -> int | None:
-    """Lane index hit by a perpendicular side feed / inserter drop.
+    """Lane index hit by an inserter drop or terminal feed (far lane).
 
     Belt lanes are fixed screen halves: horizontal belts use lane 0 = north
     and lane 1 = south; vertical belts use lane 0 = west and lane 1 = east.
-    A side insertion lands on the half furthest from the source side.
-    Returns None for a straight (along-travel) feed.
+    An inserter drops onto the lane furthest from its own side: from north ->
+    lane 1 (south/lower), from south -> lane 0 (north/upper).
     """
     ox, oy = offset
     if int(target_direction) in (4, 12):
@@ -339,6 +339,27 @@ def _lane_far_lane(target_direction: int, offset: tuple[int, int]) -> int | None
             return 1
         if ox > 0:
             return 0
+    return None
+
+
+def _sideload_lane(target_direction: int, offset: tuple[int, int]) -> int | None:
+    """Lane index hit by a perpendicular belt side-load (same-side lane).
+
+    A side-load enters the lane on its own side: from the south into an
+    eastbound belt lands on lane 1 (south/lower); from the north lands on
+    lane 0 (north/upper).
+    """
+    ox, oy = offset
+    if int(target_direction) in (4, 12):
+        if oy < 0:
+            return 0
+        if oy > 0:
+            return 1
+    else:
+        if ox < 0:
+            return 0
+        if ox > 0:
+            return 1
     return None
 
 
@@ -520,10 +541,10 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         if sd == td:
             mapping = [(0, 0), (1, 1)]
         else:
-            far = _lane_far_lane(td, (src[0] - nxt[0], src[1] - nxt[1]))
-            if far is None:
-                far = 0
-            mapping = [(0, far), (1, far)]
+            side_lane = _sideload_lane(td, (src[0] - nxt[0], src[1] - nxt[1]))
+            if side_lane is None:
+                side_lane = 0
+            mapping = [(0, side_lane), (1, side_lane)]
         changed = False
         for src_lane, dst_lane in mapping:
             for item in sorted(src_lanes[src_lane]):

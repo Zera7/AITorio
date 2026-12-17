@@ -766,10 +766,10 @@ def _lane_chain_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dic
     return {
         p1.node_id: {"kind": "producer", "shared": shared,
                      "unique": unique1, "output": p_out[p1.node_id][0],
-                     "output_dist": 2 if p_out[p1.node_id][0] == side_item else 1},
+                     "output_dist": 1 if p_out[p1.node_id][0] == side_item else 2},
         p2.node_id: {"kind": "producer", "shared": shared,
                      "unique": unique2, "output": p_out[p2.node_id][0],
-                     "output_dist": 2 if p_out[p2.node_id][0] == side_item else 1},
+                     "output_dist": 1 if p_out[p2.node_id][0] == side_item else 2},
         consumer.node_id: {"kind": "consumer", "inputs": lane_order,
                            "output": c_out[0]},
     }
@@ -829,11 +829,11 @@ def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str]
 def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
                            output_item: str, inserter: str, belt: str,
                            count: int) -> BlockTemplate:
-    """Machine row with shared input lanes on the south edge and output north.
+    """Machine row with a far shared input belt row (y=7) and output north.
 
-    Two input items share one belt row below the machines (one per lane); the
-    product bus runs above the machines so all line templates keep the same
-    machine rows and height.
+    The two input items share one belt row two tiles below the machines; long-
+    handed inserters pick from that row and drop into the machines.  The
+    product bus runs above the machines.
     """
     W, H = machine.width, machine.height
     key = "lane|row|" + "|".join([
@@ -845,21 +845,22 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
     if len(input_items) != 2 or W < 2 or count < 2:
         raise BlockError(f"{recipe.name}: lane row needs two input items")
     width = count * W
-    height = 4 + H
+    height = 5 + H
     in_ins_row = 2 + H
-    in_row = 3 + H
+    in_row = 3 + H + 1
     entities: list[LocalEntity] = []
     ports: list[LocalPort] = []
+    lh_inserter = LONG_HANDED_INSERTER
     for k in range(count):
         mx = k * W
         entities.append(LocalEntity(f"machine_{k}", machine.name, "machine", mx, 2,
                                     W, H, 0, True, {"recipe": recipe.name}))
         entities.append(LocalEntity(
-            f"in_ins_{k}", inserter, "inserter", mx + W // 2, in_ins_row, 1, 1,
+            f"in_ins_{k}", lh_inserter, "inserter", mx + W // 2, in_ins_row, 1, 1,
             DIR_N, True, {
                 "role": "input", "items": list(input_items),
                 "pickup_direction": DIR_S, "drop_direction": DIR_N,
-                "pickup_distance": 1, "drop_distance": 1}))
+                "pickup_distance": 2, "drop_distance": 2}))
         ox = mx + W // 2
         entities.append(LocalEntity(
             f"out_ins_{k}", inserter, "inserter", ox, 1, 1, 1, DIR_N, True, {
@@ -884,7 +885,6 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
     tpl = BlockTemplate(key, width, height, entities, ports, (0, 2), W, H)
     _TEMPLATE_CACHE[key] = tpl
     return tpl
-
 
 def _line_topo_orders(nodes: dict, in_nodes: dict[str, set[str]],
                       consumer_id: str, preferred: list[str]):
@@ -1056,7 +1056,8 @@ def _solve_lane_line_order(
                     arms.extend([("input", item, dist)] * n_arms)
             for item in sorted(output_arms[nid]):
                 if assignments.get(item) == side:
-                    dist = 2 if side == "bottom" and item == side_item else 1
+                    dist = (2 if side == "bottom" and item in c_ins
+                            and item != side_item else 1)
                     arm_rate = rate_lh if dist == 2 else rate_fast
                     flow = output_flows[nid][item]
                     n_arms = max(1, math.ceil(flow / arm_rate - 1e-9))

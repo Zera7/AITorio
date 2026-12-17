@@ -280,15 +280,16 @@ class _Builder:
         other_item = lane_items[1]
         side_b, side_port = out_by_item[side_item]
         other_b, other_port = out_by_item[other_item]
-        if other_port.y != target_y or side_port.y != target_y + 1:
+        if other_port.y != target_y or side_port.y != target_y - 1:
             raise RuntimeError("lane chain: producer outputs must align with consumer rows")
-        if not (other_port.x < side_port.x < target_x):
+        start_x = min(other_port.x, side_port.x)
+        if not (start_x < target_x):
             raise RuntimeError("lane chain: unexpected horizontal order of output ports")
-        row_tiles = {(x, target_y) for x in range(other_port.x, target_x)}
-        for x in range(other_port.x, target_x):
+        row_tiles = {(x, target_y) for x in range(start_x, target_x)}
+        for x in range(start_x, target_x):
             self.add_belt(x, target_y, DIR_E, "", role="input_port", lanes=list(lane_items))
         feeder_tile = (side_port.x, side_port.y)
-        self.add_belt(side_port.x, side_port.y, DIR_N, side_item, role="input_port")
+        self.add_belt(side_port.x, side_port.y, DIR_S, side_item, role="input_port")
         sinks = {q.item: q for q in in_ports}
         for item in lane_items:
             pb, port = out_by_item[item]
@@ -386,7 +387,7 @@ class _Builder:
                     y = next(iter(pick_ys))
                     if drop_ys == {y}:
                         start = min(t[0] for t in drops)
-                    elif all(dy == y + 1 for dy in drop_ys):
+                    elif len(drop_ys) == 1 and next(iter(drop_ys)) in (y - 1, y + 1):
                         side_feeders[item] = list(drops)
                         start = min(t[0] for t in drops)
                     else:
