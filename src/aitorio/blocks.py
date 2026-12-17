@@ -1020,6 +1020,161 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
     return tpl
 
 
+def make_compact_sides_template(machine, recipe: Recipe, item_inputs: list[str],
+                                item_outputs: list[str], parallel_in: list[str],
+                                parallel_out: list[str], inserter: str,
+                                rate_fast: float, flows_in: dict[str, float],
+                                flows_out: dict[str, float], count: int,
+                                belt: str = "transport-belt") -> BlockTemplate | None:
+    """Compact single-machine block using straight buses on assigned sides.
+
+    Each item/role gets its own side (N/S/E/W) with fast inserters along the
+    lantern bus.  Sides are chosen by enumerating the small permutation space:
+    minimum block area first, then prefer horizontal N/S stubs over vertical
+    east/west ones so terminals and chained rows line up on rows.
+    """
+    if count != 1 or not item_inputs or not item_outputs:
+        return None
+    W, H = machine.width, machine.height
+    entries: list[tuple[str, str, int, float]] = []
+    for item, n in Counter(parallel_in).items():
+        entries.append(("input", item, n, flows_in.get(item, 0.0)))
+    for item, n in Counter(parallel_out).items():
+        entries.append(("output", item, n, flows_out.get(item, 0.0)))
+    if not entries or len(entries) > 4:
+        return None
+    for _role, _item, n, flow in entries:
+        if n * rate_fast + 1e-9 < flow:
+            return None
+    sides = ("N", "S", "E", "W")
+    side_rank = {"N": 0, "S": 1, "E": 2, "W": 3}
+    best = None
+    for perm in itertools.permutations(sides, len(entries)):
+        ok = True
+        for (_role, _item, n, _flow), side in zip(entries, perm, strict=True):
+            span = W if side in ("N", "S") else H
+            if n > span:
+                ok = False
+                break
+        if not ok:
+            continue
+        use = set(perm)
+        x_m = 2 if "W" in use else 0
+        width = x_m + W + (2 if "E" in use else 0)
+        y_m = 2 if "N" in use else 0
+        height = y_m + H + (2 if "S" in use else 0)
+        out_pref = {"E": 0, "N": 1, "S": 2, "W": 3}
+        out_rank = min((out_pref[side] for (role, *_rest), side
+                        in zip(entries, perm, strict=True) if role == "output"), default=0)
+        in_east = sum(1 for (role, *_rest), side in zip(entries, perm, strict=True)
+                      if role == "input" and side == "E")
+        tie = tuple(side_rank[s] for s in perm)
+        score = (width * height, out_rank, in_east, width, height, tie)
+        if best is None or score < best[0]:
+            best = (score, perm, x_m, width, y_m, height)
+    if best is None:
+        return None
+    _score, perm, x_m, width, y_m, height = best
+    assignment = {f"{role}:{item}": side for (role, item, _n, _f), side in zip(entries, perm, strict=True)}
+    key = "parallel|sides|" + "|".join([
+        machine.name, ",".join(sorted(item_inputs)), ",".join(sorted(item_outputs)),
+        ",".join(sorted(parallel_in)), ",".join(sorted(parallel_out)),
+        inserter, belt, repr(rate_fast), flow_key(flows_in), flow_key(flows_out),
+        str(count), ",".join(f"{role}:{item}={assignment[f'{role}:{item}']}"
+                             for role, item, _n, _f in entries),
+    ])
+    if key in _TEMPLATE_CACHE:
+        return _TEMPLATE_CACHE[key]
+    entities: list[LocalEntity] = [LocalEntity(
+        "machine_0", machine.name, "machine", x_m, y_m, W, H, 0, True, {"recipe": recipe.name})]
+    ports: list[LocalPort] = []
+    exposed: dict[tuple[str, str], tuple[int, int, int, str]] = {}
+
+    def add_belt(eid: str, x: int, y: int, direction: int, item: str, role: str) -> None:
+        entities.append(LocalEntity(
+            eid, belt, "belt", x, y, 1, 1, direction, False,
+            {"item": item, "lane": True, "role": role}))
+
+    def add_arm(eid: str, x: int, y: int, direction: int, role: str, item: str,
+                pickup: int) -> None:
+        entities.append(LocalEntity(
+            eid, inserter, "inserter", x, y, 1, 1, direction, True, {
+                "role": role, "item": item, "pickup_direction": pickup,
+                "drop_direction": direction, "pickup_distance": 1, "drop_distance": 1}))
+
+    for role, item, n_arms, _flow in entries:
+        side = assignment[f"{role}:{item}"]
+        if side in ("N", "S"):
+            offsets = _slot_offsets(n_arms, W)
+            ins_y = y_m - 1 if side == "N" else y_m + H
+            row = y_m - 2 if side == "N" else y_m + H + 1
+            if role == "input":
+                direction = DIR_S if side == "N" else DIR_N
+                pickup = DIR_N if side == "N" else DIR_S
+            else:
+                direction = DIR_N if side == "N" else DIR_S
+                pickup = DIR_S if side == "N" else DIR_N
+            xs = [x_m + off for off in offsets]
+            for i, x in enumerate(xs):
+                add_arm(f"s_{item}_{role}_{i}", x, ins_y, direction, role, item, pickup)
+            if role == "input":
+                hi = max(xs)
+                for x in range(0, hi + 1):
+                    add_belt(f"sb_{item}_{role}_{x}_{row}", x, row, DIR_E, item,
+                             "input_stub" if x == 0 else "input_port")
+                exposed[("input", item)] = (0, row, DIR_E, "W")
+            else:
+                lo = min(xs)
+                for x in range(lo, width):
+                    add_belt(f"sb_{item}_{role}_{x}_{row}", x, row, DIR_E, item,
+                             "output_stub" if x == width - 1 else "output_port")
+                exposed[("output", item)] = (width - 1, row, DIR_E, "E")
+        else:
+            offsets = _slot_offsets(n_arms, H)
+            port_x = 0 if side == "W" else width - 1
+            ins_x = 1 if side == "W" else width - 2
+            ys = [y_m + off for off in offsets]
+            for i, y in enumerate(ys):
+                if role == "input":
+                    direction = DIR_E if side == "W" else DIR_W
+                    pickup = DIR_W if side == "W" else DIR_E
+                else:
+                    direction = DIR_W if side == "W" else DIR_E
+                    pickup = DIR_E if side == "W" else DIR_W
+                add_arm(f"s_{item}_{role}_{i}", ins_x, y, direction, role, item, pickup)
+            lo_arm = min(ys)
+            hi_arm = max(ys)
+            # Vertical lanes expose horizontally at the top arm row: inputs
+            # enter from the outside edge and flow down; outputs flow up and
+            # leave outward, so left terminals and right consumers align on rows.
+            stub_role = "input_stub" if role == "input" else "output_stub"
+            port_role = "input_port" if role == "input" else "output_port"
+            if role == "input":
+                flow_dir = DIR_S
+                expose_dir = DIR_E if side == "W" else DIR_W
+                for y in range(lo_arm, hi_arm + 1):
+                    add_belt(f"sb_{item}_{role}_{port_x}_{y}", port_x, y, flow_dir, item,
+                             stub_role if y == lo_arm else port_role)
+            else:
+                expose_dir = DIR_W if side == "W" else DIR_E
+                for y in range(lo_arm, hi_arm + 1):
+                    if y == lo_arm:
+                        direction = expose_dir
+                    else:
+                        direction = DIR_N
+                    add_belt(f"sb_{item}_{role}_{port_x}_{y}", port_x, y, direction, item,
+                             stub_role if y == lo_arm else port_role)
+            exposed[(role, item)] = (port_x, lo_arm, expose_dir, side)
+    for (role, item), (px, py, pd, side) in sorted(exposed.items()):
+        n_arms = (Counter(parallel_in) if role == "input" else Counter(parallel_out))[item]
+        ports.append(LocalPort(
+            f"{role[:2]}_{item}_agg", side, px, py, pd, "item", item, role, -1,
+            arms=n_arms))
+    tpl = BlockTemplate(key, width, height, entities, ports, (x_m, y_m), W, H)
+    _TEMPLATE_CACHE[key] = tpl
+    return tpl
+
+
 def _parallel_row_template(machine, recipe: Recipe, inputs: list[str], outputs: list[str],
                            belt: str, inserter: str, count: int, compact: bool) -> BlockTemplate:
     """One feed and one drain service a row of single-input, single-output machines."""
@@ -1143,6 +1298,13 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                 for start, count, bus_tpl in chosen:
                     blocks.append(_make_block(node, recipe, bus_tpl, start, count, inputs, outputs))
                 continue
+            if node.machines == 1:
+                sides_tpl = make_compact_sides_template(
+                    machine, recipe, item_in, item_out, parallel_in, parallel_out,
+                    inserter, rate, inputs, outputs, 1, belt)
+                if sides_tpl is not None:
+                    blocks.append(_make_block(node, recipe, sides_tpl, 0, 1, inputs, outputs))
+                    continue
         if (item_in, item_out) != (parallel_in, parallel_out):
             if (len(item_in) == len(item_out) == 1 and not (fluid_in or fluid_out)
                     and max(len(parallel_in), len(parallel_out)) <= machine.width and node.machines > 1):
@@ -1252,6 +1414,12 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
                 machine, recipe, item_in, item_out, inputs, outputs, inserter,
                 lh_inserter, rate, inserter_rate(reg, lh_inserter, bonus, bulk_bonus),
                 block.inputs, block.outputs, block.machines, belt, flipped=flipped)
+            if tpl is not None:
+                return tpl
+        if block.template.startswith("parallel|sides|"):
+            tpl = make_compact_sides_template(
+                machine, recipe, item_in, item_out, inputs, outputs, inserter,
+                rate, block.inputs, block.outputs, block.machines, belt)
             if tpl is not None:
                 return tpl
         if block.template.startswith("parallel|row|"):

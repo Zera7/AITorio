@@ -29,6 +29,7 @@ from .placement import (
     naive_placement,
     pareto,
     resolve_row_port_blocking,
+    tune_side_row_offsets,
 )
 from .routing import (
     DIRS,
@@ -166,7 +167,8 @@ def _place_terminals(entities, plan: Plan, bbox: BBox, occupied: set[tuple[int, 
                      reg: Registry, *, copper_outlets: int = 1,
                      inlet_belt: str = "", copper_rows: tuple[int, ...] = (),
                      preferred_rows: dict[str, list[int]] | None = None,
-                     preferred_consumer_rows: dict[str, list[int]] | None = None) -> list[Terminal]:
+                     preferred_consumer_rows: dict[str, list[int]] | None = None,
+                     multi_outlets_from_rows: bool = False) -> list[Terminal]:
     terms: list[Terminal] = []
     # producers = supplied items (fluids are handled by fluid terminals)
     left_x = bbox.min_x - 3
@@ -175,25 +177,30 @@ def _place_terminals(entities, plan: Plan, bbox: BBox, occupied: set[tuple[int, 
     for item in sorted(plan.supplied):
         if item in reg.fluids:
             continue
-        outlets = copper_outlets if item == "copper-plate" else 1
         logical_id = f"terminal:supplied:{item}"
-        rows = copper_rows if item == "copper-plate" else ()
+        if item == "copper-plate" and copper_outlets > 1:
+            rows = copper_rows
+            outlets = copper_outlets
+        elif multi_outlets_from_rows and preferred.get(item):
+            rows = tuple(dict.fromkeys(preferred[item]))
+            outlets = len(rows)
+        else:
+            rows = ()
+            outlets = 1
         used_rows = {term.y for term in terms}
         candidates = sorted(set(preferred.get(item, [])), key=lambda yy: (abs(yy - y), yy))
         for outlet in range(outlets):
-            aligned_from_port = False
-            row = rows[outlet] if outlet < len(rows) else y
-            if outlet == 0 and not rows and candidates:
-                # Row templates expose fixed external stubs on their west edge;
-                # align the terminal straight with its stub instead of probing
-                # a generic y+2 grid (which would force a detour/underground).
+            explicit_row = outlet < len(rows)
+            row = rows[outlet] if explicit_row else y
+            if not explicit_row and candidates:
                 for cand in candidates:
                     if (left_x, cand) not in occupied and cand not in used_rows:
                         row = cand
-                        aligned_from_port = True
+                        explicit_row = True
                         break
-            if aligned_from_port:
-                pass
+            if explicit_row:
+                while (left_x, row) in occupied or row in used_rows:
+                    row += 1
             else:
                 while (left_x, row) in occupied or row - 1 in used_rows or row + 1 in used_rows:
                     row += 1
@@ -340,7 +347,8 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
 
     blocks0 = build_blocks(plan, reg, cfg)
     compact_layout = bool(cfg.place.compact_ports) or any(
-        str(b.template).startswith(("parallel|multi|", "parallel|rowbus|")) for b in blocks0)
+        str(b.template).startswith(("parallel|multi|", "parallel|rowbus|", "parallel|sides|"))
+        for b in blocks0)
     if (reroute_auto or zoned) and cfg.name == "B4":
         # Size the service corridors before SA so its Pareto placements include them.
         blocks0 = reserve_production_space(blocks0, cfg.place.gap)
@@ -352,6 +360,8 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
         placement, _ = anneal(blocks0, plan, cfg, cfg.lam, refs, cfg.seed)
     if cfg.place.compact and not zoned:
         placement = compact_placement(blocks0, placement, cfg, refs)
+    if any(str(b.template).startswith("parallel|sides|") for b in blocks0):
+        placement = tune_side_row_offsets(blocks0, placement, cfg, refs)
     if any(str(b.template).startswith("parallel|rowbus|") for b in blocks0):
         placement = resolve_row_port_blocking(blocks0, placement, cfg, refs)
     blocks = apply_placement(blocks0, placement)
@@ -372,13 +382,20 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     line_output_rows: dict[str, list[int]] = {}
     for block in blocks:
         template = str(block.template)
-        if not (template.startswith("parallel|multi|") or template.startswith("parallel|rowbus|")):
+        if not template.startswith(("parallel|multi|", "parallel|rowbus|", "parallel|sides|")):
             continue
         for port in block.ports:
             if port.kind != "item":
                 continue
-            if port.role == "input" and port.side == "W":
-                line_input_rows.setdefault(port.item, []).append(port.y)
+            if port.role == "input":
+                if port.side == "W":
+                    line_input_rows.setdefault(port.item, []).append(port.y)
+                elif template.startswith("parallel|sides|") and port.side == "N":
+                    line_input_rows.setdefault(port.item, []).append(port.y - 1)
+                elif template.startswith("parallel|sides|") and port.side == "S":
+                    line_input_rows.setdefault(port.item, []).append(port.y + 1)
+                elif template.startswith("parallel|sides|") and port.side == "E":
+                    line_input_rows.setdefault(port.item, []).append(port.y)
             elif port.role == "output" and port.side == "E":
                 line_output_rows.setdefault(port.item, []).append(port.y)
     item_terms = _place_terminals(
@@ -387,6 +404,9 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
         copper_rows=copper_supply_rows(blocks, 3) if split_supply else (),
         preferred_rows=line_input_rows if line_input_rows else None,
         preferred_consumer_rows=line_output_rows if line_output_rows else None,
+        multi_outlets_from_rows=any(
+            str(block.template).startswith(("parallel|rowbus|", "parallel|sides|"))
+            for block in blocks),
     )
     fluid_terms = _fluid_terminals(plan, bbox, occ, reg)
     terminals = item_terms + fluid_terms

@@ -1477,7 +1477,7 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
                 item_rates_cons[p.item] += p.flow
             port_ref[(p.x, p.y)] = ref
     skip_virtual_sinks = cfg.place.compact_ports or any(
-        str(b.template).startswith("parallel|rowbus|") for b in blocks)
+        str(b.template).startswith(("parallel|rowbus|", "parallel|sides|")) for b in blocks)
     for t in terminals:
         if t.kind != "item":
             continue

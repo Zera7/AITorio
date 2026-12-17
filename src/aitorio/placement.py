@@ -426,12 +426,16 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
     base_spacing = max(0, int(cfg.place.gap))
     rowbus_ids = {b.block_id for b in blocks
                   if str(b.template).startswith("parallel|rowbus|")}
+    compact_ids = {b.block_id for b in blocks
+                   if str(b.template).startswith(("parallel|rowbus|", "parallel|sides|"))}
 
     def spacing_between(a: str, b: str) -> int:
         # Row-bus blocks only need one routing lane between their facing
         # stubs; keep the configured gap for every other pair.
         if a in rowbus_ids and b in rowbus_ids:
             return 0
+        if a in compact_ids and b in compact_ids:
+            return min(base_spacing, 1)
         return base_spacing
 
     for _ in range(8):
@@ -509,6 +513,100 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
     return out
 
 
+def tune_side_row_offsets(blocks: list[BlockInstance], placement: Placement, cfg: Config,
+                         refs: tuple[float, float] | None = None) -> Placement:
+    """Choose vertical offsets for side-bus blocks to avoid left-port row clashes.
+
+    For a row of ``parallel|sides|`` blocks, aligning west input ports of the
+    same item across blocks lets the row share clean supply rows; collisions
+    with different items on the same row are penalised.
+    """
+    side_ids = sorted(b.block_id for b in blocks
+                      if str(b.template).startswith("parallel|sides|"))
+    if len(side_ids) < 2:
+        return placement
+    by_id = {b.block_id: b for b in blocks}
+    pos = {pb.block_id: [pb.x, pb.y] for pb in placement.blocks}
+    dims = {b.block_id: (b.width, b.height) for b in blocks}
+    order = sorted(side_ids, key=lambda bid: (pos[bid][0], bid))
+    ports: dict[str, list[tuple[int, str]]] = {}
+    for bid in order:
+        ports[bid] = [(p.y, p.item) for p in by_id[bid].ports
+                      if p.kind == "item" and p.role == "input" and p.side == "W"]
+    spacing = min(max(0, int(cfg.place.gap)), 1)
+
+    def ok(bid: str, ny: int) -> bool:
+        x = pos[bid][0]
+        w, h = dims[bid]
+        for other in pos:
+            if other == bid:
+                continue
+            ox, oy = pos[other]
+            ow, oh = dims[other]
+            h_sep = (x + w + spacing <= ox) or (ox + ow + spacing <= x)
+            v_sep = (ny + h + spacing <= oy) or (oy + oh + spacing <= ny)
+            if not (h_sep or v_sep):
+                return False
+        return True
+
+    def score() -> tuple[int, int]:
+        rows: dict[int, list[str]] = {}
+        for bid in order:
+            for py, item in ports[bid]:
+                rows.setdefault(pos[bid][1] + py, []).append(item)
+        clashes = 0
+        aligned = 0
+        for items in rows.values():
+            counts: dict[str, int] = {}
+            for it in items:
+                counts[it] = counts.get(it, 0) + 1
+            if len(counts) > 1:
+                clashes += len(items) - 1
+            elif len(items) > 1:
+                aligned += len(items) - 1
+        return clashes, -aligned
+
+    for bid in order:
+        cur_y = pos[bid][1]
+        candidates = {cur_y}
+        for other in order:
+            if other == bid or pos[other][0] >= pos[bid][0]:
+                continue
+            for oy, item in ports[other]:
+                for py, my_item in ports[bid]:
+                    if my_item == item:
+                        candidates.add(pos[other][1] + oy - py)
+        best = None
+        for ny in sorted(candidates, key=lambda v: (abs(v - cur_y), v)):
+            if ny != cur_y and not ok(bid, ny):
+                continue
+            old = pos[bid][1]
+            pos[bid][1] = ny
+            sc = score()
+            pos[bid][1] = old
+            cand = (sc, abs(ny - cur_y), 1 if ny < 0 else 0, ny)
+            if best is None or cand < best[0]:
+                best = (cand, ny)
+        if best is not None:
+            pos[bid][1] = best[1]
+    xs = [pos[i][0] for i in sorted(pos)]
+    ys = [pos[i][1] for i in sorted(pos)]
+    minx = min(xs)
+    miny = min(ys)
+    for i in pos:
+        pos[i][0] -= minx
+        pos[i][1] -= miny
+    maxx = max(pos[i][0] + dims[i][0] for i in pos)
+    maxy = max(pos[i][1] + dims[i][1] for i in pos)
+    area = max(0, (maxx) * (maxy))
+    return placement.model_copy(update={
+        "blocks": [PlacementBlock(block_id=i, x=pos[i][0], y=pos[i][1],
+                                  width=dims[i][0], height=dims[i][1]) for i in sorted(pos)],
+        "bbox": {"min_x": 0, "min_y": 0, "max_x": maxx, "max_y": maxy,
+                 "width": maxx, "height": maxy, "area": area},
+    })
+
+
 def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement, cfg: Config,
                               refs: tuple[float, float] | None = None) -> Placement:
     """Shift row blocks so no neighbour covers another block's external ports.
@@ -541,8 +639,13 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
     ids = sorted(pos)
 
     def spacing_between(a: str, b: str) -> int:
-        if a in row_ids and b in row_ids:
+        both_rowbus = all(
+            str(b_block.template).startswith("parallel|rowbus|")
+            for b_block in blocks if b_block.block_id in (a, b))
+        if both_rowbus:
             return 0
+        if a in row_ids and b in row_ids:
+            return min(base_spacing, 1)
         return base_spacing
 
     def placement_ok(moved: str, nx: int, ny: int) -> bool:
@@ -612,12 +715,10 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
 
     # First prefer exact row alignment: a left block's east output stub and a
     # right block's west input stub carrying the same item should share a row.
-    aligned = False
     for a_id in sorted(east):
-        if aligned:
-            break
-        ax, _ay = pos[a_id]
+        ax, ay = pos[a_id]
         aw, _ah = dims[a_id]
+        moved = False
         for b_id in sorted(west):
             if b_id == a_id or b_id not in row_ids:
                 continue
@@ -629,13 +730,13 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
                     if out_item != in_item:
                         continue
                     desired = by + in_y - out_y
-                    if desired != pos[a_id][1] and placement_ok(a_id, ax, desired):
+                    if desired != ay and placement_ok(a_id, ax, desired):
                         pos[a_id][1] = desired
-                        aligned = True
+                        moved = True
                         break
-                if aligned:
+                if moved:
                     break
-            if aligned:
+            if moved:
                 break
 
     for _ in range(4 * len(ids) + 4):
@@ -669,6 +770,7 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
                         break
         if not changed:
             break
+
     # normalise origin and refresh placement box
     minx = min(pos[i][0] for i in ids)
     miny = min(pos[i][1] for i in ids)
