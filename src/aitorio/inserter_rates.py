@@ -11,9 +11,10 @@ def inserter_rate(registry: Registry, name: str, capacity_bonus: int = 0) -> flo
     tier = registry.inserters.get(name)
     if tier is None:
         return 0.0
-    if tier.stack_size > 1:
-        return tier.items_per_s * (tier.stack_size + max(0, int(capacity_bonus)))
-    return tier.items_per_s
+    # Research can add small stacks even to non-bulk inserters; bulk/stack
+    # prototypes start with a larger base stack_size.
+    stack = max(1, tier.stack_size) + max(0, int(capacity_bonus))
+    return tier.items_per_s * stack
 
 
 def required_inserters(flow: float, rate: float) -> int:

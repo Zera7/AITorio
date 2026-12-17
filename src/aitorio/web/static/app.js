@@ -1479,7 +1479,7 @@
     const bonusRow = makeEl("div", "plan-tier-row");
     const bonusLabel = makeEl("label", "", "Бонус ёмкости манипуляторов");
     bonusLabel.htmlFor = "plan-tier-bonus";
-    bonusLabel.title = "Дополнительные предметы в пачке от исследований inserter capacity bonus (только для массовых/пакетных манипуляторов)";
+    bonusLabel.title = "Дополнительные предметы в пачке от исследований inserter capacity bonus (для всех манипуляторов; массовые/пакетные уже имеют базовую пачку 4)";
     bonusRow.appendChild(bonusLabel);
     const bonusInput = document.createElement("input");
     bonusInput.id = "plan-tier-bonus";
