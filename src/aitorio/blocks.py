@@ -1,6 +1,7 @@
 """Blocks and entity cells: recipe -> block instances -> entities (W3)."""
 from __future__ import annotations
 
+import itertools
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from typing import Any, cast
@@ -509,6 +510,360 @@ def _parallel_items(items: list[str], flows: dict[str, float], rate: float) -> l
             for _ in range(max(1, required_inserters(flows[item], rate)))]
 
 
+
+
+def _slot_offsets(count: int, span: int, used: set[int] | None = None) -> list[int]:
+    """Deterministic distinct tile offsets inside a machine edge."""
+    taken = used or set()
+    free = [i for i in range(span) if i not in taken]
+    if count <= 0:
+        return []
+    if count >= len(free):
+        return free[:count]
+    raw = _spread(count, span)
+    out: list[int] = []
+    for pos in raw:
+        if pos in taken or pos in out:
+            continue
+        out.append(pos)
+    for pos in free:
+        if len(out) >= count:
+            break
+        if pos not in out:
+            out.append(pos)
+    return sorted(out[:count])
+
+
+def flow_key(flows: dict[str, float]) -> str:
+    return ";".join(f"{k}={flows[k]!r}" for k in sorted(flows))
+
+
+def _line_arm_plan(W: int, H: int, item_in: list[str], item_out: list[str],
+                   parallel_in: list[str], parallel_out: list[str],
+                   flows_in: dict[str, float], flows_out: dict[str, float],
+                   rate_fast: float, rate_lh: float) -> dict | None:
+    """Pick a compact single-line arm layout for a multi-arm row.
+
+    The east gap column carries one input item with fast inserters; its
+    internal trunk branches through splitters in the free row above the
+    machines.  The north edge holds at most one long-handed item (far lane)
+    and the south edge holds a near fast lane plus a far long-handed lane.
+    """
+    counts_in = Counter(parallel_in)
+    counts_out = Counter(parallel_out)
+    if not counts_in and not counts_out:
+        return None
+    all_items = list(dict.fromkeys([*parallel_in, *parallel_out]))
+    roles = {item: "input" for item in counts_in}
+    roles.update({item: "output" for item in counts_out if item not in roles})
+    best: tuple | None = None
+    for e_item in item_in:
+        if e_item not in counts_in:
+            continue
+        e_count = min(H, counts_in[e_item])
+        for ec in range(e_count, 0, -1):
+            if ec * rate_fast + 1e-9 < flows_in.get(e_item, 0.0) and ec < H:
+                continue
+            residual: dict[str, float] = {}
+            for item in all_items:
+                base = flows_in.get(item, 0.0) if roles[item] == "input" else flows_out.get(item, 0.0)
+                cap = ec * rate_fast if item == e_item and roles[item] == "input" else 0.0
+                rem = max(0.0, base - cap)
+                if rem > 1e-9:
+                    residual[item] = rem
+            if len(residual) > 3:
+                continue
+            items = sorted(residual)
+            for choices in itertools.product(("top", "near", "far"), repeat=len(items)):
+                lanes: dict[str, str] = {}
+                ok = True
+                for item, lane in zip(items, choices, strict=True):
+                    if lane in lanes.values():
+                        ok = False
+                        break
+                    if item == e_item and residual.get(item, 0.0) > 1e-9 and lane != "far":
+                        ok = False
+                        break
+                    lanes[item] = lane
+                if not ok:
+                    continue
+                lane_n = {"top": 0, "near": 0, "far": 0}
+                lane_item: dict[str, str | None] = {"top": None, "near": None, "far": None}
+                for item, lane in lanes.items():
+                    n_arms = required_inserters(residual[item],
+                                                 rate_fast if lane == "near" else rate_lh)
+                    if n_arms <= 0:
+                        continue
+                    lane_n[lane] = n_arms
+                    lane_item[lane] = item
+                if lane_n["top"] > W or lane_n["near"] > W or lane_n["far"] > W:
+                    continue
+                if lane_n["near"] + lane_n["far"] > W:
+                    continue
+                # Every lane must fit its residual flow with the chosen arms.
+                for lane in ("top", "near", "far"):
+                    lane_name = lane_item[lane]
+                    if lane_name is None:
+                        continue
+                    rate = rate_fast if lane == "near" else rate_lh
+                    if lane_n[lane] * rate + 1e-9 < residual[lane_name]:
+                        ok = False
+                        break
+                if not ok:
+                    continue
+                # Prefer fewer arms; keep outputs on the near south lane.
+                total_arms = ec + lane_n["top"] + lane_n["near"] + lane_n["far"]
+                output_far = sum(1 for lane in ("top", "far")
+                                 if lane_item[lane] is not None
+                                 and roles[lane_item[lane] or ""] == "output")
+                score = (total_arms, output_far, ec, "")  # type: ignore[assignment]
+                cand = (score, e_item, ec, lane_item, lane_n, residual)
+                if best is None or cand[0] < best[0]:
+                    best = cand
+    if best is None:
+        return None
+    _score, e_item, ec, lane_item, lane_n, residual = best
+    return {
+        "e_item": e_item, "e_count": ec, "lane_item": lane_item,
+        "lane_n": lane_n, "residual": residual,
+    }
+
+
+def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[str],
+                                     item_outputs: list[str], parallel_in: list[str],
+                                     parallel_out: list[str], inserter: str,
+                                     lh_inserter: str, rate_fast: float, rate_lh: float,
+                                     flows_in: dict[str, float], flows_out: dict[str, float],
+                                     count: int, belt: str = "transport-belt") -> BlockTemplate | None:
+    """Compact single-line row for recipes that need several arms per item.
+
+    All machines stand adjacent in one line with a two-tile gap after each for
+    an east-side vertical lane.  Inputs and outputs are wired inside the block:
+    straight horizontal buses on the north and south edges, plus one internal
+    splitter comb feeding the east columns.  The block exposes one aggregate
+    stub per item/role, so the global router only lays three short connections
+    instead of a web of per-arm belts.
+    """
+    W, H = machine.width, machine.height
+    plan = _line_arm_plan(W, H, item_inputs, item_outputs, parallel_in,
+                          parallel_out, flows_in, flows_out, rate_fast, rate_lh)
+    if plan is None:
+        return None
+    e_item: str = plan["e_item"]
+    e_count: int = plan["e_count"]
+    lane_item: dict[str, str | None] = plan["lane_item"]
+    lane_n: dict[str, int] = plan["lane_n"]
+    key = "parallel|multi|" + "|".join([
+        machine.name, ",".join(sorted(item_inputs)), ",".join(sorted(item_outputs)),
+        ",".join(sorted(parallel_in)), ",".join(sorted(parallel_out)),
+        inserter, lh_inserter, belt, repr(rate_fast), repr(rate_lh),
+        flow_key(flows_in), flow_key(flows_out), str(count),
+    ])
+    if key in _TEMPLATE_CACHE:
+        return _TEMPLATE_CACHE[key]
+    my = 3
+    top_row = my - 3
+    trunk_row = my - 2
+    branch_row = my - 1
+    s_ins_row = my + H
+    near_row = my + H + 1
+    far_row = my + H + 2
+    has_far = lane_item["far"] is not None
+    left_margin = 3
+    width = left_margin + count * (W + 2)
+    height = my + H + (2 if has_far else 1) + 1
+    port_cols = [left_margin + k * (W + 2) + W + 1 for k in range(count)]
+    entities: list[LocalEntity] = []
+    ports: list[LocalPort] = []
+    exposed: dict[tuple[str, str], tuple[int, int, int, str]] = {}
+    # aggregate arm counts per (role, item)
+    arm_counts: Counter[tuple[str, str]] = Counter()
+    for k in range(count):
+        mx = 3 + k * (W + 2)
+        entities.append(LocalEntity(f"machine_{k}", machine.name, "machine", mx, my, W, H, 0,
+                                    True, {"recipe": recipe.name}))
+
+    def add_arm(prefix: str, k: int, idx: int, name: str, x: int, y: int, direction: int,
+                role: str, item: str, pickup_direction: int, dist: int,
+                port: tuple[int, int] | None = None) -> None:
+        entities.append(LocalEntity(
+            f"{prefix}_{k}_{idx}", name, "inserter", x, y, 1, 1, direction, True, {
+                "role": role, "item": item, "pickup_direction": pickup_direction,
+                "drop_direction": direction, "pickup_distance": dist, "drop_distance": dist}))
+        arm_counts[(role, item)] += 1
+
+    def add_belt(eid: str, x: int, y: int, direction: int, item: str, **extra) -> None:
+        payload = {"item": item, "lane": True}
+        payload.update(extra)
+        entities.append(LocalEntity(eid, belt, "belt", x, y, 1, 1, direction, False, payload))
+
+    def add_splitter(eid: str, x: int, y: int, item: str) -> None:
+        entities.append(LocalEntity(
+            eid, "splitter", "splitter", x, y, 1, 2, DIR_E, False,
+            {"belt": belt, "item": item, "lane": True}))
+
+    def horizontal_bus(item: str, role: str, y: int, xs: list[int], *,
+                       exposed_at: str) -> tuple[int, int, int]:
+        lo, hi = min(xs), max(xs)
+        exposed_x = lo if exposed_at == "left" else hi
+        for x in range(lo, hi + 1):
+            if x == exposed_x:
+                r = "input_stub" if role == "input" else "output_stub"
+            else:
+                r = "input_port" if role == "input" else "output_port"
+            add_belt(f"bus_{item}_{role}_{x}_{y}", x, y, DIR_E, item, role=r)
+        return exposed_x, y, DIR_E
+
+    # --- north long-handed lane (single item) ---
+    top_item = lane_item["top"]
+    top_n = lane_n["top"]
+    top_offsets = _slot_offsets(top_n, W) if top_item else []
+    top_ports: list[tuple[int, int]] = []
+    if top_item is not None:
+        top_role = "input" if (top_item in item_inputs and top_item not in item_outputs) else "output"
+        for k in range(count):
+            mx = 3 + k * (W + 2)
+            for idx, off in enumerate(top_offsets):
+                x = mx + off
+                if top_role == "input":
+                    add_arm("top_in", k, idx, lh_inserter, x, my - 1, DIR_S,
+                            "input", top_item, DIR_N, 2)
+                else:
+                    add_arm("top_out", k, idx, lh_inserter, x, my - 1, DIR_N,
+                            "output", top_item, DIR_S, 2)
+                top_ports.append((x, top_row))
+        xs = [x for x, _ in top_ports]
+        if top_role == "input":
+            xs.append(0)
+            ex_x, ex_y, ex_d = horizontal_bus(top_item, top_role, top_row, xs,
+                                              exposed_at="left")
+            exposed[("input", top_item)] = (ex_x, ex_y, ex_d, "W")
+        else:
+            ex_x, ex_y, ex_d = horizontal_bus(top_item, top_role, top_row, xs,
+                                              exposed_at="right")
+            exposed[("output", top_item)] = (ex_x, ex_y, ex_d, "E")
+
+    # --- east columns + internal cable trunk ---
+    e_offsets = _slot_offsets(e_count, H)
+    last_port_row = my + max(e_offsets)
+    for k, _port_col in enumerate(port_cols):
+        mx = 3 + k * (W + 2)
+        for idx, off in enumerate(e_offsets):
+            x_ins = mx + W
+            y_ins = my + off
+            add_arm("e_in", k, idx, inserter, x_ins, y_ins, DIR_W,
+                    "input", e_item, DIR_E, 1)
+    # trunk row from x=0 to last port column
+    last_col = port_cols[-1]
+    far_item_pre = lane_item["far"]
+    far_role_pre = ("input" if far_item_pre is not None and far_item_pre in item_inputs
+                    and far_item_pre not in item_outputs else "output") if far_item_pre else ""
+    connect_far = (has_far and far_item_pre == e_item and far_role_pre == "input"
+                   and plan["residual"].get(e_item, 0.0) > 1e-9)
+    splitter_cols = {port_cols[k] - 1: k for k in range(count - 1)}
+    if connect_far:
+        add_splitter("split_far", 1, trunk_row, e_item)
+        add_belt("far_drop", 2, branch_row, DIR_S, e_item, role="input_port")
+        for y in range(branch_row + 1, far_row):
+            add_belt(f"far_drop_{y}", 2, y, DIR_S, e_item, role="input_port")
+    for x in range(0, last_col + 1):
+        if x in splitter_cols:
+            add_splitter(f"split_{splitter_cols[x]}", x, trunk_row, e_item)
+            continue
+        if connect_far and x == 1:
+            continue
+        direction = DIR_S if x == last_col else DIR_E
+        role = "input_stub" if x == 0 else "input_port"
+        add_belt(f"trunk_{x}_{trunk_row}", x, trunk_row, direction, e_item, role=role)
+    for k, port_col in enumerate(port_cols):
+        add_belt(f"branch_{k}", port_col, branch_row, DIR_S, e_item, role="input_port")
+        max_row = last_port_row
+        for y in range(my, max_row + 1):
+            add_belt(f"col_{k}_{y}", port_col, y, DIR_S, e_item, role="input_port")
+    # south far lane (may be the continuation of the east input network)
+    far_item = lane_item["far"]
+    far_n = lane_n["far"]
+    far_offsets = _slot_offsets(far_n, W) if far_item else []
+    if far_item is not None:
+        far_role = "input" if (far_item in item_inputs and far_item not in item_outputs) else "output"
+        if far_item in item_outputs and far_item not in item_inputs:
+            far_role = "output"
+        far_ports = []
+        for k in range(count):
+            mx = 3 + k * (W + 2)
+            for idx, off in enumerate(far_offsets):
+                x = mx + off
+                if far_role == "input":
+                    add_arm("far_in", k, idx, lh_inserter, x, s_ins_row, DIR_N,
+                            "input", far_item, DIR_S, 2)
+                else:
+                    add_arm("far_out", k, idx, lh_inserter, x, s_ins_row, DIR_S,
+                            "output", far_item, DIR_N, 2)
+                far_ports.append((x, far_row))
+        xs_far = [x for x, _ in far_ports]
+        if connect_far and far_item == e_item and far_role == "input":
+            hi_far = max(xs_far)
+            for x in range(2, hi_far + 1):
+                add_belt(f"far_lane_{x}_{far_row}", x, far_row, DIR_E, e_item,
+                         role="input_port")
+        elif far_role == "input":
+            xs_far.append(0)
+            ex_x, ex_y, ex_d = horizontal_bus(far_item, far_role, far_row, xs_far,
+                                              exposed_at="left")
+            exposed[("input", far_item)] = (ex_x, ex_y, ex_d, "W")
+        else:
+            ex_x, ex_y, ex_d = horizontal_bus(far_item, far_role, far_row, xs_far,
+                                              exposed_at="right")
+            exposed[("output", far_item)] = (ex_x, ex_y, ex_d, "E")
+
+    # --- south near fast lane ---
+    near_item = lane_item["near"]
+    near_n = lane_n["near"]
+    near_offsets = _slot_offsets(near_n, W) if near_item else []
+    if near_item is not None:
+        near_role = "input" if (near_item in item_inputs and near_item not in item_outputs) else "output"
+        if near_item in item_outputs and near_item not in item_inputs:
+            near_role = "output"
+        near_ports = []
+        for k in range(count):
+            mx = 3 + k * (W + 2)
+            for idx, off in enumerate(near_offsets):
+                x = mx + off
+                if near_role == "input":
+                    add_arm("near_in", k, idx, inserter, x, s_ins_row, DIR_N,
+                            "input", near_item, DIR_S, 1)
+                else:
+                    add_arm("near_out", k, idx, inserter, x, s_ins_row, DIR_S,
+                            "output", near_item, DIR_N, 1)
+                near_ports.append((x, near_row))
+        xs_near = [x for x, _ in near_ports]
+        if near_role == "input":
+            xs_near.append(0)
+            ex_x, ex_y, ex_d = horizontal_bus(near_item, near_role, near_row, xs_near,
+                                              exposed_at="left")
+            exposed[("input", near_item)] = (ex_x, ex_y, ex_d, "W")
+        else:
+            ex_x, ex_y, ex_d = horizontal_bus(near_item, near_role, near_row, xs_near,
+                                              exposed_at="right")
+            exposed[("output", near_item)] = (ex_x, ex_y, ex_d, "E")
+
+    # ensure the east input always has an exposed aggregate port
+    if ("input", e_item) not in exposed:
+        exposed[("input", e_item)] = (0, trunk_row, DIR_E, "W")
+    # remove duplicated east arm accounting from add_arm already done; ensure
+    # every role/item pair (including fully served east item) has a port.
+    for (role, item), (px, py, pd, side) in sorted(exposed.items()):
+        arms_total = arm_counts[(role, item)]
+        if arms_total <= 0:
+            continue
+        ports.append(LocalPort(
+            f"{role[:2]}_{item}_agg", side, px, py, pd, "item", item, role, -1,
+            arms=arms_total))
+    tpl = BlockTemplate(key, width, height, entities, ports, (1, my), W, H)
+    _TEMPLATE_CACHE[key] = tpl
+    return tpl
+
+
 def _parallel_row_template(machine, recipe: Recipe, inputs: list[str], outputs: list[str],
                            belt: str, inserter: str, count: int, compact: bool) -> BlockTemplate:
     """One feed and one drain service a row of single-input, single-output machines."""
@@ -585,6 +940,20 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                                                  inserter, count, cfg.place.compact_ports)
                     blocks.append(_make_block(node, recipe, tpl, start, count, inputs, outputs))
                 continue
+            if (not (fluid_in or fluid_out) and node.machines > 1 and len(plan.nodes) == 1
+                    and "long-handed-inserter" in reg.inserters):
+                lh_inserter = "long-handed-inserter"
+                lh_rate = inserter_rate(reg, lh_inserter)
+                for start in range(0, node.machines, max_count):
+                    count = min(max_count, node.machines - start)
+                    multi_tpl = make_parallel_multi_row_template(
+                        machine, recipe, item_in, item_out, parallel_in, parallel_out,
+                        inserter, lh_inserter, rate, lh_rate, inputs, outputs, count, belt)
+                    if multi_tpl is None:
+                        break
+                    blocks.append(_make_block(node, recipe, multi_tpl, start, count, inputs, outputs))
+                else:
+                    continue
             tpl = _parallel_template(machine, recipe, parallel_in, parallel_out, fluid_in, fluid_out,
                                      belt, inserter, pipe)
             for k in range(node.machines):
@@ -665,6 +1034,15 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
         if block.template.startswith("parallel|row|"):
             return _parallel_row_template(machine, recipe, inputs, outputs, belt, inserter,
                                           block.machines, cfg.place.compact_ports)
+        if block.template.startswith("parallel|multi|"):
+            lh_inserter = "long-handed-inserter"
+            tpl = make_parallel_multi_row_template(
+                machine, recipe, item_in, item_out, inputs, outputs, inserter,
+                lh_inserter, rate, inserter_rate(reg, lh_inserter),
+                block.inputs, block.outputs, block.machines,
+                cfg.tiers.belt_max or "transport-belt")
+            if tpl is not None:
+                return tpl
         return _parallel_template(machine, recipe, inputs, outputs, fluid_in, fluid_out,
                                   belt, inserter, cfg.tiers.pipe_max or "pipe")
     if block.template.startswith("compact|"):
@@ -703,13 +1081,13 @@ def instantiate(blocks: list[BlockInstance], reg: Registry, cfg: Config) -> tupl
                     x=bx + le.x, y=by + le.y, width=le.width, height=le.height,
                     direction=le.direction,
                     layer={"machine": "machines", "inserter": "inserters", "belt": "belts",
-                           "pipe": "pipes", "pole": "poles"}.get(le.kind, "other"),
+                           "splitter": "belts", "pipe": "pipes", "pole": "poles"}.get(le.kind, "other"),
                     recipe=block.recipe if le.kind == "machine" else None,
                     product=product if le.kind == "machine" else None,
                     products=products if le.kind == "machine" else [],
                     item=le.extra.get("item"), fluid=le.extra.get("fluid"),
-                    net_id=(f"net:{le.extra['item']}" if le.kind == "belt" and tpl.key.startswith("parallel|")
-                            else None),
+                    net_id=(f"net:{le.extra['item']}" if le.kind in ("belt", "splitter")
+                            and tpl.key.startswith("parallel|") else None),
                     pickup_direction=le.extra.get("pickup_direction"),
                     drop_direction=le.extra.get("drop_direction"),
                     pickup_distance=le.extra.get("pickup_distance", 1),

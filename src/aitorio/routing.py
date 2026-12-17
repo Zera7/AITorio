@@ -795,20 +795,28 @@ class _Lane:
     # Free tile just outside the feeding/ejecting end of the lane.  The trunk
     # attaches here, so the lane is always fed (or drained) *from an end*.
     approach: tuple[int, int] | None = None
+    # ``h``: lo..hi are x coordinates on row ``y``.  ``v``: lo..hi are y
+    # coordinates on column ``y`` (the fixed coordinate).
+    axis: str = "h"
 
     @property
     def anchor(self) -> tuple[int, int]:
         # The end the trunk connects to: the outlet of an output lane (flow
         # leaves there) and the inlet of an input lane (flow enters there).
-        if self.role == "output":
-            return (self.hi, self.y) if self.direction == 4 else (self.lo, self.y)
-        return (self.lo, self.y) if self.direction == 4 else (self.hi, self.y)
+        increasing = self.direction in (4, 8)
+        if self.axis == "v":
+            coord = (self.hi if increasing else self.lo) if self.role == "output" else (
+                self.lo if increasing else self.hi)
+            return (self.y, coord)
+        coord = (self.hi if increasing else self.lo) if self.role == "output" else (
+            self.lo if increasing else self.hi)
+        return (coord, self.y)
 
     @property
     def anchor_port(self) -> Port | None:
-        ax, _ = self.anchor
+        ax, ay = self.anchor
         for p in self.ports:
-            if p.x == ax:
+            if (p.y == ay if self.axis == "v" else p.x == ax):
                 return p
         return None
 
@@ -904,7 +912,9 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
     item_rates_prod: dict[str, float] = defaultdict(float)
     item_rates_cons: dict[str, float] = defaultdict(float)
     blocks_by_item_role: dict[tuple[str, str], list[Port]] = defaultdict(list)
+    multi_port_tiles: set[tuple[int, int]] = set()
     for b in blocks:
+        is_multi = str(b.template).startswith("parallel|multi|")
         for p in b.ports:
             if p.kind != "item":
                 continue
@@ -913,6 +923,8 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
             port_ref[(p.x, p.y)] = ref
             block_of[(p.x, p.y)] = b.block_id
             blocks_by_item_role[(p.item, p.role)].append(p)
+            if is_multi:
+                multi_port_tiles.add((p.x, p.y))
             if p.role == "output":
                 prod_ports[p.item].append((p.x, p.y, p.direction))
                 item_rates_prod[p.item] += p.flow
@@ -954,14 +966,17 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
     def _in_bounds(t: tuple[int, int]) -> bool:
         return bounds[0] <= t[0] <= bounds[2] and bounds[1] <= t[1] <= bounds[3]
 
-    def _approach(role: str, lo: int, hi: int, y: int, direction: int) -> tuple[int, int]:
+    def _approach(role: str, lo: int, hi: int, fixed: int, direction: int,
+                  axis: str = "h") -> tuple[int, int]:
         """Free tile just past the lane end that feeds/ejects the lane."""
-        anchor_x = (hi if direction == 4 else lo) if role == "output" else (
-            lo if direction == 4 else hi)
+        increasing = direction in (4, 8)
+        coord = (hi if increasing else lo) if role == "output" else (
+            lo if increasing else hi)
         dx, dy = DIRS[direction]
+        anchor = (fixed, coord) if axis == "v" else (coord, fixed)
         if role == "output":
-            return anchor_x + dx, y + dy
-        return anchor_x - dx, y + dy
+            return anchor[0] + dx, anchor[1] + dy
+        return anchor[0] - dx, anchor[1] - dy
 
     # A consumer terminal is a one-tile dead end: its only apron is the tile
     # straight in front of it, and the first routed net to touch that column
@@ -1006,15 +1021,35 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                         and t.role == "consumer"]
         px_med = _median(producer_xs)
         cx_med = _median(consumer_xs)
+        producer_ys = [p.y for p in blocks_by_item_role.get((item, "output"), [])]
+        producer_ys += [t.y for t in terminals if t.kind == "item" and t.item == item
+                        and t.role == "producer"]
+        consumer_ys = [p.y for p in blocks_by_item_role.get((item, "input"), [])]
+        consumer_ys += [t.y for t in terminals if t.kind == "item" and t.item == item
+                        and t.role == "consumer"]
+        py_med = _median(producer_ys)
+        cy_med = _median(consumer_ys)
         for role in ("output", "input"):
             ports = blocks_by_item_role.get((item, role), [])
             if not ports:
                 continue
+            vertical = [p for p in ports
+                        if (p.x, p.y) in multi_port_tiles and p.side == "E"]
+            free_routed = [p for p in ports
+                           if (p.x, p.y) in multi_port_tiles and p.lane == 2
+                           and p.side not in ("E",)]
+            for fp in free_routed:
+                fallback_ports[item].append(fp)
+            horizontal = [p for p in ports
+                          if p not in vertical and p not in free_routed]
             by_row: dict[int, list[Port]] = defaultdict(list)
-            for p in ports:
+            for p in horizontal:
                 by_row[p.y].append(p)
             for y in sorted(by_row):
-                for cluster in _lane_clusters(by_row[y]):
+                row_ports = by_row[y]
+                gap = max(6, max(p.x for p in row_ports) - min(p.x for p in row_ports)
+                          + 1) if any((p.x, p.y) in multi_port_tiles for p in row_ports) else 4
+                for cluster in _lane_clusters(row_ports, max_gap=gap):
                     xs_c = sorted(p.x for p in cluster)
                     lo, hi = xs_c[0], xs_c[-1]
                     mid = (lo + hi) / 2.0
@@ -1084,6 +1119,80 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                         e = Entity(
                             entity_id=f"belt:{item}:{x}:{y}", name=belt_name, kind="belt",
                             x=x, y=y, width=1, height=1, direction=direction,
+                            layer="belts", item=item, net_id=f"net:{item}", flow=None,
+                            electric=False, extra=extra,
+                        )
+                        lane_entity[tile] = e
+                        lane_of_tile[tile] = lane
+                        new_entities.append(e)
+            # Vertical east-side columns of a broad multi-arm machine row.
+            by_col: dict[int, list[Port]] = defaultdict(list)
+            for p in vertical:
+                by_col[p.x].append(p)
+            for x in sorted(by_col):
+                col_ports = sorted(by_col[x], key=lambda p: p.y)
+                clusters_v: list[list[Port]] = []
+                for p in col_ports:
+                    if clusters_v and p.y - clusters_v[-1][-1].y <= 4:
+                        clusters_v[-1].append(p)
+                    else:
+                        clusters_v.append([p])
+                for cluster in clusters_v:
+                    ys_c = sorted(p.y for p in cluster)
+                    lo, hi = ys_c[0], ys_c[-1]
+                    mid = (lo + hi) / 2.0
+                    if role == "output":
+                        outgoing_s = cy_med >= mid if consumer_ys else True
+                    else:
+                        outgoing_s = py_med <= mid if producer_ys else True
+                    spans_y = range(lo, hi + 1)
+
+                    def _v_segment_free(spans_y=spans_y, x=x) -> bool:
+                        for yy in spans_y:
+                            tile = (x, yy)
+                            if tile in hard or tile in soft or tile in lane_of_tile \
+                                    or tile in approach_reserved:
+                                return False
+                        return True
+
+                    def _v_approach_free(direction: int, role=role, lo=lo, hi=hi,
+                                         x=x) -> bool:
+                        ap = _approach(role, lo, hi, x, direction, axis="v")
+                        return (_in_bounds(ap) and ap not in hard
+                                and ap not in soft
+                                and ap not in lane_of_tile
+                                and ap not in approach_reserved
+                                and ap not in all_port_tiles)
+
+                    nominal = 8 if outgoing_s else 0
+                    direction = nominal
+                    if not _v_segment_free():
+                        fallback_ports[item].extend(cluster)
+                        continue
+                    if not _v_approach_free(nominal):
+                        if _v_approach_free(OPP[nominal]):
+                            direction = OPP[nominal]
+                        else:
+                            fallback_ports[item].extend(cluster)
+                            continue
+                    approach = _approach(role, lo, hi, x, direction, axis="v")
+                    approach_reserved.add(approach)
+                    lane = _Lane(f"lane:{item}:{role}:x{x}:{lo}:{hi}", item, role, x,
+                                 lo, hi, direction, cluster, approach=approach, axis="v")
+                    lanes.append(lane)
+                    for yy in spans_y:
+                        tile = (x, yy)
+                        extra = {"lane": True}
+                        port = next((p for p in cluster if p.y == yy), None)
+                        if port is not None:
+                            if role == "output":
+                                extra["through"] = True
+                                extra["role"] = "output_port"
+                            else:
+                                extra["role"] = "input_port"
+                        e = Entity(
+                            entity_id=f"belt:{item}:{x}:{yy}", name=belt_name, kind="belt",
+                            x=x, y=yy, width=1, height=1, direction=direction,
                             layer="belts", item=item, net_id=f"net:{item}", flow=None,
                             electric=False, extra=extra,
                         )
@@ -1273,8 +1382,9 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                      if (x, y) in port_ref]
         src_refs = [port_ref[(x, y)] for x, y, _ in prod_ports.get(item, [])
                     if (x, y) in port_ref]
-        tile_set = {(x, y) for lane in lanes if lane.item == item
-                    for x in range(lane.lo, lane.hi + 1)}
+        tile_set = {((lane.y, v) if lane.axis == "v" else (v, lane.y))
+                    for lane in lanes if lane.item == item
+                    for v in range(lane.lo, lane.hi + 1)}
         tile_set |= {(x, y) for x, y, _ in srcs} | {(x, y) for x, y, _ in snks}
         tile_set |= res.tile_set
         tile_set -= term_tiles

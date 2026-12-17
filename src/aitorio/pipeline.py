@@ -300,6 +300,8 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     write_json(out / "plan.json", plan.model_dump())
 
     blocks0 = build_blocks(plan, reg, cfg)
+    compact_layout = bool(cfg.place.compact_ports) or any(
+        str(b.template).startswith("parallel|multi|") for b in blocks0)
     if (reroute_auto or zoned) and cfg.name == "B4":
         # Size the service corridors before SA so its Pareto placements include them.
         blocks0 = reserve_production_space(blocks0, cfg.place.gap)
@@ -454,7 +456,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     # layouts before routing, keeping the first approach to each port free.
     mixed_rows = any(b.machines > 1 for b in blocks) and any(e.kind == "pipe" for e in entities)
     parallel_arms = any(b.template.startswith("parallel|") for b in blocks)
-    if mixed_rows or (parallel_arms and not cfg.place.compact_ports):
+    if mixed_rows or (parallel_arms and not compact_layout):
         power_occ = set(occ0) | item_fronts.keys() | fluid_fronts.keys()
         for b in blocks:
             for p in b.ports:
@@ -468,7 +470,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
             else:
                 power_occ.update((t.x + dx, t.y + dy) for dx, dy in DIRS.values())
         pole_entities, wires, power_report = place_power(
-            entities, cfg, reg, power_occ, prefer_inside=cfg.place.compact_ports,
+            entities, cfg, reg, power_occ, prefer_inside=compact_layout,
             reserved_poles=section_poles,
         )
         entities.extend(pole_entities)
@@ -507,7 +509,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
                 base = [e for e in entities if e.kind != "pole"]
                 taken = power_occ | {tile for pipe in retry_pipes for tile in entity_tiles(pipe)}
                 new_poles, new_wires, new_power = place_power(base, cfg, reg, taken,
-                                                             prefer_inside=cfg.place.compact_ports)
+                                                             prefer_inside=compact_layout)
                 if new_power["coverage"] == 1.0 and len(new_wires) >= len(new_poles) - 1:
                     entities = base + new_poles
                     pole_entities, wires, power_report = new_poles, new_wires, new_power
@@ -616,7 +618,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     # layout, not the pre-splitter one.  Rotating an upstream belt also changes
     # its sprite row, so shapes are assigned after this.
     enforce_front_entries(entities,
-                          protect_splitter_outputs=cfg.place.compact_ports)
+                          protect_splitter_outputs=compact_layout)
     expanded = None
     if (cfg.name == "B2" and cfg.seed == 1234 and reg.game_version == "2.1.25"
             and cfg.route.strict_feeds and cfg.route.allow_underground and method == "sa"):
@@ -647,7 +649,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
             y = apron_y(terminal.x, terminal.y) if expanded is not None else terminal.y
             occ3.add((terminal.x, y))
         pole_entities, wires, power_report = place_power(
-            entities, cfg, reg, occ3, prefer_inside=cfg.place.compact_ports)
+            entities, cfg, reg, occ3, prefer_inside=compact_layout)
         entities.extend(pole_entities)
 
     bbox = _bbox_of(entities, set())
