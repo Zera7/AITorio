@@ -26,6 +26,7 @@ from .placement import (
     anneal,
     apply_placement,
     compact_placement,
+    layout_stacked_sides_chain,
     naive_placement,
     pareto,
     resolve_row_port_blocking,
@@ -362,6 +363,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     if cfg.place.compact and not zoned:
         placement = compact_placement(blocks0, placement, cfg, refs)
     if any(str(b.template).startswith("parallel|sides|") for b in blocks0):
+        placement = layout_stacked_sides_chain(blocks0, placement, plan, cfg, refs)
         placement = tune_side_row_offsets(blocks0, placement, cfg, refs)
     if any(str(b.template).startswith("parallel|rowbus|") for b in blocks0):
         placement = resolve_row_port_blocking(blocks0, placement, cfg, refs)

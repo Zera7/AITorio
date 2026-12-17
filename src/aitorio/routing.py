@@ -6054,11 +6054,47 @@ def place_power(entities: list[Entity], cfg: Config, reg: Registry,
     # their exact pole set.
     if prefer_inside and len(poles_xy) > 1:
         for p in sorted(poles_xy, reverse=True):
-            if minx <= p[0] < maxx and miny <= p[1] < maxy:
-                continue
             trial = [q for q in poles_xy if q != p]
             if trial and not covered_all(trial) and connected_graph(trial):
                 poles_xy = trial
+
+    if prefer_inside and len(elec) > 1:
+        # Compact layouts: greedily cover all electric entities with poles inside
+        # the routed bounding box, avoiding far grid poles that inflate bbox.
+        cands: list[tuple[int, int]] = []
+        for y in range(miny, maxy - pole.height + 1):
+            for x in range(minx, maxx - pole.width + 1):
+                if free((x, y)):
+                    cands.append((x, y))
+        if cands:
+            cover_sets = {
+                c: {i for i, e in enumerate(elec) if coverage_ok(c[0], c[1], e)}
+                for c in cands
+            }
+            uncovered = set(range(len(elec)))
+            chosen: list[tuple[int, int]] = []
+            while uncovered:
+                best = None
+                for c in cands:
+                    if c in chosen:
+                        continue
+                    gain = len(cover_sets[c] & uncovered)
+                    if gain <= 0:
+                        continue
+                    key = (-gain, c[1], c[0], c)
+                    if best is None or key < best[0]:
+                        best = (key, c)
+                if best is None:
+                    chosen = []
+                    break
+                c = best[1]
+                chosen.append(c)
+                uncovered -= cover_sets[c]
+            if chosen and not covered_all(chosen) and connected_graph(chosen):
+                old_box = max((q[0] + pole.width for q in poles_xy), default=0) - minx +                     max((q[1] + pole.height for q in poles_xy), default=0) - miny
+                new_box = max(q[0] + pole.width for q in chosen) - minx +                     max(q[1] + pole.height for q in chosen) - miny
+                if len(chosen) < len(poles_xy) or new_box < old_box:
+                    poles_xy = chosen
 
     # connectivity: MST over poles with edges <= reach (Euclid), add wires
     wires: list[Wire] = []

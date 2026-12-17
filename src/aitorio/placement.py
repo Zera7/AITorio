@@ -513,6 +513,58 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
     return out
 
 
+def layout_stacked_sides_chain(blocks: list[BlockInstance], placement: Placement,
+                               plan: Plan, cfg: Config,
+                               refs: tuple[float, float] | None = None) -> Placement:
+    """Stack side-bus producer blocks left and place the consumer row right."""
+    side = sorted([b for b in blocks if str(b.template).startswith("parallel|sides|")],
+                  key=lambda b: b.block_id)
+    others = [b for b in blocks if not str(b.template).startswith("parallel|sides|")]
+    if len(side) >= 2 and len(others) == 1:
+        by_recipe = {b.recipe: b for b in side}
+        node_recipes = {n.recipe for n in plan.nodes}
+        consumer = others[0]
+        feeds_consumer = True
+        if consumer.recipe in node_recipes:
+            for edge in plan.edges:
+                if edge.sink == f"node:{consumer.recipe}" and edge.source.startswith("node:"):
+                    src_recipe = edge.source[len("node:"):]
+                    if src_recipe in node_recipes and src_recipe not in by_recipe:
+                        feeds_consumer = False
+        if feeds_consumer:
+            pos: dict[str, tuple[int, int]] = {}
+            y = 0
+            for b in side:
+                pos[b.block_id] = (0, y)
+                y += b.height
+            cx = max(b.width for b in side) + 2
+            pos[consumer.block_id] = (cx, 0)
+            dims = {b.block_id: (b.width, b.height) for b in blocks}
+            maxx = max(pos[i][0] + dims[i][0] for i in pos)
+            maxy = max(pos[i][1] + dims[i][1] for i in pos)
+            area = maxx * maxy
+            breakdown = dict(placement.cost_breakdown)
+            if refs is not None:
+                area_ref, transport_ref = refs
+                breakdown.update({
+                    "area": area,
+                    "area_norm": area / max(area_ref, 1),
+                    "transport_norm": float(breakdown.get("transport", 0.0)) / max(transport_ref, 1e-9),
+                    "J": area / max(area_ref, 1)
+                    + placement.lambda_ * float(breakdown.get("transport", 0.0)) / max(transport_ref, 1e-9),
+                })
+            return placement.model_copy(update={
+                "blocks": [PlacementBlock(block_id=b.block_id, x=pos[b.block_id][0],
+                                          y=pos[b.block_id][1], width=b.width, height=b.height)
+                           for b in sorted(blocks, key=lambda b: b.block_id)],
+                "bbox": {"min_x": 0, "min_y": 0, "max_x": maxx, "max_y": maxy,
+                         "width": maxx, "height": maxy, "area": area},
+                "cost": round(breakdown.get("J", placement.cost), 6),
+                "cost_breakdown": {k: round(v, 6) for k, v in breakdown.items()},
+            })
+    return placement
+
+
 def tune_side_row_offsets(blocks: list[BlockInstance], placement: Placement, cfg: Config,
                          refs: tuple[float, float] | None = None) -> Placement:
     """Choose vertical offsets for side-bus blocks to avoid left-port row clashes.

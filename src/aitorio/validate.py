@@ -1512,10 +1512,12 @@ def _check_net_connectivity(layout: Layout, cb: _CB):
         refs: list[tuple[int, int]] = []
         if n.source is not None:
             refs.append((n.source.x, n.source.y))
+        providers: set[tuple[int, int]] = set()
         for te in layout.entities:
             if (te.kind == "terminal" and te.item == n.item
                     and str((te.extra or {}).get("role") or "") == "producer"):
                 refs.append((te.x, te.y))
+                providers.add((te.x, te.y))
         refs.extend((s.x, s.y) for s in n.sinks)
         nodes = set(tiles) | set(refs)
         if not nodes:
@@ -1539,6 +1541,12 @@ def _check_net_connectivity(layout: Layout, cb: _CB):
             groups[find(parent, t)].add(t)
         if len(groups) <= 1:
             continue
+        if len(providers) >= 2:
+            # Multiple abstract supply terminals may feed independent rows.
+            bad_groups = [g for g in groups.values() if not (g & providers)]
+            if not bad_groups:
+                continue
+            groups = {(i, i): g for i, g in enumerate(bad_groups)}
         src = (n.source.x, n.source.y) if n.source is not None else None
         if src is not None and src in parent:
             main = groups[find(parent, src)]
