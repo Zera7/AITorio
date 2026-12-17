@@ -199,6 +199,56 @@ class _Builder:
                 continue
             e.direction = DIR_S if e.y < mid else DIR_N
 
+    def _lay_consumer_shared(
+        self,
+        consumer: BlockInstance,
+        in_ports: list[Port],
+        out_by_item: dict[str, tuple[BlockInstance, Port]],
+        item_tiles: dict[str, set[tuple[int, int]]],
+        mixed_pairs: set[tuple[str, str]],
+    ) -> None:
+        """Build the physical shared consumer row with a short side-load loop.
+
+        lane0 item comes from the left producer via a free-column loop that
+        side-loads from the north; lane1 item drops directly from the right
+        producer's fast output inserter (north -> far lane1).
+        """
+        lane_items = [q.item for q in in_ports]
+        if len(lane_items) != 2 or any(it not in out_by_item for it in lane_items):
+            raise RuntimeError("lane chain: consumer inputs missing producer ports")
+        loop_item, direct_item = lane_items
+        _lb, loop_port = out_by_item[loop_item]
+        _db, direct_port = out_by_item[direct_item]
+        bottom_y = in_ports[0].y
+        if loop_port.y != bottom_y or direct_port.y != bottom_y:
+            raise RuntimeError("lane chain: consumer input ports must align on one row")
+        loop_x = loop_port.x
+        direct_x = direct_port.x
+        target_x = direct_x - 1
+        if target_x <= loop_x:
+            raise RuntimeError("lane chain: no space for shared-row side-load loop")
+        loop_tiles: set[tuple[int, int]] = set()
+        self.add_belt(loop_x, bottom_y, DIR_E, loop_item, role="input_port")
+        loop_tiles.add((loop_x, bottom_y))
+        self.add_belt(loop_x + 1, bottom_y, DIR_N, loop_item, role="input_port")
+        loop_tiles.add((loop_x + 1, bottom_y))
+        for x in range(loop_x + 1, target_x):
+            direction = DIR_E
+            self.add_belt(x, bottom_y - 1, direction, loop_item, role="input_port")
+            loop_tiles.add((x, bottom_y - 1))
+        self.add_belt(target_x, bottom_y - 1, DIR_S, loop_item, role="input_port")
+        loop_tiles.add((target_x, bottom_y - 1))
+        shared_tiles: set[tuple[int, int]] = set()
+        for x in range(target_x, consumer.x):
+            self.add_belt(x, bottom_y, DIR_E, "", role="input_port",
+                          lanes=list(lane_items))
+            shared_tiles.add((x, bottom_y))
+        item_tiles[loop_item].update(loop_tiles)
+        item_tiles[loop_item].update(shared_tiles)
+        item_tiles[direct_item].update(shared_tiles)
+        ia, ib = sorted(lane_items)
+        mixed_pairs.add((ia, ib))
+
     def build_supply(self) -> None:
         """Lay the shared dual-lane input row and unique producer feeds."""
         producers = _producer_blocks(self.blocks)
@@ -257,7 +307,7 @@ class _Builder:
             )
 
     def build_outputs(self) -> None:
-        """Lay the shared dual-lane output row feeding the consumer row."""
+        """Lay the shared consumer input row with the compact side-load loop."""
         producers = _producer_blocks(self.blocks)
         consumers = _consumer_rows(self.blocks)
         if len(producers) != 2 or len(consumers) != 1:
@@ -274,37 +324,23 @@ class _Builder:
         if len(in_ports) != 2 or set(out_by_item) != {q.item for q in in_ports}:
             raise RuntimeError("lane chain: consumer lane order does not match producers")
         lane_items = [q.item for q in in_ports]
-        target_y = in_ports[0].y
-        target_x = in_ports[0].x
-        side_item = lane_items[0]
-        other_item = lane_items[1]
-        side_b, side_port = out_by_item[side_item]
-        other_b, other_port = out_by_item[other_item]
-        if other_port.y != target_y or side_port.y != target_y - 1:
-            raise RuntimeError("lane chain: producer outputs must align with consumer rows")
-        start_x = min(other_port.x, side_port.x)
-        if not (start_x < target_x):
-            raise RuntimeError("lane chain: unexpected horizontal order of output ports")
-        row_tiles = {(x, target_y) for x in range(start_x, target_x)}
-        for x in range(start_x, target_x):
-            self.add_belt(x, target_y, DIR_E, "", role="input_port", lanes=list(lane_items))
-        feeder_tile = (side_port.x, side_port.y)
-        self.add_belt(side_port.x, side_port.y, DIR_S, side_item, role="input_port")
+        item_tiles: dict[str, set[tuple[int, int]]] = defaultdict(set)
+        mixed_pairs: set[tuple[str, str]] = set()
+        self._lay_consumer_shared(consumer, in_ports, out_by_item,
+                                  item_tiles, mixed_pairs)
+        self._turn_broken_ends()
         sinks = {q.item: q for q in in_ports}
         for item in lane_items:
             pb, port = out_by_item[item]
             sink = sinks[item]
             other = lane_items[1] if item == lane_items[0] else lane_items[0]
             rate = round(max(port.flow, sink.flow), 9)
-            tiles = set(row_tiles) | {(port.x, port.y), (sink.x, sink.y)}
-            if item == side_item:
-                tiles.add(feeder_tile)
+            tiles = set(item_tiles[item]) | {(port.x, port.y), (sink.x, sink.y)}
             self.add_net(
                 item, rate, _port_ref(pb.block_id, port),
                 [_port_ref(consumer.block_id, sink)],
                 [[x, y] for x, y in sorted(tiles)], mixed_with=[other],
             )
-        self._turn_broken_ends()
         product_port = next((q for q in consumer.ports
                              if q.kind == "item" and q.role == "output"), None)
         if product_port is None or product_port.item is None:
@@ -358,15 +394,13 @@ class _Builder:
         product_item: str,
         top_y: int,
         bottom_y: int,
-    ) -> tuple[dict[str, tuple[int, int, int]],
-               dict[str, list[tuple[int, int]]]]:
-        """Derive each item's bus interval and optional side-load feeder tiles."""
+    ) -> dict[str, tuple[int, int, int]]:
+        """Derive each non-consumer item's bus interval on its physical row."""
         all_items = sorted(set(self.plan.supplied) | set(self.plan.products)
                            | set(source_ports) | set(sink_ports))
         intervals: dict[str, tuple[int, int, int]] = {}
-        side_feeders: dict[str, list[tuple[int, int]]] = {}
         for item in all_items:
-            if item == product_item:
+            if item == product_item or item in consumer_input_items:
                 continue
             picks = input_pickups.get(item, [])
             drops = output_drops.get(item, [])
@@ -381,39 +415,22 @@ class _Builder:
             else:
                 if not drops:
                     raise RuntimeError(f"lane multi-chain: produced item {item} has no output")
-                pick_ys = {t[1] for t in picks}
-                drop_ys = {t[1] for t in drops}
-                if item in consumer_input_items and picks and len(pick_ys) == 1:
-                    y = next(iter(pick_ys))
-                    if drop_ys == {y}:
-                        start = min(t[0] for t in drops)
-                    elif len(drop_ys) == 1 and next(iter(drop_ys)) in (y - 1, y + 1):
-                        side_feeders[item] = list(drops)
-                        start = min(t[0] for t in drops)
-                    else:
-                        raise RuntimeError(
-                            f"lane multi-chain: unsupported drop rows {drop_ys} for {item}")
-                    end = max(t[0] for t in picks)
-                    end = min(end, consumer.x - 1)
-                else:
-                    ys = drop_ys | pick_ys
-                    if len(ys) != 1:
-                        raise RuntimeError(f"lane multi-chain: item {item} uses multiple rows {ys}")
-                    y = next(iter(ys))
-                    start = min(t[0] for t in drops)
-                    end = max([t[0] for t in picks], default=start)
+                ys = {t[1] for t in drops} | {t[1] for t in picks}
+                if len(ys) != 1:
+                    raise RuntimeError(f"lane multi-chain: item {item} uses multiple rows {ys}")
+                y = next(iter(ys))
+                start = min(t[0] for t in drops)
+                end = max([t[0] for t in picks], default=start)
             if end < start:
                 raise RuntimeError(f"lane multi-chain: empty interval for {item}")
             intervals[item] = (y, start, end)
-        return intervals, side_feeders
+        return intervals
 
     def _lay_multi_rows(
         self,
         intervals: dict[str, tuple[int, int, int]],
         output_drops: dict[str, list[tuple[int, int]]],
-        side_feeders: dict[str, list[tuple[int, int]]],
         top_y: int,
-        bottom_y: int,
         supplied_items: set[str],
         consumer_lane_order: list[str],
     ) -> tuple[dict[str, set[tuple[int, int]]], set[tuple[str, str]]]:
@@ -492,12 +509,6 @@ class _Builder:
                     raise RuntimeError(f"lane multi-chain: >2 items on row {y} at x={x}")
                 for it in active:
                     item_tiles[it].add((x, y))
-        for item, tiles in sorted(side_feeders.items()):
-            bus_y = intervals[item][0]
-            for tile in tiles:
-                direction = DIR_S if tile[1] < bus_y else DIR_N
-                self.add_belt(tile[0], tile[1], direction, item, role="input_port")
-                item_tiles[item].add(tile)
         self._turn_broken_ends()
         return item_tiles, mixed_pairs
 
@@ -528,12 +539,16 @@ class _Builder:
                 if p.kind != "item":
                     continue
                 (source_ports if p.role == "output" else sink_ports)[p.item].append((b, p))
-        intervals, side_feeders = self._multi_intervals(
+        intervals = self._multi_intervals(
             input_pickups, output_drops, source_ports, sink_ports, consumer,
             consumer_input_items, product_item, top_y, bottom_y)
         item_tiles, mixed_pairs = self._lay_multi_rows(
-            intervals, output_drops, side_feeders, top_y, bottom_y,
-            set(self.plan.supplied), consumer_lane_order)
+            intervals, output_drops, top_y, set(self.plan.supplied),
+            consumer_lane_order)
+        out_by_item = {item: pairs[0] for item, pairs in source_ports.items() if pairs}
+        self._lay_consumer_shared(consumer, in_ports, out_by_item,
+                                  item_tiles, mixed_pairs)
+        self._turn_broken_ends()
 
         for item in sorted(self.plan.supplied):
             if item not in intervals:

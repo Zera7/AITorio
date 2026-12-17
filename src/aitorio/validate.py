@@ -500,6 +500,13 @@ def _check_lane_purity(layout: Layout, cb: _CB):
                 add_contribution(drop, lane, item, arm.entity_id)
 
     # 3. Belt-to-belt physical lane propagation (fixed point).
+    underground_pairs: dict[str, dict[str, tuple[tuple[int, int], Entity]]] = defaultdict(dict)
+    for e in belts:
+        ex = e.extra or {}
+        ug_role = ex.get("underground") or e.underground
+        pid = ex.get("pair_id") or e.pair_id
+        if ug_role in ("input", "output") and pid:
+            underground_pairs[str(pid)][str(ug_role)] = ((e.x, e.y), e)
     incoming_belts: dict[tuple[int, int], list[tuple[tuple[int, int], Entity]]] = defaultdict(list)
     for e in belts:
         sd = int(e.direction) % 16
@@ -529,6 +536,25 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         queued.discard(src)
         se = tile_entity[src]
         sd = int(se.direction) % 16
+        src_lanes = actual_lanes(src)
+        sex = se.extra or {}
+        ug_role = sex.get("underground") or se.underground
+        pid = sex.get("pair_id") or se.pair_id
+        if ug_role == "input" and pid:
+            pair = underground_pairs.get(str(pid))
+            out = pair.get("output") if pair else None
+            if out is None:
+                continue
+            out_tile, out_e = out
+            changed = False
+            for lane in (0, 1):
+                for item in sorted(src_lanes[lane]):
+                    if add_contribution(out_tile, lane, item, se.entity_id):
+                        changed = True
+            if changed and declared_lanes(out_e) is None and out_tile not in queued:
+                queue.append(out_tile)
+                queued.add(out_tile)
+            continue
         dx, dy = DIRS.get(sd, (0, 0))
         nxt = (src[0] + dx, src[1] + dy)
         if nxt not in tile_entity:
@@ -537,7 +563,6 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         td = int(te.direction) % 16
         if sd == REV.get(td):
             continue
-        src_lanes = actual_lanes(src)
         if sd == td:
             mapping = [(0, 0), (1, 1)]
         else:

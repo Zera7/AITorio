@@ -760,16 +760,14 @@ def _lane_chain_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dic
     m1 = reg.machines[p1.machine]
     if m1.width < len(shared) or unique1 and len(unique1) > m1.height:
         return None
-    out_items = [p_out[p1.node_id][0], p_out[p2.node_id][0]]
-    side_item = sorted(out_items)[-1]
-    lane_order = [side_item] + [it for it in sorted(out_items) if it != side_item]
+    lane_order = [p_out[p1.node_id][0], p_out[p2.node_id][0]]
     return {
         p1.node_id: {"kind": "producer", "shared": shared,
                      "unique": unique1, "output": p_out[p1.node_id][0],
-                     "output_dist": 1 if p_out[p1.node_id][0] == side_item else 2},
+                     "output_dist": 1},
         p2.node_id: {"kind": "producer", "shared": shared,
                      "unique": unique2, "output": p_out[p2.node_id][0],
-                     "output_dist": 1 if p_out[p2.node_id][0] == side_item else 2},
+                     "output_dist": 1},
         consumer.node_id: {"kind": "consumer", "inputs": lane_order,
                            "output": c_out[0]},
     }
@@ -829,12 +827,7 @@ def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str]
 def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
                            output_item: str, inserter: str, belt: str,
                            count: int) -> BlockTemplate:
-    """Machine row with a far shared input belt row (y=7) and output north.
-
-    The two input items share one belt row two tiles below the machines; long-
-    handed inserters pick from that row and drop into the machines.  The
-    product bus runs above the machines.
-    """
+    """Machine row with shared input lanes on y=6 and output north on y=0."""
     W, H = machine.width, machine.height
     key = "lane|row|" + "|".join([
         machine.name, recipe.name, ",".join(input_items), output_item,
@@ -845,22 +838,21 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
     if len(input_items) != 2 or W < 2 or count < 2:
         raise BlockError(f"{recipe.name}: lane row needs two input items")
     width = count * W
-    height = 5 + H
+    height = 4 + H
     in_ins_row = 2 + H
-    in_row = 3 + H + 1
+    in_row = 3 + H
     entities: list[LocalEntity] = []
     ports: list[LocalPort] = []
-    lh_inserter = LONG_HANDED_INSERTER
     for k in range(count):
         mx = k * W
         entities.append(LocalEntity(f"machine_{k}", machine.name, "machine", mx, 2,
                                     W, H, 0, True, {"recipe": recipe.name}))
         entities.append(LocalEntity(
-            f"in_ins_{k}", lh_inserter, "inserter", mx + W // 2, in_ins_row, 1, 1,
+            f"in_ins_{k}", inserter, "inserter", mx + W // 2, in_ins_row, 1, 1,
             DIR_N, True, {
                 "role": "input", "items": list(input_items),
                 "pickup_direction": DIR_S, "drop_direction": DIR_N,
-                "pickup_distance": 2, "drop_distance": 2}))
+                "pickup_distance": 1, "drop_distance": 1}))
         ox = mx + W // 2
         entities.append(LocalEntity(
             f"out_ins_{k}", inserter, "inserter", ox, 1, 1, 1, DIR_N, True, {
@@ -1038,6 +1030,15 @@ def _solve_lane_line_order(
             if s_lo <= p_hi and p_lo <= s_hi and s_hi < p_hi:
                 far_top.add(s_item)
                 break
+    # Prefer moving such a supplied item to the free bottom row with fast
+    # arms instead of using a long-handed far top row, when the packing fits.
+    for s_item in sorted(far_top):
+        old_row = assignments[s_item]
+        undo_item(s_item, old_row)
+        if apply_item(s_item, "bottom"):
+            far_top.discard(s_item)
+        else:
+            apply_item(s_item, old_row)
     info_nodes: dict[str, dict] = {}
     for nid in nodes:
         if nid == consumer_id:
@@ -1056,15 +1057,21 @@ def _solve_lane_line_order(
                     arms.extend([("input", item, dist)] * n_arms)
             for item in sorted(output_arms[nid]):
                 if assignments.get(item) == side:
-                    dist = (2 if side == "bottom" and item in c_ins
-                            and item != side_item else 1)
-                    arm_rate = rate_lh if dist == 2 else rate_fast
+                    dist = 1
                     flow = output_flows[nid][item]
-                    n_arms = max(1, math.ceil(flow / arm_rate - 1e-9))
+                    n_arms = max(1, math.ceil(flow / rate_fast - 1e-9))
                     arms.extend([("output", item, dist)] * n_arms)
             if len(arms) > W:
                 return None
-            for off, (role, item, dist) in enumerate(arms):
+            direct_item = c_ins[1] if len(c_ins) == 2 else ""
+            if (side == "bottom" and len(arms) == 1
+                    and arms[0][0] == "output" and arms[0][1] == direct_item):
+                offsets = [W - 1]
+            elif side == "top" and len(arms) == 1 and arms[0][0] == "output":
+                offsets = [max(0, W // 2)]
+            else:
+                offsets = list(range(len(arms)))
+            for off, (role, item, dist) in zip(offsets, arms, strict=True):
                 spec.append((off, role, item, dist))
         info_nodes[nid] = {"kind": "producer", "top_spec": top_spec,
                            "bottom_spec": bottom_spec}
@@ -1186,7 +1193,7 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
     if len(sorted_ins) != 2:
         return None
     side_item = sorted_ins[-1]
-    c_ins = [side_item, sorted_ins[0]]
+    c_ins = sorted_ins
     c_in_flow = sum(a * per[consumer_id] for a in input_amounts[consumer_id].values())
     if c_in_flow > rate + 1e-9:
         return None
