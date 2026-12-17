@@ -431,7 +431,7 @@ def compact_placement(blocks: list[BlockInstance], placement: Placement, cfg: Co
         # Row-bus blocks only need one routing lane between their facing
         # stubs; keep the configured gap for every other pair.
         if a in rowbus_ids and b in rowbus_ids:
-            return min(base_spacing, 1)
+            return 0
         return base_spacing
 
     for _ in range(8):
@@ -542,7 +542,7 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
 
     def spacing_between(a: str, b: str) -> int:
         if a in row_ids and b in row_ids:
-            return min(base_spacing, 1)
+            return 0
         return base_spacing
 
     def placement_ok(moved: str, nx: int, ny: int) -> bool:

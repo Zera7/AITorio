@@ -859,7 +859,7 @@ def make_parallel_multi_row_template(machine, recipe: Recipe, item_inputs: list[
         ports.append(LocalPort(
             f"{role[:2]}_{item}_agg", side, px, py, pd, "item", item, role, -1,
             arms=arms_total))
-    tpl = BlockTemplate(key, width, height, entities, ports, (1, my), W, H)
+    tpl = BlockTemplate(key, width, height, entities, ports, (0, my), W, H)
     _TEMPLATE_CACHE[key] = tpl
     return tpl
 
@@ -931,7 +931,7 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
     max_lanes_n = 2 if n_plan["far"] is not None else 1
     max_lanes_s = 2 if s_plan["far"] is not None else 1
     my = 1 + max_lanes_n
-    width = count * W + 1
+    width = count * W
     height = my + H + max_lanes_s + 1
     n_ins_row = my - 1
     s_ins_row = my + H
@@ -944,7 +944,7 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
     arm_counts: Counter[tuple[str, str]] = Counter()
     exposed: dict[tuple[str, str], tuple[int, int, int, str]] = {}
     for k in range(count):
-        mx = 1 + k * W
+        mx = k * W
         entities.append(LocalEntity(f"machine_{k}", machine.name, "machine", mx, my, W, H, 0,
                                     True, {"recipe": recipe.name}))
 
@@ -982,7 +982,7 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
                 direction = DIR_N if side == "N" else DIR_S
                 pickup = DIR_S if side == "N" else DIR_N
             for k in range(count):
-                mx = 1 + k * W
+                mx = k * W
                 for idx, off in enumerate(offsets):
                     x = mx + off
                     add_arm(prefix, k, idx, inserter if lane_i == 0 else lh_inserter,
@@ -1015,7 +1015,7 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
         ports.append(LocalPort(
             f"{role[:2]}_{item}_agg", side, px, py, pd, "item", item, role, -1,
             arms=arms_total))
-    tpl = BlockTemplate(key, width, height, entities, ports, (1, my), W, H)
+    tpl = BlockTemplate(key, width, height, entities, ports, (0, my), W, H)
     _TEMPLATE_CACHE[key] = tpl
     return tpl
 

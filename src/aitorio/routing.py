@@ -1659,9 +1659,30 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
         # lock each other out.
         other_aprons = (other_aprons - own_lane) | exact_aprons
         other_aprons.update(tile for tile, owner in (item_fronts or {}).items() if owner != item)
-        res = router.route_item_net(srcs, snks, extra_blockers=other_aprons,
-                                    through_sinks=frozenset(through_snk),
-                                    through_sources=frozenset(through_src))
+        handoff_tiles: set[tuple[int, int]] = set()
+        matched_src: set[int] = set()
+        matched_snk: set[int] = set()
+        for si, (sx, sy, sd) in enumerate(srcs):
+            dx, dy = DIRS[sd]
+            for ti, (tx, ty, td) in enumerate(snks):
+                if ti in matched_snk or td != sd or (sx + dx, sy + dy) != (tx, ty):
+                    continue
+                se = stub_map.get((sx, sy))
+                te = stub_map.get((tx, ty))
+                if (se is not None and te is not None
+                        and se.net_id == f"net:{item}" and te.net_id == f"net:{item}"):
+                    matched_src.add(si)
+                    matched_snk.add(ti)
+                    handoff_tiles.update({(sx, sy), (tx, ty)})
+                    break
+        route_srcs = [s for i, s in enumerate(srcs) if i not in matched_src]
+        route_snks = [s for i, s in enumerate(snks) if i not in matched_snk]
+        if route_srcs and route_snks:
+            res = router.route_item_net(route_srcs, route_snks, extra_blockers=other_aprons,
+                                        through_sinks=frozenset(through_snk),
+                                        through_sources=frozenset(through_src))
+        else:
+            res = RouteResult({}, set())
         unreach = int(getattr(res, "unreachable", 0))
         if unreach:
             deficit = max(deficit, rate_out)
@@ -1677,7 +1698,9 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
                              "coords": getattr(res, "overflow_tiles", []),
                              "message": f"net '{item}': {res.overflow} crossing tile(s) have no "
                                         f"legal underground pair (max {ug_max})"})
-        for tile in sorted(res.tile_set):
+        for tile in sorted(res.tile_set | handoff_tiles):
+            if tile in handoff_tiles and tile not in res.tile_set:
+                continue
             d = res.tiles.get(tile, 4)
             pair = ug.get(tile)
             pair_extra = ({"underground": pair[0], "pair_id": pair[1], "pair_dist": pair[2]}
@@ -1732,7 +1755,7 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
             net_id=net_id, kind="belt", item=item, rate=round(rate, 6), capacity=cap,
             util=round(min(1.0, rate / cap), 6),
             source=src_refs[0] if src_refs else None, sinks=sink_refs,
-            tiles=[[x, y] for (x, y) in sorted(res.tile_set)],
+            tiles=[[x, y] for (x, y) in sorted(res.tile_set | handoff_tiles)],
             deficit=round(deficit, 6),
         ))
     # ------------------------------------------------------------------
