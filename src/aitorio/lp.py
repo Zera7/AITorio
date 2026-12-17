@@ -252,7 +252,9 @@ def build_plan(cfg: Config, reg: Registry) -> Plan:
     recipes = {n: reg.recipes[n] for n in names}
     choices: dict[str, MachineChoice] = {}
     inserter = cfg.tiers.inserter_max or "inserter"
-    has_inserter_stats = inserter_rate(reg, inserter, cfg.tiers.inserter_capacity_bonus) > 0
+    has_inserter_stats = inserter_rate(
+        reg, inserter, cfg.tiers.inserter_capacity_bonus,
+        cfg.tiers.bulk_inserter_capacity_bonus) > 0
     for n in names:
         c = select_machine(recipes[n], cfg, reg)
         if c is None:
@@ -260,7 +262,8 @@ def build_plan(cfg: Config, reg: Registry) -> Plan:
         if has_inserter_stats:
             c.speed = inserter_limited_speed(
                 reg.machines[c.name], recipes[n], reg, inserter,
-                cfg.tiers.inserter_capacity_bonus)
+                cfg.tiers.inserter_capacity_bonus,
+                cfg.tiers.bulk_inserter_capacity_bonus)
             if c.speed <= 0:
                 del recipes[n]
                 continue

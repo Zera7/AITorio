@@ -71,8 +71,9 @@ def endpoints(layout: Layout, net: Net, plan: Plan, reg: Registry):
     port_at = {(p.x, p.y): p for b in layout.blocks for p in b.ports
                if p.kind == "item" and p.item == net.item}
     machines = defaultdict(list)
-    capacity_bonus = int(
-        ((layout.config or {}).get("tiers") or {}).get("inserter_capacity_bonus", 0) or 0)
+    tiers_cfg = (layout.config or {}).get("tiers") or {}
+    capacity_bonus = int(tiers_cfg.get("inserter_capacity_bonus", 0) or 0)
+    bulk_capacity_bonus = int(tiers_cfg.get("bulk_inserter_capacity_bonus", 0) or 0)
     for arm in sorted(layout.entities, key=lambda e: e.entity_id):
         role = arm.extra.get("role")
         if arm.kind != "inserter" or arm.item != net.item or role not in ("input", "output"):
@@ -83,7 +84,7 @@ def endpoints(layout: Layout, net: Net, plan: Plan, reg: Registry):
             raise RoutingFailure(f"{arm.entity_id}: no machine at {machine_tile}")
         tile = inserter_tile(arm, reg, "pickup" if role == "input" else "drop")
         machines[(machine.entity_id, arm.block_id, role)].append(
-            (arm, tile, inserter_rate(reg, arm.name, capacity_bonus)))
+            (arm, tile, inserter_rate(reg, arm.name, capacity_bonus, bulk_capacity_bonus)))
 
     sources: list[Endpoint] = []
     sinks: list[Endpoint] = []

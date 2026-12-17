@@ -367,13 +367,14 @@ def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _C
         requirements[machine.entity_id] = needs
 
     net_items = {n.net_id: n.item for n in layout.nets if n.kind == "belt"}
-    capacity_bonus = int(
-        ((layout.config or {}).get("tiers") or {}).get("inserter_capacity_bonus", 0) or 0)
+    tiers_cfg = (layout.config or {}).get("tiers") or {}
+    capacity_bonus = int(tiers_cfg.get("inserter_capacity_bonus", 0) or 0)
+    bulk_capacity_bonus = int(tiers_cfg.get("bulk_inserter_capacity_bonus", 0) or 0)
     for arm in active:
         if arm.kind != "inserter" or len(occupied[arm.x, arm.y]) != 1:
             continue
         tier = reg.inserters.get(arm.name)
-        rate = inserter_rate(reg, arm.name, capacity_bonus)
+        rate = inserter_rate(reg, arm.name, capacity_bonus, bulk_capacity_bonus)
         if tier is None or rate <= 0:
             continue
         if not arm.pickup_distance == arm.drop_distance == round(tier.reach):

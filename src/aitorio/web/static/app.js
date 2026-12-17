@@ -852,6 +852,7 @@
         machines: Object.assign({}, asObject(defaults.machines)),
         inserter_max: typeof defaults.inserter_max === "string" ? defaults.inserter_max : "",
         inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(defaults.inserter_capacity_bonus, 0))),
+        bulk_inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(defaults.bulk_inserter_capacity_bonus, 0))),
         pole_max: typeof defaults.pole_max === "string" ? defaults.pole_max : "",
         pole_types: asArray(defaults.pole_types).map(String),
       },
@@ -1124,10 +1125,12 @@
       if (cb.checked && cb.dataset.tierPole) poleTypes.push(cb.dataset.tierPole);
     }
     const bonus = $("plan-tier-bonus");
+    const bulkBonus = $("plan-tier-bulk-bonus");
     return {
       belt_max: belt ? belt.value : "",
       inserter_max: inserter ? inserter.value : "",
       inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(bonus ? bonus.value : 0, 0))),
+      bulk_inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(bulkBonus ? bulkBonus.value : 0, 0))),
       pole_types: poleTypes,
     };
   }
@@ -1476,22 +1479,31 @@
       box.appendChild(row);
     }
 
-    const bonusRow = makeEl("div", "plan-tier-row");
-    const bonusLabel = makeEl("label", "", "Бонус ёмкости манипуляторов");
-    bonusLabel.htmlFor = "plan-tier-bonus";
-    bonusLabel.title = "Дополнительные предметы в пачке от исследований inserter capacity bonus (для всех манипуляторов; массовые/пакетные уже имеют базовую пачку 4)";
-    bonusRow.appendChild(bonusLabel);
-    const bonusInput = document.createElement("input");
-    bonusInput.id = "plan-tier-bonus";
-    bonusInput.type = "number";
-    bonusInput.min = "0";
-    bonusInput.step = "1";
-    bonusInput.value = String(Math.max(0, Math.trunc(numOr(
-      asObject(planOptions.defaults).inserter_capacity_bonus !== undefined
-        ? asObject(planOptions.defaults).inserter_capacity_bonus
-        : currentTiers.inserter_capacity_bonus, 0))));
-    bonusRow.appendChild(bonusInput);
-    box.appendChild(bonusRow);
+    const planDefaults = asObject(planOptions.defaults);
+    const bonusDefs = [
+      { id: "plan-tier-bonus", key: "inserter_capacity_bonus",
+        label: "Бонус ёмкости обычных манипуляторов",
+        title: "inserter-stack-size-bonus: доп. предметы в пачке для обычных/быстрых/длинных манипуляторов" },
+      { id: "plan-tier-bulk-bonus", key: "bulk_inserter_capacity_bonus",
+        label: "Бонус ёмкости массовых/пакетных",
+        title: "bulk-inserter-capacity-bonus: доп. предметы в пачке для bulk/stack манипуляторов (база 4)" },
+    ];
+    for (const def of bonusDefs) {
+      const bonusRow = makeEl("div", "plan-tier-row");
+      const bonusLabel = makeEl("label", "", def.label);
+      bonusLabel.htmlFor = def.id;
+      bonusLabel.title = def.title;
+      bonusRow.appendChild(bonusLabel);
+      const bonusInput = document.createElement("input");
+      bonusInput.id = def.id;
+      bonusInput.type = "number";
+      bonusInput.min = "0";
+      bonusInput.step = "1";
+      const rawBonus = planDefaults[def.key] !== undefined ? planDefaults[def.key] : currentTiers[def.key];
+      bonusInput.value = String(Math.max(0, Math.trunc(numOr(rawBonus, 0))));
+      bonusRow.appendChild(bonusInput);
+      box.appendChild(bonusRow);
+    }
 
     const polesBlock = makeEl("div", "plan-tier-block");
     polesBlock.appendChild(makeEl("div", "plan-tier-label", "Столбы (разрешённые типы)"));
@@ -1579,6 +1591,7 @@
           belt_max: tiers.belt_max,
           inserter_max: tiers.inserter_max,
           inserter_capacity_bonus: tiers.inserter_capacity_bonus,
+          bulk_inserter_capacity_bonus: tiers.bulk_inserter_capacity_bonus,
           pole_types: tiers.pole_types,
         },
         weights: {

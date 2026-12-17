@@ -112,6 +112,8 @@ def _feature_config(cfg: Config) -> dict:
         d.get("place", {}).pop("recipe_row_limits", None)
     if not cfg.tiers.inserter_capacity_bonus:
         d.get("tiers", {}).pop("inserter_capacity_bonus", None)
+    if not cfg.tiers.bulk_inserter_capacity_bonus:
+        d.get("tiers", {}).pop("bulk_inserter_capacity_bonus", None)
     return d
 
 

@@ -17,10 +17,12 @@ class TierConfig(BaseModel):
     belt_deny: list[str] = Field(default_factory=list)
     inserter_max: str | None = None
     inserter_deny: list[str] = Field(default_factory=list)
-    # Extra items per swing from "inserter capacity bonus" research.  Some
-    # research levels add small stacks even to non-bulk inserters; bulk/stack
-    # prototypes additionally start with their base stack_size.
+    # Extra items per swing from inserter capacity research.
+    # ``inserter_capacity_bonus`` is "inserter-stack-size-bonus" for non-bulk
+    # inserters; ``bulk_inserter_capacity_bonus`` is the separate
+    # "bulk-inserter-capacity-bonus" track for bulk/stack inserters.
     inserter_capacity_bonus: int = Field(default=0, ge=0)
+    bulk_inserter_capacity_bonus: int = Field(default=0, ge=0)
     pole_max: str | None = None
     pole_types: list[str] = Field(default_factory=list)
     pole_deny: list[str] = Field(default_factory=list)
