@@ -323,10 +323,8 @@ class _Builder:
         consumer: BlockInstance,
         consumer_input_items: set[str],
         product_item: str,
-        top_y: int,
-        bottom_y: int,
     ) -> dict[str, tuple[int, int, int]]:
-        """Derive each item's horizontal bus interval on the top/bottom row."""
+        """Derive each item's horizontal bus interval on its physical row."""
         all_items = sorted(set(self.plan.supplied) | set(self.plan.products)
                            | set(source_ports) | set(sink_ports))
         intervals: dict[str, tuple[int, int, int]] = {}
@@ -338,8 +336,6 @@ class _Builder:
             if len(ys) != 1:
                 raise RuntimeError(f"lane multi-chain: item {item} uses multiple rows {ys}")
             y = next(iter(ys))
-            if y not in (top_y, bottom_y):
-                raise RuntimeError(f"lane multi-chain: unexpected row {y} for {item}")
             if item == product_item:
                 continue
             if item in self.plan.supplied:
@@ -364,18 +360,15 @@ class _Builder:
     def _lay_multi_rows(
         self,
         intervals: dict[str, tuple[int, int, int]],
-        output_drops: dict[str, list[tuple[int, int]]],
-        top_y: int,
-        bottom_y: int,
     ) -> tuple[dict[str, set[tuple[int, int]]], set[tuple[str, str]]]:
-        """Place eastbound row buses for all intervals and return tile sets."""
+        """Place physical eastbound row buses for all item intervals.
+
+        The lane-line plan assigns every overlapping item a distinct physical
+        row, so a row carries at most one item at any x.  Empty gaps between
+        non-overlapping segments stay free so neighbouring different items are
+        never continuous belts.
+        """
         mixed_pairs: set[tuple[str, str]] = set()
-        for e in self.entities:
-            if e.kind == "belt" and len(e.lanes) >= 2:
-                for i in range(len(e.lanes)):
-                    for j in range(i + 1, len(e.lanes)):
-                        ia, ib = sorted((e.lanes[i], e.lanes[j]))
-                        mixed_pairs.add((ia, ib))
         item_tiles: dict[str, set[tuple[int, int]]] = defaultdict(set)
         for y in sorted({v[0] for v in intervals.values()}):
             row_items = [(it, s, e) for it, (_yy, s, e) in intervals.items() if _yy == y]
@@ -383,38 +376,15 @@ class _Builder:
                 continue
             min_x = min(s for _, s, _ in row_items)
             max_x = max(e for _, _, e in row_items)
-            # Output arms drop onto the shared row from the machine side: the
-            # top row receives from the south (far lane = north = lane 0), the
-            # bottom row from the north (far lane = south = lane 1).  Keep that
-            # item on its physically reachable lane when choosing lane order.
-            drop_lane = 0 if y == top_y else 1 if y == bottom_y else None
-            prefs: dict[str, int] = {}
-            if drop_lane is not None:
-                for it, _s, _e in row_items:
-                    if any(ty == y for _tx, ty in output_drops.get(it, [])):
-                        prefs[it] = drop_lane
             for x in range(min_x, max_x + 1):
                 active = sorted(it for it, s, e in row_items if s <= x <= e)
                 if not active:
                     continue
-                if len(active) == 1:
-                    self.add_belt(x, y, DIR_E, active[0], role="input_port")
-                elif len(active) == 2:
-                    ordered = active
-                    if len(prefs) == 1:
-                        only = next(iter(prefs))
-                        other = active[1] if active[0] == only else active[0]
-                        ordered = ([only, other] if prefs[only] == 0
-                                   else [other, only])
-                    elif len(prefs) == 2 and len(set(prefs.values())) == 2:
-                        ordered = sorted(active, key=lambda it: prefs[it])
-                    self.add_belt(x, y, DIR_E, "", role="input_port", lanes=ordered)
-                    ia, ib = sorted(ordered)
-                    mixed_pairs.add((ia, ib))
-                else:
-                    raise RuntimeError(f"lane multi-chain: >2 items on row {y} at x={x}")
-                for it in active:
-                    item_tiles[it].add((x, y))
+                if len(active) != 1:
+                    raise RuntimeError(
+                        f"lane multi-chain: multiple items {active} on row {y} at x={x}")
+                self.add_belt(x, y, DIR_E, active[0], role="input_port")
+                item_tiles[active[0]].add((x, y))
         return item_tiles, mixed_pairs
 
     def build_multichain(self) -> None:
@@ -427,8 +397,6 @@ class _Builder:
         out_ports = [p for p in consumer.ports if p.kind == "item" and p.role == "output"]
         if len(in_ports) != 2 or len(out_ports) != 1:
             raise RuntimeError("lane multi-chain: unsupported consumer ports")
-        bottom_y = in_ports[0].y
-        top_y = out_ports[0].y
         consumer_input_items = {p.item for p in in_ports}
         product_item = out_ports[0].item
         if product_item is None:
@@ -443,9 +411,8 @@ class _Builder:
                 (source_ports if p.role == "output" else sink_ports)[p.item].append((b, p))
         intervals = self._multi_intervals(
             input_pickups, output_drops, source_ports, sink_ports, consumer,
-            consumer_input_items, product_item, top_y, bottom_y)
-        item_tiles, mixed_pairs = self._lay_multi_rows(
-            intervals, output_drops, top_y, bottom_y)
+            consumer_input_items, product_item)
+        item_tiles, mixed_pairs = self._lay_multi_rows(intervals)
 
         for item in sorted(self.plan.supplied):
             if item not in intervals:

@@ -349,202 +349,230 @@ def _belt_lane_items(e: Entity) -> list[str]:
 
 
 def _check_lane_purity(layout: Layout, cb: _CB):
-    """Verify lane assignment along actual merges, side-loads and inserter I/O.
+    """Trace physical item flow into every belt lane.
 
-    Tile-local mixing is checked by ``_check_mixing``; this pass follows every
-    feeder/inserter/terminal into explicit shared-lane tiles so a second item
-    cannot be side-loaded onto an already occupied lane, a lane pair cannot be
-    swapped along a straight run, and multi-item arms only pick items present
-    on the lanes they target.
+    A belt tile lane may carry at most one item.  Explicit ``Entity.lanes``
+    declarations are checked against actual sources: inserter drops, terminal
+    feeds, straight continuations, side-loads and turns.  Single-item belts
+    keep the lane on which their stream entered (a drop from north lands on
+    lane 1 of an eastbound belt, etc.), so a single-lane stream entering a
+    shared tile on the wrong lane is caught.  Any belt-to-belt continuation
+    that would deliver a different item onto an ordinary belt is reported as
+    ``belt_cross_item_merge`` without port-boundary exceptions.
     """
     active = _active_entities(layout)
     belts = [e for e in active if e.kind == "belt"]
-    belts_by_tile: dict[tuple[int, int], list[Entity]] = defaultdict(list)
+    tile_entity: dict[tuple[int, int], Entity] = {}
     for e in belts:
-        belts_by_tile[(e.x, e.y)].append(e)
-    incoming: dict[tuple[int, int], list[Entity]] = defaultdict(list)
-    for e in belts:
-        dx, dy = DIRS.get(int(e.direction) % 16, (0, 0))
-        if dx or dy:
-            incoming[(e.x + dx, e.y + dy)].append(e)
-    terminals = [e for e in layout.entities if e.kind == "terminal" and e.item]
+        tile_entity.setdefault((e.x, e.y), e)
     inserters = [e for e in active if e.kind == "inserter"]
+    terminals = [e for e in layout.entities if e.kind == "terminal" and e.item]
+    incoming: dict[tuple[int, int], list[set[str]]] = {}
+    errors_seen: set[tuple[str, tuple[int, int] | None, str]] = set()
 
-    def role(e: Entity) -> str:
-        return str((e.extra or {}).get("role") or "")
+    def ensure(tile: tuple[int, int]) -> list[set[str]]:
+        if tile not in incoming:
+            incoming[tile] = [set(), set()]
+        return incoming[tile]
 
-    def port_boundary(e: Entity) -> bool:
-        return (role(e) in ("input_port", "output_port", "input_stub", "output_stub")
-                or bool((e.extra or {}).get("through")))
+    def report(code: str, message: str, entity_ids: list[str],
+               tile: tuple[int, int] | None) -> None:
+        key = (code, tile, message)
+        if key in errors_seen:
+            return
+        errors_seen.add(key)
+        cb.add("error", code, message, sorted(set(entity_ids)),
+               list(tile) if tile is not None else None)
 
-    for target in belts:
-        t = (target.x, target.y)
-        lanes = _belt_lane_items(target)
-        if lanes:
-            # A belt feeder connects when its forward tile is this tile.
-            for f in incoming.get(t, []):
-                if f is target:
-                    continue
-                fd = int(f.direction) % 16
-                td = int(target.direction) % 16
-                if fd == REV.get(td):
-                    continue
-                straight = fd == td
-                flanes = _belt_lane_items(f)
-                if flanes:
-                    if straight:
-                        for lane in (0, 1):
-                            if flanes[lane] != lanes[lane]:
-                                cb.add(
-                                    "error", "lane_mixing",
-                                    f"belt tile {t} lane {lane} carries {lanes[lane]} but "
-                                    f"straight feeder {f.entity_id} delivers {flanes[lane]} "
-                                    f"on that lane",
-                                    sorted([f.entity_id, target.entity_id]), list(t))
-                    else:
-                        far = _lane_far_lane(td, (f.x - target.x, f.y - target.y))
-                        items = sorted({it for it in flanes if it})
-                        if len(items) > 1:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"side-loaded belt {f.entity_id} delivers multiple items "
-                                f"{items} into one lane of belt tile {t}",
-                                sorted([f.entity_id, target.entity_id]), list(t))
-                        elif items and far is not None and lanes[far] != items[0]:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"side-loaded item {items[0]} from {f.entity_id} lands on "
-                                f"belt tile {t} lane {far} carrying {lanes[far]}",
-                                sorted([f.entity_id, target.entity_id]), list(t))
-                elif f.item:
-                    if straight:
-                        if f.item not in lanes:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"belt tile {t} lane assignment {lanes} has no lane for "
-                                f"item {f.item} from straight feeder {f.entity_id}",
-                                sorted([f.entity_id, target.entity_id]), list(t))
-                    else:
-                        far = _lane_far_lane(td, (f.x - target.x, f.y - target.y))
-                        if far is not None and lanes[far] != f.item:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"side-loaded item {f.item} from {f.entity_id} lands on "
-                                f"belt tile {t} lane {far} carrying {lanes[far]}",
-                                sorted([f.entity_id, target.entity_id]), list(t))
-                        elif f.item not in lanes:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"belt tile {t} lane assignment {lanes} has no lane for "
-                                f"item {f.item} from feeder {f.entity_id}",
-                                sorted([f.entity_id, target.entity_id]), list(t))
-            # Virtual supply/product terminals feed adjacent platform tiles.
-            for term in terminals:
-                if abs(term.x - target.x) + abs(term.y - target.y) != 1:
-                    continue
-                off = (term.x - target.x, term.y - target.y)
-                far = _lane_far_lane(int(target.direction), off)
-                if far is not None and lanes[far] != term.item:
-                    cb.add(
-                        "error", "lane_mixing",
-                        f"terminal {term.entity_id} feeds {term.item} onto belt tile {t} "
-                        f"lane {far} carrying {lanes[far]}",
-                        [term.entity_id, target.entity_id], list(t))
-                elif term.item not in lanes:
-                    cb.add(
-                        "error", "lane_mixing",
-                        f"terminal {term.entity_id} feeds {term.item} onto belt tile {t} "
-                        f"with lanes {lanes}",
-                        [term.entity_id, target.entity_id], list(t))
-            # Inserters that drop onto or pick from an explicit shared tile.
-            for arm in inserters:
-                arm_items = list(arm.items) if arm.items else (
-                    [arm.item] if arm.item else
-                    ([str((arm.extra or {}).get("item"))]
-                     if (arm.extra or {}).get("item") else []))
-                if not arm_items:
-                    continue
-                pdir = arm.pickup_direction if arm.pickup_direction is not None else arm.direction
-                ddir = arm.drop_direction if arm.drop_direction is not None else arm.direction
-                pdx, pdy = DIRS.get(int(pdir), (0, 0))
-                ddx, ddy = DIRS.get(int(ddir), (0, 0))
-                pdist = max(1, int(arm.pickup_distance))
-                ddist = max(1, int(arm.drop_distance))
-                pickup = (arm.x + pdx * pdist, arm.y + pdy * pdist)
-                drop = (arm.x + ddx * ddist, arm.y + ddy * ddist)
-                if drop == t:
-                    far = _lane_far_lane(int(target.direction),
-                                         (arm.x - target.x, arm.y - target.y))
-                    distinct = sorted(set(arm_items))
-                    if len(distinct) > 1 and far is not None:
-                        cb.add(
-                            "error", "lane_mixing",
-                            f"inserter {arm.entity_id} drops multiple items {distinct} "
-                            f"onto one lane of belt tile {t}",
-                            [arm.entity_id, target.entity_id], list(t))
-                    for it in distinct:
-                        if far is not None and lanes[far] != it:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"inserter {arm.entity_id} drops {it} onto belt tile {t} "
-                                f"lane {far} carrying {lanes[far]}",
-                                [arm.entity_id, target.entity_id], list(t))
-                        elif it not in lanes:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"inserter {arm.entity_id} drops {it} onto belt tile {t} "
-                                f"with lanes {lanes}",
-                                [arm.entity_id, target.entity_id], list(t))
-                if pickup == t:
-                    for it in arm_items:
-                        if it not in lanes:
-                            cb.add(
-                                "error", "lane_mixing",
-                                f"inserter {arm.entity_id} picks {it} from belt tile {t} "
-                                f"whose lanes are {lanes}",
-                                [arm.entity_id, target.entity_id], list(t))
+    def declared_lanes(e: Entity) -> list[str] | None:
+        if e.lanes and len(e.lanes) == 2 and all(e.lanes):
+            return list(e.lanes)
+        return None
+
+    def actual_lanes(tile: tuple[int, int]) -> list[set[str]]:
+        e = tile_entity[tile]
+        declared = declared_lanes(e)
+        if declared is not None:
+            return [{declared[0]}, {declared[1]}]
+        arr = ensure(tile)
+        return [set(arr[0]), set(arr[1])]
+
+    def arm_items(arm: Entity) -> list[str]:
+        if arm.items:
+            return list(arm.items)
+        item = arm.item or (arm.extra or {}).get("item")
+        return [str(item)] if item else []
+
+    def arm_tiles(arm: Entity) -> tuple[tuple[int, int], tuple[int, int]]:
+        pdir = arm.pickup_direction if arm.pickup_direction is not None else arm.direction
+        ddir = arm.drop_direction if arm.drop_direction is not None else arm.direction
+        pdx, pdy = DIRS.get(int(pdir), (0, 0))
+        ddx, ddy = DIRS.get(int(ddir), (0, 0))
+        pdist = max(1, int(arm.pickup_distance))
+        ddist = max(1, int(arm.drop_distance))
+        pickup = (arm.x + pdx * pdist, arm.y + pdy * pdist)
+        drop = (arm.x + ddx * ddist, arm.y + ddy * ddist)
+        return pickup, drop
+
+    def add_contribution(tile: tuple[int, int], lane: int, item: str,
+                         source_id: str) -> bool:
+        e = tile_entity.get(tile)
+        if e is None:
+            return False
+        declared = declared_lanes(e)
+        arr = ensure(tile)
+        if declared is not None:
+            if item != declared[lane]:
+                report(
+                    "lane_mixing",
+                    f"belt tile {tile} lane {lane} is assigned {declared[lane]} but "
+                    f"receives {item} from {source_id}",
+                    [source_id, e.entity_id], tile)
+                return False
+            if item in arr[lane]:
+                return False
+            arr[lane].add(item)
+            return True
+        if e.item and item != e.item:
+            report(
+                "belt_cross_item_merge",
+                f"belt tile {tile} carries {e.item} but receives {item} from "
+                f"{source_id} on lane {lane}",
+                [source_id, e.entity_id], tile)
+        if item in arr[lane]:
+            return False
+        arr[lane].add(item)
+        return True
+
+    # 1. Terminal feeds.
+    for term in terminals:
+        role = str((term.extra or {}).get("role") or "")
+        if role == "consumer":
             continue
+        for dx, dy in DIRS.values():
+            tile = (term.x + dx, term.y + dy)
+            if tile not in tile_entity:
+                continue
+            e = tile_entity[tile]
+            if declared_lanes(e) is None and e.item != term.item:
+                continue
+            td = int(e.direction) % 16
+            far = _lane_far_lane(td, (term.x - tile[0], term.y - tile[1]))
+            lanes = (far,) if far is not None else (0, 1)
+            for lane in lanes:
+                add_contribution(tile, lane, str(term.item), term.entity_id)
 
-        # Ordinary single-item belt: check adjacent feeds that would spill a
-        # different item onto its lanes.  Compact lane ports are documented
-        # net boundaries, so neighbouring port segments are not hand-offs.
-        if not target.item:
+    # 2. Inserter drops.
+    for arm in inserters:
+        items = sorted(set(arm_items(arm)))
+        if not items:
             continue
-        for f in incoming.get(t, []):
-            if f is target:
+        _pickup, drop = arm_tiles(arm)
+        if drop not in tile_entity:
+            continue
+        e = tile_entity[drop]
+        td = int(e.direction) % 16
+        far = _lane_far_lane(td, (arm.x - drop[0], arm.y - drop[1]))
+        lanes = (far,) if far is not None else (0, 1)
+        for lane in lanes:
+            for item in items:
+                add_contribution(drop, lane, item, arm.entity_id)
+
+    # 3. Belt-to-belt physical lane propagation (fixed point).
+    incoming_belts: dict[tuple[int, int], list[tuple[tuple[int, int], Entity]]] = defaultdict(list)
+    for e in belts:
+        sd = int(e.direction) % 16
+        dx, dy = DIRS.get(sd, (0, 0))
+        if dx or dy:
+            nxt = (e.x + dx, e.y + dy)
+            if nxt in tile_entity:
+                incoming_belts[nxt].append(((e.x, e.y), e))
+    # Bare belt starts without a modelled source carry their item on both lanes.
+    for tile, e in tile_entity.items():
+        if declared_lanes(e) is not None:
+            continue
+        arr = ensure(tile)
+        if tile not in incoming_belts and not arr[0] and not arr[1] and e.item:
+            arr[0].add(e.item)
+            arr[1].add(e.item)
+    queue: deque[tuple[int, int]] = deque()
+    queued: set[tuple[int, int]] = set()
+    for tile in tile_entity:
+        e = tile_entity[tile]
+        arr = ensure(tile)
+        if declared_lanes(e) is not None or arr[0] or arr[1]:
+            queue.append(tile)
+            queued.add(tile)
+    while queue:
+        src = queue.popleft()
+        queued.discard(src)
+        se = tile_entity[src]
+        sd = int(se.direction) % 16
+        dx, dy = DIRS.get(sd, (0, 0))
+        nxt = (src[0] + dx, src[1] + dy)
+        if nxt not in tile_entity:
+            continue
+        te = tile_entity[nxt]
+        td = int(te.direction) % 16
+        if sd == REV.get(td):
+            continue
+        src_lanes = actual_lanes(src)
+        if sd == td:
+            mapping = [(0, 0), (1, 1)]
+        else:
+            far = _lane_far_lane(td, (src[0] - nxt[0], src[1] - nxt[1]))
+            if far is None:
+                far = 0
+            mapping = [(0, far), (1, far)]
+        changed = False
+        for src_lane, dst_lane in mapping:
+            for item in sorted(src_lanes[src_lane]):
+                if add_contribution(nxt, dst_lane, item, se.entity_id):
+                    changed = True
+        if changed and nxt not in queued:
+            if declared_lanes(te) is None:
+                queue.append(nxt)
+                queued.add(nxt)
+
+    # 4. Same lane must never accumulate multiple distinct items.
+    for tile, arr in sorted(incoming.items()):
+        e = tile_entity[tile]
+        declared = declared_lanes(e)
+        for lane in (0, 1):
+            if declared is not None:
                 continue
-            fd = int(f.direction) % 16
-            td = int(target.direction) % 16
-            if fd == REV.get(td):
-                continue
-            if port_boundary(target) or port_boundary(f):
-                continue
-            straight = fd == td
-            flanes = _belt_lane_items(f)
-            if flanes:
-                for lane in (0, 1):
-                    it = flanes[lane]
-                    if it and it != target.item:
-                        cb.add(
-                            "error", "lane_mixing",
-                            f"belt tile {t} lane {lane} carries {target.item} but feeder "
-                            f"{f.entity_id} delivers {it}",
-                            sorted([f.entity_id, target.entity_id]), list(t))
-            elif f.item and f.item != target.item:
-                if straight:
-                    cb.add(
-                        "error", "lane_mixing",
-                        f"belt tile {t} carries {target.item} but straight feeder "
-                        f"{f.entity_id} delivers {f.item}",
-                        sorted([f.entity_id, target.entity_id]), list(t))
-                else:
-                    far = _lane_far_lane(td, (f.x - target.x, f.y - target.y))
-                    where = f"lane {far} " if far is not None else ""
-                    cb.add(
-                        "error", "lane_mixing",
-                        f"side-loaded item {f.item} from {f.entity_id} lands on belt tile "
-                        f"{t} {where}carrying {target.item}",
-                        sorted([f.entity_id, target.entity_id]), list(t))
+            if len(arr[lane]) > 1:
+                report(
+                    "lane_mixing",
+                    f"belt tile {tile} lane {lane} carries multiple items "
+                    f"{sorted(arr[lane])}",
+                    [e.entity_id], tile)
+
+    # 5. Inserter pickups must take items from lanes that actually carry them.
+    for arm in inserters:
+        items = arm_items(arm)
+        if not items:
+            continue
+        pickup, _drop = arm_tiles(arm)
+        e = tile_entity.get(pickup)
+        if e is None:
+            continue
+        declared = declared_lanes(e)
+        pickup_lanes = actual_lanes(pickup)
+        available: set[str] = set()
+        if declared is not None:
+            available.update(declared)
+        else:
+            available.update(pickup_lanes[0] | pickup_lanes[1])
+            if not available and e.item:
+                available.add(e.item)
+        for item in items:
+            if item not in available:
+                report(
+                    "lane_mixing",
+                    f"inserter {arm.entity_id} picks {item} from belt tile {pickup} "
+                    f"whose lanes carry {sorted(available)}",
+                    [arm.entity_id, e.entity_id], pickup)
 
 
 def _check_power(layout: Layout, reg: Registry, cb: _CB):

@@ -858,12 +858,13 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
 def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
     """Topologically order multi-stage line blocks left to right.
 
-    The preferred level order is tried first.  If its two row buses would
-    exceed two lanes at some x, deterministic alternative topological orders
-    are tried; the block arm sides already encode the chosen item rows, so a
-    candidate is feasible only when every item uses one side and no side
-    carries more than two items at any x.
+    Blocks are separated by one empty column so different item segments never
+    become adjacent same-direction belts.  The arm rows already encode each
+    item's physical row (top/bottom near/far); a candidate order is feasible
+    only when every item uses one row and row intervals neither overlap nor
+    touch.
     """
+    gap = 1
     by_id = {b.block_id: b for b in blocks}
     produced: dict[str, set[str]] = {}
     for b in blocks:
@@ -893,16 +894,22 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
     if preferred[-1] != consumer_id:
         preferred = [bid for bid in preferred if bid != consumer_id] + [consumer_id]
 
-    item_side: dict[str, str] = {}
+    item_row: dict[str, str] = {}
     item_blocks: dict[str, set[str]] = {}
     for b in blocks:
         for p in b.ports:
             if p.kind != "item":
                 continue
-            side = "top" if p.side == "N" else "bottom" if p.side == "S" else None
-            if side is None:
+            if p.side == "N":
+                row = "top_far" if p.y == 0 else "top_near" if p.y == 1 else None
+            elif p.side == "S":
+                row = ("bottom_far" if p.y == b.height - 1
+                       else "bottom_near" if p.y == b.height - 2 else None)
+            else:
+                row = None
+            if row is None:
                 return None
-            if item_side.setdefault(p.item, side) != side:
+            if item_row.setdefault(p.item, row) != row:
                 return None
             item_blocks.setdefault(p.item, set()).add(b.block_id)
 
@@ -912,16 +919,16 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
         for bid in order:
             b = by_id[bid]
             pos[bid] = (cx, 0)
-            cx += b.width
-        counts = {"top": [0] * cx, "bottom": [0] * cx}
-        for item, side in item_side.items():
+            cx += b.width + gap
+        row_spans: dict[str, list[tuple[int, int]]] = {
+            "top_near": [], "top_far": [], "bottom_near": [], "bottom_far": []}
+        for item, row in item_row.items():
             lo = min(pos[bid][0] for bid in item_blocks[item])
             hi = max(pos[bid][0] + by_id[bid].width - 1 for bid in item_blocks[item])
-            row = counts[side]
-            for x in range(lo, hi + 1):
-                row[x] += 1
-                if row[x] > 2:
+            for other_lo, other_hi in row_spans[row]:
+                if not (hi + 1 < other_lo or other_hi + 1 < lo):
                     return None
+            row_spans[row].append((lo, hi))
         return pos
 
     candidates = [preferred]
