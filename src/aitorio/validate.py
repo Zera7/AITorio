@@ -4,9 +4,11 @@ from __future__ import annotations
 import math
 from collections import defaultdict, deque
 
+import highspy
 import networkx as nx
 
 from .i18n import SEVERITY, issue_message_ru
+from .inserter_rates import inserter_rate
 from .model import Entity, Issue, Layout, Metrics, Plan, Registry, ValidationReport
 
 TOL = 1e-6
@@ -62,17 +64,19 @@ def _pipe_claims_underground(e: Entity) -> bool:
 def _pipe_allows(e: Entity, ddir: int) -> bool:
     """Does this pipe expose a connection toward absolute direction ``ddir``?
 
-    Normal pipes connect on all four sides.  A pipe-to-ground input connects on
-    every side except the one it tunnels toward; an output connects on every
-    side except the one it emerged from (the tile behind it).
+    Normal pipes connect on all four sides. A pipe-to-ground has one surface
+    connection opposite its underground connection. Both endpoints store the
+    travel direction along the pair, so their ground connections face apart.
     """
     role = _pipe_role(e)
+    if e.name == "overflow-valve":
+        return ddir % 8 == e.direction % 8
     if role is None:
         return True
     facing = int(e.direction) % 16
     if role == "input":
-        return ddir % 16 != facing
-    return ddir % 16 != REV.get(facing, facing)
+        return ddir % 16 == REV.get(facing)
+    return ddir % 16 == facing
 
 
 def _pipe_pair_dist(a: Entity, b: Entity) -> int:
@@ -327,24 +331,191 @@ def _check_inserter_reach(layout: Layout, reg: Registry, cb: _CB):
             cb.add("error", "inserter_no_machine", f"{e.entity_id} cannot reach any machine", [e.entity_id])
 
 
+def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _CB) -> dict | None:
+    """Bound simultaneous targets with ideal transport between placed machines."""
+    if not plan.products or not plan.nodes:
+        return None
+
+    planned = {(n.recipe, n.machine): n for n in plan.nodes}
+    active = _active_entities(layout)
+    occupied: dict[tuple[int, int], list[Entity]] = defaultdict(list)
+    for entity in active:
+        for tile in entity_tiles(entity):
+            occupied[tile].append(entity)
+    machines = [e for e in active if e.kind == "machine" and (e.recipe, e.name) in planned
+                and e.recipe in reg.recipes and e.name in reg.machines
+                and e.x == int(e.x) and e.y == int(e.y)]
+    requirements: dict[str, dict[tuple[str, str], float]] = {}
+    balances: dict[str, list] = defaultdict(list)
+    flows: dict[tuple[str, str, str], list] = defaultdict(list)
+    available: dict[tuple[str, str, str], float] = defaultdict(float)
+    craft_rates: dict[str, highspy.highs.highs_var] = {}
+    model = highspy.Highs()
+    model.silent()
+    fraction = model.addVariable(lb=0, ub=1)
+
+    for machine in machines:
+        recipe = reg.recipes[machine.recipe or ""]
+        craft = model.addVariable(lb=0, ub=reg.machines[machine.name].crafting_speed / recipe.energy)
+        craft_rates[machine.entity_id] = craft
+        needs: dict[tuple[str, str], float] = defaultdict(float)
+        for role, lines, sign in (("input", recipe.ingredients, -1), ("output", recipe.results, 1)):
+            for line in lines:
+                balances[line.name].append(sign * line.amount * craft)
+                if line.type == "item" and line.name not in reg.fluids and line.amount > 0:
+                    needs[role, line.name] += line.amount
+        requirements[machine.entity_id] = needs
+
+    net_items = {n.net_id: n.item for n in layout.nets if n.kind == "belt"}
+    for arm in active:
+        if arm.kind != "inserter" or len(occupied[arm.x, arm.y]) != 1:
+            continue
+        tier = reg.inserters.get(arm.name)
+        rate = inserter_rate(reg, arm.name)
+        if tier is None or rate <= 0:
+            continue
+        if not arm.pickup_distance == arm.drop_distance == round(tier.reach):
+            continue
+        pick_dir = arm.pickup_direction if arm.pickup_direction is not None else REV.get(arm.direction)
+        drop_dir = arm.drop_direction if arm.drop_direction is not None else arm.direction
+        if pick_dir not in DIRS or drop_dir not in DIRS:
+            continue
+        pdx, pdy = DIRS[pick_dir]
+        ddx, ddy = DIRS[drop_dir]
+        pickup = occupied[arm.x + pdx * arm.pickup_distance, arm.y + pdy * arm.pickup_distance]
+        drop = occupied[arm.x + ddx * arm.drop_distance, arm.y + ddy * arm.drop_distance]
+        if len(pickup) != 1 or len(drop) != 1:
+            continue
+        variables = []
+        for role, machine, belt in (("input", drop[0], pickup[0]), ("output", pickup[0], drop[0])):
+            if machine.entity_id not in requirements or belt.kind not in ("belt", "splitter"):
+                continue
+            belt_item = belt.item or net_items.get(belt.net_id or "")
+            for needs_role, item in requirements[machine.entity_id]:
+                if role != needs_role or (belt_item and belt_item != item) or (arm.item and arm.item != item):
+                    continue
+                key = machine.entity_id, role, item
+                variable = model.addVariable(lb=0, ub=rate)
+                variables.append(variable)
+                flows[key].append(variable)
+                available[key] += rate
+        if len(variables) > 1:
+            model.addConstr(model.qsum(variables) <= rate)
+
+    for mid, needs in requirements.items():
+        for (role, item), amount in needs.items():
+            model.addConstr(amount * craft_rates[mid] <= model.qsum(flows[mid, role, item]))
+    for item in sorted(set(balances) | set(plan.products)):
+        model.addConstr(model.qsum(balances[item]) + plan.supplied.get(item, 0)
+                        >= plan.products.get(item, 0) * fraction)
+    model.maximize(fraction)
+    if model.getModelStatus() != highspy.HighsModelStatus.kOptimal:
+        cb.add("error", "inserter_capacity_model", f"Inserter capacity calculation failed: {model.getModelStatus()}")
+        return {"name": "inserter_throughput", "status": "error"}
+    bound = float(model.val(fraction))
+    if bound < 1 - TOL:
+        for item, demand in plan.products.items():
+            terminal = next((e for e in layout.entities if e.entity_id == f"terminal:product:{item}"), None)
+            cb.add("error", "inserter_target_shortfall",
+                   f"{item}: requires {demand:.6g}/s, simultaneous targets limited to {bound * demand:.6g}/s",
+                   [terminal.entity_id] if terminal else [], [terminal.x, terminal.y] if terminal else None)
+        for machine in machines:
+            mid = machine.entity_id
+            node = planned[machine.recipe, machine.name]
+            craft = model.val(craft_rates[mid])
+            intended = (node.machines_exact * node.rate / node.machines**2
+                        if node.machines_exact > 0 else node.rate / max(node.machines, 1))
+            for (role, item), amount in requirements[mid].items():
+                capacity = available[mid, role, item]
+                required = intended * amount
+                if required > capacity + TOL and craft * amount >= capacity - TOL:
+                    cb.add("error", "inserter_throughput",
+                           f"{mid} {role} {item}: requires {required:.6g}/s, available {capacity:.6g}/s",
+                           [mid], [machine.x, machine.y])
+    return {"name": "inserter_throughput", "target_fraction": round(bound, 9),
+            "products": {item: round(bound * demand, 9) for item, demand in plan.products.items()}}
+
+
 def _check_mass_balance(layout: Layout, plan: Plan, blocks, cb: _CB):
     # layout consumption / production from block ports
     cons: dict[str, float] = defaultdict(float)
     prod: dict[str, float] = defaultdict(float)
+    inputs = {}
+    outputs = {}
     for b in blocks:
         for p in b.ports:
             if p.kind == "item":
                 (prod if p.role == "output" else cons)[p.item] += p.flow
+                if p.role == "input":
+                    inputs[b.block_id, p.port_id] = p
+                else:
+                    outputs[b.block_id, p.port_id] = p
+    outlets = {e.entity_id: e for e in layout.entities if e.kind == "terminal"
+               and e.extra.get("logical_terminal") and e.extra.get("role") == "producer"}
     for item in sorted(set(prod) | set(cons)):
         # layout net must exist and carry at least the consumed amount
-        net = next((n for n in layout.nets if n.item == item and n.kind == "belt"), None)
-        if cons[item] > 1e-9 and net is None:
+        nets = [n for n in layout.nets if n.item == item and n.kind == "belt"]
+        if cons[item] > 1e-9 and not nets:
             cb.add("error", "net_missing", f"consumed item '{item}' has no belt net")
             continue
-        if net and cons[item] > 0:
-            if net.rate + 1e-6 < cons[item] * 0.999:
-                cb.add("error", "mass_balance",
-                       f"net '{item}' rate {net.rate:.3f}/s < consumption {cons[item]:.3f}/s")
+        if not nets or cons[item] <= 0:
+            continue
+        rate = nets[0].rate
+        if len(nets) > 1 and all(n.source and n.source.block_id in outlets for n in nets):
+            outlet_ids = {n.source.block_id for n in nets}
+            logical_ids = {outlets[oid].extra["logical_terminal"] for oid in outlet_ids}
+            received = set()
+            if len(outlet_ids) != len(nets) or len(logical_ids) != 1:
+                cb.add("error", "mass_balance", f"net '{item}' reuses or mixes independent supply outlets")
+            else:
+                rate = 0.0
+                offered = 0.0
+                for n in nets:
+                    outlet = outlets[n.source.block_id]
+                    refs = {(p.block_id, p.port_id) for p in n.sinks}
+                    if (len(refs) != len(n.sinks) or received.intersection(refs)
+                            or any(ref not in inputs or inputs[ref].item != item for ref in refs)):
+                        cb.add("error", "mass_balance", f"net {n.net_id} has duplicate or undeclared receivers")
+                        continue
+                    demand = sum(inputs[ref].flow for ref in refs)
+                    offer = outlet.extra.get("supply_rate", 0)
+                    if (outlet.item != item or (outlet.x, outlet.y) != (n.source.x, n.source.y)
+                            or not isinstance(offer, (int, float)) or offer + 1e-6 < n.rate
+                            or n.rate + 1e-6 < demand):
+                        cb.add("error", "mass_balance", f"net {n.net_id} has insufficient independent supply")
+                        continue
+                    rate += min(demand, n.rate)
+                    offered += offer
+                    received.update(refs)
+                nominal = plan.supplied.get(item)
+                if nominal is not None and abs(offered - nominal) > 1e-6:
+                    cb.add("error", "mass_balance", f"independent supplies for '{item}' total "
+                           f"{offered:.3f}/s, expected {nominal:.3f}/s")
+        elif len(nets) > 1 and all(n.source and (n.source.block_id, n.source.port_id) in outputs for n in nets):
+            rate = 0.0
+            destinations, origins = set(), set()
+            drains = {e.entity_id for e in layout.entities if e.kind == "terminal" and e.item == item
+                      and e.extra.get("role") == "consumer"}
+            for n in nets:
+                origin = (n.source.block_id, n.source.port_id)
+                refs = {(p.block_id, p.port_id) for p in n.sinks}
+                machine_refs = {ref for ref in refs if ref in inputs and inputs[ref].item == item}
+                if (origin in origins or refs & destinations or len(refs) != len(n.sinks)
+                        or any(block not in drains for block, _ in refs - machine_refs)):
+                    cb.add("error", "mass_balance", f"net {n.net_id} reuses or omits a production port")
+                    continue
+                demand = sum(inputs[ref].flow for ref in machine_refs)
+                output = outputs[origin]
+                if (output.item != item or (output.x, output.y) != (n.source.x, n.source.y)
+                        or not demand <= n.rate + 1e-6 or not n.rate <= output.flow + 1e-6):
+                    cb.add("error", "mass_balance", f"net {n.net_id} has insufficient row capacity")
+                    continue
+                rate += demand
+                destinations.update(refs)
+                origins.add(origin)
+        if rate + 1e-6 < cons[item] * 0.999:
+            cb.add("error", "mass_balance",
+                   f"net '{item}' rate {rate:.3f}/s < consumption {cons[item]:.3f}/s")
     for w in layout.warnings:
         sev = w.get("severity", "warning")
         cb.add(sev, w.get("code", "warning"), w.get("message", str(w)), [], None,
@@ -526,11 +697,13 @@ def _check_underground_entries(layout: Layout, cb: _CB):
                    f"underground input {e.entity_id} has no belt feeding it",
                    [e.entity_id], [e.x, e.y])
         elif state == "side":
+            # A split branch may carry less than the aggregate net rate.
+            rate = e.extra.get("segment_rate_limit", net.rate if net else 0.0)
             near_capacity = bool(net is not None and net.capacity > 0
-                                 and net.rate > 0.5 * net.capacity)
+                                 and rate > 0.5 * net.capacity)
             cb.add("warning" if near_capacity else "info", "underground_side_entry",
                    f"underground input {e.entity_id} is side-loaded (half throughput)"
-                   + (f" at {net.rate:.2f}/{net.capacity:.1f}/s" if net else ""),
+                   + (f" at {rate:.2f}/{net.capacity:.1f}/s" if net else ""),
                    [e.entity_id], [e.x, e.y])
 
 
@@ -556,10 +729,7 @@ def _check_input_stubs(layout: Layout, cb: _CB):
     """
     if not _strict_feeds(layout):
         return
-    belt_map: dict[tuple[int, int], Entity] = {}
-    for e in _active_entities(layout):
-        if e.kind == "belt":
-            belt_map[(e.x, e.y)] = e
+    belt_map, _, tiles = _belt_splitter_maps(layout)
     for e in sorted(belt_map.values(), key=lambda z: z.entity_id):
         if str((e.extra or {}).get("role") or "") != "input_stub":
             continue
@@ -569,11 +739,19 @@ def _check_input_stubs(layout: Layout, cb: _CB):
         feeder = belt_map.get((e.x - dx, e.y - dy))
         fed = (feeder is not None and feeder.net_id == e.net_id
                and int(feeder.direction) == d)
+        if e.extra.get("lane"):
+            fed = any(
+                nb.net_id == e.net_id and _forward(tile, nb) == p and e.direction != REV[heading]
+                for heading, (vx, vy) in DIRS.items()
+                if (nb := tiles.get(tile := (e.x - vx, e.y - vy))) is not None
+                and nb.extra.get("underground") != "input"
+            )
         if not fed:
             where = (e.x - dx, e.y - dy)
             cb.add("error", "stub_unfed",
-                   f"input stub {e.entity_id} at {p} is not fed: no {e.item} belt at "
-                   f"{where} pointing into it", [e.entity_id], list(p))
+                   (f"input stub {e.entity_id} at {p} is not fed: no incoming {e.item} belt"
+                    if e.extra.get("lane") else f"input stub {e.entity_id} at {p} is not fed: no {e.item} "
+                    f"belt at {where} pointing into it"), [e.entity_id], list(p))
 
 
 def _check_underground_exits(layout: Layout, cb: _CB):
@@ -733,9 +911,15 @@ def _check_directed_flow(layout: Layout, cb: _CB):
         if t in teleport:
             nxt = teleport[t]
         else:
-            nxt = _forward(t, e)
-            if nxt is None or nxt not in tile_ent or tile_ent[nxt].net_id != e.net_id:
+            if e.extra.get("underground") == "input":
                 continue
+            nxt = _forward(t, e)
+            dest = tile_ent.get(nxt) if nxt is not None else None
+            if dest is None or dest.net_id != e.net_id or dest.extra.get("underground") == "output":
+                continue
+            if dest.direction == REV.get(e.direction) or (dest.kind == "splitter" and dest.direction != e.direction):
+                continue
+        assert nxt is not None
         adj[t].add(nxt)
         radj[nxt].add(t)
     # A splitter routes items between its own footprint cells (merge/split).
@@ -750,12 +934,12 @@ def _check_directed_flow(layout: Layout, cb: _CB):
                     radj[b].add(a)
 
     def seed_from_ref(p: tuple[int, int], net_tiles: set[tuple[int, int]]) -> set[tuple[int, int]]:
-        out: set[tuple[int, int]] = set()
         if p in net_tiles:
-            out.add(p)
+            return {p}
+        out: set[tuple[int, int]] = set()
         for dx, dy in DIRS.values():
             nb = (p[0] + dx, p[1] + dy)
-            if nb in net_tiles:
+            if nb in net_tiles and tile_ent[nb].extra.get("underground") != "output":
                 out.add(nb)
         return out
 
@@ -800,12 +984,13 @@ def _check_directed_flow(layout: Layout, cb: _CB):
                     dq.append(nb)
 
         def sink_fed(s: tuple[int, int], reach=reach, tile_ent=tile_ent) -> bool:
-            if s in reach:
-                return True
+            if s in tile_ent:
+                return s in reach
             for dx, dy in DIRS.values():
                 nb = (s[0] - dx, s[1] - dy)
                 e = tile_ent.get(nb)
-                if e is not None and nb in reach and _forward(nb, e) == s:
+                if (e is not None and nb in reach and e.extra.get("underground") != "input"
+                        and _forward(nb, e) == s):
                     return True
             return False
 
@@ -819,15 +1004,17 @@ def _check_directed_flow(layout: Layout, cb: _CB):
         to_sink: set[tuple[int, int]] = set()
         dq = deque()
         for s in sinks:
+            if s in net_tiles:
+                to_sink.add(s)
+                dq.append(s)
+                continue
             for dx, dy in DIRS.values():
                 nb = (s[0] - dx, s[1] - dy)
                 e = tile_ent.get(nb)
-                if e is not None and _forward(nb, e) == s and nb not in to_sink:
+                if (e is not None and e.net_id == net_id and e.extra.get("underground") != "input"
+                        and _forward(nb, e) == s and nb not in to_sink):
                     to_sink.add(nb)
                     dq.append(nb)
-            if s in tile_ent and s not in to_sink:
-                to_sink.add(s)
-                dq.append(s)
         while dq:
             t = dq.popleft()
             for nb in radj.get(t, ()):
@@ -1075,6 +1262,10 @@ def _check_pipe_pairs(layout: Layout, reg: Registry, cb: _CB):
             cb.add("error", "pipe_underground_fluid",
                    f"pair {pid} connects different fluids ({a.fluid} / {b.fluid})",
                    [a.entity_id, b.entity_id])
+        if a.name != b.name:
+            cb.add("error", "pipe_underground_tier",
+                   f"pair {pid} uses different prototypes ({a.name} / {b.name})",
+                   [a.entity_id, b.entity_id])
         if int(a.direction) != int(b.direction):
             cb.add("error", "pipe_underground_direction",
                    f"pair {pid} directions differ ({a.direction} vs {b.direction})",
@@ -1202,9 +1393,10 @@ def _check_pipe_network(layout: Layout, cb: _CB):
         for c in external:
             if c in tile_set:
                 continue
-            for _ddir, (dx, dy) in DIRS.items():
+            for ddir, (dx, dy) in DIRS.items():
                 nb = (c[0] + dx, c[1] + dy)
-                if nb in tile_set:
+                if any(e.net_id == n.net_id and e.fluid == n.item and _pipe_allows(e, REV[ddir])
+                       for e in by_tile.get(nb, ())):
                     link(c, nb)
         reach: set[tuple[int, int]] = set()
         stack = [s for s in srcs]
@@ -1532,6 +1724,7 @@ def validate_layout(layout: Layout, plan: Plan, blocks, reg: Registry) -> Valida
     _check_inserter_reach(layout, reg, cb)
     _check_inserter_belt_target(layout, cb)
     _check_inserter_distance(layout, reg, cb)
+    throughput = _check_inserter_throughput(layout, plan, reg, cb)
     _check_through_outputs(layout, blocks, reg, cb)
     _check_mass_balance(layout, plan, blocks, cb)
     _check_cross_stage(layout, plan, blocks, reg, cb)
@@ -1572,6 +1765,8 @@ def validate_layout(layout: Layout, plan: Plan, blocks, reg: Registry) -> Valida
     if _strict_feeds(layout):
         checks.append({"name": "underground_exits"})
     checks.append({"name": "splitters"})
+    if throughput is not None:
+        checks.append(throughput)
     return ValidationReport(
         status="fail" if errors else "pass",
         errors=errors, warnings=warns, infos=infos, issues=cb.issues,

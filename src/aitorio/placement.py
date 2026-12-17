@@ -291,7 +291,7 @@ def _qap_order(blocks: list[BlockInstance], plan: Plan, ctx: PlacementContext, c
     return sorted(occupied.keys(), key=lambda b: cell_index[b])
 
 
-def _best_initial(blocks, plan, ctx, lam, refs):
+def _best_initial(blocks, plan, ctx, lam, refs, coordinates):
     n = len(blocks)
     cols_base = max(3, int(math.ceil(math.sqrt(n))))
     cols_range = sorted({max(2, cols_base + d) for d in (-3, -2, -1, 0, 1, 2, 3, 4)})
@@ -305,7 +305,7 @@ def _best_initial(blocks, plan, ctx, lam, refs):
     for order in orders:
         for cols in cols_range:
             plus, minus = _order_to_sequence_pair(order, n, cols)
-            x, y = _coords_from_sequence_pair(plus, minus, ctx.dims)
+            x, y = coordinates(plus, minus, ctx.dims)
             j, br = _evaluate_placement(x, y, ctx, lam, refs)
             candidates.append((j, plus, minus, br))
     candidates.sort(key=lambda c: c[0])
@@ -320,8 +320,13 @@ def anneal(blocks: list[BlockInstance], plan: Plan, cfg: Config, lam: float,
     if n == 0:
         return Placement(method="sa"), 0.0
     rng = random.Random(seed)
-    plus, minus, cur_j, cur_br = _best_initial(blocks, plan, ctx, lam, refs)
-    x, y = _coords_from_sequence_pair(plus, minus, ctx.dims)
+    coordinates = _coords_from_sequence_pair
+    if cfg.place.production_corridor:
+        from .production_zones import zoned_coordinates
+
+        coordinates = zoned_coordinates(blocks, ctx.dims, cfg.place.production_corridor)
+    plus, minus, cur_j, cur_br = _best_initial(blocks, plan, ctx, lam, refs, coordinates)
+    x, y = coordinates(plus, minus, ctx.dims)
     best = (list(plus), list(minus), cur_j, cur_br)
     # budget scales inversely with n^2 (sequence pair evaluation is O(n^2))
     budget = max(400, min(cfg.place.sa_iterations, 6_000_000 // max(1, n * n)))
@@ -350,7 +355,7 @@ def anneal(blocks: list[BlockInstance], plan: Plan, cfg: Config, lam: float,
                 continue
             val = seq.pop(src)
             seq.insert(dst, val)
-        nx, ny = _coords_from_sequence_pair(new_plus, new_minus, ctx.dims)
+        nx, ny = coordinates(new_plus, new_minus, ctx.dims)
         nj, nbr = _evaluate_placement(nx, ny, ctx, lam, refs)
         if nj <= cur_j or rng.random() < math.exp(-(nj - cur_j) / max(temp, 1e-9)):
             plus, minus, cur_j, cur_br = new_plus, new_minus, nj, nbr
@@ -358,7 +363,7 @@ def anneal(blocks: list[BlockInstance], plan: Plan, cfg: Config, lam: float,
             if nj < best[2]:
                 best = (list(plus), list(minus), nj, nbr)
     bp, bm, bj, bbr = best
-    x, y = _coords_from_sequence_pair(bp, bm, ctx.dims)
+    x, y = coordinates(bp, bm, ctx.dims)
     minx, miny, maxx, maxy = _bbox(x, y, ctx.real_dims)
     p = Placement(
         blocks=[], bbox={"min_x": minx, "min_y": miny, "max_x": maxx, "max_y": maxy,
@@ -376,7 +381,7 @@ def pareto(blocks: list[BlockInstance], plan: Plan, cfg: Config, refs: tuple[flo
     points: list[dict] = []
     for lam in cfg.place.pareto_lambdas:
         p, j = anneal(blocks, plan, cfg, lam, refs, cfg.seed + int(lam * 1000))
-        if cfg.place.compact:
+        if cfg.place.compact and not cfg.place.production_corridor:
             p = compact_placement(blocks, p, cfg, refs)
             j = p.cost
         br = p.cost_breakdown

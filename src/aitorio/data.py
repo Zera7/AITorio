@@ -5,7 +5,10 @@ import math
 import os
 import re
 import subprocess
+import sys
+from contextlib import ExitStack
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from .model import (
@@ -32,60 +35,138 @@ MACHINE_ALLOWLIST = {
     "chemical-plant", "oil-refinery", "centrifuge",
 }
 ELECTRIC_MACHINE_TYPES = {"assembling-machine", "furnace"}
+DUMP_RELATIVE_PATH = Path("script-output/data-raw-dump.json")
 
 
 class DataError(Exception):
     pass
 
 
+def _windows_steam_roots() -> list[Path]:
+    import winreg
+
+    roots = []
+    for hive, key, value in (
+        (winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),
+        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Valve\Steam", "InstallPath"),
+    ):
+        try:
+            with winreg.OpenKey(hive, key) as handle:
+                location, _ = winreg.QueryValueEx(handle, value)
+            roots.append(Path(location))
+        except OSError:
+            continue
+    for name in ("ProgramFiles(x86)", "ProgramFiles"):
+        if folder := os.environ.get(name):
+            roots.append(Path(folder) / "Steam")
+    return roots
+
+
+def _windows_installations():
+    for steam in dict.fromkeys(_windows_steam_roots()):
+        yield steam / "steamapps/common/Factorio"
+        try:
+            libraries = (steam / "steamapps/libraryfolders.vdf").read_text(encoding="utf-8-sig")
+        except OSError:
+            continue
+        for folder in re.findall(r'"path"\s+"([^"]+)"', libraries):
+            yield Path(folder.replace("\\\\", "\\")) / "steamapps/common/Factorio"
+    if program_files := os.environ.get("ProgramFiles"):
+        yield Path(program_files) / "Factorio"
+
+
 def find_installation() -> Path:
     """Return the Factorio ``data`` directory, or raise with a helpful message."""
+    if explicit := os.environ.get("AITORIO_FACTORIO_DATA"):
+        data = Path(explicit).expanduser()
+        if data.is_dir():
+            return data
+        raise DataError(f"AITORIO_FACTORIO_DATA is not a directory: {data}")
     candidates = [
-        os.environ.get("AITORIO_FACTORIO_DATA"),
-        str(Path.home() / "Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data"),
-        "/Applications/factorio.app/Contents/data",
-        str(Path.home() / ".local/share/Steam/steamapps/common/Factorio/data"),
+        Path.home() / "Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/data",
+        Path("/Applications/factorio.app/Contents/data"),
+        Path.home() / ".local/share/Steam/steamapps/common/Factorio/data",
     ]
-    for c in candidates:
-        if c and Path(c).is_dir():
-            return Path(c)
+    if sys.platform == "win32":
+        candidates = [root / "data" for root in _windows_installations()]
+        if binary := os.environ.get("AITORIO_FACTORIO_BIN"):
+            candidates.insert(0, Path(binary).expanduser().parent.parent.parent / "data")
+    for path in candidates:
+        if path.is_dir():
+            return path
     raise DataError(
         "Factorio data directory not found. Set AITORIO_FACTORIO_DATA to the install's 'data' folder."
     )
 
 
 def find_binary() -> Path:
+    if explicit := os.environ.get("AITORIO_FACTORIO_BIN"):
+        binary = Path(explicit).expanduser()
+        if binary.is_file():
+            return binary
+        raise DataError(f"AITORIO_FACTORIO_BIN is not a file: {binary}")
     candidates = [
-        os.environ.get("AITORIO_FACTORIO_BIN"),
-        str(Path.home() / "Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/MacOS/factorio"),
-        "/Applications/factorio.app/Contents/MacOS/factorio",
+        Path.home() / "Library/Application Support/Steam/steamapps/common/Factorio/factorio.app/Contents/MacOS/factorio",
+        Path("/Applications/factorio.app/Contents/MacOS/factorio"),
     ]
-    for c in candidates:
-        if c and Path(c).exists():
-            return Path(c)
+    if sys.platform == "win32":
+        candidates = [root / "bin/x64/factorio.exe" for root in _windows_installations()]
+        if data := os.environ.get("AITORIO_FACTORIO_DATA"):
+            candidates.insert(0, Path(data).expanduser().parent / "bin/x64/factorio.exe")
+    for path in candidates:
+        if path.is_file():
+            return path
     raise DataError("Factorio binary not found. Set AITORIO_FACTORIO_BIN.")
 
 
 def factorio_user_data() -> Path:
+    if override := os.environ.get("AITORIO_FACTORIO_USER_DATA"):
+        return Path(override).expanduser()
+    if sys.platform == "win32":
+        roaming = os.environ.get("APPDATA")
+        return (Path(roaming) if roaming else Path.home() / "AppData/Roaming") / "Factorio"
     return Path.home() / "Library/Application Support/factorio"
 
 
 def dump_data(out_dir: str | Path = "data/dump") -> dict[str, Any]:
     """Run ``factorio --dump-data`` and write a manifest. Returns manifest dict."""
-    binary = find_binary()
-    data_dir = find_installation()
-    proc = subprocess.run([str(binary), "--dump-data"], capture_output=True, text=True, timeout=600)
+    binary = find_binary().resolve()
+    data_dir = find_installation().resolve()
+    user_data = factorio_user_data().resolve()
+    dump_path = user_data / DUMP_RELATIVE_PATH
+    previous = dump_path.stat() if dump_path.is_file() else None
+    with ExitStack() as cleanup:
+        command = [str(binary), "--dump-data"]
+        if os.environ.get("AITORIO_FACTORIO_USER_DATA") or os.environ.get("AITORIO_FACTORIO_DATA"):
+            user_data.mkdir(parents=True, exist_ok=True)
+            # Give the game's dump and the reader the same write-data directory.
+            # Use a temporary config so the player's existing settings stay intact.
+            config_dir = Path(cleanup.enter_context(TemporaryDirectory(dir=user_data)))
+            config = config_dir / "config.ini"
+            config.write_text(
+                f"[path]\nread-data={data_dir.as_posix()}\nwrite-data={user_data.as_posix()}\n",
+                encoding="utf-8",
+            )
+            command.extend(["--config", str(config)])
+        try:
+            proc = subprocess.run(command, capture_output=True, encoding="utf-8", errors="replace", timeout=600)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise DataError(f"could not run factorio --dump-data: {exc}") from exc
     if proc.returncode != 0:
-        raise DataError(f"factorio --dump-data failed (exit {proc.returncode}): {proc.stderr[-800:]}")
-    dump_path = factorio_user_data() / "script-output" / "data-raw-dump.json"
-    if not dump_path.exists():
-        raise DataError(f"dump-data produced no file at {dump_path}")
+        tail = (proc.stderr.strip() or proc.stdout.strip())[-1200:]
+        raise DataError(f"factorio --dump-data failed (exit {proc.returncode}): {tail}")
+    if not dump_path.is_file():
+        raise DataError(f"dump-data produced no file at {dump_path}; check AITORIO_FACTORIO_USER_DATA")
+    stat = dump_path.stat()
+    if previous is not None and previous.st_mtime_ns == stat.st_mtime_ns and previous.st_size == stat.st_size:
+        raise DataError(f"factorio did not update the dump at {dump_path}; check AITORIO_FACTORIO_USER_DATA")
     base_info = read_json(data_dir / "base" / "info.json")
     manifest = {
         "game_version": base_info.get("version", "unknown"),
         "dump_path": str(dump_path),
         "dump_sha256": sha256_file(dump_path),
-        "dump_size": dump_path.stat().st_size,
+        "dump_size": stat.st_size,
         "data_dir": str(data_dir),
     }
     out = Path(out_dir)
@@ -94,17 +175,21 @@ def dump_data(out_dir: str | Path = "data/dump") -> dict[str, Any]:
     return manifest
 
 
-def load_dump(path: str | Path | None = None) -> dict[str, Any]:
+def _dump_path(path: str | Path | None) -> Path:
     if path is None:
         manifest = Path("data/dump/manifest.json")
         if manifest.exists():
             path = read_json(manifest).get("dump_path")
         if not path:
-            path = factorio_user_data() / "script-output" / "data-raw-dump.json"
+            path = factorio_user_data() / DUMP_RELATIVE_PATH
     p = Path(path)
-    if not p.exists():
+    if not p.is_file():
         raise DataError(f"dump not found at {p}; run `aitorio data dump`")
-    return read_json(p)
+    return p
+
+
+def load_dump(path: str | Path | None = None) -> dict[str, Any]:
+    return read_json(_dump_path(path))
 
 
 # ---------------------------------------------------------------------------
@@ -575,7 +660,8 @@ def _build_display_map(data_dir, items, fluids, recipes, machines, belts,
 
 
 def parse_registry(dump_path: str | Path | None = None, data_dir: Path | None = None) -> Registry:
-    dump = load_dump(dump_path)
+    path = _dump_path(dump_path)
+    dump = read_json(path)
     items, fluids = _parse_items(dump)
     recipes = _parse_recipes(dump)
     machines = _parse_machines(dump)
@@ -694,13 +780,7 @@ def parse_registry(dump_path: str | Path | None = None, data_dir: Path | None = 
         except Exception:
             pass
     # mods: from dump root keys are prototypes, version is best-effort
-    manifest = Path("data/dump/manifest.json")
-    dump_hash = ""
-    if manifest.exists():
-        try:
-            dump_hash = read_json(manifest).get("dump_sha256", "")
-        except Exception:
-            pass
+    dump_hash = sha256_file(path)
 
     technologies = _parse_technologies(dump, recipes)
     display = _build_display_map(data_dir, items, fluids, recipes, machines, belts,

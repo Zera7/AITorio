@@ -41,6 +41,17 @@ def test_router_creates_underground_pair():
     assert res.underground[(4, 0)][2] == 1
 
 
+def test_tunnel_cannot_replace_an_earlier_sink_feed():
+    """A horizontal crossing is no substitute for the first sink's northbound apron."""
+    router = Router(hard={(0, 2), (3, 1), (6, 1)}, soft={(4, 2), (4, 3)},
+                    bounds=(0, 0, 12, 6), belt_items_per_s=15.0, belt_name="transport-belt")
+    result = router.route_item_net([(0, 2, DIR_E)], [(3, 1, 0), (6, 1, DIR_E)])
+    assert not getattr(result, "unreachable_targets", [])
+    assert result.tiles[(3, 2)] == 0
+    assert result.underground.get((3, 2), (None,))[0] != "input"
+    assert result.tiles[(5, 1)] == DIR_E
+
+
 def test_validation_accepts_underground_pair():
     entry, exit_ = _underground_pair()
     layout = Layout(entities=[entry, exit_],

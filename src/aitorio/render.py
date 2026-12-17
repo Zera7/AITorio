@@ -170,7 +170,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                         "width": str(TILE * 3), "height": str(TILE * 3),
                         "preserveAspectRatio": "xMidYMid meet",
                         "data-underground-sprite": st,
-                        "data-id": e.entity_id,
+                        "data-entity-id": e.entity_id,
                     })
                     continue
                 ET.SubElement(g, "rect", {
@@ -191,7 +191,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                     "x": str((e.x - 0.5) * TILE), "y": str((e.y - 0.5) * TILE),
                     "width": str(2 * TILE), "height": str(2 * TILE),
                     "preserveAspectRatio": "xMidYMid meet",
-                    "data-belt-body": "1", "data-id": e.entity_id,
+                    "data-belt-body": "1", "data-entity-id": e.entity_id,
                 })
                 if row >= 12:
                     ET.SubElement(g, "image", {
@@ -199,7 +199,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                         "x": str((e.x - 0.5) * TILE), "y": str((e.y - 0.5) * TILE),
                         "width": str(2 * TILE), "height": str(2 * TILE),
                         "preserveAspectRatio": "xMidYMid meet",
-                        "data-belt-cap": "1", "data-id": e.entity_id,
+                        "data-belt-cap": "1", "data-entity-id": e.entity_id,
                     })
             elif e.kind == "splitter":
                 extra = e.extra or {}
@@ -223,7 +223,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                             "y": str((e.y + j - 0.5) * TILE),
                             "width": str(2 * TILE), "height": str(2 * TILE),
                             "preserveAspectRatio": "xMidYMid meet",
-                            "data-splitter-underlay": "1", "data-id": e.entity_id,
+                            "data-splitter-underlay": "1", "data-entity-id": e.entity_id,
                         })
                 # Natural structure size (server PNG is already 32px/tile and
                 # direction-specific); never stretch it to footprint + 1 tile.
@@ -241,7 +241,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                     "x": str(cx - sw / 2), "y": str(cy - sh / 2),
                     "width": str(sw), "height": str(sh),
                     "preserveAspectRatio": "xMidYMid meet",
-                    "data-splitter-sprite": "1", "data-id": e.entity_id,
+                    "data-splitter-sprite": "1", "data-entity-id": e.entity_id,
                 })
             elif e.kind == "pipe":
                 fcol = _fluid_color(reg_of(layout), e.fluid)

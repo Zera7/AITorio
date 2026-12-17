@@ -1,0 +1,49 @@
+"""Inserter capacity in the registry's unbonused items-per-second model."""
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+
+from .model import Machine, Recipe, Registry
+
+
+def inserter_rate(registry: Registry, name: str) -> float:
+    tier = registry.inserters.get(name)
+    return tier.items_per_s if tier is not None else 0.0
+
+
+def required_inserters(flow: float, rate: float) -> int:
+    return max(0, math.ceil(flow / rate - 1e-9))
+
+
+def inserter_limited_speed(machine: Machine, recipe: Recipe, registry: Registry, inserter: str) -> float:
+    """Maximum crafting speed serviceable by the machine's item perimeter."""
+    reserved: set[int] = set()
+    amounts: list[float] = []
+    for role, lines in (("input", recipe.ingredients), ("output", recipe.results)):
+        items: dict[str, float] = defaultdict(float)
+        for line in lines:
+            if line.type == "fluid" or line.name in registry.fluids:
+                reserved.update(box.connections[0] if box.connections else 0 for box in machine.fluid_boxes
+                                if ("output" if box.production_type == "output" else "input") == role)
+            elif line.amount > 0:
+                items[line.name] += line.amount
+        amounts.extend(items.values())
+    if not amounts:
+        return machine.crafting_speed
+    rate = inserter_rate(registry, inserter)
+    spans = {0: machine.width, 4: machine.height, 8: machine.width, 12: machine.height}
+    slots = sum(count for side, count in spans.items() if side not in reserved)
+    if rate <= 0 or slots < len(amounts):
+        return 0.0
+    crafts = machine.crafting_speed / recipe.energy
+    if sum(required_inserters(amount * crafts, rate) for amount in amounts) <= slots:
+        return machine.crafting_speed
+    # A feasible maximum occurs when at least one item saturates an integer
+    # number of arms. Solve at those breakpoints without rounding the rate up.
+    candidates = {arms * rate / amount for amount in amounts for arms in range(1, slots + 1)
+                  if arms * rate / amount < crafts}
+    for candidate in sorted(candidates, reverse=True):
+        if sum(required_inserters(amount * candidate, rate) for amount in amounts) <= slots:
+            return candidate * recipe.energy
+    return 0.0

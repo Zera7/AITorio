@@ -4,31 +4,58 @@ Entity-level Factorio 2.1 (Space Age, Nauvis) factory planner prototype:
 config → LP production plan → blocks/ports → placement (SA + Pareto) →
 belts/fluids/power routing → validated layout, PNG/SVG, local viewer.
 
-**Version:** `0.1.0` · **Status:** B0/B1 build and validate — see [`docs/02-status.md`](docs/02-status.md).
+**Version:** `0.1.0` · B0/B1 pass structural validation on Windows. The benchmark audit tracks physical throughput and open B2–B4 routing failures in [`docs/02-status.md`](docs/02-status.md).
 
 ## Requirements
 
 - Python 3.12 and [uv](https://docs.astral.sh/uv/).
-- Factorio **2.1.25 + Space Age**, installed locally (Steam path is
-  auto-detected). Game assets and dumps are **not** bundled.
+- Factorio **2.1.25 + Space Age** is needed to regenerate the registry or use
+  real sprites. The checked-in registry supports planning, structural
+  validation and SVG without a game installation.
 - Override detection with `AITORIO_FACTORIO_DATA` (the install's `data`
   directory) and `AITORIO_FACTORIO_BIN` (the `factorio` executable).
+  On Windows, autodetection checks the Steam installation and its libraries.
+  The default write-data directory is `%APPDATA%\Factorio`. Set
+  `AITORIO_FACTORIO_USER_DATA` to direct the dump to a portable or isolated
+  directory.
 
 ## Quickstart
 
 ```bash
 brew install uv                       # or: curl -LsSf https://astral.sh/uv/install.sh | sh
-uv sync --extra dev
+uv sync --locked --extra dev --python 3.12
 uv run aitorio --version              # aitorio 0.1.0
 ```
 
-Regenerate data once per game version:
+On Windows, install `uv` and run the following in PowerShell from the project root.
+
+```powershell
+$env:PYTHONUTF8 = '1'
+uv sync --locked --extra dev --python 3.12
+uv run aitorio --version
+uv run aitorio --registry out/registry.json data check
+uv run playwright install chromium
+uv run ruff check .
+uv run mypy src
+uv run pytest -q -rs
+
+$run = 'out/audit-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+$b0 = Join-Path $run 'B0'
+uv run aitorio build configs/B0.yaml --out $b0
+Copy-Item (Join-Path $b0 'validation.json') (Join-Path $b0 'validation.build.json')
+uv run aitorio --registry out/registry.json verify (Join-Path $b0 'layout.json') --strict
+uv run aitorio inspect (Join-Path $b0 'layout.json') --format ascii
+uv run aitorio render (Join-Path $b0 'layout.json') --svg (Join-Path $b0 'render.svg')
+uv run aitorio serve --out $b0 --smoke
+```
+
+To regenerate from the installed game, use a separate registry file.
 
 ```bash
 uv run aitorio data dump              # runs factorio --dump-data; writes data/dump/manifest.json
-uv run aitorio data build             # normalize the dump -> out/registry.json
-uv run aitorio --registry out/registry.json data sprites --smoke   # expect resolved>=10
-uv run aitorio --registry out/registry.json data check             # 0 problems on Nauvis-only data
+uv run aitorio --registry out/registry-local.json data build
+uv run aitorio --registry out/registry-local.json data sprites --smoke   # expect resolved>=10
+uv run aitorio --registry out/registry-local.json data check
 ```
 
 > The global `--registry` flag must come **before** the subcommand. `data check`
@@ -59,6 +86,9 @@ while all IDs/JSON fields stay unchanged.
 pipeline/validation failure, 2 on bad config/input. `verify` exits 0 pass,
 1 errors (warnings too with `--strict`), 2 bad input. `inspect`/`render` exit
 0, or 2 on bad input; a PNG sprite failure is non-fatal (SVG/fallback remains).
+`verify` honors an explicit global `--registry` and returns 2 if it cannot
+read that registry. Keep the actual `plan.json` alongside `layout.json` to
+enable the comparisons against the production plan.
 
 ## Artifacts
 
@@ -78,15 +108,15 @@ Identical config + seed → identical `layout.json` (timings excluded), covered 
 
 ## One-command gate
 
-```bash
-scripts/verify.sh            # ORC-05 gate: fmt/lint/types/tests/B0/verify/inspect/SVG/API
-scripts/verify.sh --quick    # skip slow/headless stages, never skip verify
+```text
+uv run python -m aitorio.gates            # lint, types, tests, B0, SVG, API, Chromium
+uv run python -m aitorio.gates --quick    # skip the headless browser stage
 ```
 
-`scripts/verify.sh` is implemented (ORC-05): fail-fast by stage, writes
-`out/verify/report.md` + `hashes.txt`. `aitorio gate G0..G7 [--quick]` writes
-`out/gates/G<N>.json`; all eight gates pass in the current snapshot (G1 covers
-the Nauvis-filtered registry).
+`scripts/verify.sh` provides the same entry point for Bash. The gate writes
+`out/verify/report.md` and `hashes.txt`. `aitorio gate G0..G7 [--quick]` writes
+`out/gates/G<N>.json`. Run the gates in a disposable copy to preserve existing
+artifacts under `out/B0` and `out/B1`.
 
 ## CLI
 

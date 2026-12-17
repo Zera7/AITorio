@@ -273,8 +273,9 @@ def test_b2_through_output_does_not_worsen_errors(registry):
 
 
 def test_b0_through_outputs_stay_off(b0_build):
-    assert b0_build["metrics"].area_bbox == 240
+    # Parallel arms share fixed feed/drain belts within each machine block.
+    assert b0_build["metrics"].area_bbox == 220
     assert b0_build["validation"].errors == 0
     assert b0_build["validation"].warnings == 0
     assert _through_count(b0_build["layout"]) == 0
-    assert _stub_count(b0_build["layout"]) == 3
+    assert _stub_count(b0_build["layout"]) == 8

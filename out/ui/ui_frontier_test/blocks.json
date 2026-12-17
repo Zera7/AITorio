@@ -5,60 +5,121 @@
       "direction": 0,
       "height": 7,
       "inputs": {
-        "copper-cable": 7.5,
-        "iron-plate": 2.5
+        "copper-cable": 5.04,
+        "iron-plate": 1.68
       },
       "machine": "assembling-machine-3",
       "machines": 1,
       "outputs": {
-        "electronic-circuit": 2.5
+        "electronic-circuit": 1.68
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 2.5,
-          "item": "electronic-circuit",
+          "flow": 5.04,
+          "item": "copper-cable",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_electronic-circuit_100",
-          "role": "output",
-          "side": "E",
-          "through": false,
-          "x": 6,
-          "y": 3
-        },
-        {
-          "direction": 4,
-          "flow": 2.5,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": -1,
-          "port_id": "in_iron-plate_0",
+          "port_id": "in_copper-cable_0",
           "role": "input",
           "side": "W",
           "through": false,
           "x": 0,
-          "y": 3
+          "y": 4
+        },
+        {
+          "direction": 12,
+          "flow": 1.68,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_6",
+          "role": "input",
+          "side": "E",
+          "through": false,
+          "x": 6,
+          "y": 2
         },
         {
           "direction": 8,
-          "flow": 7.5,
+          "flow": 1.68,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_9",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 2,
+          "y": 6
+        }
+      ],
+      "rate": 1.68,
+      "recipe": "electronic-circuit",
+      "template": "parallel|assembling-machine-3",
+      "width": 7,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "block_id": "blk:electronic-circuit:1",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 5.04,
+        "iron-plate": 1.68
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "electronic-circuit": 1.68
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 5.04,
           "item": "copper-cable",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_copper-cable_1",
+          "port_id": "in_copper-cable_0",
           "role": "input",
-          "side": "N",
+          "side": "W",
           "through": false,
-          "x": 3,
-          "y": 0
+          "x": 0,
+          "y": 4
+        },
+        {
+          "direction": 12,
+          "flow": 1.68,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_6",
+          "role": "input",
+          "side": "E",
+          "through": false,
+          "x": 6,
+          "y": 2
+        },
+        {
+          "direction": 8,
+          "flow": 1.68,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_9",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 2,
+          "y": 6
         }
       ],
-      "rate": 2.5,
+      "rate": 1.68,
       "recipe": "electronic-circuit",
-      "template": "assembling-machine-3|copper-cable,iron-plate|electronic-circuit|||transport-belt|inserter|pipe",
+      "template": "parallel|assembling-machine-3",
       "width": 7,
-      "x": 0,
+      "x": 10,
       "y": 0
     },
     {
@@ -66,32 +127,19 @@
       "direction": 0,
       "height": 7,
       "inputs": {
-        "advanced-circuit": 0.25,
-        "electronic-circuit": 2.5,
-        "sulfuric-acid": 0.625
+        "advanced-circuit": 0.2,
+        "electronic-circuit": 2.0,
+        "sulfuric-acid": 0.5
       },
       "machine": "assembling-machine-3",
       "machines": 1,
       "outputs": {
-        "processing-unit": 0.125
+        "processing-unit": 0.1
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 0.125,
-          "item": "processing-unit",
-          "kind": "item",
-          "lane": -1,
-          "port_id": "out_processing-unit_100",
-          "role": "output",
-          "side": "E",
-          "through": false,
-          "x": 6,
-          "y": 3
-        },
-        {
-          "direction": 4,
-          "flow": 2.5,
+          "flow": 2.0,
           "item": "electronic-circuit",
           "kind": "item",
           "lane": -1,
@@ -100,16 +148,29 @@
           "side": "W",
           "through": false,
           "x": 0,
-          "y": 3
+          "y": 4
         },
         {
-          "direction": 0,
-          "flow": 0.25,
+          "direction": 12,
+          "flow": 0.2,
           "item": "advanced-circuit",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_advanced-circuit_1",
+          "port_id": "in_advanced-circuit_3",
           "role": "input",
+          "side": "E",
+          "through": false,
+          "x": 6,
+          "y": 3
+        },
+        {
+          "direction": 8,
+          "flow": 0.1,
+          "item": "processing-unit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_processing-unit_4",
+          "role": "output",
           "side": "S",
           "through": false,
           "x": 3,
@@ -117,7 +178,7 @@
         },
         {
           "direction": 0,
-          "flow": 0.625,
+          "flow": 0.5,
           "item": "sulfuric-acid",
           "kind": "fluid",
           "lane": -1,
@@ -131,9 +192,9 @@
       ],
       "rate": 0.125,
       "recipe": "processing-unit",
-      "template": "assembling-machine-3|advanced-circuit,electronic-circuit|processing-unit|sulfuric-acid||transport-belt|inserter|pipe",
+      "template": "parallel|assembling-machine-3",
       "width": 7,
-      "x": 10,
+      "x": 20,
       "y": 0
     }
   ],

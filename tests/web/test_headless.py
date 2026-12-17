@@ -3,6 +3,7 @@ from __future__ import annotations
 import socket
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
@@ -17,7 +18,7 @@ def _free_port() -> int:
     return port
 
 
-def test_headless_api_and_state(b0_build):
+def test_headless_api_and_state(b0_cfg, tmp_path, monkeypatch, request):
     """Verify /api/*, icons and the flat plan list via a real headless browser.
 
     Skips explicitly (not silently) when Playwright or its browsers are missing.
@@ -25,31 +26,48 @@ def test_headless_api_and_state(b0_build):
     pytest.importorskip("playwright.sync_api")
     import httpx
     import uvicorn
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import Error, sync_playwright
 
-    from aitorio.web.server import create_app
+    from aitorio.data import load_registry
+    from aitorio.pipeline import build_layout
+    from aitorio.web import server as viewer
 
-    app = create_app(b0_build["out_dir"])
+    out_root = tmp_path / "out"
+    monkeypatch.setattr(viewer, "OUT_ROOT", out_root)
+    initial = out_root / "B0"
+    result = build_layout(b0_cfg, load_registry(viewer.ROOT / "out/registry.json"), initial)
+    assert result["validation"].errors == 0
+    app = viewer.create_app(initial)
     port = _free_port()
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
     th = threading.Thread(target=server.run, daemon=True)
     th.start()
+
+    def stop_server():
+        server.should_exit = True
+        th.join(timeout=5)
+
+    request.addfinalizer(stop_server)
     base = f"http://127.0.0.1:{port}"
     for _ in range(200):
         try:
-            httpx.get(base + "/api/health", timeout=0.2)
-            break
-        except Exception:
-            time.sleep(0.05)
+            if httpx.get(base + "/api/health", timeout=0.2, trust_env=False).is_success:
+                break
+        except httpx.RequestError:
+            pass
+        if not th.is_alive():
+            pytest.fail("local viewer server exited before reporting healthy")
+        time.sleep(0.05)
     else:
-        pytest.skip("local server did not start")
+        pytest.fail("local viewer server did not report healthy")
 
     with sync_playwright() as pw:
         try:
             browser = pw.chromium.launch()
-        except Exception as exc:  # browsers not installed
-            server.should_exit = True
-            pytest.skip(f"playwright chromium unavailable: {exc}")
+        except Error as exc:
+            if "Executable doesn't exist" in str(exc):
+                pytest.skip("Playwright Chromium is missing; run playwright install chromium")
+            raise
         try:
             page = browser.new_page()
             console_errors: list[str] = []
@@ -113,8 +131,17 @@ def test_headless_api_and_state(b0_build):
                 assert abs(i["left"] + i["w"] / 2 - i["centerX"]) <= 1.0
                 assert abs(i["top"] + i["h"] / 2 - i["centerY"]) <= 1.0
             # Splitter canvas draw uses the PNG's natural size (no stretch).
+            splitters = [e for e in api["entities"] if e["kind"] == "splitter"]
+            sprite = None
+            if splitters:
+                direction = splitters[0]["direction"]
+                sprite = page.request.get(f"{base}/api/sprites/splitter?direction={direction}")
+                if sprite.ok:
+                    page.wait_for_function("() => !!window.__AITORIO_SPLITTER_DRAW__")
+                else:
+                    assert sprite.status == 503, (sprite.status, sprite.text())
             split = page.evaluate("() => window.__AITORIO_SPLITTER_DRAW__")
-            if any(e["kind"] == "splitter" for e in api["entities"]):
+            if sprite is not None and sprite.ok:
                 assert split and split["naturalWidth"] > 0 and split["naturalHeight"] > 0
                 assert abs(split["width"] - split["naturalWidth"] * split["scale"]) < 0.5
                 assert abs(split["height"] - split["naturalHeight"] * split["scale"]) < 0.5
@@ -226,7 +253,28 @@ def test_headless_api_and_state(b0_build):
                 "'[data-resource-name=\"electronic-circuit\"]');"
                 " return { state: r.dataset.produceState, machines: r.dataset.machines }; }")
             assert ec2["state"] == "produce" and float(ec2["machines"]) > 0
+
+            page.reload()
+            page.click("#plan-open")
+            page.wait_for_selector('#plan-targets [data-target-item="electronic-circuit"]')
+            page.fill('#plan-targets [data-target-rate]', "0.5")
+            with page.expect_response("**/api/plan/build", timeout=60_000) as submit:
+                page.click("#plan-build")
+            assert submit.value.ok
+            page.wait_for_selector("#plan-panel", state="hidden")
+            page.wait_for_function("() => window.__AITORIO_STATE__?.ready === true")
+            rebuilt_run = page.request.get(base + "/api/run").json()["run"]
+            assert Path(rebuilt_run) == out_root / "ui/ui-plan"
+            assert (Path(rebuilt_run) / "plan.json").is_file()
+            rebuilt = page.request.get(base + "/api/layout").json()
+            assert rebuilt["config"]["targets"] == {"electronic-circuit": 0.5}
+            assert page.request.get(base + "/api/validation").json()["errors"] == 0
+            assert page.evaluate("() => window.__AITORIO_STATE__.entities") == len(rebuilt["entities"])
+            assert page.request.post(base + "/api/run/select", data={"run": str(initial)}).ok
+            assert page.request.get(base + "/api/layout").json()["config"]["targets"] == {
+                "electronic-circuit": 1.0,
+            }
+            assert page.request.post(base + "/api/run/select", data={"run": rebuilt_run}).ok
             assert not console_errors, console_errors
         finally:
             browser.close()
-            server.should_exit = True

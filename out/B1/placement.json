@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 1020,
-    "height": 15,
-    "max_x": 68,
-    "max_y": 15,
+    "area": 1365,
+    "height": 39,
+    "max_x": 35,
+    "max_y": 39,
     "min_x": 0,
     "min_y": 0,
-    "width": 68
+    "width": 35
   },
   "blocks": [
     {
@@ -14,7 +14,7 @@
       "height": 5,
       "rotated": false,
       "width": 32,
-      "x": 36,
+      "x": 0,
       "y": 10
     },
     {
@@ -23,23 +23,23 @@
       "rotated": false,
       "width": 8,
       "x": 0,
-      "y": 0
+      "y": 20
     },
     {
       "block_id": "blk:electronic-circuit:0",
-      "height": 5,
+      "height": 7,
       "rotated": false,
-      "width": 5,
+      "width": 7,
       "x": 13,
-      "y": 0
+      "y": 20
     },
     {
       "block_id": "blk:inserter:0",
-      "height": 5,
+      "height": 7,
       "rotated": false,
-      "width": 5,
-      "x": 26,
-      "y": 10
+      "width": 7,
+      "x": 16,
+      "y": 32
     },
     {
       "block_id": "blk:iron-gear-wheel:0",
@@ -47,14 +47,14 @@
       "rotated": false,
       "width": 11,
       "x": 0,
-      "y": 10
+      "y": 32
     },
     {
       "block_id": "blk:logistic-science-pack:0",
       "height": 5,
       "rotated": false,
       "width": 32,
-      "x": 23,
+      "x": 0,
       "y": 0
     },
     {
@@ -62,27 +62,27 @@
       "height": 5,
       "rotated": false,
       "width": 8,
-      "x": 60,
-      "y": 0
+      "x": 25,
+      "y": 20
     },
     {
       "block_id": "blk:transport-belt:0",
-      "height": 5,
+      "height": 7,
       "rotated": false,
-      "width": 5,
-      "x": 16,
-      "y": 10
+      "width": 7,
+      "x": 28,
+      "y": 30
     }
   ],
-  "cost": 2.652477,
+  "cost": 2.569356,
   "cost_breakdown": {
-    "J": 2.652477,
-    "area": 1020,
-    "area_norm": 0.425,
-    "aspect": 0.788732,
+    "J": 2.569356,
+    "area": 1365,
+    "area_norm": 0.479284,
+    "aspect": 0.102564,
     "compacted": 1.0,
-    "transport": 1977.99994,
-    "transport_norm": 0.556869
+    "transport": 2099.999934,
+    "transport_norm": 0.522518
   },
   "lambda_": 4.0,
   "method": "sa",

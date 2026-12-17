@@ -70,9 +70,14 @@ def test_multimachine_row_geometry_and_ports(b1_cfg, registry):
         else:
             assert b.width == b.machines * machine.width
             assert b.height == machine.height + 4
-        # one port per machine per item ingredient/product
         expected = b.machines * _item_port_count(recipe, registry)
-        assert len(b.ports) == expected, (b.block_id, len(b.ports), expected)
+        if b.template.startswith("parallel|"):
+            assert len(b.ports) > expected
+            for item, flow in b.inputs.items():
+                assert abs(sum(p.flow for p in b.ports if p.role == "input" and p.item == item)
+                           - b.machines * flow) < 1e-6
+        else:
+            assert len(b.ports) == expected, (b.block_id, len(b.ports), expected)
         assert any(p.side == "N" for p in b.ports)
         assert any(p.side == "S" for p in b.ports)
 

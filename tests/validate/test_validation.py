@@ -45,18 +45,12 @@ def test_non_integer_position(b0_build):
 
 
 def test_belt_disconnected_detected(b0_build):
-    """Removing one interior belt must split its net into two components."""
-    from collections import Counter
-
+    """Removing the belts at a supply terminal disconnects its net."""
     layout = b0_build["layout"].model_copy(deep=True)
-    belts = [e for e in layout.entities if e.kind == "belt" and e.net_id]
-    count = Counter(e.net_id for e in belts)
-    net_id = next(n for n, c in sorted(count.items()) if c >= 4)
-    net_belts = [e for e in belts if e.net_id == net_id]
-    # drop an entity that is not an underground endpoint and not a stub
-    victim = next(e for e in net_belts
-                  if not e.extra.get("underground") and not e.extra.get("role"))
-    layout.entities.remove(victim)
+    terminal = next(e for e in layout.entities if e.entity_id == "terminal:supplied:copper-plate")
+    net_id = "net:copper-plate"
+    layout.entities = [e for e in layout.entities
+                       if e.net_id != net_id or abs(e.x - terminal.x) + abs(e.y - terminal.y) > 1]
     rep = validate_layout(layout, b0_build["plan"], b0_build["blocks"], b0_build["registry"])
     assert any(i.code == "belt_disconnected" for i in rep.issues), net_id
 

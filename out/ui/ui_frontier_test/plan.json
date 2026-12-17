@@ -39,6 +39,7 @@
       "pump_every": 20,
       "require_underground_front": true,
       "strict_feeds": true,
+      "terminal_lanes": false,
       "trunk_directed": false,
       "underground_blocked_penalty": 2000.0,
       "underground_side_penalty": 200.0
@@ -87,9 +88,16 @@
     {
       "item": "copper-cable",
       "kind": "item",
-      "rate": 7.5,
+      "rate": 10.08,
       "sink": "node:electronic-circuit",
       "source": "supplied:copper-cable"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 0.86,
+      "sink": "backpressure:electronic-circuit",
+      "source": "node:electronic-circuit"
     },
     {
       "item": "electronic-circuit",
@@ -101,7 +109,7 @@
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 2.5,
+      "rate": 3.36,
       "sink": "node:electronic-circuit",
       "source": "supplied:iron-plate"
     },
@@ -127,23 +135,23 @@
       "source": "supplied:sulfuric-acid"
     }
   ],
-  "energy_total": 750000.0,
+  "energy_total": 1125000.0,
   "nodes": [
     {
       "category": "crafting",
-      "energy": 375000.0,
+      "energy": 750000.0,
       "inputs": {
-        "copper-cable": 7.5,
-        "iron-plate": 2.5
+        "copper-cable": 10.08,
+        "iron-plate": 3.36
       },
       "machine": "assembling-machine-3",
-      "machines": 1,
-      "machines_exact": 0.8,
+      "machines": 2,
+      "machines_exact": 1.190476,
       "node_id": "node:electronic-circuit",
       "outputs": {
-        "electronic-circuit": 2.5
+        "electronic-circuit": 3.36
       },
-      "rate": 2.5,
+      "rate": 3.36,
       "recipe": "electronic-circuit"
     },
     {
@@ -172,17 +180,20 @@
   "status": "optimal",
   "supplied": {
     "advanced-circuit": 0.25,
-    "copper-cable": 7.5,
-    "iron-plate": 2.5,
+    "copper-cable": 10.08,
+    "iron-plate": 3.36,
     "sulfuric-acid": 0.625
   },
   "surplus": {
+    "electronic-circuit": 0.86,
     "processing-unit": 0.025
   },
   "surplus_kind": {
+    "electronic-circuit": "rounding_surplus",
     "processing-unit": "rounding_surplus"
   },
   "surplus_mode": {
+    "electronic-circuit": "backpressure",
     "processing-unit": "backpressure"
   },
   "values": {
@@ -190,10 +201,18 @@
     "copper-cable": 1.0,
     "electronic-circuit": 1.0,
     "iron-plate": 1.0,
-    "processing-unit": 39.99998,
+    "processing-unit": 33.439991,
     "sulfuric-acid": 1.0
   },
   "warnings": [
+    {
+      "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 0.86/s of electronic-circuit fills the belt (backpressure)",
+      "mode": "backpressure",
+      "rate": 0.86,
+      "severity": "info"
+    },
     {
       "code": "rounding_surplus",
       "item": "processing-unit",

@@ -409,7 +409,7 @@
       "recipe": "automation-science-pack",
       "template": "compact|assembling-machine-1|copper-plate,iron-gear-wheel|automation-science-pack|fast-transport-belt|inserter|long-handed-inserter|10|True",
       "width": 32,
-      "x": 36,
+      "x": 0,
       "y": 10
     },
     {
@@ -427,7 +427,7 @@
       "ports": [
         {
           "direction": 8,
-          "flow": 1.0,
+          "flow": 0.5,
           "item": "copper-plate",
           "kind": "item",
           "lane": -1,
@@ -435,16 +435,42 @@
           "role": "input",
           "side": "N",
           "through": false,
-          "x": 2,
+          "x": 1,
           "y": -1
         },
         {
           "direction": 8,
-          "flow": 2.0,
+          "flow": 0.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_0_1",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 3,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
           "item": "copper-cable",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_copper-cable_0_1",
+          "port_id": "out_copper-cable_0_2",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 1,
+          "y": 5
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_0_3",
           "role": "output",
           "side": "S",
           "through": false,
@@ -453,7 +479,20 @@
         },
         {
           "direction": 8,
-          "flow": 1.0,
+          "flow": 0.666666667,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_0_4",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 3,
+          "y": 5
+        },
+        {
+          "direction": 8,
+          "flow": 0.5,
           "item": "copper-plate",
           "kind": "item",
           "lane": -1,
@@ -461,34 +500,73 @@
           "role": "input",
           "side": "N",
           "through": false,
-          "x": 5,
+          "x": 4,
           "y": -1
         },
         {
           "direction": 8,
-          "flow": 2.0,
+          "flow": 0.5,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_copper-plate_1_1",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 6,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
           "item": "copper-cable",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_copper-cable_1_1",
+          "port_id": "out_copper-cable_1_2",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 4,
+          "y": 5
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_1_3",
           "role": "output",
           "side": "S",
           "through": false,
           "x": 5,
           "y": 5
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_copper-cable_1_4",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 6,
+          "y": 5
         }
       ],
       "rate": 1.0,
       "recipe": "copper-cable",
-      "template": "compact|assembling-machine-1|copper-plate|copper-cable|fast-transport-belt|inserter|long-handed-inserter|2|True",
+      "template": "parallel|row|assembling-machine-1|copper-plate,copper-plate|copper-cable,copper-cable,copper-cable|fast-transport-belt|inserter|2",
       "width": 8,
       "x": 0,
-      "y": 0
+      "y": 20
     },
     {
       "block_id": "blk:electronic-circuit:0",
       "direction": 0,
-      "height": 5,
+      "height": 7,
       "inputs": {
         "copper-cable": 3.0,
         "iron-plate": 1.0
@@ -500,30 +578,30 @@
       },
       "ports": [
         {
-          "direction": 8,
-          "flow": 1.0,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": -1,
-          "port_id": "in_iron-plate_0_0",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": -1
-        },
-        {
-          "direction": 0,
+          "direction": 4,
           "flow": 3.0,
           "item": "copper-cable",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_copper-cable_0_1",
+          "port_id": "in_copper-cable_0",
           "role": "input",
-          "side": "S",
+          "side": "W",
           "through": false,
-          "x": 1,
-          "y": 5
+          "x": 0,
+          "y": 4
+        },
+        {
+          "direction": 12,
+          "flow": 1.0,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_4",
+          "role": "input",
+          "side": "E",
+          "through": false,
+          "x": 6,
+          "y": 2
         },
         {
           "direction": 8,
@@ -531,25 +609,25 @@
           "item": "electronic-circuit",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_electronic-circuit_0_2",
+          "port_id": "out_electronic-circuit_7",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 3,
+          "x": 2,
           "y": 6
         }
       ],
       "rate": 1.0,
       "recipe": "electronic-circuit",
-      "template": "compact|assembling-machine-1|copper-cable,iron-plate|electronic-circuit|fast-transport-belt|inserter|long-handed-inserter|1|True",
-      "width": 5,
+      "template": "parallel|assembling-machine-1",
+      "width": 7,
       "x": 13,
-      "y": 0
+      "y": 20
     },
     {
       "block_id": "blk:inserter:0",
       "direction": 0,
-      "height": 5,
+      "height": 7,
       "inputs": {
         "electronic-circuit": 1.0,
         "iron-gear-wheel": 1.0,
@@ -562,43 +640,43 @@
       },
       "ports": [
         {
-          "direction": 8,
+          "direction": 4,
           "flow": 1.0,
           "item": "electronic-circuit",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_electronic-circuit_0_0",
+          "port_id": "in_electronic-circuit_0",
           "role": "input",
-          "side": "N",
+          "side": "W",
           "through": false,
-          "x": 1,
-          "y": -1
+          "x": 0,
+          "y": 4
         },
         {
           "direction": 8,
           "flow": 1.0,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": -1,
-          "port_id": "in_iron-plate_0_1",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 3,
-          "y": -2
-        },
-        {
-          "direction": 0,
-          "flow": 1.0,
           "item": "iron-gear-wheel",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_iron-gear-wheel_0_2",
+          "port_id": "in_iron-gear-wheel_2",
           "role": "input",
-          "side": "S",
+          "side": "N",
           "through": false,
-          "x": 1,
-          "y": 5
+          "x": 2,
+          "y": 0
+        },
+        {
+          "direction": 12,
+          "flow": 1.0,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_4",
+          "role": "input",
+          "side": "E",
+          "through": false,
+          "x": 6,
+          "y": 2
         },
         {
           "direction": 8,
@@ -606,20 +684,20 @@
           "item": "inserter",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_inserter_0_3",
+          "port_id": "out_inserter_7",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 3,
+          "x": 2,
           "y": 6
         }
       ],
       "rate": 1.0,
       "recipe": "inserter",
-      "template": "compact|assembling-machine-1|electronic-circuit,iron-gear-wheel,iron-plate|inserter|fast-transport-belt|inserter|long-handed-inserter|1|True",
-      "width": 5,
-      "x": 26,
-      "y": 10
+      "template": "parallel|assembling-machine-1",
+      "width": 7,
+      "x": 16,
+      "y": 32
     },
     {
       "block_id": "blk:iron-gear-wheel:0",
@@ -636,7 +714,7 @@
       "ports": [
         {
           "direction": 8,
-          "flow": 2.0,
+          "flow": 0.666666667,
           "item": "iron-plate",
           "kind": "item",
           "lane": -1,
@@ -644,25 +722,64 @@
           "role": "input",
           "side": "N",
           "through": false,
+          "x": 1,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0_1",
+          "role": "input",
+          "side": "N",
+          "through": false,
           "x": 2,
           "y": -1
         },
         {
           "direction": 8,
-          "flow": 1.0,
+          "flow": 0.666666667,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_0_2",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 3,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.5,
           "item": "iron-gear-wheel",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_iron-gear-wheel_0_1",
+          "port_id": "out_iron-gear-wheel_0_3",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 2,
+          "x": 1,
           "y": 5
         },
         {
           "direction": 8,
-          "flow": 2.0,
+          "flow": 0.5,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-gear-wheel_0_4",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 3,
+          "y": 5
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
           "item": "iron-plate",
           "kind": "item",
           "lane": -1,
@@ -670,29 +787,81 @@
           "role": "input",
           "side": "N",
           "through": false,
+          "x": 4,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_1_1",
+          "role": "input",
+          "side": "N",
+          "through": false,
           "x": 5,
           "y": -1
         },
         {
           "direction": 8,
-          "flow": 1.0,
+          "flow": 0.666666667,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_1_2",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 6,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.5,
           "item": "iron-gear-wheel",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_iron-gear-wheel_1_1",
+          "port_id": "out_iron-gear-wheel_1_3",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 5,
+          "x": 4,
           "y": 5
         },
         {
           "direction": 8,
-          "flow": 2.0,
+          "flow": 0.5,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-gear-wheel_1_4",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 6,
+          "y": 5
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
           "item": "iron-plate",
           "kind": "item",
           "lane": -1,
           "port_id": "in_iron-plate_2_0",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 7,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.666666667,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_2_1",
           "role": "input",
           "side": "N",
           "through": false,
@@ -701,24 +870,50 @@
         },
         {
           "direction": 8,
-          "flow": 1.0,
+          "flow": 0.666666667,
+          "item": "iron-plate",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "in_iron-plate_2_2",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 9,
+          "y": -1
+        },
+        {
+          "direction": 8,
+          "flow": 0.5,
           "item": "iron-gear-wheel",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_iron-gear-wheel_2_1",
+          "port_id": "out_iron-gear-wheel_2_3",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 8,
+          "x": 7,
+          "y": 5
+        },
+        {
+          "direction": 8,
+          "flow": 0.5,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_iron-gear-wheel_2_4",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 9,
           "y": 5
         }
       ],
       "rate": 1.0,
       "recipe": "iron-gear-wheel",
-      "template": "compact|assembling-machine-1|iron-plate|iron-gear-wheel|fast-transport-belt|inserter|long-handed-inserter|3|True",
+      "template": "parallel|row|assembling-machine-1|iron-plate,iron-plate,iron-plate|iron-gear-wheel,iron-gear-wheel|fast-transport-belt|inserter|3",
       "width": 11,
       "x": 0,
-      "y": 10
+      "y": 32
     },
     {
       "block_id": "blk:logistic-science-pack:0",
@@ -1129,7 +1324,7 @@
       "recipe": "logistic-science-pack",
       "template": "compact|assembling-machine-1|inserter,transport-belt|logistic-science-pack|fast-transport-belt|inserter|long-handed-inserter|10|True",
       "width": 32,
-      "x": 23,
+      "x": 0,
       "y": 0
     },
     {
@@ -1229,13 +1424,13 @@
       "recipe": "logistic-science-pack",
       "template": "compact|assembling-machine-1|inserter,transport-belt|logistic-science-pack|fast-transport-belt|inserter|long-handed-inserter|2|True",
       "width": 8,
-      "x": 60,
-      "y": 0
+      "x": 25,
+      "y": 20
     },
     {
       "block_id": "blk:transport-belt:0",
       "direction": 0,
-      "height": 5,
+      "height": 7,
       "inputs": {
         "iron-gear-wheel": 1.0,
         "iron-plate": 1.0
@@ -1247,30 +1442,30 @@
       },
       "ports": [
         {
-          "direction": 8,
+          "direction": 4,
           "flow": 1.0,
           "item": "iron-plate",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_iron-plate_0_0",
+          "port_id": "in_iron-plate_0",
           "role": "input",
-          "side": "N",
+          "side": "W",
           "through": false,
-          "x": 2,
-          "y": -1
+          "x": 0,
+          "y": 4
         },
         {
-          "direction": 0,
+          "direction": 8,
           "flow": 1.0,
           "item": "iron-gear-wheel",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_iron-gear-wheel_0_1",
+          "port_id": "in_iron-gear-wheel_2",
           "role": "input",
-          "side": "S",
+          "side": "N",
           "through": false,
-          "x": 1,
-          "y": 5
+          "x": 2,
+          "y": 0
         },
         {
           "direction": 8,
@@ -1278,20 +1473,20 @@
           "item": "transport-belt",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_transport-belt_0_2",
+          "port_id": "out_transport-belt_6",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 3,
+          "x": 2,
           "y": 6
         }
       ],
       "rate": 1.0,
       "recipe": "transport-belt",
-      "template": "compact|assembling-machine-1|iron-gear-wheel,iron-plate|transport-belt|fast-transport-belt|inserter|long-handed-inserter|1|True",
-      "width": 5,
-      "x": 16,
-      "y": 10
+      "template": "parallel|assembling-machine-1",
+      "width": 7,
+      "x": 28,
+      "y": 30
     }
   ],
   "schema_version": "aitorio/1.0"

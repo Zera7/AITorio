@@ -43,6 +43,7 @@
       "pump_every": 20,
       "require_underground_front": true,
       "strict_feeds": true,
+      "terminal_lanes": false,
       "trunk_directed": true,
       "underground_blocked_penalty": 2000.0,
       "underground_side_penalty": 200.0

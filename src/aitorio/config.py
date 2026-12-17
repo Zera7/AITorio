@@ -39,8 +39,10 @@ class PlaceConfig(BaseModel):
     sa_restarts: int = 1
     # Group identical-recipe machines into one block row of at most N machines.
     max_block_machines: int = 10
+    recipe_row_limits: dict[str, int] = Field(default_factory=dict)
     # Compaction pass: slide blocks left/up and drop empty rows/columns.
     compact: bool = True
+    production_corridor: int = Field(default=0, ge=0)
     pareto_lambdas: list[float] = Field(default_factory=lambda: [0.1, 1.0, 4.0, 10.0])
     # Output ports whose row bus runs parallel to the port row may fold the
     # one-tile output stub away and drop straight onto the transit bus
@@ -169,6 +171,8 @@ def _validate_semantics(cfg: Config) -> None:
         raise ConfigError("place.gap: must be >= 0")
     if cfg.place.max_block_machines < 1:
         raise ConfigError("place.max_block_machines: must be >= 1")
+    if any(limit < 1 for limit in cfg.place.recipe_row_limits.values()):
+        raise ConfigError("place.recipe_row_limits: each limit must be >= 1")
 
 
 def config_to_dict(cfg: Config) -> dict[str, Any]:

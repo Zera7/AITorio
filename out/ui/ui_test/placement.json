@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 119,
-    "height": 17,
-    "max_x": 7,
-    "max_y": 17,
+    "area": 112,
+    "height": 7,
+    "max_x": 16,
+    "max_y": 7,
     "min_x": 0,
     "min_y": 0,
-    "width": 7
+    "width": 16
   },
   "blocks": [
     {
@@ -22,19 +22,19 @@
       "height": 7,
       "rotated": false,
       "width": 7,
-      "x": 0,
-      "y": 10
+      "x": 9,
+      "y": 0
     }
   ],
-  "cost": 2.0,
+  "cost": 1.568954,
   "cost_breakdown": {
-    "J": 2.0,
-    "area": 119,
-    "area_norm": 1.0,
-    "aspect": 0.588235,
+    "J": 1.568954,
+    "area": 112,
+    "area_norm": 0.941176,
+    "aspect": 0.5625,
     "compacted": 1.0,
-    "transport": 59.0,
-    "transport_norm": 1.0
+    "transport": 56.5,
+    "transport_norm": 0.627778
   },
   "lambda_": 1.0,
   "method": "sa",

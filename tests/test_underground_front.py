@@ -117,11 +117,10 @@ def test_router_entry_penalty_prefers_front():
 
 
 def test_threading_collinear_sinks_forms_pairs():
-    """A row of sink aprons separated by foreign belts threads underground."""
-    sinks = [(3 + 3 * k, 2, DIR_S) for k in range(10)]
-    # One foreign tile per gap: the other gap tile is the plain surface belt
-    # that lets the next tunnel start (two tunnels cannot share an endpoint).
-    soft = {(4 + 3 * k, 1) for k in range(9)}
+    """Tunnels cannot reuse the actual delivery aprons as their endpoints."""
+    sinks = [(3 + 4 * k, 2, DIR_S) for k in range(9)]
+    # The free tile on each side of the foreign belt holds a tunnel endpoint.
+    soft = {(5 + 4 * k, 1) for k in range(8)}
     # walls above and below the apron row force the bus along y=1
     hard = {(x, 0) for x in range(2, 40)} | {(x, 2) for x in range(0, 40)}
     router = Router(hard, soft, (0, 0, 40, 6), 15.0, "transport-belt",
@@ -134,7 +133,7 @@ def test_threading_collinear_sinks_forms_pairs():
     for tile, (_role, pid, dist) in res.underground.items():
         pairs.setdefault(pid, []).append(tile)
         assert 1 <= dist <= 4
-    assert len(pairs) == 9  # one tunnel per gap between the ten sinks
+    assert len(pairs) == 8
     for _pid, tiles in pairs.items():
         assert len(tiles) == 2
         (ax, ay), (bx, by) = sorted(tiles)
@@ -142,6 +141,7 @@ def test_threading_collinear_sinks_forms_pairs():
     # Every apron is a surface tile and the interior is empty.
     for x, _y, _d in sinks:
         assert (x, 1) in res.tile_set
+        assert (x, 1) not in res.underground
     for tile in soft:
         # A soft tile may be a tunnel interior, but never a surface belt.
         assert tile not in res.tile_set

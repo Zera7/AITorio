@@ -27,7 +27,7 @@
     },
     {
       "cmd": "python -m pytest -m 'not slow' -q",
-      "exit_code": 0,
+      "exit_code": 1,
       "name": "pytest (not slow)"
     },
     {
@@ -36,17 +36,17 @@
       "name": "aitorio --version"
     }
   ],
-  "duration_s": 2.777,
+  "duration_s": 10.242,
   "gate": "GATE-00",
   "hashes": {
-    "out/B0.svg": "sha256:e17fce994c95d69a2f7635c61834d5803933d9c2f005f9e5c42333dd96af652d",
-    "out/B0/layout.json": "sha256:9fa879a308945d4edc1ca6be376a78bed37fa9a507efd2d65c084810e40196ed",
-    "out/B0/metrics.json": "sha256:92f38ca55627dd46743c6a8bb946fa6562641ed4976694a34fadfe0561d9e5af",
-    "out/B0/validation.json": "sha256:ca93b734c279c8d4a2543354fc3905b6edacb9ab25ac7721293245921b0924d5",
-    "out/B1/layout.json": "sha256:f1c808419be1ea5945b3fff94655dff720e1554faf7f453251ebec893f48d912",
-    "out/B1/metrics.json": "sha256:816e9bf3222cb8e23f580ddfb9d59f20945836834c9e996deeaa5999a2899762",
-    "out/B1/validation.json": "sha256:25dd19d7c70db8892fad124512b5f224583d5894c566b596c6c5212ec75b09d2"
+    "out/B0.svg": "sha256:cd7b3cfff04662500c14e67cf5639c5d952d1cc8f5bfb46b459077ab9f16ec2b",
+    "out/B0/layout.json": "sha256:a9886c97f6b08bd530af7a4bff7ea5870cc621eaae6b316bc2f99523b233007a",
+    "out/B0/metrics.json": "sha256:f68782e3bfc3b52bea6f4e034a39c5bfda6b93141805e7e56a8f193e5b7a1a47",
+    "out/B0/validation.json": "sha256:f4033250ebf90e0df1025df04791148c4d9c6f0fcf82465c4dd327ed22bc9fa0",
+    "out/B1/layout.json": "sha256:e9160c733f8adfe3620d9de48bcf9b2d5db0ed6bc2eaf20a94805c75dda7ad04",
+    "out/B1/metrics.json": "sha256:217dd229226cbceee8fd60f52dcc67792a16ab0528a0702c0de7ee8813e2fd97",
+    "out/B1/validation.json": "sha256:85e5a6af60681d1694f0b3f55d12f7603ad048fc3869715fa947761767f3098f"
   },
-  "started_at": "2026-12-09T09:02:52+00:00",
-  "status": "pass"
+  "started_at": "2026-12-11T03:08:47+00:00",
+  "status": "fail"
 }

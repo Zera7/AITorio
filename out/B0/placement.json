@@ -26,15 +26,15 @@
       "y": 0
     }
   ],
-  "cost": 1.966667,
+  "cost": 1.554023,
   "cost_breakdown": {
-    "J": 1.966667,
+    "J": 1.554023,
     "area": 98,
     "area_norm": 0.933333,
     "aspect": 0.5,
     "compacted": 1.0,
-    "transport": 62.0,
-    "transport_norm": 1.033333
+    "transport": 72.0,
+    "transport_norm": 0.62069
   },
   "lambda_": 1.0,
   "method": "sa",

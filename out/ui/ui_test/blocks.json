@@ -15,7 +15,7 @@
       "ports": [
         {
           "direction": 8,
-          "flow": 1.0,
+          "flow": 2.0,
           "item": "copper-plate",
           "kind": "item",
           "lane": -1,
@@ -23,52 +23,26 @@
           "role": "input",
           "side": "N",
           "through": false,
-          "x": 1,
+          "x": 0,
           "y": 0
         },
         {
           "direction": 8,
-          "flow": 2.0,
+          "flow": 4.0,
           "item": "copper-cable",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_copper-cable_0_1",
+          "port_id": "out_copper-cable_1_4",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 1,
-          "y": 6
-        },
-        {
-          "direction": 8,
-          "flow": 1.0,
-          "item": "copper-plate",
-          "kind": "item",
-          "lane": -1,
-          "port_id": "in_copper-plate_1_0",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 4,
-          "y": 0
-        },
-        {
-          "direction": 8,
-          "flow": 2.0,
-          "item": "copper-cable",
-          "kind": "item",
-          "lane": -1,
-          "port_id": "out_copper-cable_1_1",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 4,
+          "x": 5,
           "y": 6
         }
       ],
       "rate": 1.0,
       "recipe": "copper-cable",
-      "template": "row|assembling-machine-1|copper-plate|copper-cable|transport-belt|inserter|2",
+      "template": "parallel|row|assembling-machine-1|copper-plate,copper-plate|copper-cable,copper-cable,copper-cable|transport-belt|inserter|2",
       "width": 6,
       "x": 0,
       "y": 0
@@ -78,61 +52,61 @@
       "direction": 0,
       "height": 7,
       "inputs": {
-        "copper-cable": 3.0,
-        "iron-plate": 1.0
+        "copper-cable": 1.5,
+        "iron-plate": 0.5
       },
       "machine": "assembling-machine-1",
       "machines": 1,
       "outputs": {
-        "electronic-circuit": 1.0
+        "electronic-circuit": 0.5
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 1.0,
-          "item": "electronic-circuit",
+          "flow": 1.5,
+          "item": "copper-cable",
           "kind": "item",
           "lane": -1,
-          "port_id": "out_electronic-circuit_100",
-          "role": "output",
-          "side": "E",
-          "through": false,
-          "x": 6,
-          "y": 3
-        },
-        {
-          "direction": 4,
-          "flow": 1.0,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": -1,
-          "port_id": "in_iron-plate_0",
+          "port_id": "in_copper-cable_0",
           "role": "input",
           "side": "W",
           "through": false,
           "x": 0,
-          "y": 3
+          "y": 4
         },
         {
           "direction": 8,
-          "flow": 3.0,
-          "item": "copper-cable",
+          "flow": 0.5,
+          "item": "iron-plate",
           "kind": "item",
           "lane": -1,
-          "port_id": "in_copper-cable_1",
+          "port_id": "in_iron-plate_2",
           "role": "input",
           "side": "N",
           "through": false,
           "x": 3,
           "y": 0
+        },
+        {
+          "direction": 8,
+          "flow": 0.5,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": -1,
+          "port_id": "out_electronic-circuit_3",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 3,
+          "y": 6
         }
       ],
       "rate": 1.0,
       "recipe": "electronic-circuit",
-      "template": "assembling-machine-1|copper-cable,iron-plate|electronic-circuit|||transport-belt|inserter|pipe",
+      "template": "parallel|assembling-machine-1",
       "width": 7,
-      "x": 0,
-      "y": 10
+      "x": 9,
+      "y": 0
     }
   ],
   "schema_version": "aitorio/1.0"

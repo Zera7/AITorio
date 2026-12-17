@@ -8,6 +8,8 @@ from pathlib import Path
 
 from . import __version__
 
+DEFAULT_REGISTRY = "out/registry.json"
+
 
 def _print(obj) -> None:
     print(json.dumps(obj, sort_keys=True, indent=2, ensure_ascii=False))
@@ -190,7 +192,8 @@ def cmd_build(args) -> int:
         return 2
     out = args.out or str(Path("out") / cfg.name)
     try:
-        result = build_layout(cfg, reg, out, method=args.method, pareto_enabled=not args.no_pareto)
+        result = build_layout(cfg, reg, out, method=args.method, pareto_enabled=not args.no_pareto,
+                              reroute_net=args.reroute_net, reroute_auto=args.reroute_auto)
     except (PipelineError, Exception) as exc:  # noqa: BLE001 - surface a staged error, not a traceback
         if args.verbose:
             raise
@@ -204,11 +207,20 @@ def cmd_build(args) -> int:
           f"габарит={m.bbox.width}x{m.bbox.height} площадь={m.area_bbox}")
     print(f"  валидация: {status} ошибок={v.errors} предупреждений={v.warnings} инфо={v.infos}")
     print(f"  транспорт={m.transport_cost} покрытие_ЛЭП={m.power_coverage}")
+    if route := result["routing_report"]:
+        if args.reroute_auto:
+            print(f"  router-v2 auto: strict findings {route['before']} -> {route['after']}")
+        elif args.reroute_net:
+            state = "accepted" if route["accepted"] else "kept original"
+            print(f"  router-v2 {route['net']}: {state} ({route['reason']})")
+        else:
+            print(f"  router-v2 build: strict findings {route['before']} -> {v.errors}")
     return 0 if v.errors == 0 else 1
 
 
-def _load_verify_bundle(layout_path: str):
-    from .model import Layout, Plan
+def _load_verify_bundle(layout_path: str, registry_path: str | None = None):
+    from .data import load_registry
+    from .model import Layout, Plan, Registry
     from .util import read_json
 
     p = Path(layout_path)
@@ -217,12 +229,14 @@ def _load_verify_bundle(layout_path: str):
     plan = None
     if (base / "plan.json").exists():
         plan = Plan.model_validate(read_json(base / "plan.json"))
-    reg_path = Path("out/registry.json")
-    if not reg_path.exists() and (base.parent / "registry.json").exists():
-        reg_path = base.parent / "registry.json"
-    from .data import load_registry
-
-    reg = load_registry(reg_path) if reg_path.exists() else None
+    reg: Registry | None
+    if registry_path is not None:
+        reg = load_registry(registry_path)
+    else:
+        reg_path = Path(DEFAULT_REGISTRY)
+        if not reg_path.exists():
+            reg_path = base.parent / "registry.json"
+        reg = load_registry(reg_path) if reg_path.exists() else None
     return layout, plan, reg, base
 
 
@@ -231,7 +245,7 @@ def cmd_verify(args) -> int:
     from .validate import report_text, validate_layout
 
     try:
-        layout, plan, reg, base = _load_verify_bundle(args.layout)
+        layout, plan, reg, base = _load_verify_bundle(args.layout, args.registry)
     except Exception as exc:  # noqa: BLE001
         print(f"verify: invalid input: {exc}", file=sys.stderr)
         return 2
@@ -243,6 +257,7 @@ def cmd_verify(args) -> int:
         # minimal synthetic plan for mass-balance-free checks
         from .model import Plan
 
+        print("verify: no plan.json; skipped cross-checks against the production plan", file=sys.stderr)
         plan = Plan()
     report = validate_layout(layout, plan, blocks, reg)
     if args.strict:
@@ -356,7 +371,7 @@ def cmd_gate(args) -> int:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="aitorio", description="AI factory planner for Factorio 2.1")
     p.add_argument("--version", action="version", version=f"aitorio {__version__}")
-    p.add_argument("--registry", default="out/registry.json")
+    p.add_argument("--registry", help=f"registry path (default: {DEFAULT_REGISTRY})")
     sub = p.add_subparsers(dest="cmd")
 
     d = sub.add_parser("data", help="data dump / registry / sprites")
@@ -386,6 +401,9 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--method", choices=["sa", "naive"], default="sa")
     b.add_argument("--no-pareto", action="store_true")
     b.add_argument("--verbose", action="store_true")
+    routing = b.add_mutually_exclusive_group()
+    routing.add_argument("--reroute-net", metavar="NET_ID", help="experimentally replace one item network")
+    routing.add_argument("--reroute-auto", action="store_true", help="experimentally repair problematic item networks")
     b.set_defaults(func=cmd_build)
 
     v = sub.add_parser("verify", help="validate a layout")
@@ -428,6 +446,8 @@ def main(argv=None) -> int:
     if not hasattr(args, "func"):
         parser.print_help()
         return 0
+    if args.registry is None and args.cmd != "verify":
+        args.registry = DEFAULT_REGISTRY
     return args.func(args)
 
 

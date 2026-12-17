@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from .config import Config
 from .model import Entity, Net, Port, PortRef, Registry, Wire
+from .validate import _pipe_allows
 
 DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
 OPP = {0: 8, 8: 0, 4: 12, 12: 4}
@@ -153,6 +154,8 @@ class Terminal:
     materialize: bool = True
     name: str = "terminal"
     entity_id: str = ""
+    logical_terminal: str = ""
+    belt_name: str = ""
 
 
 @dataclass
@@ -250,7 +253,6 @@ class Router:
         nearest root).  Junctions become splitters later (or side-loads).
         """
         blocker = extra_blockers or set()
-        want_dir = surface_goals or {}
         if not sources or not sinks:
             return RouteResult({}, set())
 
@@ -264,6 +266,9 @@ class Router:
         sink_aprons = sorted({
             (x, y) if (x, y) in through_sinks else apron(x, y, d, "sink")
             for x, y, d in sinks})
+        sink_directions = {apron(x, y, d, "sink"): d for x, y, d in sinks
+                           if (x, y) not in through_sinks}
+        want_dir = sink_directions | (surface_goals or {})
         roots = [a for a in src_aprons if self._usable_surface(a, blocker)]
         goals = [a for a in sink_aprons if self._usable_surface(a, blocker)]
         blocked = [a for a in (src_aprons + sink_aprons)
@@ -323,7 +328,7 @@ class Router:
                 # lane direction); otherwise the apron belt would point away
                 # from its lane and the feeder is lost.
                 exit_ok = True
-                if just_exited and (through_sinks or through_sources):
+                if just_exited and (tile in through_sinks or tile in through_sources):
                     exit_ok = False
                 elif just_exited and tile in want_dir and adir != want_dir[tile]:
                     exit_ok = False
@@ -358,6 +363,7 @@ class Router:
                     # later net still gets its surface there).  General empty
                     # ground is not tunnelled: it would fragment the corridor.
                     tunnelable = ((n in self.soft or n in blocker) and n not in tree
+                                  and n not in sink_directions
                                   and n not in self.tunnel_owner
                                   and n not in self.keep_surface
                                   and not (self.avoid_endpoint_interiors
@@ -386,6 +392,8 @@ class Router:
                             options.append((-1, 0, 0, md, 1.0))
                         behind = (tile[0] - dx, tile[1] - dy)
                         if (tunnelable and not just_exited
+                                # A sink apron must point into its input stub.
+                                and tile not in sink_directions
                                 and tile not in self.used_ep
                                 and tile not in self.tunnel_owner
                                 # Do not start a tunnel right in front of a
@@ -857,7 +865,7 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
             soft.add((e.x, e.y))
         elif kind == "belt":
             role = str((e.extra or {}).get("role") or "")
-            if role.endswith("_stub"):
+            if role.endswith("_stub") or e.extra.get("lane"):
                 hard.add((e.x, e.y))
             else:
                 soft.add((e.x, e.y))
@@ -929,7 +937,18 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
     fallback_ports: dict[str, list[Port]] = defaultdict(list)
     # Tiles reserved as the single free approach of some lane.  No other lane
     # may cover them and no foreign trunk may surface on them.
-    approach_reserved: set[tuple[int, int]] = set()
+    fixed_approach: dict[str, dict[tuple[int, int], int]] = defaultdict(dict)
+    for (item, role), ports in blocks_by_item_role.items():
+        for stub_port in ports:
+            if (stub_port.x, stub_port.y) not in stub_by_tile:
+                continue
+            dx, dy = DIRS[stub_port.direction]
+            step = 1 if role == "output" else -1
+            fixed_approach[item][stub_port.x + step * dx, stub_port.y + step * dy] = stub_port.direction
+    for term in terminals:
+        if term.kind == "item" and term.role == "producer":
+            fixed_approach[term.item][term.x + 1, term.y] = 4
+    approach_reserved = {tile for approaches in fixed_approach.values() for tile in approaches}
     all_port_tiles = set(port_ref) | {(t.x, t.y) for t in terminals if t.kind == "item"}
 
     def _in_bounds(t: tuple[int, int]) -> bool:
@@ -959,7 +978,7 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
             continue
         tile = (t.x - 1, t.y)
         approach = (t.x - 2, t.y)
-        if (tile in hard or tile in soft or tile in lane_of_tile
+        if (tile in hard or tile in soft or tile in lane_of_tile or tile in approach_reserved
                 or approach in hard or approach in soft
                 or approach in lane_of_tile or approach in approach_reserved):
             continue
@@ -1015,7 +1034,7 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                         # tile the way a trunk may tunnel under it.
                         for x in spans:
                             tile = (x, y)
-                            if tile in hard or tile in soft or tile in lane_of_tile:
+                            if tile in hard or tile in soft or tile in lane_of_tile or tile in approach_reserved:
                                 return False
                         return True
 
@@ -1111,6 +1130,7 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
         srcs = list(prod_ports.get(item, []))
         snks = [s for s in cons_ports.get(item, []) if (s[0], s[1]) not in term_with_lane]
         anchor_srcs, anchor_snks, cur_approaches = _anchor_sets(item)
+        cur_approaches.update(fixed_approach.get(item, {}))
         through_src: set[tuple[int, int]] = set()
         through_snk: set[tuple[int, int]] = set()
         # An abstract source terminal may feed several belts (a provider chest
@@ -1194,15 +1214,11 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                 ))
             continue
 
-        # Router reservations: every lane tile is a hard belt (the trunk never
-        # surfaces on it), and a foreign lane's reserved approach tile is soft so
-        # a trunk may tunnel under it but must not occupy its surface.  The
-        # current item's own approach tiles stay free: that apron is the only
-        # place its trunk is allowed to attach.
+        # A trunk may tunnel under a lane or a foreign reserved approach.
+        # Neither is a legal surface tile for this trunk.
         foreign_approaches = approach_reserved - set(cur_approaches)
-        bench_hard = hard | all_lane_tiles
         bench_soft = soft | routed_soft | all_lane_tiles | foreign_approaches
-        router.hard = bench_hard
+        router.hard = hard
         router.soft = bench_soft
         router.keep_surface = set()
 
@@ -1222,7 +1238,8 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                 if stub is not None and tile in res.tiles:
                     stub.item = item
                     stub.net_id = net_id
-                    stub.direction = res.tiles[tile]
+                    if not stub.extra.get("lane"):
+                        stub.direction = res.tiles[tile]
                 continue
             lane_ent = lane_entity.get(tile)
             if lane_ent is not None:
@@ -1232,11 +1249,6 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
                 if pair is not None:
                     lane_ent.extra.update({"underground": pair[0], "pair_id": pair[1],
                                            "pair_dist": pair[2]})
-                if tile in res.tiles:
-                    # Anchor direction is the lane direction (equal to the
-                    # direction the router gave the stub), so the lane is fed
-                    # from the end and never asked to turn mid-span.
-                    lane_ent.direction = res.tiles[tile]
                 continue
             if tile in term_tiles:
                 continue
@@ -1278,7 +1290,8 @@ def _route_item_nets_compact(entities: list[Entity], blocks, plan, reg: Registry
 
 
 def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Config,
-                    terminals: list[Terminal]) -> tuple[list[Entity], list[Net], list[dict]]:
+                    terminals: list[Terminal], *, item_fronts=None,
+                    fluid_fronts=None) -> tuple[list[Entity], list[Net], list[dict]]:
     """One directed belt net per item connecting all stubs/terminals. Returns new entities+nets."""
     if cfg.place.compact_ports:
         return _route_item_nets_compact(entities, blocks, plan, reg, cfg, terminals)
@@ -1302,7 +1315,7 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
             soft.add((e.x, e.y))
         elif kind == "belt":
             role = str((e.extra or {}).get("role") or "")
-            if role.endswith("_stub"):
+            if role.endswith("_stub") or e.extra.get("lane"):
                 # A port stub is a fixed-ended belt; never tunnel under or eat it.
                 hard.add((e.x, e.y))
             else:
@@ -1314,7 +1327,7 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
     # impassable for belts.
     term_tiles_all = {(t.x, t.y) for t in terminals}
     term_tiles_all |= {(e.x, e.y) for e in entities if e.kind == "terminal"}
-    hard |= term_tiles_all
+    hard |= term_tiles_all | set(fluid_fronts or ())
     # Reserve the tile just outside every fluid port so belt routing cannot wall off pipes.
     side_normal = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}
     for b in blocks:
@@ -1384,9 +1397,10 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
         small_first = 0 if it in ("electronic-circuit", "copper-cable") else 1
         return (small_first, -order_port_count(it), it)
 
+    multi_outlet_items = {t.item for t in terminals if t.logical_terminal}
     items = sorted(set(prod_ports) | set(cons_ports),
                    key=_compact_order if cfg.place.compact_ports
-                   else (lambda it: (order_port_count(it), it)))
+                   else (lambda it: (it not in multi_outlet_items, order_port_count(it), it)))
     order_index = {it: idx for idx, it in enumerate(items)}
     # port aprons: the tile just outside each port must belong to that item's net.
     aprons: dict[tuple[int, int], str] = {}
@@ -1520,16 +1534,19 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
         # reserved aprons across the corridors.
         current_order = order_index.get(item, len(items))
         other_aprons: set[tuple[int, int]] = set()
+        exact_aprons: set[tuple[int, int]] = set()
         own_lane: set[tuple[int, int]] = set()
         for at, owner_item in aprons.items():
             if owner_item == item:
                 own_lane |= apron_lane(at)
             elif order_index.get(owner_item, len(items)) > current_order:
                 other_aprons |= apron_lane(at)
+                exact_aprons.add(at)
         # This net's own collinear bus lane always wins over a later net's
         # reservation at the same tile, otherwise two crossing reservations can
         # lock each other out.
-        other_aprons -= own_lane
+        other_aprons = (other_aprons - own_lane) | exact_aprons
+        other_aprons.update(tile for tile, owner in (item_fronts or {}).items() if owner != item)
         res = router.route_item_net(srcs, snks, extra_blockers=other_aprons,
                                     through_sinks=frozenset(through_snk),
                                     through_sources=frozenset(through_src))
@@ -1613,7 +1630,7 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
         for e in list(entities) + new_entities:
             if e.kind in ("belt", "pipe"):
                 all_belts[(e.x, e.y)] = e
-        hard_tiles: set[tuple[int, int]] = set()
+        hard_tiles: set[tuple[int, int]] = set(fluid_fronts or ())
         for e in list(entities) + new_entities:
             if e.kind in ("machine", "inserter", "pole", "terminal", "pump", "splitter"):
                 for c in footprint_cells(e.x, e.y, e.width, e.height):
@@ -2001,6 +2018,7 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
                                "message": f"net '{item}': no net tiles"})
                 continue
             reserved_aprons = {t for t, it in aprons.items() if it != item}
+            reserved_aprons.update(t for t, it in (item_fronts or {}).items() if it != item)
 
             def expand_component(comp: set[tuple[int, int]],
                                  reserved_aprons: set[tuple[int, int]] = reserved_aprons,
@@ -2977,6 +2995,11 @@ def repair_directed_branches(entities: list[Entity], nets: list[Net], reg: Regis
                 occupied.add(c)
     net_by_id = {n.net_id: n for n in nets if n.kind == "belt"}
 
+    def fixed_lane(belt: Entity) -> bool:
+        # The compact router already plans shared junction boxes. In the
+        # general router, preserve block-local runs that serve parallel arms.
+        return bool(not prefer_reserved_boxes and belt.block_id and belt.extra.get("lane"))
+
     def undirected_adj(net_id: str):
         tiles: set[tuple[int, int]] = set()
         adj: dict[tuple[int, int], set[tuple[int, int]]] = defaultdict(set)
@@ -3048,7 +3071,7 @@ def repair_directed_branches(entities: list[Entity], nets: list[Net], reg: Regis
                 bex = bp.extra or {}
                 if not (bex.get("underground") or bex.get("pair_id")
                         or str(bex.get("role") or "").endswith("_stub")
-                        or bex.get("through")):
+                        or bex.get("through") or fixed_lane(bp)):
                     parent_ok = True
             dx, dy = DIRS[d]
             straight = (n[0] + dx, n[1] + dy)
@@ -3167,7 +3190,7 @@ def repair_directed_branches(entities: list[Entity], nets: list[Net], reg: Regis
             if not parent_ok:
                 nex = ne.extra or {}
                 if (str(nex.get("role") or "").endswith("_stub")
-                        or nex.get("through")):
+                        or nex.get("through") or fixed_lane(ne)):
                     # A producer stub / through port is a source belt: covering
                     # it with a splitter would leave the inserter with no belt.
                     continue
@@ -3183,8 +3206,10 @@ def repair_directed_branches(entities: list[Entity], nets: list[Net], reg: Regis
                     if straight not in [tuple(k) for k in kids]:
                         continue
                     bf = belt_by_tile.get(branch)
-                    if bf is None or (bf.extra or {}).get("underground") \
-                            or (bf.extra or {}).get("pair_id"):
+                    if bf is None or bf.net_id != net_id:
+                        continue
+                    bex = bf.extra or {}
+                    if bex.get("underground") or bex.get("pair_id") or fixed_lane(bf):
                         continue
                     b2 = (branch[0] + dx, branch[1] + dy)
                     e2 = belt_by_tile.get(b2)
@@ -3467,6 +3492,235 @@ def prune_dead_tails(entities: list[Entity], nets: list[Net]) -> tuple[list[Enti
                 "tile": [t[0], t[1]],
                 "message": f"pruned dead-end belt at {t}"})
             changed = True
+            break
+    return entities, warnings
+
+
+def recover_splitter_branches(entities: list[Entity], nets: list[Net]) -> list[dict]:
+    """Use space released by pruning to feed a stranded parallel consumer branch."""
+    occupied = {t: e for e in entities for t in footprint_cells(e.x, e.y, e.width, e.height)}
+    sinks_by_net = {n.net_id: {(s.x, s.y) for s in n.sinks} for n in nets if n.kind == "belt"}
+    warnings: list[dict] = []
+
+    def branch_sink(cell: tuple[int, int], heading: int, net_id: str,
+                    sinks: set[tuple[int, int]], *, front_feed: bool = False
+                    ) -> tuple[int, int] | None:
+        # Only shift between surface branches terminating at actual consumer stubs.
+        # A tunnel entrance cannot send items to the next surface tile.
+        seen: set[tuple[int, int]] = set()
+        while cell not in seen:
+            belt = occupied.get(cell)
+            if (belt is None or belt.kind != "belt" or belt.net_id != net_id
+                    or belt.extra.get("underground") or belt.direction == OPP[heading]):
+                break
+            if cell in sinks and belt.extra.get("role") == "input_stub":
+                return cell if not front_feed or belt.direction == heading else None
+            seen.add(cell)
+            heading = belt.direction
+            dx, dy = DIRS[heading]
+            cell = (cell[0] + dx, cell[1] + dy)
+        return None
+
+    for sp in sorted((e for e in entities if e.kind == "splitter"), key=lambda e: e.entity_id):
+        sinks = sinks_by_net.get(sp.net_id)
+        cells = list(footprint_cells(sp.x, sp.y, sp.width, sp.height))
+        if not sinks or len(cells) != 2:
+            continue
+        d = sp.direction
+        dx, dy = DIRS[d]
+        current = [branch_sink((x + dx, y + dy), d, sp.net_id, sinks) for x, y in cells]
+        if current[0] is None or current[0] != current[1]:
+            continue
+        for keep, drop in (cells, cells[::-1]):
+            feeder = occupied.get((keep[0] - dx, keep[1] - dy))
+            if (feeder is None or feeder.kind != "belt" or feeder.net_id != sp.net_id
+                    or feeder.direction != d or feeder.extra.get("underground") == "input"):
+                continue
+            added = (2 * keep[0] - drop[0], 2 * keep[1] - drop[1])
+            if added in occupied or added in sinks:
+                continue
+            # Keep the only incoming lane and avoid accepting a new rear feed.
+            if any((back := occupied.get((x - dx, y - dy))) is not None
+                   and back.kind in ("belt", "splitter") and back.direction == d
+                   and back.extra.get("underground") != "input" for x, y in (drop, added)):
+                continue
+            kept_exit = (keep[0] + dx, keep[1] + dy)
+            if branch_sink(kept_exit, d, sp.net_id, sinks, front_feed=True) != current[0]:
+                continue
+            exit_tile = (added[0] + dx, added[1] + dy)
+            other = branch_sink(exit_tile, d, sp.net_id, sinks, front_feed=True)
+            if other is None or other == current[0]:
+                continue
+            del occupied[drop]
+            occupied[added] = sp
+            sp.x = min(keep[0], added[0])
+            sp.y = min(keep[1], added[1])
+            warnings.append({
+                "code": "splitter_branch_recovered", "severity": "info", "net": sp.net_id,
+                "tile": list(added),
+                "message": f"{sp.net_id}: splitter exit {added} -> {exit_tile} feeds {other}",
+            })
+            break
+    return warnings
+
+
+
+def extend_stub_branches(entities: list[Entity], nets: list[Net], reg: Registry,
+                         *, allow_underground: bool) -> tuple[list[Entity], list[dict]]:
+    """Split a feeder at its last turn to serve a neighbouring front-fed stub."""
+    occupied = {t: e for e in entities for t in footprint_cells(e.x, e.y, e.width, e.height)}
+    pair_entries = {e.extra["pair_id"]: e for e in entities
+                    if e.kind == "belt" and e.extra.get("underground") == "input"
+                    and e.extra.get("pair_id")}
+    tunnel_cells = set()
+    for out in entities:
+        if out.kind != "belt" or out.extra.get("underground") != "output":
+            continue
+        entry = pair_entries.get(out.extra.get("pair_id"))
+        if entry is None:
+            continue
+        dx, dy = DIRS[entry.direction]
+        distance = (out.x - entry.x) * dx + (out.y - entry.y) * dy
+        tunnel_cells.update((entry.x + i * dx, entry.y + i * dy) for i in range(distance + 1))
+
+    def step(tile, direction, distance=1):
+        dx, dy = DIRS[direction]
+        return tile[0] + distance * dx, tile[1] + distance * dy
+
+    def feeder(tile, direction, net_id):
+        belt = occupied.get(tile)
+        if (belt is not None and belt.kind == "belt" and belt.net_id == net_id
+                and belt.direction == direction and not any(
+                    belt.extra.get(key) for key in ("role", "pair_id", "underground", "through", "lane"))):
+            return belt
+        return None
+
+    def branch_path(corner, target, along, inward, belt_name):
+        tier = reg.belts.get(belt_name)
+        dx, dy = DIRS[along]
+        distance = (target[0] - corner[0]) * dx + (target[1] - corner[1]) * dy
+        row = [step(corner, along, i) for i in range(distance + 1)]
+        blocked = [i for i, tile in enumerate(row[1:], 1) if tile in occupied]
+        apron = step(target, inward, -1)
+        pairs = {}
+        if blocked:
+            # The exit needs a straight run-out. Turn one column past the
+            # target and return along the apron row to preserve the front feed.
+            first, last = blocked[0], blocked[-1]
+            if (not allow_underground or tier is None or last == distance
+                    or last - first + 1 > tier.underground_max):
+                return None
+            span = row[first - 1:last + 2]
+            if tunnel_cells.intersection(span):
+                return None
+            if any((e := occupied.get(tile)) is not None and e.kind not in ("pole", "pipe")
+                   for tile in span[1:-1]):
+                return None
+            for tile in (step(span[0], along, -i) for i in range(1, tier.underground_max + 2)):
+                e = occupied.get(tile)
+                if e is not None and e.name == belt_name and e.direction == along and e.extra.get("pair_id"):
+                    return None
+            for tile in (step(span[-1], along, i) for i in range(1, tier.underground_max + 2)):
+                e = occupied.get(tile)
+                if e is not None and e.name == belt_name and e.direction == along and e.extra.get("pair_id"):
+                    return None
+            pair_id = f"ug:{span[0][0]}:{span[0][1]}:{span[-1][0]}:{span[-1][1]}"
+            for tile, role in ((span[0], "input"), (span[-1], "output")):
+                pairs[tile] = {"pair_id": pair_id, "pair_dist": len(span) - 2, "underground": role}
+            row = row[:first] + row[last + 1:]
+            row += [step(row[-1], along), step(apron, along)]
+        path = row + [apron]
+        if any(t in occupied for t in path[1:]):
+            return None
+        return path, pairs
+
+    arrivals = defaultdict(list)
+    for tile, e in occupied.items():
+        if e.kind in ("belt", "splitter") and e.extra.get("underground") != "input":
+            arrivals[step(tile, e.direction)].append(e)
+
+    warnings = []
+    for net in nets:
+        if net.kind != "belt" or net.source is None:
+            continue
+        sinks = {(s.x, s.y): s for s in net.sinks}
+        stubs = {tile: s for tile, s in sinks.items() if (e := occupied.get(tile)) is not None
+                 and e.net_id == net.net_id and e.extra.get("role") == "input_stub"
+                 and e.direction == s.direction}
+        for target, sink in stubs.items():
+            inward = sink.direction
+            if step(target, inward, -1) in occupied:
+                continue
+            for along in ((4, 12) if inward in (0, 8) else (0, 8)):
+                # Limit this repair to the nearest stub in the same block row.
+                neighbours = [t for i in range(2, 7)
+                              if (t := step(target, along, -i)) in stubs
+                              and stubs[t].block_id == sink.block_id]
+                if not neighbours:
+                    continue
+                kept = neighbours[0]
+                next_belt = step(kept, inward, -1)
+                corner = step(kept, inward, -2)
+                parent = step(corner, along, -1)
+                other_cell = step(parent, inward)
+                old = feeder(parent, along, net.net_id)
+                turn = feeder(corner, inward, net.net_id)
+                if (old is None or turn is None or not feeder(next_belt, inward, net.net_id)
+                        or parent in sinks or other_cell in occupied
+                        or other_cell in sinks or corner in sinks):
+                    continue
+                if (not feeder(step(parent, along, -1), along, net.net_id)
+                        or any(e.direction != along or e.net_id != net.net_id
+                               for e in arrivals[parent]) or arrivals[other_cell]):
+                    continue
+                branch = branch_path(corner, target, along, inward, old.name)
+                if branch is None:
+                    continue
+                path, pairs = branch
+                if any(t in sinks or any(e.net_id != net.net_id for e in arrivals[t])
+                       for t in path):
+                    continue
+                split = Entity(entity_id=f"splitter:{net.net_id}:{parent[0]}:{parent[1]}",
+                               name="splitter", kind="splitter", item=net.item, net_id=net.net_id,
+                               x=min(parent[0], other_cell[0]), y=min(parent[1], other_cell[1]),
+                               width=1 if along in (4, 12) else 2,
+                               height=2 if along in (4, 12) else 1,
+                               direction=along, layer="belts", extra={"belt": old.name})
+                additions = [split]
+                for tile, nxt in zip(path, path[1:] + [target], strict=True):
+                    x, y = tile
+                    extra = pairs.get(tile, {})
+                    direction = along if extra else direction_between(tile, nxt)
+                    additions.append(Entity(
+                        entity_id=turn.entity_id if tile == corner else f"belt:{net.net_id}:{x}:{y}",
+                        name=old.name, kind="belt", item=net.item, net_id=net.net_id,
+                        x=x, y=y, direction=direction, layer="belts", extra=extra))
+                trial = [e for e in entities if e is not old and e is not turn] + additions
+                missing, stranded = _net_bad_flow(entities, net)
+                after_missing, after_stranded = _net_bad_flow(trial, net)
+                if after_missing != missing - 1 or after_stranded > stranded:
+                    continue
+                entities = trial
+                new_tiles = set(path) | {parent, other_cell}
+                net.tiles = [list(t) for t in sorted({tuple(t) for t in net.tiles} | new_tiles)]
+                for e in additions:
+                    for tile in footprint_cells(e.x, e.y, e.width, e.height):
+                        occupied[tile] = e
+                if pairs:
+                    first, last = pairs
+                    tile = first
+                    while tile != last:
+                        tunnel_cells.add(tile)
+                        tile = step(tile, along)
+                    tunnel_cells.add(last)
+                warnings.append({
+                    "code": "stub_branch_extended", "severity": "info", "net": net.net_id,
+                    "tile": list(target),
+                    "message": f"{net.net_id}: split feeder at {parent} to front-feed {sink.port_id}",
+                })
+                break
+            else:
+                continue
             break
     return entities, warnings
 
@@ -3846,6 +4100,9 @@ def repair_underground_pairs(entities: list[Entity],
             if fe is not None and fe.kind != "belt":
                 processed.add(pid)
                 continue
+            if fe is not None and (fe.net_id != out.net_id or fe.extra.get("underground")):
+                processed.add(pid)
+                continue
             net = net_by_id.get(out.net_id or "")
             if net is None:
                 processed.add(pid)
@@ -3856,8 +4113,11 @@ def repair_underground_pairs(entities: list[Entity],
             # belt) or add a connector on an empty front tile.
             solid: set[tuple[int, int]] = set()
             for e in entities:
-                if e.kind in ("machine", "inserter", "pole", "terminal", "pump"):
+                if e.kind in ("machine", "inserter", "pole", "terminal", "pump", "pipe"):
                     solid |= set(footprint_cells(e.x, e.y, e.width, e.height))
+            if front in solid:
+                processed.add(pid)
+                continue
             best: tuple[int, int, int, int, list[Entity], list[Entity]] | None = None
             reorient = fe if (fe is not None and fe.kind == "belt"
                               and fe.net_id == out.net_id) else None
@@ -3867,10 +4127,16 @@ def repair_underground_pairs(entities: list[Entity],
                      net=net, before=before, entities=entities) -> None:
                 nonlocal best
                 cdx, cdy = DIRS[cand_dir]
-                f2 = ((base.x + cdx, base.y + cdy) if base is not None
-                      else (front[0] + cdx, front[1] + cdy))
+                f2 = (front[0] + cdx, front[1] + cdy)
                 ne = tile_ent.get(f2)
                 new: list[Entity] = []
+                if base is None:
+                    new.append(Entity(
+                        entity_id=f"belt:{out.net_id}:{front[0]}:{front[1]}",
+                        name=out.name, kind="belt", x=front[0], y=front[1],
+                        width=1, height=1, direction=cand_dir, layer="belts", item=out.item,
+                        net_id=out.net_id, electric=False, extra={"underground_feed": True},
+                    ))
                 if ne is not None:
                     if ne.net_id != out.net_id:
                         return
@@ -3880,7 +4146,7 @@ def repair_underground_pairs(entities: list[Entity],
                     nb = None
                     for qdx, qdy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                         q = (f2[0] + qdx, f2[1] + qdy)
-                        if base is not None and q == (base.x, base.y):
+                        if q == front:
                             continue
                         qe = tile_ent.get(q)
                         if qe is not None and qe.net_id == out.net_id:
@@ -3902,7 +4168,8 @@ def repair_underground_pairs(entities: list[Entity],
                 as_, ap_ = _net_bad_flow(trial, net)
                 after = as_ + ap_
                 key = (after, len(new), 0 if base is None else 1, cand_dir)
-                if after <= before and (best is None or key < best[:4]):
+                improves_flow = after < before or (base is not None and after == before)
+                if improves_flow and (best is None or key < best[:4]):
                     best = (after, len(new), 0 if base is None else 1, cand_dir,
                             new, ([base] if base is not None else []))
 
@@ -4340,7 +4607,7 @@ def repair_splitter_back(entities: list[Entity], nets: list[Net], reg: Registry
                         fe = belts.get(f)
                         if fe is not None and fe.net_id == sp.net_id:
                             continue
-                        if f in blocked and f not in cur_cells:
+                        if fe is not None or (f in blocked and f not in cur_cells):
                             ok = False
                             break
                         # empty front: find an adjacent same-net belt to merge into
@@ -4765,7 +5032,7 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
             return run, step
         return None
 
-    def endpoint_ok(t: tuple[int, int], by_tile, cross: tuple[int, int] | None = None) -> bool:
+    def endpoint_ok(t: tuple[int, int], cross: tuple[int, int], by_tile) -> bool:
         if t in terminals_all:
             return False
         if path_pipe(t) is None:
@@ -4773,13 +5040,17 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
         if not all(pe.fluid == fluid and pe.underground not in ("input", "output")
                    for pe in by_tile.get(t, ())):
             return False
-        for ex, ey in _PIPE_NEIGH:
-            nb = (t[0] + ex, t[1] + ey)
-            if cross is not None and nb == cross:
-                continue
-            if any(pe.fluid != fluid for pe in by_tile.get(nb, ())):
-                return False
-        return True
+        ground = (2 * t[0] - cross[0], 2 * t[1] - cross[1])
+        # Replacing a surface pipe must keep its outward connection and every
+        # branch. Only the underground side and the ground side can survive.
+        neighbors = fluid_nbrs(t, by_tile) | {
+            (t[0] + dx, t[1] + dy) for dx, dy in _PIPE_NEIGH
+            if (t[0] + dx, t[1] + dy) in terminals_all
+        }
+        return (ground in neighbors and neighbors <= {ground, cross}
+                and all(pe.fluid == fluid
+                        and _pipe_allows(pe, direction_between(ground, t))
+                        for pe in by_tile.get(ground, ())))
 
     def remove_path_pipe(t: tuple[int, int]) -> Entity | None:
         e = path_pipe(t)
@@ -4787,16 +5058,17 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
             return None
         new_entities.remove(e)
         tiles.discard(t)
-        all_pipe_tiles.discard(t)
+        if not any((pe.x, pe.y) == t for pe in pipes()):
+            all_pipe_tiles.discard(t)
         return e
 
-    def detour(t: tuple[int, int], by_tile) -> bool:
-        """Remove a non-straight crossing tile and reconnect its branches."""
-        nbrs = sorted(fluid_nbrs(t, by_tile))
-        if len(nbrs) < 2:
+    def detour(crossing: set[tuple[int, int]], by_tile) -> bool:
+        """Reconnect the boundary of a crossing before committing a bypass."""
+        if any(path_pipe(t) is None for t in crossing):
             return False
-        original = path_pipe(t)
-        if original is None:
+        nbrs = sorted({neighbor for t in crossing for neighbor in fluid_nbrs(t, by_tile)
+                       if neighbor not in crossing and not is_dup(neighbor, by_tile)})
+        if len(nbrs) < 2:
             return False
         # Free tiles: empty, inside bounds, not a hard obstacle/terminal.
         connected: set[tuple[int, int]] = {nbrs[0]}
@@ -4817,10 +5089,19 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
                     break
                 for dx, dy in _PIPE_NEIGH:
                     nb = (cur[0] + dx, cur[1] + dy)
-                    if nb in parents:
+                    if nb in parents or nb in crossing:
+                        continue
+                    d = _PIPE_STEP_DIR[(dx, dy)]
+                    if any(pe.fluid == fluid and not _pipe_allows(pe, d)
+                           for pe in by_tile.get(cur, ())):
+                        continue
+                    if any(
+                        pe.fluid != fluid or not _pipe_allows(pe, OPP[d])
+                        for pe in by_tile.get(nb, ())
+                    ):
                         continue
                     if nb != target:
-                        if nb in hard_occ or nb in terminals_all or nb in by_tile:
+                        if nb in hard_occ or nb in terminals_all:
                             continue
                         if not (bounds[0] <= nb[0] <= bounds[2] and bounds[1] <= nb[1] <= bounds[3]):
                             continue
@@ -4835,7 +5116,7 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
                 path.append(walk)
                 walk = parents.get(walk)
             path.reverse()
-            new_tiles = [p for p in path if p != target]
+            new_tiles = [p for p in path if p not in by_tile]
             for p in new_tiles:
                 e = Entity(entity_id=f"pipe:{fluid}:{p[0]}:{p[1]}", name=surface_name,
                            kind="pipe", x=p[0], y=p[1], width=1, height=1, direction=0,
@@ -4845,14 +5126,14 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
                 tiles.add(p)
                 all_pipe_tiles.add(p)
                 by_tile.setdefault(p, []).append(e)
-            connected.update(new_tiles)
-            connected.add(target)
+            connected.update(path)
         if not ok:
             for e in added:
                 tiles.discard((e.x, e.y))
                 all_pipe_tiles.discard((e.x, e.y))
             return False
-        remove_path_pipe(t)
+        for t in sorted(crossing):
+            remove_path_pipe(t)
         for e in added:
             new_entities.append(e)
         return True
@@ -4879,8 +5160,11 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
                 run_tiles, step = run
                 input_t = (run_tiles[0][0] - step[0], run_tiles[0][1] - step[1])
                 output_t = (run_tiles[-1][0] + step[0], run_tiles[-1][1] + step[1])
-                if not (endpoint_ok(input_t, by_tile, cross=run_tiles[0])
-                        and endpoint_ok(output_t, by_tile, cross=run_tiles[-1])):
+                if not (endpoint_ok(input_t, run_tiles[0], by_tile)
+                        and endpoint_ok(output_t, run_tiles[-1], by_tile)):
+                    if detour({t}, by_tile):
+                        progressed = True
+                        break
                     continue
                 for rt in run_tiles:
                     remove_path_pipe(rt)
@@ -4909,17 +5193,42 @@ def _resolve_pipe_crossings(fluid: str, tiles: set[tuple[int, int]], new_entitie
                 progressed = True
                 break
             # Non-straight crossing (bend/junction): reroute through a free tile.
-            if detour(t, by_tile):
+            if detour({t}, by_tile):
                 progressed = True
                 break
         if not progressed:
-            remaining = sorted(t for t in tiles if is_dup(t, by_tile_map()))
+            current = by_tile_map()
+            remaining = sorted(t for t in tiles if is_dup(t, current))
+            if len(remaining) > 1 and detour(set(remaining), current):
+                continue
             if remaining:
+                for t in remaining:
+                    remove_path_pipe(t)
+                # The rejected run may have left an exposed surface pipe
+                # alongside the foreign manifold. Keep only separated pieces.
+                current = by_tile_map()
+                contaminated = set()
+                for t in sorted(tiles - terminals_all):
+                    pipe = path_pipe(t)
+                    if pipe is None:
+                        continue
+                    for (dx, dy), direction in _PIPE_STEP_DIR.items():
+                        if _pipe_allows(pipe, direction) and any(
+                            other.fluid != fluid and _pipe_allows(other, OPP[direction])
+                            for other in current.get((t[0] + dx, t[1] + dy), ())
+                        ):
+                            contaminated.add(t)
+                for entry, exit_ in links[:]:
+                    if entry in contaminated or exit_ in contaminated:
+                        contaminated.update((entry, exit_))
+                        links.remove((entry, exit_))
+                for t in sorted(contaminated):
+                    remove_path_pipe(t)
                 warnings.append({
                     "code": "pipe_crossing_unresolved", "severity": "error",
                     "fluid": fluid, "tiles": [list(t) for t in remaining[:8]],
                     "message": f"{fluid}: {len(remaining)} same-tile crossing(s) could "
-                               f"not be tunnelled or detoured"})
+                               f"not be tunnelled or detoured; conflicting pipes were rejected"})
             break
     return links, warnings
 
@@ -4995,7 +5304,8 @@ def _crossing_exit_clean(prev: tuple[int, int], n: tuple[int, int], dx: int, dy:
 
 
 def route_fluid_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Config,
-                     terminals: list[Terminal], occupied: set[tuple[int, int]]) -> tuple[list[Entity], list[Net], list[dict], dict]:
+                     terminals: list[Terminal], occupied: set[tuple[int, int]], *,
+                     item_fronts=None, fluid_fronts=None) -> tuple[list[Entity], list[Net], list[dict], dict]:
     pipe_name = cfg.tiers.pipe_max or "pipe"
     _, ug_max = _pipe_ground_tier(reg)
     cap = cfg.route.pipe_capacity
@@ -5031,7 +5341,8 @@ def route_fluid_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: C
     for term in terminals:
         occ.add((term.x, term.y))
     all_pipe_tiles: set[tuple[int, int]] = {(e.x, e.y) for e in entities if e.kind == "pipe"}
-    hard_occ = set(occ) - all_pipe_tiles
+    hard_occ = (set(occ) - all_pipe_tiles) | set(item_fronts or ())
+    base_hard_occ = hard_occ
     # Reserve item-port aprons so fluids never occupy a belt approach tile.
     for b in blocks:
         for p in b.ports:
@@ -5060,6 +5371,7 @@ def route_fluid_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: C
     routed_pipes: set[tuple[int, int]] = set()
     routed_ports: set[tuple[int, int]] = set()
     for fluid in fluid_order:
+        hard_occ = base_hard_occ | {tile for tile, owner in (fluid_fronts or {}).items() if owner != fluid}
         srcs = prod.get(fluid, [])
         snks = cons.get(fluid, [])
         backpressure = (plan.surplus_mode.get(fluid) == "backpressure"
@@ -5249,7 +5561,10 @@ def route_fluid_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: C
         for tt in terminals_all:
             occ.add(tt)
         # max-flow check on the pipe graph (tunnel pairs teleport)
-        mf = _maxflow(tiles, srcs, snks, cap, links=pair_links)
+        manifold = {(e.x, e.y): e for e in (*entities, *new_entities)
+                    if e.kind == "pipe" and e.fluid == fluid}
+        mf = _maxflow(set(manifold) | terminals_all, srcs, snks, cap, links=pair_links,
+                      manifold=manifold)
         demand = rates_cons.get(fluid, 0.0)
         deficit = max(0.0, demand - mf)
         flow_report[fluid] = {"demand": round(demand, 6), "max_flow": round(mf, 6),
@@ -5273,7 +5588,8 @@ def route_fluid_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: C
 
 
 def _maxflow(tiles: set[tuple[int, int]], srcs, snks, cap,
-             links: list[tuple[tuple[int, int], tuple[int, int]]] | None = None) -> float:
+             links: list[tuple[tuple[int, int], tuple[int, int]]] | None = None,
+             manifold: dict[tuple[int, int], Entity] | None = None) -> float:
     """Simple Dinic max-flow on the pipe tile graph with a super-source/sink.
 
     ``links`` are pipe-to-ground teleports (input -> output); they bypass the
@@ -5282,11 +5598,14 @@ def _maxflow(tiles: set[tuple[int, int]], srcs, snks, cap,
     import networkx as nx
 
     G = nx.DiGraph()
+    surface = manifold or {}
     for (x, y) in tiles:
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        a = (x, y)
+        for d, (dx, dy) in DIRS.items():
             n = (x + dx, y + dy)
-            if n in tiles:
-                G.add_edge((x, y), n, capacity=cap)
+            if (n in tiles and (a not in surface or _pipe_allows(surface[a], d))
+                    and (n not in surface or _pipe_allows(surface[n], OPP[d]))):
+                G.add_edge(a, n, capacity=cap)
     for a, b in links or ():
         if a in tiles and b in tiles:
             G.add_edge(a, b, capacity=cap)
@@ -5312,6 +5631,7 @@ def _maxflow(tiles: set[tuple[int, int]], srcs, snks, cap,
 # ---------------------------------------------------------------------------
 def place_power(entities: list[Entity], cfg: Config, reg: Registry,
                 occupied: set[tuple[int, int]], prefer_inside: bool = False,
+                *, reserved_poles=(),
                 ) -> tuple[list[Entity], list[Wire], dict]:
     allowed_poles = [p for p in (cfg.tiers.pole_types or []) if p in reg.poles]
     if not allowed_poles and cfg.tiers.pole_max in reg.poles:
@@ -5344,13 +5664,15 @@ def place_power(entities: list[Entity], cfg: Config, reg: Registry,
         occ.update(cells(t))
 
     def coverage_ok(px, py, e):
-        # entity covered if any footprint tile within Chebyshev R of pole
-        for c in footprint_cells(e.x, e.y, e.width, e.height):
-            if max(abs(c[0] - px), abs(c[1] - py)) <= R:
-                return True
-        return False
+        # A tile is in Chebyshev range iff the expanded footprint contains the pole.
+        return (e.x - R <= px < e.x + e.width + R
+                and e.y - R <= py < e.y + e.height + R)
 
     poles_xy: list[tuple[int, int]] = []
+    for tile in reserved_poles:
+        if free(tile):
+            poles_xy.append(tile)
+            occupy(tile)
     # grid nodes anchored at (minx, miny)
     gx0 = minx
     gy0 = miny
@@ -5376,25 +5698,21 @@ def place_power(entities: list[Entity], cfg: Config, reg: Registry,
                 occupy(placed)
 
     def covered_all(test_poles):
-        uncovered = [e for e in elec if not any(coverage_ok(px, py, e) for (px, py) in test_poles)]
-        return uncovered
+        positions = set(test_poles)
+        return [
+            e for e in elec if not any(
+                (x, y) in positions
+                for x in range(e.x - R, e.x + e.width + R)
+                for y in range(e.y - R, e.y + e.height + R)
+            )
+        ]
 
     uncovered = covered_all(poles_xy)
-    # hard tiles: poles may sit above belts/pipes (overhead) but never inside machines/inserters
-    hard = set()
-    for e in entities:
-        if e.kind in ("machine", "inserter"):
-            for c in footprint_cells(e.x, e.y, e.width, e.height):
-                hard.add(c)
-
-    def over_ok(t):
-        return all(c not in hard for c in cells(t))
-    # add poles near uncovered entities (prefer a free tile, else overlap belt/pipe)
+    # Wires can pass overhead, but poles occupy their ground footprint.
     for e in sorted(uncovered, key=lambda z: z.entity_id):
         best_free = None
-        best_over = None
-        for dx in range(-R - 1, R + 2):
-            for dy in range(-R - 1, R + 2):
+        for dx in range(-R, e.width + R):
+            for dy in range(-R, e.height + R):
                 cand = (e.x + dx, e.y + dy)
                 if cand in poles_xy:
                     continue
@@ -5404,13 +5722,9 @@ def place_power(entities: list[Entity], cfg: Config, reg: Registry,
                 if free(cand):
                     if best_free is None or score < best_free[0]:
                         best_free = (score, cand)
-                elif over_ok(cand):
-                    if best_over is None or score < best_over[0]:
-                        best_over = (score, cand)
-        best = best_free or best_over
-        if best:
-            poles_xy.append(best[1])
-            occupy(best[1])
+        if best_free:
+            poles_xy.append(best_free[1])
+            occupy(best_free[1])
     uncovered = covered_all(poles_xy)
 
     # prune redundant poles while keeping 100% coverage and a connected reach-graph

@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 119,
+    "area": 189,
     "height": 7,
-    "max_x": 17,
+    "max_x": 27,
     "max_y": 7,
     "min_x": 0,
     "min_y": 0,
-    "width": 17
+    "width": 27
   },
   "blocks": [
     {
@@ -18,23 +18,31 @@
       "y": 0
     },
     {
-      "block_id": "blk:processing-unit:0",
+      "block_id": "blk:electronic-circuit:1",
       "height": 7,
       "rotated": false,
       "width": 7,
       "x": 10,
       "y": 0
+    },
+    {
+      "block_id": "blk:processing-unit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 7,
+      "x": 20,
+      "y": 0
     }
   ],
-  "cost": 1.437311,
+  "cost": 1.956066,
   "cost_breakdown": {
-    "J": 1.437311,
-    "area": 119,
+    "J": 1.956066,
+    "area": 189,
     "area_norm": 1.0,
-    "aspect": 0.588235,
+    "aspect": 0.740741,
     "compacted": 1.0,
-    "transport": 72.374998,
-    "transport_norm": 0.437311
+    "transport": 263.532994,
+    "transport_norm": 0.956066
   },
   "lambda_": 1.0,
   "method": "sa",

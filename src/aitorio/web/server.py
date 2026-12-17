@@ -306,8 +306,9 @@ def create_app(out_dir: str | Path | None = None, registry_path: str | Path = "o
         cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
         try:
             proc = subprocess.run(
-                [sys.executable, "-m", "aitorio.cli", "build", str(cfg_path), "--out", str(out)],
-                cwd=str(ROOT), capture_output=True, text=True, timeout=900,
+                [sys.executable, "-X", "utf8", "-m", "aitorio.cli", "--registry", str(reg_file),
+                 "build", str(cfg_path), "--out", str(out)],
+                cwd=ROOT, capture_output=True, encoding="utf-8", timeout=900,
             )
         except subprocess.TimeoutExpired:
             return JSONResponse({"status": "fail", "run": _rel(out), "out": str(out),
@@ -339,6 +340,6 @@ def create_app(out_dir: str | Path | None = None, registry_path: str | Path = "o
 
 def _rel(p: Path) -> str:
     try:
-        return str(p.resolve().relative_to(ROOT))
+        return p.resolve().relative_to(ROOT).as_posix()
     except ValueError:
         return str(p)

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import highspy
 
 from .config import Config
+from .inserter_rates import inserter_limited_speed, inserter_rate
 from .model import Plan, PlanEdge, PlanNode, Recipe, Registry
 
 
@@ -250,11 +251,21 @@ def build_plan(cfg: Config, reg: Registry) -> Plan:
     names = _allowed_recipes(cfg, reg)
     recipes = {n: reg.recipes[n] for n in names}
     choices: dict[str, MachineChoice] = {}
+    inserter = cfg.tiers.inserter_max or "inserter"
+    has_inserter_stats = inserter_rate(reg, inserter) > 0
     for n in names:
         c = select_machine(recipes[n], cfg, reg)
         if c is None:
             raise PlanError(f"no machine can craft recipe '{n}' (category '{recipes[n].category}')")
+        if has_inserter_stats:
+            c.speed = inserter_limited_speed(reg.machines[c.name], recipes[n], reg, inserter)
+            if c.speed <= 0:
+                del recipes[n]
+                continue
         choices[n] = c
+    names = sorted(recipes)
+    if not names:
+        raise PlanError("the allowed inserter cannot serve any of the selected recipes")
     # validate supplied exist
     for i in cfg.supplied:
         if i not in reg.items and i not in reg.fluids:

@@ -45,6 +45,7 @@ byproduct_surplus_mode: sink
 place:
   gap: 4
   margin: 4
+  production_corridor: 10
   sa_iterations: 10000
   sa_restarts: 1
   pareto_lambdas: [0.1, 1.0, 4.0, 10.0]

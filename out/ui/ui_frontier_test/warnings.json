@@ -3,6 +3,15 @@
   "warnings": [
     {
       "code": "rounding_surplus",
+      "item": "electronic-circuit",
+      "message": "surplus 0.86/s of electronic-circuit fills the belt (backpressure)",
+      "message_ru": "Излишек 0.86/с «Электросхема» заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.86,
+      "severity": "info"
+    },
+    {
+      "code": "rounding_surplus",
       "item": "processing-unit",
       "message": "surplus 0.025/s of processing-unit fills the belt (backpressure)",
       "message_ru": "Излишек 0.025/с «Процессор» заполнит конвейер",
@@ -20,53 +29,117 @@
       "severity": "info"
     },
     {
-      "code": "reorient_dead_end",
-      "message": "reoriented dead-end belt (-1, 8) toward (-1, 7)",
-      "message_ru": "Предупреждение: reoriented dead-end belt (-1, 8) toward (-1, 7)",
-      "net": "net:advanced-circuit",
+      "code": "surplus_backpressure",
+      "item": "electronic-circuit",
+      "message": "surplus 0.86/s of electronic-circuit fills the belt; no terminal is routed",
+      "message_ru": "Излишек «Электросхема» (0.86/с) заполнит конвейер",
+      "mode": "backpressure",
+      "rate": 0.86,
+      "severity": "info"
+    },
+    {
+      "code": "splitter_at_parent",
+      "message": "splitter at parent (19, 8) for fork (20, 8) -> (21, 8)/(20, 7)",
+      "message_ru": "Предупреждение: splitter at parent (19, 8) for fork (20, 8) -> (21, 8)/(20, 7)",
+      "net": "net:electronic-circuit",
       "severity": "info",
       "tile": [
-        -1,
+        19,
         8
       ]
     },
     {
-      "code": "counter_flow_fixed",
-      "message": "counter-flow at (-1, 8)<->(-1, 7): turned (-1, 7) toward (0, 7)",
-      "message_ru": "Предупреждение: counter-flow at (-1, 8)<->(-1, 7): turned (-1, 7) toward (0, 7)",
-      "net": "net:advanced-circuit",
+      "code": "reorient_dead_end",
+      "message": "reoriented dead-end belt (31, 1) toward (31, 2)",
+      "message_ru": "Предупреждение: reoriented dead-end belt (31, 1) toward (31, 2)",
+      "net": "net:electronic-circuit",
       "severity": "info",
       "tile": [
-        -1,
-        7
+        31,
+        1
+      ]
+    },
+    {
+      "code": "counter_flow_fixed",
+      "message": "counter-flow at (12, 10)<->(12, 9): turned (12, 9) toward (13, 9)",
+      "message_ru": "Предупреждение: counter-flow at (12, 10)<->(12, 9): turned (12, 9) toward (13, 9)",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        12,
+        9
       ]
     },
     {
       "code": "underground_output_straightened",
-      "message": "pair ug:-1:2:-1:7: output set straight 8",
-      "message_ru": "Предупреждение: pair ug:-1:2:-1:7: output set straight 8",
-      "pair": "ug:-1:2:-1:7",
+      "message": "pair rp:electronic-circuit:12:7:12:9: output set straight 8",
+      "message_ru": "Предупреждение: pair rp:electronic-circuit:12:7:12:9: output set straight 8",
+      "pair": "rp:electronic-circuit:12:7:12:9",
       "severity": "info",
       "tile": [
-        -1,
-        7
+        12,
+        9
       ]
     },
     {
       "code": "underground_output_repair",
       "connectors": [
         [
-          0,
-          8
+          13,
+          10
         ]
       ],
-      "message": "pair ug:-1:2:-1:7: output reconnected to its row",
-      "message_ru": "Предупреждение: pair ug:-1:2:-1:7: output reconnected to its row",
-      "pair": "ug:-1:2:-1:7",
+      "message": "pair rp:electronic-circuit:12:7:12:9: output reconnected to its row",
+      "message_ru": "Предупреждение: pair rp:electronic-circuit:12:7:12:9: output reconnected to its row",
+      "pair": "rp:electronic-circuit:12:7:12:9",
+      "severity": "info",
+      "tile": [
+        12,
+        9
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (-1, 3) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (-1, 3) feeds one sink; kept as a side-load belt",
+      "net": "net:copper-cable",
       "severity": "info",
       "tile": [
         -1,
-        7
+        3
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (1, 6) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (1, 6) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        1,
+        6
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (20, 8) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (20, 8) feeds one sink; kept as a side-load belt",
+      "net": "net:electronic-circuit",
+      "severity": "info",
+      "tile": [
+        20,
+        8
+      ]
+    },
+    {
+      "code": "splitter_skipped_sidetap",
+      "message": "side-tap at (24, 6) feeds one sink; kept as a side-load belt",
+      "message_ru": "Боковой отвод без разделителя: side-tap at (24, 6) feeds one sink; kept as a side-load belt",
+      "net": "net:processing-unit",
+      "severity": "info",
+      "tile": [
+        24,
+        6
       ]
     }
   ]

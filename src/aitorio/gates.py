@@ -5,6 +5,7 @@ Each gate runs real commands against the repository, writes
 """
 from __future__ import annotations
 
+import argparse
 import re
 import shlex
 import subprocess
@@ -14,7 +15,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from .util import sha256_file, write_json
+from .util import read_json, sha256_file, write_json
 
 PY = sys.executable
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,6 +92,7 @@ class CheckResult:
     cmd: str
     exit_code: int
     output: str = ""
+    duration_s: float = 0.0
 
     def as_dict(self) -> dict[str, object]:
         return {"name": self.name, "cmd": self.cmd, "exit_code": self.exit_code}
@@ -120,6 +122,9 @@ def _run(
 ) -> CheckResult:
     """Run one command (cwd = repo root) and capture its result."""
     cmd = display or _display(argv)
+    started = time.perf_counter()
+    if argv[0] == PY:
+        argv = [PY, "-X", "utf8", *argv[1:]]
     try:
         if stdout_file is not None:
             target = ROOT / stdout_file
@@ -130,13 +135,15 @@ def _run(
                     cwd=ROOT,
                     stdout=handle,
                     stderr=subprocess.PIPE,
-                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
                 )
             output = proc.stderr or ""
         else:
-            proc = subprocess.run(argv, cwd=ROOT, capture_output=True, text=True)
+            proc = subprocess.run(argv, cwd=ROOT, capture_output=True, encoding="utf-8", errors="replace")
             output = (proc.stdout or "") + (proc.stderr or "")
-        return CheckResult(name=name, cmd=cmd, exit_code=proc.returncode, output=output)
+        return CheckResult(name=name, cmd=cmd, exit_code=proc.returncode, output=output,
+                           duration_s=time.perf_counter() - started)
     except OSError as exc:  # command missing / not executable
         return CheckResult(name=name, cmd=cmd, exit_code=127, output=str(exc))
 
@@ -252,9 +259,8 @@ def _gate_g5(_quick: bool) -> list[CheckResult]:
 
 def _gate_g6(quick: bool) -> list[CheckResult]:
     verify_args = ["--quick"] if quick else []
-    verify_cmd = "bash scripts/verify.sh" + (" --quick" if quick else "")
     checks = [
-        _run("verify.sh", ["bash", "scripts/verify.sh", *verify_args], display=verify_cmd),
+        _run("project verification", [PY, "-m", "aitorio.gates", *verify_args]),
         _run(
             "inspect B0 ascii",
             _cli("inspect", "out/B0/layout.json", "--format", "ascii"),
@@ -292,9 +298,8 @@ def _gate_g6(quick: bool) -> list[CheckResult]:
 
 def _gate_g7(quick: bool) -> list[CheckResult]:
     verify_args = ["--quick"] if quick else []
-    verify_cmd = "bash scripts/verify.sh" + (" --quick" if quick else "")
     checks = [
-        _run("verify.sh", ["bash", "scripts/verify.sh", *verify_args], display=verify_cmd),
+        _run("project verification", [PY, "-m", "aitorio.gates", *verify_args]),
     ]
     if quick:
         print("  [SKIP] pytest tests/acceptance (quick mode)")
@@ -371,3 +376,82 @@ def run_gate(gate_id: str, quick: bool = False) -> int:
     checks = runner(quick)
     duration_s = time.perf_counter() - started
     return _emit_report(key, checks, started_at, duration_s, quick)
+
+
+def verify_project(quick: bool = False) -> int:
+    """Run the repository verification stages on the current Python runtime."""
+    from xml.etree import ElementTree
+
+    b0 = "out/B0"
+    layout = f"{b0}/layout.json"
+    validation = f"{b0}/validation.json"
+    metrics = f"{b0}/metrics.json"
+    inspect = f"{b0}/inspect.txt"
+    svg = "out/B0.svg"
+    artifacts = [layout, metrics, validation, f"{b0}/plan.json", f"{b0}/blocks.json", inspect, svg]
+    stages: list[tuple[str, list[str], str | None]] = [
+        ("ruff", [PY, "-m", "ruff", "check", "src", "tests"], None),
+        ("mypy", [PY, "-m", "mypy", "src/aitorio"], None),
+        ("pytest", _pytest("-m", "not slow", "-q"), None),
+    ]
+    if not (ROOT / "out/registry.json").is_file():
+        stages.append(("registry", _cli("data", "build"), None))
+    stages.extend([
+        ("build B0", _cli("build", "configs/B0.yaml"), None),
+        ("verify B0", _cli("verify", layout, "--strict"), None),
+        ("inspect B0", _cli("inspect", layout, "--format", "ascii"), inspect),
+        ("render B0", _cli("render", layout, "--svg", svg), None),
+        ("serve smoke", _cli("serve", "--out", b0, "--smoke"), None),
+    ])
+    if not quick:
+        stages.append(("headless", _pytest("tests/web/test_headless.py", "-q", "-rs"), None))
+
+    status_lines = []
+    for name, argv, stdout_file in stages:
+        check = _run(name, argv, stdout_file=stdout_file)
+        if check.exit_code:
+            print(f"FAIL {name} ({check.exit_code})\n{check.cmd}", file=sys.stderr)
+            print("\n".join(check.output.splitlines()[-40:]), file=sys.stderr)
+            return check.exit_code
+        if name == "inspect B0" and not (ROOT / inspect).stat().st_size:
+            print("FAIL inspect B0: empty ASCII output", file=sys.stderr)
+            return 1
+        if name == "render B0":
+            try:
+                ElementTree.parse(ROOT / svg)
+            except (OSError, ElementTree.ParseError) as exc:
+                print(f"FAIL render B0: {exc}", file=sys.stderr)
+                return 1
+        skipped = [line for line in check.output.splitlines() if line.startswith("SKIPPED [")]
+        if name == "headless" and skipped:
+            status = "SKIP " + " ".join(skipped)
+        else:
+            status = "PASS"
+        row = f"{name:<14} {status}  ({check.duration_s:.2f}s)"
+        print(row)
+        status_lines.append(row)
+    if quick:
+        print("headless       SKIP quick mode")
+        status_lines.append("headless       SKIP quick mode")
+
+    out = ROOT / "out/verify"
+    out.mkdir(parents=True, exist_ok=True)
+    lines = ["# AITorio verify report", "", f"- Generated {datetime.now(UTC).isoformat(timespec='seconds')}",
+             f"- Mode {'quick' if quick else 'full'}", "- Status pass", "", "## Stages", "",
+             "```", *status_lines, "```", "", "## Key numbers", ""]
+    v = read_json(ROOT / validation)
+    m = read_json(ROOT / metrics)
+    lines.extend([f"- Validation {v['status']}, {v['errors']} errors, {v['warnings']} warnings",
+                  f"- Area {m['area_bbox']}, power coverage {m['power_coverage']}", "",
+                  "## Artifacts", "", *(f"- `{p}`" for p in artifacts), "- `out/verify/hashes.txt`"])
+    (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out / "hashes.txt").write_text(
+        "".join(f"{sha256_file(ROOT / p)}  {p}\n" for p in artifacts), encoding="utf-8",
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Verify the AITorio prototype")
+    parser.add_argument("--quick", action="store_true", help="skip the headless browser stage")
+    raise SystemExit(verify_project(quick=parser.parse_args().quick))

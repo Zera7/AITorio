@@ -1,40 +1,39 @@
 {
-  "area_bbox": 240,
-  "area_used": 108,
+  "area_bbox": 220,
+  "area_used": 126,
   "bbox": {
-    "area": 240,
-    "height": 10,
-    "max_x": 22,
-    "max_y": 9,
+    "area": 220,
+    "height": 11,
+    "max_x": 18,
+    "max_y": 8,
     "min_x": -2,
-    "min_y": -1,
-    "width": 24
+    "min_y": -3,
+    "width": 20
   },
-  "belt_tiles": 65,
+  "belt_tiles": 75,
   "belts_by_item": {
     "copper-cable": {
       "length_cost": 9.333333,
       "tiles": 35.0
     },
     "copper-plate": {
-      "length_cost": 1.6,
-      "tiles": 12.0
+      "length_cost": 0.933333,
+      "tiles": 7.0
     },
     "electronic-circuit": {
-      "length_cost": 1.666667,
-      "tiles": 5.0
+      "length_cost": 4.666667,
+      "tiles": 14.0
     },
     "iron-plate": {
-      "length_cost": 1.133333,
-      "tiles": 17.0
+      "length_cost": 1.933333,
+      "tiles": 29.0
     }
   },
   "counts": {
-    "belt": 65,
-    "inserter": 7,
+    "belt": 75,
+    "inserter": 18,
     "machine": 3,
-    "pole": 7,
-    "splitter": 1
+    "pole": 6
   },
   "energy_total": 225000.0,
   "flows": {
@@ -43,7 +42,7 @@
     "electronic-circuit": 1.0,
     "iron-plate": 1.0
   },
-  "inserter_count": 7,
+  "inserter_count": 18,
   "machine_count": 3,
   "machines_by_recipe": {
     "copper-cable": 2,
@@ -51,20 +50,20 @@
   },
   "pipe_tiles": 0,
   "pipes_by_fluid": {},
-  "pole_count": 7,
+  "pole_count": 6,
   "power_coverage": 1.0,
   "schema_version": "aitorio/1.0",
   "surplus": {
     "copper-cable": 1.0
   },
-  "transport_cost": 13.733333,
+  "transport_cost": 16.866667,
   "underground_blocked_entries": 0,
   "underground_front_entries": 1,
-  "underground_side_entries": 2,
-  "underground_side_rate": 5.0,
+  "underground_side_entries": 0,
+  "underground_side_rate": 0.0,
   "underground_unfed_entries": 0,
-  "warnings": 6,
-  "weighted_belt_cost": 13.733333,
+  "warnings": 7,
+  "weighted_belt_cost": 16.866667,
   "weighted_pipe_cost": 0.0,
-  "wire_length": 30.3161
+  "wire_length": 28.0274
 }

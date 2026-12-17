@@ -28,8 +28,15 @@ def test_svg_valid_and_counts(b0_build, tmp_path):
     rc = main(["render", str(b0_build["out_dir"] + "/layout.json"), "--svg", str(svg)])
     assert rc == 0
     root = ET.parse(svg).getroot()
-    ids = {e.get("data-id") for e in root.iter() if e.get("data-id")}
-    assert len(ids) == len(b0_build["layout"].entities)
+    layout = b0_build["layout"]
+    entities = [e for e in root.iter() if e.get("data-id")]
+    assert len(entities) == len(layout.entities)
+    assert {e.get("data-id") for e in entities} == {e.entity_id for e in layout.entities}
+    assert all({"data-name", "data-x", "data-y", "data-direction"} <= e.attrib.keys() for e in entities)
+    assert root.get("data-schema") == layout.schema_version and root.get("data-bbox")
+    assert {e.get("data-net") for e in root.iter() if e.get("data-rate")} == {
+        net.net_id for net in layout.nets if net.tiles
+    }
 
 
 def test_web_api_counts(b0_build):
