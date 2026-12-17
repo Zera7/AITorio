@@ -153,11 +153,13 @@ def _sink_surplus(plan: Plan) -> set[str]:
 
 def _place_terminals(entities, plan: Plan, bbox: BBox, occupied: set[tuple[int, int]],
                      reg: Registry, *, copper_outlets: int = 1,
-                     inlet_belt: str = "", copper_rows: tuple[int, ...] = ()) -> list[Terminal]:
+                     inlet_belt: str = "", copper_rows: tuple[int, ...] = (),
+                     preferred_rows: dict[str, list[int]] | None = None) -> list[Terminal]:
     terms: list[Terminal] = []
     # producers = supplied items (fluids are handled by fluid terminals)
     left_x = bbox.min_x - 3
     y = bbox.min_y + 1
+    preferred = preferred_rows or {}
     for item in sorted(plan.supplied):
         if item in reg.fluids:
             continue
@@ -165,10 +167,24 @@ def _place_terminals(entities, plan: Plan, bbox: BBox, occupied: set[tuple[int, 
         logical_id = f"terminal:supplied:{item}"
         rows = copper_rows if item == "copper-plate" else ()
         used_rows = {term.y for term in terms}
+        candidates = sorted(set(preferred.get(item, [])), key=lambda yy: (abs(yy - y), yy))
         for outlet in range(outlets):
+            aligned_from_port = False
             row = rows[outlet] if outlet < len(rows) else y
-            while (left_x, row) in occupied or row - 1 in used_rows or row + 1 in used_rows:
-                row += 1
+            if outlet == 0 and not rows and candidates:
+                # Row templates expose fixed external stubs on their west edge;
+                # align the terminal straight with its stub instead of probing
+                # a generic y+2 grid (which would force a detour/underground).
+                for cand in candidates:
+                    if (left_x, cand) not in occupied and cand not in used_rows:
+                        row = cand
+                        aligned_from_port = True
+                        break
+            if aligned_from_port:
+                pass
+            else:
+                while (left_x, row) in occupied or row - 1 in used_rows or row + 1 in used_rows:
+                    row += 1
             entity_id = logical_id if outlet == 0 else f"{logical_id}:outlet:{outlet + 1}"
             terms.append(Terminal(
                 item=item, x=left_x, y=row, role="producer", kind="item",
@@ -327,10 +343,18 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
     bbox = _bbox_of(entities, set())
     occ, _ = build_belt_occupancy(entities)
     split_supply = (reroute_auto or zoned) and cfg.name == "B4"
+    line_input_rows: dict[str, list[int]] = {}
+    for block in blocks:
+        if not str(block.template).startswith("parallel|multi|"):
+            continue
+        for port in block.ports:
+            if port.kind == "item" and port.role == "input" and port.side == "W":
+                line_input_rows.setdefault(port.item, []).append(port.y)
     item_terms = _place_terminals(
         entities, plan, bbox, occ, reg, copper_outlets=3 if split_supply else 1,
         inlet_belt=cfg.tiers.belt_max or "transport-belt",
         copper_rows=copper_supply_rows(blocks, 3) if split_supply else (),
+        preferred_rows=line_input_rows if line_input_rows else None,
     )
     fluid_terms = _fluid_terminals(plan, bbox, occ, reg)
     terminals = item_terms + fluid_terms
