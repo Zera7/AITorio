@@ -880,59 +880,55 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
     return tpl
 
 
-def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict | None:
-    """Plan a multi-stage line of single-machine producers and one consumer row."""
-    if not (4 <= len(plan.nodes) <= 8) or not _lane_plan_ready(plan, rate):
-        return None
-    nodes = {n.node_id: n for n in plan.nodes}
-    recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
-    item_io = {nid: _recipe_items(recipes[nid], reg) for nid in nodes}
-    if any(fin or fout for _, _, fin, fout in item_io.values()):
-        return None
-    if any(len(item_io[nid][1]) != 1 or not item_io[nid][0] for nid in nodes):
-        return None
-    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
-    dims = {(m.width, m.height) for m in machines.values()}
-    if len(dims) != 1:
-        return None
-    W, H = next(iter(dims))
-    if any(n.machines <= 0 or n.machines > cfg.place.max_block_machines for n in plan.nodes):
-        return None
-    # Node graph and deterministic topological level order (producers left).
-    prod_of_item: dict[str, str] = {item_io[nid][1][0]: nid for nid in nodes}
-    if len(prod_of_item) != len(nodes):
-        return None
-    out_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
-    in_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
-    for edge in plan.edges:
-        if edge.source in nodes and edge.sink in nodes:
-            out_nodes[edge.source].add(edge.sink)
-            in_nodes[edge.sink].add(edge.source)
-    terminals = [nid for nid in nodes if not out_nodes[nid]]
-    if len(terminals) != 1:
-        return None
-    consumer_id = terminals[0]
-    consumer = nodes[consumer_id]
-    if consumer.machines < 2:
-        return None
-    indeg = {nid: len(in_nodes[nid]) for nid in nodes}
-    ready = sorted([nid for nid in nodes if indeg[nid] == 0],
-                   key=lambda nid: nodes[nid].recipe)
-    topo: list[str] = []
-    while ready:
-        nid = ready.pop(0)
-        topo.append(nid)
-        for nxt in sorted(out_nodes[nid], key=lambda n: nodes[n].recipe):
-            indeg[nxt] -= 1
-            if indeg[nxt] == 0:
-                ready.append(nxt)
-                ready.sort(key=lambda n: nodes[n].recipe)
-    if len(topo) != len(nodes):
-        return None
-    level: dict[str, int] = {}
-    for nid in topo:
-        level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
-    order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
+def _line_topo_orders(nodes: dict, in_nodes: dict[str, set[str]],
+                      consumer_id: str, preferred: list[str]):
+    """Yield preferred line order first, then deterministic topological orders.
+
+    The consumer row must stay rightmost.  Enumerating the remaining small
+    topological space lets an earlier layout win whenever it fits the two-row
+    (top/bottom) lane packing without extra belt rows.
+    """
+    yield preferred
+    non_consumer = [nid for nid in nodes if nid != consumer_id]
+    seen = {tuple(preferred)}
+
+    def dfs(seq: list[str], placed: set[str]):
+        if len(seq) == len(non_consumer):
+            cand = [*seq, consumer_id]
+            key = tuple(cand)
+            if key not in seen:
+                seen.add(key)
+                yield cand
+            return
+        ready = sorted(
+            [nid for nid in non_consumer
+             if nid not in placed and in_nodes[nid] <= placed],
+            key=lambda nid: (nodes[nid].recipe, nid))
+        for nid in ready:
+            placed.add(nid)
+            seq.append(nid)
+            yield from dfs(seq, placed)
+            seq.pop()
+            placed.remove(nid)
+
+    yield from dfs([], set())
+
+
+def _solve_lane_line_order(
+    order: list[str],
+    nodes: dict,
+    W: int,
+    prod_of_item: dict[str, str],
+    consumers_of: dict[str, list[str]],
+    all_items: list[str],
+    fixed: dict[str, str],
+    consumer_id: str,
+    input_arms: dict[str, dict[str, int]],
+    output_arms: dict[str, dict[str, int]],
+    c_ins: list[str],
+    c_product: str,
+) -> dict[str, dict] | None:
+    """Try one left-to-right block order for the two-row lane packing."""
     x_start: dict[str, int] = {}
     x_end: dict[str, int] = {}
     cursor = 0
@@ -940,78 +936,7 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
         x_start[nid] = cursor
         x_end[nid] = cursor + nodes[nid].machines * W - 1
         cursor += nodes[nid].machines * W
-    if cursor > 12 * W:
-        return None
-    # Demand propagation: terminal drains its incoming planned edge rates; every
-    # intermediate node then throttles to actual downstream consumption.
-    per: dict[str, float] = {}
-    c_recipe = recipes[consumer_id]
-    c_result = c_recipe.results[0]
-    delivered = sum(e.rate for e in plan.edges
-                    if e.source == consumer_id and not e.sink.startswith("backpressure:"))
-    if delivered <= 0:
-        return None
-    c_total = min(consumer.rate, delivered / c_result.amount)
-    per[consumer_id] = c_total / consumer.machines
-    demand: dict[str, float] = {}
-    for edge in plan.edges:
-        if edge.sink == consumer_id and edge.source in nodes:
-            demand[edge.item] = demand.get(edge.item, 0.0) + edge.rate
-    for nid in reversed(topo):
-        if nid == consumer_id:
-            continue
-        node = nodes[nid]
-        recipe = recipes[nid]
-        result = recipe.results[0]
-        need = demand.get(result.name, 0.0)
-        if need <= 0:
-            return None
-        total = min(node.rate, need / result.amount)
-        if total <= 0:
-            return None
-        per[nid] = total / node.machines
-        for ing in recipe.ingredients:
-            if ing.type != "item" or ing.name in reg.fluids:
-                continue
-            if ing.name in prod_of_item:
-                demand[ing.name] = demand.get(ing.name, 0.0) + ing.amount * total
-    # Arm counts per machine and per item.
-    input_amounts: dict[str, dict[str, float]] = {}
-    input_arms: dict[str, dict[str, int]] = {}
-    output_arms: dict[str, dict[str, int]] = {}
-    for nid in nodes:
-        recipe = recipes[nid]
-        amt: dict[str, float] = {}
-        for ing in recipe.ingredients:
-            if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
-                amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
-        input_amounts[nid] = amt
-        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
-                           for it, a in amt.items()}
-        res = recipe.results[0]
-        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
-    c_ins = sorted(input_amounts[consumer_id])
-    if len(c_ins) != 2:
-        return None
-    c_in_flow = sum(a * per[consumer_id] for a in input_amounts[consumer_id].values())
-    if c_in_flow > rate + 1e-9:
-        return None
-    if any(it not in prod_of_item for it in c_ins):
-        return None
-    c_product = item_io[consumer_id][1][0]
-    if c_product not in plan.products:
-        return None
-    consumers_of: dict[str, list[str]] = {}
-    for nid in nodes:
-        for it in input_amounts[nid]:
-            consumers_of.setdefault(it, []).append(nid)
-    # Conservative row intervals (block x spans) and arm-side capacity search.
     item_ranges: dict[str, tuple[int, int]] = {}
-    all_items = sorted(set(plan.supplied) | set(input_amounts[consumer_id]))
-    for nid in nodes:
-        all_items.extend(input_amounts[nid])
-        all_items.extend(item_io[nid][1])
-    all_items = sorted(set(all_items))
     for item in all_items:
         spans: list[tuple[int, int]] = []
         pn = prod_of_item.get(item)
@@ -1022,8 +947,6 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
         if not spans:
             return None
         item_ranges[item] = (min(a for a, _ in spans), max(b for _, b in spans))
-    fixed: dict[str, str] = {item: "bottom" for item in c_ins}
-    fixed[c_product] = "top"
     row_counts: dict[str, Counter[int]] = {"top": Counter(), "bottom": Counter()}
     arm_counts = {nid: {"top": 0, "bottom": 0} for nid in nodes}
     arm_counts[consumer_id]["bottom"] += 1
@@ -1093,8 +1016,7 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
     info_nodes: dict[str, dict] = {}
     for nid in nodes:
         if nid == consumer_id:
-            info_nodes[nid] = {"kind": "consumer", "inputs": c_ins,
-                               "output": c_product}
+            info_nodes[nid] = {"kind": "consumer", "inputs": c_ins, "output": c_product}
             continue
         top_spec: list[tuple[int, str, str]] = []
         bottom_spec: list[tuple[int, str, str]] = []
@@ -1112,8 +1034,143 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
                 spec.append((off, role, item))
         info_nodes[nid] = {"kind": "producer", "top_spec": top_spec,
                            "bottom_spec": bottom_spec}
-    return {"nodes": info_nodes, "per": per, "order": order}
+    return info_nodes
 
+
+def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict | None:
+    """Plan a multi-stage line of single-machine producers and one consumer row."""
+    if not (4 <= len(plan.nodes) <= 8) or not _lane_plan_ready(plan, rate):
+        return None
+    nodes = {n.node_id: n for n in plan.nodes}
+    recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
+    item_io = {nid: _recipe_items(recipes[nid], reg) for nid in nodes}
+    if any(fin or fout for _, _, fin, fout in item_io.values()):
+        return None
+    if any(len(item_io[nid][1]) != 1 or not item_io[nid][0] for nid in nodes):
+        return None
+    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
+    dims = {(m.width, m.height) for m in machines.values()}
+    if len(dims) != 1:
+        return None
+    W, H = next(iter(dims))
+    if any(n.machines <= 0 or n.machines > cfg.place.max_block_machines for n in plan.nodes):
+        return None
+    # Node graph and deterministic topological level order (producers left).
+    prod_of_item: dict[str, str] = {item_io[nid][1][0]: nid for nid in nodes}
+    if len(prod_of_item) != len(nodes):
+        return None
+    out_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    in_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    for edge in plan.edges:
+        if edge.source in nodes and edge.sink in nodes:
+            out_nodes[edge.source].add(edge.sink)
+            in_nodes[edge.sink].add(edge.source)
+    terminals = [nid for nid in nodes if not out_nodes[nid]]
+    if len(terminals) != 1:
+        return None
+    consumer_id = terminals[0]
+    consumer = nodes[consumer_id]
+    if consumer.machines < 2:
+        return None
+    indeg = {nid: len(in_nodes[nid]) for nid in nodes}
+    ready = sorted([nid for nid in nodes if indeg[nid] == 0],
+                   key=lambda nid: nodes[nid].recipe)
+    topo: list[str] = []
+    while ready:
+        nid = ready.pop(0)
+        topo.append(nid)
+        for nxt in sorted(out_nodes[nid], key=lambda n: nodes[n].recipe):
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                ready.append(nxt)
+                ready.sort(key=lambda nid: nodes[nid].recipe)
+    if len(topo) != len(nodes):
+        return None
+    level: dict[str, int] = {}
+    for nid in topo:
+        level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
+    preferred_order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
+    total_width = sum(nodes[nid].machines * W for nid in nodes)
+    if total_width > 12 * W:
+        return None
+    # Demand propagation: terminal drains its incoming planned edge rates; every
+    # intermediate node then throttles to actual downstream consumption.
+    per: dict[str, float] = {}
+    c_recipe = recipes[consumer_id]
+    c_result = c_recipe.results[0]
+    delivered = sum(e.rate for e in plan.edges
+                    if e.source == consumer_id and not e.sink.startswith("backpressure:"))
+    if delivered <= 0:
+        return None
+    c_total = min(consumer.rate, delivered / c_result.amount)
+    per[consumer_id] = c_total / consumer.machines
+    demand: dict[str, float] = {}
+    for edge in plan.edges:
+        if edge.sink == consumer_id and edge.source in nodes:
+            demand[edge.item] = demand.get(edge.item, 0.0) + edge.rate
+    for nid in reversed(topo):
+        if nid == consumer_id:
+            continue
+        node = nodes[nid]
+        recipe = recipes[nid]
+        result = recipe.results[0]
+        need = demand.get(result.name, 0.0)
+        if need <= 0:
+            return None
+        total = min(node.rate, need / result.amount)
+        if total <= 0:
+            return None
+        per[nid] = total / node.machines
+        for ing in recipe.ingredients:
+            if ing.type != "item" or ing.name in reg.fluids:
+                continue
+            if ing.name in prod_of_item:
+                demand[ing.name] = demand.get(ing.name, 0.0) + ing.amount * total
+    # Arm counts per machine and per item.
+    input_amounts: dict[str, dict[str, float]] = {}
+    input_arms: dict[str, dict[str, int]] = {}
+    output_arms: dict[str, dict[str, int]] = {}
+    for nid in nodes:
+        recipe = recipes[nid]
+        amt: dict[str, float] = {}
+        for ing in recipe.ingredients:
+            if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
+                amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
+        input_amounts[nid] = amt
+        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
+                           for it, a in amt.items()}
+        res = recipe.results[0]
+        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
+    c_ins = sorted(input_amounts[consumer_id])
+    if len(c_ins) != 2:
+        return None
+    c_in_flow = sum(a * per[consumer_id] for a in input_amounts[consumer_id].values())
+    if c_in_flow > rate + 1e-9:
+        return None
+    if any(it not in prod_of_item for it in c_ins):
+        return None
+    c_product = item_io[consumer_id][1][0]
+    if c_product not in plan.products:
+        return None
+    consumers_of: dict[str, list[str]] = {}
+    for nid in nodes:
+        for it in input_amounts[nid]:
+            consumers_of.setdefault(it, []).append(nid)
+    all_items = sorted(set(plan.supplied) | set(input_amounts[consumer_id]))
+    for nid in nodes:
+        all_items.extend(input_amounts[nid])
+        all_items.extend(item_io[nid][1])
+    all_items = sorted(set(all_items))
+    fixed: dict[str, str] = {item: "bottom" for item in c_ins}
+    fixed[c_product] = "top"
+
+    for order in _line_topo_orders(nodes, in_nodes, consumer_id, preferred_order):
+        info_nodes = _solve_lane_line_order(
+            order, nodes, W, prod_of_item, consumers_of, all_items, fixed,
+            consumer_id, input_arms, output_arms, c_ins, c_product)
+        if info_nodes is not None:
+            return {"nodes": info_nodes, "per": per, "order": order}
+    return None
 
 def _parse_lane_spec(text: str) -> list[tuple[int, str, str]]:
     if not text:

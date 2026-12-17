@@ -67,6 +67,23 @@ def _lane_center(e: Entity, lane: int) -> tuple[float, float]:
     return e.x + (0.25 if lane == 0 else 0.75), e.y + 0.5
 
 
+def _lane_attr_map(e: Entity) -> dict[str, str]:
+    """Explicit lane->item attributes for machine-checkable SVG output."""
+    if e.lanes:
+        lanes = list(e.lanes)
+    elif e.item:
+        lanes = [e.item, e.item]
+    else:
+        lanes = []
+    if not lanes:
+        return {}
+    pairs = [f"{idx}:{item}" for idx, item in enumerate(lanes)]
+    out = {"data-lanes": ",".join(pairs)}
+    for idx in range(2):
+        out[f"data-lane-{idx}"] = lanes[idx] if idx < len(lanes) and lanes[idx] else ""
+    return out
+
+
 def icon_positions(layout: Layout) -> list[tuple[float, float, str]]:
     """Alt-mode icon anchors at object centres (machines, terminals, stubs)."""
     out: dict[tuple[int, int, str], tuple[float, float, str]] = {}
@@ -171,6 +188,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                         "data-pair-dist": str(e.extra.get("pair_dist", "")),
                         "data-entry": entry_state,
                         "data-shape": "underground_" + str(ug),
+                        **_lane_attr_map(e),
                     })
                     side = entry_state == "side"
                     # An underground output is always a straight exit; a side
@@ -196,6 +214,7 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                     "data-shape": e.shape or "",
                     "data-through": "1" if (e.extra or {}).get("through") else "",
                     "data-sprite-row": str(e.sprite_row if e.sprite_row is not None else ""),
+                    **_lane_attr_map(e),
                 })
                 if e.lanes:
                     horizontal = int(e.direction) in (4, 12)

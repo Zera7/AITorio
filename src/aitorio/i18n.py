@@ -78,6 +78,7 @@ WARNING_LABELS = {
     "fluid_deficit_small": "Небольшой дефицит жидкости",
     "fluid_mixing": "Смешивание жидкостей",
     "belt_mixing": "Смешивание предметов",
+    "lane_mixing": "Смешивание предметов на дорожке",
     "overlap": "Пересечение объектов",
     "non_integer": "Нецелые координаты",
     "power_no_poles": "Нет столбов ЛЭП",
@@ -175,6 +176,8 @@ def issue_message_ru(code: str, message: str, tile: Any = None, entity_ids: Any 
         return "Смешивание жидкостей в трубной сети"
     if code == "belt_mixing":
         return "На одном тайле конвейера несколько предметов"
+    if code == "lane_mixing":
+        return "Смешивание разных предметов на одной дорожке конвейера"
     if code == "power_no_poles":
         return "Электрические объекты есть, но столбы ЛЭП не расставлены"
     if code == "power_uncovered":

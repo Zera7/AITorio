@@ -856,7 +856,14 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
 
 
 def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
-    """Topologically order multi-stage line blocks left to right."""
+    """Topologically order multi-stage line blocks left to right.
+
+    The preferred level order is tried first.  If its two row buses would
+    exceed two lanes at some x, deterministic alternative topological orders
+    are tried; the block arm sides already encode the chosen item rows, so a
+    candidate is feasible only when every item uses one side and no side
+    carries more than two items at any x.
+    """
     by_id = {b.block_id: b for b in blocks}
     produced: dict[str, set[str]] = {}
     for b in blocks:
@@ -869,7 +876,11 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
             if p.kind == "item" and p.role == "input":
                 deps[b.block_id].update(x for x in produced.get(p.item, set())
                                         if x != b.block_id)
-    order: list[str] = []
+    consumers = [b for b in blocks if str(b.template).startswith("lane|row|")]
+    if len(consumers) != 1:
+        return None
+    consumer_id = consumers[0].block_id
+    preferred: list[str] = []
     remaining = set(by_id)
     while remaining:
         ready = sorted([bid for bid in remaining if not (deps[bid] & remaining)],
@@ -877,16 +888,71 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
         if not ready:
             return None
         for bid in ready:
-            order.append(bid)
+            preferred.append(bid)
             remaining.discard(bid)
-    pos: dict[str, tuple[int, int]] = {}
-    cx = 0
-    for bid in order:
-        b = by_id[bid]
-        pos[bid] = (cx, 0)
-        cx += b.width
-    return pos
+    if preferred[-1] != consumer_id:
+        preferred = [bid for bid in preferred if bid != consumer_id] + [consumer_id]
 
+    item_side: dict[str, str] = {}
+    item_blocks: dict[str, set[str]] = {}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind != "item":
+                continue
+            side = "top" if p.side == "N" else "bottom" if p.side == "S" else None
+            if side is None:
+                return None
+            if item_side.setdefault(p.item, side) != side:
+                return None
+            item_blocks.setdefault(p.item, set()).add(b.block_id)
+
+    def positions_for(order: list[str]) -> dict[str, tuple[int, int]] | None:
+        pos: dict[str, tuple[int, int]] = {}
+        cx = 0
+        for bid in order:
+            b = by_id[bid]
+            pos[bid] = (cx, 0)
+            cx += b.width
+        counts = {"top": [0] * cx, "bottom": [0] * cx}
+        for item, side in item_side.items():
+            lo = min(pos[bid][0] for bid in item_blocks[item])
+            hi = max(pos[bid][0] + by_id[bid].width - 1 for bid in item_blocks[item])
+            row = counts[side]
+            for x in range(lo, hi + 1):
+                row[x] += 1
+                if row[x] > 2:
+                    return None
+        return pos
+
+    candidates = [preferred]
+    non_consumer = [bid for bid in by_id if bid != consumer_id]
+    seen = {tuple(preferred)}
+
+    def dfs(seq: list[str], placed: set[str]) -> None:
+        if len(seq) == len(non_consumer):
+            cand = [*seq, consumer_id]
+            key = tuple(cand)
+            if key not in seen:
+                seen.add(key)
+                candidates.append(cand)
+            return
+        ready = sorted(
+            [bid for bid in non_consumer
+             if bid not in placed and deps[bid] <= placed],
+            key=lambda bid: by_id[bid].recipe)
+        for bid in ready:
+            placed.add(bid)
+            seq.append(bid)
+            dfs(seq, placed)
+            seq.pop()
+            placed.remove(bid)
+
+    dfs([], set())
+    for cand in candidates:
+        pos = positions_for(cand)
+        if pos is not None:
+            return pos
+    return None
 
 def _lane_row_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
     """Lay producers left and the consumer row right for a two-producer chain."""
