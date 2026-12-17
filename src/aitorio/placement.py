@@ -525,8 +525,8 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
         return placement
     pos = {pb.block_id: [pb.x, pb.y] for pb in placement.blocks}
     dims = {b.block_id: (b.width, b.height) for b in blocks}
-    west: dict[str, list[int]] = {}
-    east: dict[str, list[int]] = {}
+    west: dict[str, list[tuple[int, str]]] = {}
+    east: dict[str, list[tuple[int, str]]] = {}
     for b in blocks:
         if b.block_id not in row_ids:
             continue
@@ -534,9 +534,9 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
             if p.kind != "item":
                 continue
             if p.role == "input" and p.side == "W":
-                west.setdefault(b.block_id, []).append(p.y)
+                west.setdefault(b.block_id, []).append((p.y, p.item))
             elif p.role == "output" and p.side == "E":
-                east.setdefault(b.block_id, []).append(p.y)
+                east.setdefault(b.block_id, []).append((p.y, p.item))
     base_spacing = max(0, int(cfg.place.gap))
     ids = sorted(pos)
 
@@ -560,15 +560,13 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
                 return False
         return True
 
-    def shift_clear(blocker: str, port_ys: list[int], owner_y: int) -> bool:
-        if not port_ys:
+    def shift_clear(blocker: str, blocked_ys: list[int]) -> bool:
+        if not blocked_ys:
             return False
         bx, by = pos[blocker]
-        bw, bh = dims[blocker]
-        if not any(by <= owner_y + py < by + bh for py in port_ys):
-            return False
-        min_gy = owner_y + min(port_ys)
-        max_gy = owner_y + max(port_ys)
+        _bw, bh = dims[blocker]
+        min_gy = min(blocked_ys)
+        max_gy = max(blocked_ys)
         options = sorted(
             [(abs(max_gy + 1 - by), max_gy + 1),
              (abs(by - (min_gy - bh)), min_gy - bh)],
@@ -581,37 +579,93 @@ def resolve_row_port_blocking(blocks: list[BlockInstance], placement: Placement,
                 return True
         return False
 
+    def west_blocked(blocker: str, owner: str) -> list[int]:
+        ax, ay = pos[blocker]
+        _aw, ah = dims[blocker]
+        bx, by = pos[owner]
+        east_rows = [(ay + py, item) for py, item in east.get(blocker, [])]
+        out: list[int] = []
+        for py, item in west.get(owner, []):
+            gy = by + py
+            if not (ay <= gy < ay + ah):
+                continue
+            if any(ey == gy and e_item == item for ey, e_item in east_rows):
+                continue  # blocker directly feeds this stub on the same row
+            out.append(gy)
+        return out
+
+    def east_blocked(owner: str, blocker: str) -> list[int]:
+        ax, ay = pos[owner]
+        _aw, _ah = dims[owner]
+        cx, cy = pos[blocker]
+        _cw, ch = dims[blocker]
+        west_rows = [(cy + py, item) for py, item in west.get(blocker, [])]
+        out: list[int] = []
+        for py, item in east.get(owner, []):
+            gy = ay + py
+            if not (cy <= gy < cy + ch):
+                continue
+            if any(wy == gy and w_item == item for wy, w_item in west_rows):
+                continue  # blocker consumes this stub on the same row
+            out.append(gy)
+        return out
+
+    # First prefer exact row alignment: a left block's east output stub and a
+    # right block's west input stub carrying the same item should share a row.
+    aligned = False
+    for a_id in sorted(east):
+        if aligned:
+            break
+        ax, _ay = pos[a_id]
+        aw, _ah = dims[a_id]
+        for b_id in sorted(west):
+            if b_id == a_id or b_id not in row_ids:
+                continue
+            bx, by = pos[b_id]
+            if ax + aw > bx:
+                continue
+            for out_y, out_item in sorted(east[a_id]):
+                for in_y, in_item in sorted(west[b_id]):
+                    if out_item != in_item:
+                        continue
+                    desired = by + in_y - out_y
+                    if desired != pos[a_id][1] and placement_ok(a_id, ax, desired):
+                        pos[a_id][1] = desired
+                        aligned = True
+                        break
+                if aligned:
+                    break
+            if aligned:
+                break
+
     for _ in range(4 * len(ids) + 4):
         changed = False
         # Left neighbours blocking west input stubs.
         for b_id in sorted(west):
-            bx, by = pos[b_id]
-            bw, bh = dims[b_id]
-            for gy_local in sorted(west[b_id]):
-                gy = by + gy_local
-                for a_id in sorted(ids):
-                    if a_id == b_id or a_id not in row_ids:
-                        continue
-                    ax, ay = pos[a_id]
-                    aw, ah = dims[a_id]
-                    if ax + aw <= bx and ay <= gy < ay + ah:
-                        if shift_clear(a_id, west[b_id], by):
-                            changed = True
+            bx, _by = pos[b_id]
+            _bw, _bh = dims[b_id]
+            for a_id in sorted(ids):
+                if a_id == b_id or a_id not in row_ids:
+                    continue
+                ax, _ay = pos[a_id]
+                aw, _ah = dims[a_id]
+                if ax + aw <= bx:
+                    blocked = west_blocked(a_id, b_id)
+                    if blocked and shift_clear(a_id, blocked):
+                        changed = True
                         break
         # Right neighbours blocking east output stubs.
         for a_id in sorted(east):
-            ax, ay = pos[a_id]
-            aw, ah = dims[a_id]
-            for gy_local in sorted(east[a_id]):
-                gy = ay + gy_local
-                for c_id in sorted(ids):
-                    if c_id == a_id or c_id not in row_ids:
-                        continue
-                    cx, cy = pos[c_id]
-                    cw, ch = dims[c_id]
-                    if cx >= ax + aw and cy <= gy < cy + ch:
-                        if shift_clear(c_id, east[a_id], ay):
-                            changed = True
+            ax, _ay = pos[a_id]
+            aw, _ah = dims[a_id]
+            for c_id in sorted(ids):
+                if c_id == a_id or c_id not in row_ids:
+                    continue
+                cx, _cy = pos[c_id]
+                if cx >= ax + aw:
+                    blocked = east_blocked(a_id, c_id)
+                    if blocked and shift_clear(c_id, blocked):
+                        changed = True
                         break
         if not changed:
             break

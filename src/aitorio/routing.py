@@ -1476,13 +1476,15 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
                 cons_ports[p.item].append((p.x, p.y, p.direction))
                 item_rates_cons[p.item] += p.flow
             port_ref[(p.x, p.y)] = ref
+    skip_virtual_sinks = cfg.place.compact_ports or any(
+        str(b.template).startswith("parallel|rowbus|") for b in blocks)
     for t in terminals:
         if t.kind != "item":
             continue
-        if t.role != "producer" and not t.materialize and cfg.place.compact_ports:
-            # Compact lanes are laid directly on the port row; a virtual
-            # back-pressure terminal would add a long surplus tail that the
-            # post-pass cannot prune without leaving a dangling tunnel end.
+        if t.role != "producer" and not t.materialize and skip_virtual_sinks:
+            # Compact lanes / bus-row blocks already carry surplus on the
+            # internal row bus; a virtual back-pressure terminal would add a
+            # dangling branch that the post-pass cannot prune cleanly.
             continue
         if t.role == "producer":
             prod_ports[t.item].append((t.x, t.y, 4))
@@ -1568,7 +1570,7 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
     virtual_sinks: dict[str, list[Terminal]] = defaultdict(list)
     base_belt = belt_name
     for t in terminals:
-        if t.kind == "item" and not t.materialize and not cfg.place.compact_ports:
+        if t.kind == "item" and not t.materialize and not skip_virtual_sinks:
             virtual_sinks[t.item].append(t)
     # reserve terminal tiles
     for t in terminals:
@@ -1719,6 +1721,8 @@ def route_item_nets(entities: list[Entity], blocks, plan, reg: Registry, cfg: Co
         # include terminal refs
         for t in terminals:
             if t.kind == "item" and t.item == item:
+                if t.role != "producer" and not t.materialize and skip_virtual_sinks:
+                    continue
                 ref = PortRef(block_id=t.entity_id, port_id=t.entity_id, x=t.x, y=t.y, direction=4)
                 (src_refs if t.role == "producer" else sink_refs).append(ref)
         # parallel lines when one belt cannot carry the rate (BLT-05)

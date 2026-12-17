@@ -898,13 +898,15 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
                                   parallel_out: list[str], inserter: str,
                                   lh_inserter: str, rate_fast: float, rate_lh: float,
                                   flows_in: dict[str, float], flows_out: dict[str, float],
-                                  count: int, belt: str = "transport-belt") -> BlockTemplate | None:
+                                  count: int, belt: str = "transport-belt",
+                                  flipped: bool = False) -> BlockTemplate | None:
     """Compact N/S row with internal horizontal bus rows and aggregate stubs.
 
-    Inputs are wired on north lanes (near fast, far long-handed), outputs on
-    south lanes.  Unlike the per-machine row template, every item/role shares
-    one continuous internal bus and exposes a single west/east stub, so the
-    global router only draws short links between blocks and terminals.
+    Normal orientation: inputs on north lanes (near fast, far long-handed),
+    outputs on south lanes.  ``flipped`` swaps the sides so an upstream block
+    can drop its output straight onto the same northern row as the consumer's
+    input.  Every item/role shares one continuous internal bus and exposes a
+    single west/east stub, so the global router only draws short links.
     """
     if not item_inputs or not item_outputs:
         return None
@@ -913,16 +915,21 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
     out_plan = _ns_lane_plan(parallel_out, flows_out, rate_fast, rate_lh, W, H)
     if in_plan is None or out_plan is None:
         return None
+    role_ver = "flip" if flipped else "norm"
     key = "parallel|rowbus|" + "|".join([
         machine.name, ",".join(sorted(item_inputs)), ",".join(sorted(item_outputs)),
         ",".join(sorted(parallel_in)), ",".join(sorted(parallel_out)),
         inserter, lh_inserter, belt, repr(rate_fast), repr(rate_lh),
-        flow_key(flows_in), flow_key(flows_out), str(count),
+        flow_key(flows_in), flow_key(flows_out), str(count), role_ver,
     ])
     if key in _TEMPLATE_CACHE:
         return _TEMPLATE_CACHE[key]
-    max_lanes_n = 2 if in_plan["far"] is not None else 1
-    max_lanes_s = 2 if out_plan["far"] is not None else 1
+    n_plan = out_plan if flipped else in_plan
+    s_plan = in_plan if flipped else out_plan
+    n_role = "output" if flipped else "input"
+    s_role = "input" if flipped else "output"
+    max_lanes_n = 2 if n_plan["far"] is not None else 1
+    max_lanes_s = 2 if s_plan["far"] is not None else 1
     my = 1 + max_lanes_n
     width = count * W + 1
     height = my + H + max_lanes_s + 1
@@ -954,85 +961,52 @@ def make_compact_bus_row_template(machine, recipe: Recipe, item_inputs: list[str
             eid, belt, "belt", x, y, 1, 1, direction, False,
             {"item": item, "lane": True, "role": role}))
 
-    # north inputs: near fast lane + optional far long-handed lane
-    in_near = in_plan["near"]
-    in_far = in_plan["far"]
-    near_off = _slot_offsets(in_near[1], W) if in_near else []
-    far_off = _slot_offsets(in_far[1], W, set(near_off)) if in_far else []
-    in_port_xs: dict[str, list[int]] = {}
-    if in_near is not None:
-        item, n = in_near
-        for k in range(count):
-            mx = 1 + k * W
-            for idx, off in enumerate(near_off):
-                x = mx + off
-                add_arm("nin", k, idx, inserter, x, n_ins_row, DIR_S,
-                        "input", item, DIR_N, 1)
-                in_port_xs.setdefault(item, []).append(x)
-    if in_far is not None:
-        item, n = in_far
-        for k in range(count):
-            mx = 1 + k * W
-            for idx, off in enumerate(far_off):
-                x = mx + off
-                add_arm("nfin", k, idx, lh_inserter, x, n_ins_row, DIR_S,
-                        "input", item, DIR_N, 2)
-                in_port_xs.setdefault(item, []).append(x)
-    if in_near is not None:
-        item = in_near[0]
-        hi = max(in_port_xs[item])
-        for x in range(0, hi + 1):
-            add_belt(f"inb_{item}_{x}_{near_n_row}", x, near_n_row, DIR_E, item,
-                     "input_stub" if x == 0 else "input_port")
-        exposed[("input", item)] = (0, near_n_row, DIR_E, "W")
-    if in_far is not None:
-        item = in_far[0]
-        hi = max(in_port_xs[item])
-        for x in range(0, hi + 1):
-            add_belt(f"inf_{item}_{x}_{far_n_row}", x, far_n_row, DIR_E, item,
-                     "input_stub" if x == 0 else "input_port")
-        exposed[("input", item)] = (0, far_n_row, DIR_E, "W")
+    def build_side(side: str, plan: dict, role: str) -> None:
+        near = plan["near"]
+        far = plan["far"]
+        near_off = _slot_offsets(near[1], W) if near else []
+        far_off = _slot_offsets(far[1], W, set(near_off)) if far else []
+        port_xs: dict[str, list[int]] = {}
+        ins_y = n_ins_row if side == "N" else s_ins_row
+        for lane_i, entry in enumerate((near, far)):
+            if entry is None:
+                continue
+            item, n_arms = entry
+            offsets = near_off if lane_i == 0 else far_off
+            dist = 1 if lane_i == 0 else 2
+            prefix = ("n" if side == "N" else "s") + ("in" if role == "input" else "out")
+            if role == "input":
+                direction = DIR_S if side == "N" else DIR_N
+                pickup = DIR_N if side == "N" else DIR_S
+            else:
+                direction = DIR_N if side == "N" else DIR_S
+                pickup = DIR_S if side == "N" else DIR_N
+            for k in range(count):
+                mx = 1 + k * W
+                for idx, off in enumerate(offsets):
+                    x = mx + off
+                    add_arm(prefix, k, idx, inserter if lane_i == 0 else lh_inserter,
+                            x, ins_y, direction, role, item, pickup, dist)
+                    port_xs.setdefault(item, []).append(x)
+            row = (near_n_row if lane_i == 0 else far_n_row) if side == "N" else (
+                near_s_row if lane_i == 0 else far_s_row)
+            xs = port_xs[item]
+            if role == "input":
+                hi = max(xs)
+                for x in range(0, hi + 1):
+                    add_belt(f"b_{item}_{role}_{x}_{row}", x, row, DIR_E, item,
+                             "input_stub" if x == 0 else "input_port")
+                exposed[("input", item)] = (0, row, DIR_E, "W")
+            else:
+                lo = min(xs)
+                hi = width - 1
+                for x in range(lo, hi + 1):
+                    add_belt(f"b_{item}_{role}_{x}_{row}", x, row, DIR_E, item,
+                             "output_stub" if x == hi else "output_port")
+                exposed[("output", item)] = (hi, row, DIR_E, "E")
 
-    # south outputs: near fast lane + optional far long-handed lane
-    out_near = out_plan["near"]
-    out_far = out_plan["far"]
-    out_near_off = _slot_offsets(out_near[1], W) if out_near else []
-    out_far_off = _slot_offsets(out_far[1], W, set(out_near_off)) if out_far else []
-    out_port_xs: dict[str, list[int]] = {}
-    if out_near is not None:
-        item, n = out_near
-        for k in range(count):
-            mx = 1 + k * W
-            for idx, off in enumerate(out_near_off):
-                x = mx + off
-                add_arm("sout", k, idx, inserter, x, s_ins_row, DIR_S,
-                        "output", item, DIR_N, 1)
-                out_port_xs.setdefault(item, []).append(x)
-    if out_far is not None:
-        item, n = out_far
-        for k in range(count):
-            mx = 1 + k * W
-            for idx, off in enumerate(out_far_off):
-                x = mx + off
-                add_arm("sfout", k, idx, lh_inserter, x, s_ins_row, DIR_S,
-                        "output", item, DIR_N, 2)
-                out_port_xs.setdefault(item, []).append(x)
-    if out_near is not None:
-        item = out_near[0]
-        lo = min(out_port_xs[item])
-        hi = width - 1
-        for x in range(lo, hi + 1):
-            add_belt(f"outb_{item}_{x}_{near_s_row}", x, near_s_row, DIR_E, item,
-                     "output_stub" if x == hi else "output_port")
-        exposed[("output", item)] = (hi, near_s_row, DIR_E, "E")
-    if out_far is not None:
-        item = out_far[0]
-        lo = min(out_port_xs[item])
-        hi = width - 1
-        for x in range(lo, hi + 1):
-            add_belt(f"outf_{item}_{x}_{far_s_row}", x, far_s_row, DIR_E, item,
-                     "output_stub" if x == hi else "output_port")
-        exposed[("output", item)] = (hi, far_s_row, DIR_E, "E")
+    build_side("N", n_plan, n_role)
+    build_side("S", s_plan, s_role)
 
     for (role, item), (px, py, pd, side) in sorted(exposed.items()):
         arms_total = arm_counts[(role, item)]
@@ -1097,6 +1071,29 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     small_item_chain = (not cfg.place.compact_ports and cfg.place.gap >= 2
                         and len(plan.nodes) > 1 and total_machines <= 12
                         and item_only_nodes and "long-handed-inserter" in reg.inserters)
+    node_ids = {n.node_id for n in plan.nodes}
+    consumers: dict[str, list[str]] = {}
+    for edge in plan.edges:
+        if edge.source in node_ids and edge.sink in node_ids:
+            consumers.setdefault(edge.source, []).append(edge.sink)
+    flip_cache: dict[str, bool] = {}
+
+    def node_flipped(node_id: str, visiting: tuple[str, ...] = ()) -> bool:
+        if node_id in flip_cache:
+            return flip_cache[node_id]
+        if node_id in visiting:
+            return False
+        kids = sorted(consumers.get(node_id, []))
+        if not kids:
+            val = False
+        else:
+            child_flips = [node_flipped(k, (*visiting, node_id)) for k in kids]
+            match_flipped = sum(1 for v in child_flips if not v)
+            match_normal = sum(1 for v in child_flips if v)
+            val = match_flipped > match_normal
+        flip_cache[node_id] = val
+        return val
+
     for node in plan.nodes:
         recipe = reg.recipes[node.recipe]
         choice = select_machine(recipe, cfg, reg)
@@ -1124,18 +1121,26 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
         if small_item_chain and not (fluid_in or fluid_out) and item_in and item_out:
             lh_inserter = "long-handed-inserter"
             lh_rate = inserter_rate(reg, lh_inserter, bonus, bulk_bonus)
-            chunk_tpls: list[tuple[int, int, BlockTemplate]] = []
-            for start in range(0, node.machines, max_count):
-                count = min(max_count, node.machines - start)
-                bus_tpl = make_compact_bus_row_template(
-                    machine, recipe, item_in, item_out, parallel_in, parallel_out,
-                    inserter, lh_inserter, rate, lh_rate, inputs, outputs, count, belt)
-                if bus_tpl is None:
-                    chunk_tpls = []
+            pref_flip = node_flipped(node.node_id)
+            chosen: list[tuple[int, int, BlockTemplate]] = []
+            for flipped_opt in (pref_flip, not pref_flip):
+                trial: list[tuple[int, int, BlockTemplate]] = []
+                ok = True
+                for start in range(0, node.machines, max_count):
+                    count = min(max_count, node.machines - start)
+                    bus_tpl = make_compact_bus_row_template(
+                        machine, recipe, item_in, item_out, parallel_in, parallel_out,
+                        inserter, lh_inserter, rate, lh_rate, inputs, outputs, count, belt,
+                        flipped=flipped_opt)
+                    if bus_tpl is None:
+                        ok = False
+                        break
+                    trial.append((start, count, bus_tpl))
+                if ok and trial:
+                    chosen = trial
                     break
-                chunk_tpls.append((start, count, bus_tpl))
-            if chunk_tpls:
-                for start, count, bus_tpl in chunk_tpls:
+            if chosen:
+                for start, count, bus_tpl in chosen:
                     blocks.append(_make_block(node, recipe, bus_tpl, start, count, inputs, outputs))
                 continue
         if (item_in, item_out) != (parallel_in, parallel_out):
@@ -1242,10 +1247,11 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
         belt = cfg.tiers.belt_max or "transport-belt"
         if block.template.startswith("parallel|rowbus|"):
             lh_inserter = "long-handed-inserter"
+            flipped = block.template.rsplit("|", 1)[-1] == "flip"
             tpl = make_compact_bus_row_template(
                 machine, recipe, item_in, item_out, inputs, outputs, inserter,
                 lh_inserter, rate, inserter_rate(reg, lh_inserter, bonus, bulk_bonus),
-                block.inputs, block.outputs, block.machines, belt)
+                block.inputs, block.outputs, block.machines, belt, flipped=flipped)
             if tpl is not None:
                 return tpl
         if block.template.startswith("parallel|row|"):
