@@ -462,16 +462,19 @@ def _check_mass_balance(layout: Layout, plan: Plan, blocks, cb: _CB):
             continue
         rate = nets[0].rate
         if len(nets) > 1 and all(n.source and n.source.block_id in outlets for n in nets):
-            outlet_ids = {n.source.block_id for n in nets}
+            outlet_ids = {n.source.block_id for n in nets if n.source is not None}
             logical_ids = {outlets[oid].extra["logical_terminal"] for oid in outlet_ids}
-            received = set()
+            received: set[tuple[str, str]] = set()
             if len(outlet_ids) != len(nets) or len(logical_ids) != 1:
                 cb.add("error", "mass_balance", f"net '{item}' reuses or mixes independent supply outlets")
             else:
                 rate = 0.0
                 offered = 0.0
                 for n in nets:
-                    outlet = outlets[n.source.block_id]
+                    source = n.source
+                    if source is None:
+                        continue
+                    outlet = outlets[source.block_id]
                     refs = {(p.block_id, p.port_id) for p in n.sinks}
                     if (len(refs) != len(n.sinks) or received.intersection(refs)
                             or any(ref not in inputs or inputs[ref].item != item for ref in refs)):
@@ -479,7 +482,7 @@ def _check_mass_balance(layout: Layout, plan: Plan, blocks, cb: _CB):
                         continue
                     demand = sum(inputs[ref].flow for ref in refs)
                     offer = outlet.extra.get("supply_rate", 0)
-                    if (outlet.item != item or (outlet.x, outlet.y) != (n.source.x, n.source.y)
+                    if (outlet.item != item or (outlet.x, outlet.y) != (source.x, source.y)
                             or not isinstance(offer, (int, float)) or offer + 1e-6 < n.rate
                             or n.rate + 1e-6 < demand):
                         cb.add("error", "mass_balance", f"net {n.net_id} has insufficient independent supply")
@@ -493,11 +496,15 @@ def _check_mass_balance(layout: Layout, plan: Plan, blocks, cb: _CB):
                            f"{offered:.3f}/s, expected {nominal:.3f}/s")
         elif len(nets) > 1 and all(n.source and (n.source.block_id, n.source.port_id) in outputs for n in nets):
             rate = 0.0
-            destinations, origins = set(), set()
+            destinations: set[tuple[str, str]] = set()
+            origins: set[tuple[str, str]] = set()
             drains = {e.entity_id for e in layout.entities if e.kind == "terminal" and e.item == item
                       and e.extra.get("role") == "consumer"}
             for n in nets:
-                origin = (n.source.block_id, n.source.port_id)
+                source = n.source
+                if source is None:
+                    continue
+                origin = (source.block_id, source.port_id)
                 refs = {(p.block_id, p.port_id) for p in n.sinks}
                 machine_refs = {ref for ref in refs if ref in inputs and inputs[ref].item == item}
                 if (origin in origins or refs & destinations or len(refs) != len(n.sinks)
@@ -506,7 +513,7 @@ def _check_mass_balance(layout: Layout, plan: Plan, blocks, cb: _CB):
                     continue
                 demand = sum(inputs[ref].flow for ref in machine_refs)
                 output = outputs[origin]
-                if (output.item != item or (output.x, output.y) != (n.source.x, n.source.y)
+                if (output.item != item or (output.x, output.y) != (source.x, source.y)
                         or not demand <= n.rate + 1e-6 or not n.rate <= output.flow + 1e-6):
                     cb.add("error", "mass_balance", f"net {n.net_id} has insufficient row capacity")
                     continue

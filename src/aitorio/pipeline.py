@@ -4,8 +4,16 @@ from __future__ import annotations
 from pathlib import Path
 
 from .b2_apron import (
-    ADVANCED, APRON_ROWS, CABLE, ENGINE, ENGINE_ROWS, INPUT_ROWS, SCIENCE_ROWS, STEEL,
-    apron_y, extend_b2_apron,
+    ADVANCED,
+    APRON_ROWS,
+    CABLE,
+    ENGINE,
+    ENGINE_ROWS,
+    INPUT_ROWS,
+    SCIENCE_ROWS,
+    STEEL,
+    apron_y,
+    extend_b2_apron,
 )
 from .blocks import build_blocks, instantiate
 from .config import Config, config_to_dict
@@ -344,7 +352,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
         taken = {tile for entity in entities for tile in entity_tiles(entity)}
         section_poles = [(p.x + 2, p.y - 2) for p in red_inputs[::2] if (p.x + 2, p.y - 2) not in taken]
         entities.extend(Entity(entity_id=f"reserve:power:{x}:{y}", kind="pole",
-                               name=cfg.tiers.pole_max, layer="poles", x=x, y=y, virtual=True)
+                               name=cfg.tiers.pole_max or "small-electric-pole", layer="poles", x=x, y=y, virtual=True)
                         for x, y in section_poles)
     if (reroute_auto or zoned) and cfg.name == "B3":
         independent_item = "electronic-circuit"
@@ -412,7 +420,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
                          for e in entities if e.item == "advanced-circuit" and e.kind == "belt"
                          and e.extra.get("role") == "output_stub"}
                 basis = entities + [
-                    Entity(entity_id=f"reserve:red:{x}:{y}", kind="belt", name=cfg.tiers.belt_max,
+                    Entity(entity_id=f"reserve:red:{x}:{y}", kind="belt", name=cfg.tiers.belt_max or "transport-belt",
                            layer="belts", x=x, y=y, virtual=True)
                     for x, y in sorted(exits - taken)
                 ]
@@ -703,7 +711,7 @@ def build_layout(cfg: Config, reg: Registry, out_dir: str | Path, method: str = 
             cfg.route.allow_underground)
         if routing_report["accepted"]:
             layout.bbox = _bbox_of(layout.entities, set())
-    elif cfg.route.trunk_directed and cfg.route.strict_feeds and not pipe_nets:
+    elif cfg.route.trunk_directed and not pipe_nets:
         from .router_v2 import straighten_supply_feeds, strict_issues
 
         # Complete the directed item trunks only if the finished layout validates.

@@ -3522,13 +3522,14 @@ def recover_splitter_branches(entities: list[Entity], nets: list[Net]) -> list[d
         return None
 
     for sp in sorted((e for e in entities if e.kind == "splitter"), key=lambda e: e.entity_id):
-        sinks = sinks_by_net.get(sp.net_id)
+        net_id = sp.net_id
+        sinks = sinks_by_net.get(net_id) if net_id is not None else None
         cells = list(footprint_cells(sp.x, sp.y, sp.width, sp.height))
-        if not sinks or len(cells) != 2:
+        if not sinks or net_id is None or len(cells) != 2:
             continue
         d = sp.direction
         dx, dy = DIRS[d]
-        current = [branch_sink((x + dx, y + dy), d, sp.net_id, sinks) for x, y in cells]
+        current = [branch_sink((x + dx, y + dy), d, net_id, sinks) for x, y in cells]
         if current[0] is None or current[0] != current[1]:
             continue
         for keep, drop in (cells, cells[::-1]):
@@ -3545,10 +3546,10 @@ def recover_splitter_branches(entities: list[Entity], nets: list[Net]) -> list[d
                    and back.extra.get("underground") != "input" for x, y in (drop, added)):
                 continue
             kept_exit = (keep[0] + dx, keep[1] + dy)
-            if branch_sink(kept_exit, d, sp.net_id, sinks, front_feed=True) != current[0]:
+            if branch_sink(kept_exit, d, net_id, sinks, front_feed=True) != current[0]:
                 continue
             exit_tile = (added[0] + dx, added[1] + dy)
-            other = branch_sink(exit_tile, d, sp.net_id, sinks, front_feed=True)
+            other = branch_sink(exit_tile, d, net_id, sinks, front_feed=True)
             if other is None or other == current[0]:
                 continue
             del occupied[drop]
@@ -3572,7 +3573,7 @@ def extend_stub_branches(entities: list[Entity], nets: list[Net], reg: Registry,
     pair_entries = {e.extra["pair_id"]: e for e in entities
                     if e.kind == "belt" and e.extra.get("underground") == "input"
                     and e.extra.get("pair_id")}
-    tunnel_cells = set()
+    tunnel_cells: set[tuple[int, int]] = set()
     for out in entities:
         if out.kind != "belt" or out.extra.get("underground") != "output":
             continue
@@ -3644,9 +3645,9 @@ def extend_stub_branches(entities: list[Entity], nets: list[Net], reg: Registry,
         if net.kind != "belt" or net.source is None:
             continue
         sinks = {(s.x, s.y): s for s in net.sinks}
-        stubs = {tile: s for tile, s in sinks.items() if (e := occupied.get(tile)) is not None
-                 and e.net_id == net.net_id and e.extra.get("role") == "input_stub"
-                 and e.direction == s.direction}
+        stubs = {tile: s for tile, s in sinks.items() if (cell := occupied.get(tile)) is not None
+                 and cell.net_id == net.net_id and cell.extra.get("role") == "input_stub"
+                 and cell.direction == s.direction}
         for target, sink in stubs.items():
             inward = sink.direction
             if step(target, inward, -1) in occupied:

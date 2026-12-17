@@ -63,7 +63,7 @@ def _distribute_sulfur(feeder, gap):
     if branch is None:
         raise ValueError("No physical sulfur path to the declared surplus terminal")
     path, _ = branch
-    for (tile, _, _), (target, heading, exit_) in zip(path, path[1:]):
+    for (tile, _, _), (target, heading, exit_) in zip(path, path[1:], strict=False):
         if exit_:
             feeder.tunnel(feeder.belt(tile, SULFUR, heading), target)
         elif tile not in feeder.tiles:
@@ -189,7 +189,7 @@ def _collect_plastic(feeder, gap):
             continue
         feeder.splitter(main, side, PLASTIC, feeder.tiles[main].direction)
         feeder.tiles[main].extra["output_priority"] = priority
-        for (tile, _, _), (target, direction, exit_) in zip(path, path[1:]):
+        for (tile, _, _), (target, direction, exit_) in zip(path, path[1:], strict=False):
             if exit_:
                 feeder.tunnel(feeder.belt(tile, PLASTIC, direction), target)
             elif tile not in feeder.tiles:

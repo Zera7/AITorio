@@ -7,8 +7,14 @@ from math import isclose
 
 from .model import Net, PortRef
 from .router_v2 import (
-    Endpoint, Network, RoutingFailure, check_materialized, distance, flow_proof,
-    materialize, pair_interiors,
+    Endpoint,
+    Network,
+    RoutingFailure,
+    check_materialized,
+    distance,
+    flow_proof,
+    materialize,
+    pair_interiors,
 )
 from .validate import DIRS, REV, entity_tiles
 
@@ -50,7 +56,7 @@ def _receiver_rows(network, sinks, *, include_columns=False):
     for (y, direction), row in sorted(rows.items(), key=lambda entry: (entry[0][0], entry[0][1] or 0)):
         row.sort(key=lambda ep: ep.tile)
         if (len(row) < 2 or direction not in {0, 8}
-                or any(b.tile[0] - a.tile[0] < 3 for a, b in zip(row, row[1:]))):
+                or any(b.tile[0] - a.tile[0] < 3 for a, b in zip(row, row[1:], strict=False))):
             targets.extend(row)
             continue
         side = DIRS[direction][1]
@@ -147,7 +153,7 @@ def route_supply_outlets(entities, blocks, plan, reg, cfg, item):
     # Start with the largest rows and attach smaller rows to the nearest open trunk.
     assigned = [[] for _ in outlets]
     loads = [0.0 for _ in outlets]
-    for rate, block, ports in sorted(groups, key=lambda g: (-g[0], g[1].block_id)):
+    for rate, _block, ports in sorted(groups, key=lambda g: (-g[0], g[1].block_id)):
         choices = [i for i, total in enumerate(loads) if total + rate <= capacity + 1e-8]
         if not choices:
             raise RoutingFailure(f"{item}: the port groups do not fit in the declared belt outlets")
@@ -205,7 +211,7 @@ def route_supply_outlets(entities, blocks, plan, reg, cfg, item):
                     network.forks[main] = side
                     network.directions[side] = network.directions[main]
                     network.graph.add_edges_from([(main, side), (side, output)])
-                routed, net = materialize(network, net, belt_name, sinks, [source], fixed, own_anchors)
+                routed, net = materialize(network, net, belt_name, sinks, [source], fixed, own_anchors, reg)
                 check_materialized(network, routed, [source], sinks)
                 flow_proof(network.graph, [source], sinks, capacity)
                 geometry.update(tile for entity in routed for tile in entity_tiles(entity))

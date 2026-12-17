@@ -4,8 +4,15 @@ from math import isclose
 
 from .model import Net, PortRef
 from .router_v2 import (
-    Endpoint, Network, RoutingFailure, check_materialized, distance, flow_proof,
-    materialize, pair_interiors, step,
+    Endpoint,
+    Network,
+    RoutingFailure,
+    check_materialized,
+    distance,
+    flow_proof,
+    materialize,
+    pair_interiors,
+    step,
 )
 from .supply_routes import _receiver_rows
 from .validate import REV, entity_tiles
@@ -85,7 +92,7 @@ def route_cable_rows(entities, blocks, plan, reg, cfg):
                   util=demand/lane, sinks=refs,
                   source=PortRef(block_id=source_block.block_id, port_id=source_port.port_id,
                                  x=source_port.x, y=source_port.y, direction=source_port.direction))
-        routed, net = materialize(network, net, belt.name, sinks, [source], entities, own_anchors)
+        routed, net = materialize(network, net, belt.name, sinks, [source], entities, own_anchors, reg)
         check_materialized(network, routed, [source], sinks)
         flow_proof(network.graph, [source], sinks, lane)
         # Keep the collector and its receiver pickup lanes on the same physical trunk.

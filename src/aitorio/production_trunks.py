@@ -5,8 +5,15 @@ from math import isclose
 
 from .model import Net, PortRef
 from .router_v2 import (
-    Endpoint, Network, RoutingFailure, check_materialized, distance, flow_proof,
-    materialize, pair_interiors, step,
+    Endpoint,
+    Network,
+    RoutingFailure,
+    check_materialized,
+    distance,
+    flow_proof,
+    materialize,
+    pair_interiors,
+    step,
 )
 from .supply_routes import _receiver_rows
 from .validate import REV, entity_tiles
@@ -84,7 +91,7 @@ def route_production_trunk(entities, blocks, plan, reg, cfg, item, *, collect_fi
                     network.merge(feeder, sinks)
             net = Net(net_id=f"net:{item}", kind="belt", item=item, rate=demand, capacity=belt.items_per_s,
                       util=demand / belt.items_per_s, source=origins[source.tile], sinks=refs)
-            result, net = materialize(network, net, belt.name, sinks, sources, entities, own)
+            result, net = materialize(network, net, belt.name, sinks, sources, entities, own, reg)
             check_materialized(network, result, sources, sinks)
             flow_proof(network.graph, sources, sinks, lane)
             return result, [net]

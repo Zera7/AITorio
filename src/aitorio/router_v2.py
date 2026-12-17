@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from heapq import heapify, heappop, heappush
 from itertools import count
 from time import perf_counter
+from typing import Any
 
 import networkx as nx
 
@@ -82,9 +83,10 @@ def endpoints(layout: Layout, net: Net, plan: Plan, reg: Registry):
         machines[(machine.entity_id, arm.block_id, role)].append(
             (arm, tile, inserter_rate(reg, arm.name)))
 
-    sources, sinks = [], []
+    sources: list[Endpoint] = []
+    sinks: list[Endpoint] = []
     for (_, block_id, role), arms in machines.items():
-        block = blocks.get(block_id)
+        block = blocks.get(block_id) if block_id is not None else None
         node = node_by_recipe.get(block.recipe) if block else None
         if node is None or not node.machines:
             raise RoutingFailure(f"{block_id}: missing planned machine rate")
@@ -193,7 +195,7 @@ def search(space: SearchSpace, starts: dict[State, Tile], goals: dict[Tile, set[
 
     serial = count()
     costs = {state: 0 for state in starts}
-    previous = {}
+    previous: dict[State, State] = {}
     queue = [(remaining(state[0]), 0, next(serial), state) for state in starts]
     heapify(queue)
     expanded = 0
@@ -248,7 +250,7 @@ def tunnel_cells(a: Tile, b: Tile, heading: int) -> set[Tile]:
 def path_conflict(path: list[State]) -> Transition | None:
     surface = {state[0] for state in path}
     seen = {path[0][0]}
-    reserved = set()
+    reserved: set[Tile] = set()
     for before, current in zip(path, path[1:], strict=False):
         tile, heading, exit_ = current
         if tile in seen:
@@ -414,8 +416,8 @@ class Network:
         result = None
         if sinks and goals:
             receivers = {ep.tile for ep in sinks}
-            coverage = Counter(tile for sink in receivers for tile in nx.ancestors(self.graph, sink))
-            coverage = {tile: coverage[tile] for tile in goals}
+            counts = Counter(tile for sink in receivers for tile in nx.ancestors(self.graph, sink))
+            coverage = {tile: counts[tile] for tile in goals}
             best = max(coverage.values())
             if best < len(receivers) or min(coverage.values()) < best:
                 preferred = {tile: headings for tile, headings in goals.items() if coverage[tile] == best}
@@ -517,12 +519,17 @@ def flow_proof(graph, sources, sinks, lane_capacity):
 
 
 def materialize(network: Network, net: Net, belt_name: str, sinks: list[Endpoint],
-                sources: list[Endpoint], fixed: list[Entity], anchors: dict[Tile, Entity]):
+                sources: list[Endpoint], fixed: list[Entity], anchors: dict[Tile, Entity],
+                reg: Registry | None = None):
     entities = []
+    splitter_name = belt_name.replace("transport-belt", "splitter")
+    if (splitter_name != "splitter" and reg is not None
+            and splitter_name not in reg.items and splitter_name not in reg.sprites):
+        splitter_name = "splitter"
     terminal_tiles = {ep.tile for ep in sources + sinks if ep.terminal}
     directions = dict(network.directions)
     for ep in sinks:
-        if not ep.terminal:
+        if not ep.terminal and ep.direction is not None:
             directions[ep.tile] = ep.direction
     tunnel = {}
     for a, b in network.pairs:
@@ -532,7 +539,7 @@ def materialize(network: Network, net: Net, belt_name: str, sinks: list[Endpoint
     fork_cells = set(network.forks) | set(network.forks.values())
     for a, b in network.forks.items():
         entities.append(Entity(entity_id=f"v2:{net.net_id}:split:{a[0]}:{a[1]}",
-                               name=belt_name.replace("transport-belt", "splitter"), kind="splitter",
+                               name=splitter_name, kind="splitter",
                                x=min(a[0], b[0]), y=min(a[1], b[1]), width=1+abs(a[0]-b[0]),
                                height=1+abs(a[1]-b[1]), direction=directions[a], layer="belts",
                                item=net.item, net_id=net.net_id, capacity=net.capacity))
@@ -627,9 +634,10 @@ def issue_details(issues, net, layout):
 def replace_network(layout: Layout, plan: Plan, reg: Registry, net_id: str,
                     belt_name: str, allow_underground: bool, *,
                     clearing=(), reserved=(), baseline=None, defer_validation=False, retry_ports=False):
-    report = {"net": net_id, "accepted": False, "integration": "after legacy belt repairs, apron and power",
-              "capacity_model": "one lane per physical cell including turns and side-load merges",
-              "attempts": [], "seconds": {}}
+    report: dict[str, Any] = {
+        "net": net_id, "accepted": False, "integration": "after legacy belt repairs, apron and power",
+        "capacity_model": "one lane per physical cell including turns and side-load merges",
+        "attempts": [], "seconds": {}}
     started = perf_counter()
     try:
         net = next((n for n in layout.nets if n.net_id == net_id and n.kind == "belt"), None)
@@ -674,11 +682,11 @@ def replace_network(layout: Layout, plan: Plan, reg: Registry, net_id: str,
     ordered_sources = sorted(sources, key=lambda ep: (distance(ep.tile, ref), ep.tile, ep.entity_id))
     orders = [(4, "nearest", None), (8, "farthest", None), (12, "terminal_first", None),
               (16, "reverse", None), (12, "constrained", None)]
-    tried_ports = set()
+    tried_ports: set[Endpoint] = set()
     for margin, order, priority in orders:
         start = perf_counter()
-        counters = Counter()
-        attempt = {"margin": margin, "order": order, "seconds": {}}
+        counters: Counter[str] = Counter()
+        attempt: dict[str, Any] = {"margin": margin, "order": order, "seconds": {}}
         report["attempts"].append(attempt)
         try:
             network = Network(occupied, interiors, entries, sources, sinks, anchors, gap, margin, counters)
@@ -704,7 +712,8 @@ def replace_network(layout: Layout, plan: Plan, reg: Registry, net_id: str,
             attempt["underground_pairs"] = len(network.pairs)
             attempt["splitters"] = len(network.forks)
             start = perf_counter()
-            routed, updated = materialize(network, net, belt_name, sinks, sources, fixed, network.anchors)
+            routed, updated = materialize(network, net, belt_name, sinks, sources, fixed, network.anchors,
+                                          reg)
             check_materialized(network, routed, sources, sinks, include_handoffs=True)
             candidate = layout.model_copy(update={
                 "entities": sorted(fixed + routed, key=lambda e: (e.layer, e.entity_id)),
@@ -769,6 +778,13 @@ def problem_networks(layout, issues):
     return dict(sorted(groups.items(), key=lambda pair: (-len(pair[1]), pair[0])))
 
 
+def _plain_belt(occupied, net_id, tile):
+    e = occupied.get(tile)
+    if e and e.kind == "belt" and e.net_id == net_id and not e.block_id and not e.extra:
+        return e
+    return None
+
+
 def straighten_supply_feeds(layout, plan, reg):
     """Move an immediate double bend so a supply terminal can feed both lanes."""
     changes = []
@@ -783,19 +799,13 @@ def straighten_supply_feeds(layout, plan, reg):
         if terminal is None or terminal.kind != "terminal" or terminal.extra.get("role") != "producer":
             continue
 
-        def plain_belt(tile):
-            e = occupied.get(tile)
-            if e and e.kind == "belt" and e.net_id == net.net_id and not e.block_id and not e.extra:
-                return e
-            return None
-
         first = step(origin, source.direction)
-        lead = plain_belt(first)
+        lead = _plain_belt(occupied, net.net_id, first)
         if lead is None or lead.direction in (source.direction, OPP[source.direction]):
             continue
         old_corner = step(first, lead.direction)
         new_corner = step(first, source.direction)
-        corner = plain_belt(old_corner)
+        corner = _plain_belt(occupied, net.net_id, old_corner)
         if corner is None or corner.direction != source.direction or new_corner in occupied:
             continue
         onward = occupied.get(step(old_corner, source.direction))
@@ -816,7 +826,7 @@ def straighten_supply_feeds(layout, plan, reg):
                 if e.kind == "terminal" and e.item == net.item and e.extra.get("role") == "producer":
                     blocked = True
                 elif e.kind in ("belt", "splitter") and e.direction == heading:
-                    if plain_belt(upstream):
+                    if _plain_belt(occupied, net.net_id, upstream):
                         abandoned.add(upstream)
                         feeders.append(upstream)
                     else:

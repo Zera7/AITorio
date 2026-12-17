@@ -43,9 +43,11 @@ class DataError(Exception):
 
 
 def _windows_steam_roots() -> list[Path]:
+    if sys.platform != "win32":
+        return []
     import winreg
 
-    roots = []
+    roots: list[Path] = []
     for hive, key, value in (
         (winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam", "SteamPath"),
         (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath"),

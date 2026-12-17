@@ -4,8 +4,15 @@ from functools import cache
 
 from .model import Net, PortRef
 from .router_v2 import (
-    Endpoint, Network, RoutingFailure, check_materialized, distance, flow_proof,
-    materialize, pair_interiors, step,
+    Endpoint,
+    Network,
+    RoutingFailure,
+    check_materialized,
+    distance,
+    flow_proof,
+    materialize,
+    pair_interiors,
+    step,
 )
 from .supply_routes import _receiver_rows
 from .validate import REV, entity_tiles
@@ -88,7 +95,7 @@ def route_circuit_rows(entities, blocks, plan, reg, cfg):
                   util=float(demand/lane), sinks=refs,
                   source=PortRef(block_id=source_block.block_id, port_id=port.port_id,
                                  x=port.x, y=port.y, direction=port.direction))
-        routed, net = materialize(network, net, belt.name, sinks, [source], entities, own)
+        routed, net = materialize(network, net, belt.name, sinks, [source], entities, own, reg)
         check_materialized(network, routed, [source], sinks)
         flow_proof(network.graph, [source], sinks, lane)
         routed_ids = {e.entity_id for e in routed}

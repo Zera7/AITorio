@@ -5,8 +5,8 @@ from heapq import heappop, heappush
 
 from aitorio.fluid_ports import native_connectors
 from aitorio.model import Entity
-from aitorio.router_v2 import step, strict_issues, issue_key
-from aitorio.validate import DIRS, REV, entity_tiles, _pipe_allows
+from aitorio.router_v2 import issue_key, step, strict_issues
+from aitorio.validate import DIRS, REV, _pipe_allows, entity_tiles
 
 
 def _find_route(start, facing, targets, occupied, used_tunnels, bounds, reach, fluid, reserved):
