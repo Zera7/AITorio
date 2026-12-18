@@ -1244,6 +1244,9 @@
       (produced ? "plan-status-produce" : "plan-status-import"),
       produced ? "Производство" : "Импорт");
     btn.type = "button";
+    if (!produced) {
+      btn.appendChild(makeEl("span", "plan-sr-only", " — Производить"));
+    }
     btn.dataset.action = produced ? "import" : "produce";
     btn.dataset.status = produced ? "produce" : "import";
     btn.title = produced
