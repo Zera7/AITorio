@@ -1784,34 +1784,57 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                 if item not in comp_of:
                     bad = True
                     break
-                comp_row, comp_lo, comp_hi, _comp_ordered = comp_of[item]
+                comp_row, comp_lo, comp_hi, comp_ordered = comp_of[item]
                 row_y = 0 if comp_row == "top" else bottom_y
                 lane = assign[item][1]
-                side_y = row_y - 1 if lane == 0 else row_y + 1
+                preferred_side = row_y - 1 if lane == 0 else row_y + 1
+                if len(comp_ordered) == 2:
+                    terminal_sides = [preferred_side]
+                else:
+                    other_side = row_y + 1 if lane == 0 else row_y - 1
+                    terminal_sides = [preferred_side, other_side]
                 sinks_x = pick_xs.get(item, [])
                 if not sinks_x:
                     bad = True
                     break
                 sink_x = min(sinks_x)
                 found_x: int | None = None
+                found_on_start = False
+                other_ranges = [
+                    (rlo, rhi)
+                    for rlo, rhi, seed_item in row_ranges[comp_row]
+                    if not (seed_item == item and rlo == comp_lo and rhi == comp_hi)
+                ]
+
+                def left_ok(new_left: int, ranges: list[tuple[int, int]] = other_ranges) -> bool:
+                    for rlo, rhi in ranges:
+                        if rlo <= new_left <= rhi:
+                            return False
+                        if rhi < new_left and new_left - rhi < 2:
+                            return False
+                    return True
+
                 upper = min(comp_hi, sink_x)
                 if upper >= comp_lo:
                     for x in range(comp_lo, upper + 1):
-                        if x not in arm_occ.get(side_y, set()):
+                        if x == comp_lo and not left_ok(comp_lo - 1):
+                            continue
+                        if any(x not in arm_occ.get(sy, set())
+                               for sy in terminal_sides):
                             found_x = x
+                            found_on_start = x == comp_lo
                             break
                 if found_x is None:
                     x = comp_lo - 1
                     limit = comp_lo - 64
                     while x >= limit:
-                        occupied_belt = any(
-                            rlo <= x <= rhi
-                            for rlo, rhi, seed_item in row_ranges[comp_row]
-                            if not (seed_item == item and rlo == comp_lo and rhi == comp_hi)
-                        )
-                        if occupied_belt:
+                        if any(rlo <= x <= rhi or rlo <= x - 1 <= rhi
+                               for rlo, rhi in other_ranges):
                             break
-                        if x not in arm_occ.get(side_y, set()):
+                        if not left_ok(x - 1):
+                            break
+                        if any(x not in arm_occ.get(sy, set())
+                               for sy in terminal_sides):
                             found_x = x
                             break
                         x -= 1
@@ -1819,8 +1842,11 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                     bad = True
                     break
                 if found_x < comp_lo:
-                    tiles += comp_lo - found_x
-                    min_x = min(min_x, found_x)
+                    tiles += comp_lo - found_x + 1
+                    min_x = min(min_x, found_x - 1)
+                elif found_on_start:
+                    tiles += 1
+                    min_x = min(min_x, comp_lo - 1)
             if bad:
                 continue
             bbox_penalty = max(0, -min_x) * template_height

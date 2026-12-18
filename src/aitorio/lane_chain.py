@@ -188,6 +188,7 @@ class _Builder:
         lane: int | None = None,
         lanes: list[str] | None = None,
         any_side: bool = False,
+        require_side_load: bool = False,
     ) -> tuple[int, int]:
         """Place a supply terminal on an accessible side of an eastbelt row.
 
@@ -195,7 +196,10 @@ class _Builder:
         lane 1 the south side.  The terminal must seed the belt at or west of
         its leftmost sink for directed flow; when every slot in the existing
         interval is blocked, extend the (shared or single-item) row west one
-        free column at a time.
+        free column at a time.  With ``require_side_load`` the feed tile also
+        keeps one upstream belt tile to its left so the terminal visibly and
+        physically side-loads into an already moving belt instead of turning
+        the head of a new line.
         """
         if any_side or lane is None:
             sides = [row_y - 1, row_y + 1]
@@ -212,18 +216,7 @@ class _Builder:
         def place(x: int, side_y: int) -> tuple[int, int]:
             return self.place_terminal((0, 0), item, role, entity_id, [(x, side_y)])
 
-        upper = min(hi, sink_x)
-        if upper >= lo:
-            for x in range(lo, upper + 1):
-                for side_y in sides:
-                    if side_free(x, side_y):
-                        return place(x, side_y)
-
-        x = lo - 1
-        limit = lo - 64
-        while x >= limit:
-            if (x, row_y) in self.occupied:
-                break
+        def add_row_tile(x: int) -> None:
             if lanes is not None:
                 self.add_belt(x, row_y, DIR_E, "", role="input_port", lanes=list(lanes))
                 for lane_item in lanes:
@@ -231,8 +224,30 @@ class _Builder:
             else:
                 self.add_belt(x, row_y, DIR_E, item, role="input_port")
                 item_tiles[item].add((x, row_y))
+
+        upper = min(hi, sink_x)
+        if upper >= lo:
+            for x in range(lo, upper + 1):
+                if require_side_load and x == lo and (x - 1, row_y) in self.occupied:
+                    continue
+                for side_y in sides:
+                    if side_free(x, side_y):
+                        if require_side_load and x == lo:
+                            add_row_tile(x - 1)
+                        return place(x, side_y)
+
+        x = lo - 1
+        limit = lo - 64
+        while x >= limit:
+            if (x, row_y) in self.occupied:
+                break
+            if require_side_load and (x - 1, row_y) in self.occupied:
+                break
+            add_row_tile(x)
             for side_y in sides:
                 if side_free(x, side_y):
+                    if require_side_load:
+                        add_row_tile(x - 1)
                     return place(x, side_y)
             x -= 1
         raise RuntimeError(
@@ -714,7 +729,8 @@ class _Builder:
             sink_x = min(p.x for _, p in sinks)
             tx, ty = self.place_row_terminal(
                 item, "producer", terminal_id, row, lo, hi, sink_x, item_tiles,
-                lane=lane, lanes=lane_lists.get(item), any_side=item not in lane_lists)
+                lane=lane, lanes=lane_lists.get(item), any_side=item not in lane_lists,
+                require_side_load=True)
             refs = [_port_ref(b.block_id, p) for b, p in sinks]
             rate = round(sum(p.flow for _, p in sinks), 9)
             net_tiles = set(item_tiles[item]) | {(tx, ty)} | {(p.x, p.y) for _, p in sinks}
