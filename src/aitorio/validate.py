@@ -244,13 +244,18 @@ def _check_geometry(layout: Layout, cb: _CB):
                [e.entity_id for e in es], list(tile))
 
 
-def _check_capacity(layout: Layout, cb: _CB):
+def _check_capacity(layout: Layout, cb: _CB,
+                    lane_usage: dict[int, float] | None = None):
     for n in layout.nets:
         if n.kind == "belt":
-            cap = n.capacity * (0.5 if n.mixed_with else 1.0)
+            lane_factor = (lane_usage or {}).get(id(n), 1.0)
+            cap = n.capacity * min(
+                0.5 if n.mixed_with else 1.0, lane_factor)
             if n.rate > cap * (1 + 1e-6):
                 cb.add("error", "belt_capacity",
-                       f"net {n.net_id} rate {n.rate:.3f}/s > capacity {cap:.3f}/s", [], None)
+                       f"net {n.net_id} rate {n.rate:.3f}/s > capacity {cap:.3f}/s "
+                       f"(lane factor {min(0.5 if n.mixed_with else 1.0, lane_factor):.2f})",
+                       [], None)
         else:
             if n.deficit > max(1e-6, 0.01 * max(n.rate, 1e-9)):
                 cb.add("error", "fluid_deficit",
@@ -595,6 +600,148 @@ def _check_lane_purity(layout: Layout, cb: _CB):
                     f"inserter {arm.entity_id} picks {item} from belt tile {pickup} "
                     f"whose lanes carry {sorted(available)}",
                     [arm.entity_id, e.entity_id], pickup)
+
+    # Per-net lane occupancy: a net whose item is carried on both lanes of at
+    # least one physical belt tile may use the full belt throughput; a net
+    # confined to a single lane is limited to half of the belt throughput.
+    # Trace only real sources (terminal feeds, inserter drops and explicit
+    # lane declarations); bare unseeded belt starts are not allowed to invent
+    # a phantom second lane for capacity accounting.
+    real_in: dict[tuple[int, int], list[set[str]]] = defaultdict(
+        lambda: [set(), set()])
+
+    def real_add(tile: tuple[int, int], lane: int, item: str) -> bool:
+        e = tile_entity.get(tile)
+        if e is None:
+            return False
+        decl = declared_lanes(e)
+        if decl is not None:
+            if decl[lane] != item:
+                return False
+        elif e.item and e.item != item:
+            return False
+        if item in real_in[tile][lane]:
+            return False
+        real_in[tile][lane].add(item)
+        return True
+
+    for term in terminals:
+        role = str((term.extra or {}).get("role") or "")
+        if role == "consumer":
+            continue
+        for dx, dy in DIRS.values():
+            tile = (term.x + dx, term.y + dy)
+            if tile not in tile_entity:
+                continue
+            e = tile_entity[tile]
+            if declared_lanes(e) is None and e.item != term.item:
+                continue
+            td = int(e.direction) % 16
+            near = terminal_feed_lane(td, (term.x - tile[0], term.y - tile[1]))
+            for lane in ((near,) if near is not None else (0, 1)):
+                real_add(tile, lane, str(term.item))
+    for arm in inserters:
+        items = sorted(set(arm_items(arm)))
+        if not items:
+            continue
+        _pickup, drop = arm_tiles(arm)
+        if drop not in tile_entity:
+            continue
+        e = tile_entity[drop]
+        td = int(e.direction) % 16
+        far = inserter_drop_lane(td, (arm.x - drop[0], arm.y - drop[1]))
+        for lane in ((far,) if far is not None else (0, 1)):
+            for item in items:
+                real_add(drop, lane, item)
+    real_pairs: dict[str, dict[str, tuple[tuple[int, int], Entity]]] = defaultdict(dict)
+    for e in belts:
+        ex = e.extra or {}
+        ug_role = ex.get("underground") or e.underground
+        pid = ex.get("pair_id") or e.pair_id
+        if ug_role in ("input", "output") and pid:
+            real_pairs[str(pid)][str(ug_role)] = ((e.x, e.y), e)
+    for tile, e in tile_entity.items():
+        decl = declared_lanes(e)
+        if decl is None:
+            continue
+        for lane in (0, 1):
+            if decl[lane]:
+                real_in[tile][lane].add(decl[lane])
+    real_q: deque[tuple[int, int]] = deque(
+        tile for tile, arr in real_in.items() if arr[0] or arr[1])
+    real_queued = set(real_q)
+    while real_q:
+        src = real_q.popleft()
+        real_queued.discard(src)
+        se = tile_entity[src]
+        sd = int(se.direction) % 16
+        lanes_src = real_in[src]
+        ex = se.extra or {}
+        ug_role = ex.get("underground") or se.underground
+        pid = ex.get("pair_id") or se.pair_id
+        if ug_role == "input" and pid:
+            pair = real_pairs.get(str(pid))
+            out = pair.get("output") if pair else None
+            if out is None:
+                continue
+            out_tile, _out_e = out
+            changed = False
+            for lane in (0, 1):
+                for item in sorted(lanes_src[lane]):
+                    if real_add(out_tile, lane, item):
+                        changed = True
+            if changed and out_tile not in real_queued:
+                real_q.append(out_tile)
+                real_queued.add(out_tile)
+            continue
+        dx, dy = DIRS.get(sd, (0, 0))
+        nxt = (src[0] + dx, src[1] + dy)
+        if nxt not in tile_entity:
+            continue
+        te = tile_entity[nxt]
+        td = int(te.direction) % 16
+        if sd == REV.get(td):
+            continue
+        if sd == td:
+            mapping = [(0, 0), (1, 1)]
+        else:
+            side_lane = side_load_lane(td, (src[0] - nxt[0], src[1] - nxt[1]))
+            if side_lane is None:
+                side_lane = 0
+            mapping = [(0, side_lane), (1, side_lane)]
+        changed = False
+        for src_lane, dst_lane in mapping:
+            for item in sorted(lanes_src[src_lane]):
+                if real_add(nxt, dst_lane, item):
+                    changed = True
+        if changed and nxt not in real_queued:
+            real_q.append(nxt)
+            real_queued.add(nxt)
+
+    lane_usage: dict[int, float] = {}
+    for n in layout.nets:
+        if n.kind != "belt":
+            continue
+        carrier = [(int(x), int(y)) for x, y in n.tiles
+                   if (int(x), int(y)) in tile_entity]
+        if not carrier:
+            continue
+        both = False
+        single = False
+        for tile in carrier:
+            real_arr = real_in.get(tile)
+            if real_arr is None:
+                continue
+            used = sum(1 for lane in (0, 1) if n.item in real_arr[lane])
+            if used >= 2:
+                both = True
+            elif used == 1:
+                single = True
+        if both:
+            lane_usage[id(n)] = 1.0
+        elif single:
+            lane_usage[id(n)] = 0.5
+    return lane_usage
 
 
 # Backwards-compatible private alias for the shared lane assignment helper.
@@ -1443,9 +1590,13 @@ def _check_directed_flow(layout: Layout, cb: _CB):
         producer_refs: list[tuple[int, int]] = []
         if n.source is not None:
             producer_refs.append((n.source.x, n.source.y))
+        src_bid = (str(n.source.block_id)
+                   if n.source is not None and n.source.block_id else "")
         for te in layout.entities:
             if (te.kind == "terminal" and te.item == n.item
                     and str((te.extra or {}).get("role") or "") == "producer"):
+                if src_bid.startswith("terminal:") and te.entity_id != src_bid:
+                    continue
                 producer_refs.append((te.x, te.y))
         for t, e in tile_ent.items():
             if net_id not in tile_nets.get(t, set()):
@@ -2243,9 +2394,9 @@ def _check_splitters(layout: Layout, reg: Registry, cb: _CB):
 def validate_layout(layout: Layout, plan: Plan, blocks, reg: Registry) -> ValidationReport:
     cb = _CB()
     _check_geometry(layout, cb)
-    _check_capacity(layout, cb)
     _check_mixing(layout, cb)
-    _check_lane_purity(layout, cb)
+    lane_usage = _check_lane_purity(layout, cb)
+    _check_capacity(layout, cb, lane_usage)
     _check_side_load_upstream(layout, cb)
     _check_power(layout, reg, cb)
     _check_inserter_reach(layout, reg, cb)

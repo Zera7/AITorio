@@ -24,6 +24,7 @@ from .belt_rules import (
     terminal_side_dy,
 )
 from .config import Config
+from .inserter_rates import inserter_rate
 from .model import BBox, BlockInstance, Entity, Layout, Net, Plan, Port, PortRef, Registry, Wire
 from .routing import Terminal, place_power, route_fluid_nets
 
@@ -120,6 +121,7 @@ class _Builder:
         self.cfg = cfg
         self.belt_name = cfg.tiers.belt_max or "transport-belt"
         self.belt_cap = reg.belts[self.belt_name].items_per_s
+        self.lane_cap = self.belt_cap * 0.5
         self.new_entities: list[Entity] = []
         self.terminals: list[Entity] = []
         self.nets: list[Net] = []
@@ -937,6 +939,88 @@ class _Builder:
                             group_mixed[ib].add(ra)
                             mixed_pair = (ra, rb) if ra <= rb else (rb, ra)
                             mixed_pairs.add(mixed_pair)
+        # Insert compact lane switches on single-item produced lines whose
+        # flow exceeds one lane but fits the full belt.  The two-tile detour
+        # above the belt turns upstream lane1 flow onto lane0; downstream arms
+        # keep dropping onto lane1, so both lanes carry the same item.
+        _ic_bonus = self.cfg.tiers.inserter_capacity_bonus
+        _bulk_bonus = self.cfg.tiers.bulk_inserter_capacity_bonus
+        for comp in components:
+            if len(comp) != 1:
+                continue
+            gid = comp[0]
+            if gid not in produced:
+                continue
+            real = item_real[gid]
+            row, lo, hi = extended[gid]
+            sources = [pair for pair in source_ports.get(real, [])
+                       if pair[1].y == row]
+            if not sources:
+                continue
+            rate = round(sum(p.flow for _, p in sources), 9)
+            if not (self.lane_cap + 1e-6 < rate
+                    <= self.belt_cap + 1e-6):
+                continue
+            arms_on_row: list[tuple[int, float]] = []
+            for arm in self.entities:
+                if arm.kind != "inserter":
+                    continue
+                if (arm.extra or {}).get("role") != "output":
+                    continue
+                arm_item = arm.item or (arm.extra or {}).get("item")
+                if arm_item != real:
+                    continue
+                ddir = (arm.drop_direction
+                        if arm.drop_direction is not None else arm.direction)
+                ddx, ddy = DIRS[int(ddir)]
+                ddist = max(1, int(arm.drop_distance))
+                drop = (arm.x + ddx * ddist, arm.y + ddy * ddist)
+                if drop[1] != row:
+                    continue
+                arm_rate = inserter_rate(
+                    self.reg, arm.name, _ic_bonus, _bulk_bonus)
+                if arm_rate > 0:
+                    arms_on_row.append((drop[0], arm_rate))
+            if not arms_on_row:
+                continue
+            drop_cols = {x for x, _r in arms_on_row}
+            forbid = drop_cols
+            best: tuple[tuple[float, float, int], int] | None = None
+            for x in range(lo, hi):
+                if x in forbid or x + 1 in forbid:
+                    continue
+                t1, t2 = (x, row - 1), (x + 1, row - 1)
+                if (t1 in self.occupied or t2 in self.occupied
+                        or t1 in self.belt_tiles
+                        or t2 in self.belt_tiles):
+                    continue
+                upcap = sum(r for dx, r in arms_on_row if dx < x)
+                downcap = sum(r for dx, r in arms_on_row if dx > x + 1)
+                if upcap <= 1e-9 or downcap <= 1e-9:
+                    continue
+                up = min(self.lane_cap, upcap)
+                down = min(self.lane_cap, downcap)
+                if rate > up + down + 1e-6:
+                    continue
+                score = (0.0, 0.0, -x)
+                if best is None or score < best[0]:
+                    best = (score, x)
+            if best is None:
+                raise RuntimeError(
+                    f"lane general: no lane-switch slot for {real} on row {row}")
+            sw_x = best[1]
+            turn = next(
+                (e for e in self.new_entities
+                 if e.kind == "belt" and e.x == sw_x and e.y == row),
+                None)
+            if turn is None:
+                raise RuntimeError(
+                    f"lane general: lane-switch tile missing for {real}")
+            turn.direction = DIR_N
+            self.add_belt(sw_x, row - 1, DIR_E, real, role="lane_switch")
+            self.add_belt(sw_x + 1, row - 1, DIR_S, real, role="lane_switch")
+            item_tiles[gid].add((sw_x, row - 1))
+            item_tiles[gid].add((sw_x + 1, row - 1))
         for gid, item, p, row_y in side_input_ports:
             sx, sy = p.x, p.y
             turn = next(
@@ -973,8 +1057,9 @@ class _Builder:
             if not sinks:
                 raise RuntimeError(f"lane general: supplied item {item} has no sinks")
             total_sink_rate = sum(p.flow for _, p in sinks)
+            split_cap = self.lane_cap if grid_mode else self.belt_cap
             split_groups: list[list[tuple]] = []
-            if total_sink_rate > self.belt_cap + 1e-6:
+            if total_sink_rate > split_cap + 1e-6:
                 ranked = sorted(
                     sinks,
                     key=lambda pair: (-pair[1].flow, pair[1].x, pair[1].y,
@@ -985,13 +1070,13 @@ class _Builder:
                     flow = pair[1].flow
                     placed = False
                     for bi, load in enumerate(loads):
-                        if load + flow <= self.belt_cap + 1e-8:
+                        if load + flow <= split_cap + 1e-8:
                             bins[bi].append(pair)
                             loads[bi] += flow
                             placed = True
                             break
                     if not placed:
-                        if flow > self.belt_cap + 1e-6:
+                        if flow > split_cap + 1e-6:
                             raise RuntimeError(
                                 f"lane general: supplied port flow {flow} exceeds belt capacity")
                         bins.append([pair])
@@ -1618,6 +1703,191 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
     return pole_entities, wires, report
 
 
+def _repair_power_coverage(
+        all_entities: list[Entity], occupied: set[tuple[int, int]],
+        cfg: Config, reg: Registry, poles: list[Entity],
+) -> tuple[list[Entity], list[Wire], dict] | None:
+    """Greedy set-cover fallback when the periodic pole grid leaves gaps."""
+    allowed = [p for p in (cfg.tiers.pole_types or []) if p in reg.poles]
+    if not allowed and cfg.tiers.pole_max in reg.poles:
+        allowed = [cfg.tiers.pole_max]
+    if not allowed:
+        return None
+    pole_name = max(allowed, key=lambda n: (
+        reg.poles[n].supply_area, reg.poles[n].wire_reach, n))
+    pole = reg.poles[pole_name]
+    radius = int(math.floor(pole.supply_area))
+    reach = pole.wire_reach
+    elec = [e for e in all_entities
+            if e.electric and e.kind in ("machine", "inserter", "pump")]
+    if not elec:
+        return None
+
+    def covers(px: int, py: int, e: Entity) -> bool:
+        return (e.x - radius <= px < e.x + e.width + radius
+                and e.y - radius <= py < e.y + e.height + radius)
+
+    missing = [
+        e for e in elec
+        if not any(covers(p.x, p.y, e) for p in poles)]
+    if not missing:
+        return None
+    routed = [e for e in all_entities if not e.virtual]
+    minx = min(e.x for e in routed)
+    maxx = max(e.x + e.width for e in routed)
+    miny = min(e.y for e in routed)
+    maxy = max(e.y + e.height for e in routed)
+    cands: list[tuple[int, int, int]] = []
+    for py in range(miny, maxy):
+        for px in range(minx, maxx):
+            if (px, py) in occupied:
+                continue
+            mask = 0
+            for i, e in enumerate(elec):
+                if covers(px, py, e):
+                    mask |= 1 << i
+            if mask:
+                cands.append((px, py, mask))
+    if not cands:
+        return None
+    full = (1 << len(elec)) - 1
+    rem = full
+    chosen: list[tuple[int, int]] = []
+    used_c: set[tuple[int, int]] = set()
+    while rem:
+        best = None
+        for px, py, mask in cands:
+            if (px, py) in used_c:
+                continue
+            gain = (mask & rem).bit_count()
+            if gain <= 0:
+                continue
+            key = (-gain, abs(px * 2 - minx - maxx) + abs(py * 2 - miny - maxy),
+                   py, px)
+            if best is None or key < best[0]:
+                best = (key, px, py, mask)
+        if best is None:
+            break
+        _key, px, py, mask = best
+        chosen.append((px, py))
+        used_c.add((px, py))
+        rem &= ~mask
+    if rem:
+        return None
+    # Guarantee a connected wire graph by adding bridge poles when needed.
+    def components(ps: list[tuple[int, int]]) -> list[list[int]]:
+        par = list(range(len(ps)))
+
+        def find(a: int) -> int:
+            while par[a] != a:
+                par[a] = par[par[a]]
+                a = par[a]
+            return a
+        for i in range(len(ps)):
+            for j in range(i + 1, len(ps)):
+                if math.dist(ps[i], ps[j]) <= reach + 1e-9:
+                    ri, rj = find(i), find(j)
+                    if ri != rj:
+                        par[ri] = rj
+        groups: dict[int, list[int]] = defaultdict(list)
+        for i in range(len(ps)):
+            groups[find(i)].append(i)
+        return list(groups.values())
+
+    comps = components(chosen)
+    guard = 0
+    while len(comps) > 1 and guard < 64:
+        guard += 1
+        # pick closest pair of components and place a free bridge tile
+        placed_bridge = False
+        for ai in range(len(comps)):
+            for bi in range(ai + 1, len(comps)):
+                pts_a = [chosen[i] for i in comps[ai]]
+                pts_b = [chosen[i] for i in comps[bi]]
+                pair = min(((a, b) for a in pts_a for b in pts_b),
+                           key=lambda ab: (math.dist(ab[0], ab[1]), ab))
+                a, b = pair
+                if math.dist(a, b) <= reach + 1e-9:
+                    placed_bridge = True
+                    break
+                best_b: tuple[tuple[float, int, int], int, int] | None = None
+                for px, py, _mask in cands:
+                    if (px, py) in used_c:
+                        continue
+                    d1 = math.dist((px, py), a)
+                    d2 = math.dist((px, py), b)
+                    if d1 <= reach + 1e-9 and d2 <= reach + 1e-9:
+                        bkey = (d1 + d2, py, px)
+                        if best_b is None or bkey < best_b[0]:
+                            best_b = (bkey, px, py)
+                if best_b is not None:
+                    chosen.append((best_b[1], best_b[2]))
+                    used_c.add((best_b[1], best_b[2]))
+                    placed_bridge = True
+                    break
+            if placed_bridge:
+                break
+        if not placed_bridge:
+            break
+        comps = components(chosen)
+    if len(comps) != 1:
+        return None
+    # Prune redundant poles while keeping coverage and connectivity.
+    changed = True
+    while changed:
+        changed = False
+        for idx in range(len(chosen) - 1, -1, -1):
+            trial = chosen[:idx] + chosen[idx + 1:]
+            if not trial:
+                continue
+            if any(not any(covers(px, py, e) for px, py in trial)
+                   for e in elec):
+                continue
+            if len(components(trial)) != 1:
+                continue
+            chosen = trial
+            used_c.discard(chosen[idx] if idx < len(chosen) else (-1, -1))
+            changed = True
+            break
+    chosen.sort()
+    pole_entities = [
+        Entity(entity_id=f"pole:{i}", name=pole_name, kind="pole",
+               x=px, y=py, width=pole.width, height=pole.height,
+               direction=0, layer="poles", electric=False)
+        for i, (px, py) in enumerate(chosen)
+    ]
+    edges: list[tuple[float, int, int]] = []
+    for i in range(len(chosen)):
+        for j in range(i + 1, len(chosen)):
+            d = math.dist(chosen[i], chosen[j])
+            if d <= reach + 1e-9:
+                edges.append((round(d, 4), i, j))
+    edges.sort()
+    par = list(range(len(chosen)))
+
+    def find2(a: int) -> int:
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+
+    wires: list[Wire] = []
+    for d, i, j in edges:
+        ri, rj = find2(i), find2(j)
+        if ri == rj:
+            continue
+        par[ri] = rj
+        wires.append(Wire(
+            wire_id=f"wire:{len(wires)}",
+            a=[chosen[i][0], chosen[i][1]],
+            b=[chosen[j][0], chosen[j][1]], length=round(d, 4)))
+    report = {"pole_count": len(pole_entities), "coverage": 1.0,
+              "uncovered": 0, "wire_count": len(wires),
+              "wire_length": round(sum(w.length for w in wires), 4),
+              "pole_type": pole_name}
+    return pole_entities, wires, report
+
+
 def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
                      plan: Plan, reg: Registry, cfg: Config,
                      method: str = "sa") -> Layout:
@@ -1650,6 +1920,10 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
     else:
         poles, wires, power = place_power(
             all_entities, cfg, reg, occupied, prefer_inside=bool(cfg.place.compact))
+        repair = _repair_power_coverage(
+            all_entities, occupied, cfg, reg, poles)
+        if repair is not None:
+            poles, wires, power = repair
     all_entities.extend(poles)
     warnings: list[dict] = list(plan.warnings)
     warnings.extend(builder.pipe_warnings)

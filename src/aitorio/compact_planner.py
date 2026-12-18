@@ -1565,40 +1565,151 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         """Per-machine arms needed when an item rides a near/far belt row."""
         op_rate = lh_rate if dist == 2 else rate
         return max(1, math.ceil(flow / op_rate - 1e-9))
+
+    def pattern_entry_offsets(count: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
+        """Per-machine offsets for a two-arm W3 side leaving a switch gap.
+
+        Each machine leaves one free column; every pair of machines keeps
+        adjacent free cells usable for pole placement, while a shifted pair
+        near the right third creates the lane-switch detour slot.
+        """
+        free = [2 if m % 2 == 0 else 0 for m in range(count)]
+        b = 2 * (count // 3)
+        if 2 <= b <= count - 2 and b % 2 == 0:
+            free[b - 1] = 2
+            free[b] = 0
+        e0 = tuple(0 if f == 2 else 1 for f in free)
+        e1 = tuple(1 if f == 2 else 2 for f in free)
+        return e0, e1
+
     belt_name = cfg.tiers.belt_max or "transport-belt"
     belt_cap = (
         reg.belts[belt_name].items_per_s
         if belt_name in reg.belts else 60.0)
+    lane_cap = belt_cap * 0.5
     real_produced_items = sorted(prod_of_item)
     real_supplied_items = sorted(
         {it for it in plan.supplied if it not in reg.fluids}
         | {it for nid in nodes for it in input_arms[nid]
            if it not in prod_of_item})
+
+    def _switch_plan_ok(
+            pn: str, item: str, shares: list[float],
+            tokens: list[str], switch_token: str, total_rate: float,
+    ) -> bool:
+        """Check arm-row geometry and lane capacity for a lane-switch line.
+
+        Output arms on the near row drop onto lane1.  A two-tile detour above
+        the belt moves upstream lane1 flow onto lane0 while downstream arms
+        keep dropping lane1.  Both lane flows must fit lane_cap and every arm
+        group must have enough inserter capacity.
+        """
+        if grid_fluid_slots.get(pn):
+            return False
+        flow_pm = output_flow[pn].get(item, 0.0)
+        if flow_pm <= 0:
+            return False
+        mw = machines[pn].width
+        count = nodes[pn].machines
+        if mw < 3:
+            return False
+        # only output arms are modelled on the switch edge (inputs sit on
+        # the opposite side for the grid producer layout)
+        order = sorted(range(len(tokens)), key=lambda i: tokens[i])
+        entries: list[tuple[str, int]] = []
+        for i in order:
+            frac = shares[i] / total_rate
+            a = arm_count(flow_pm * frac, 1)
+            for _ in range(a):
+                entries.append((tokens[i], len(entries)))
+        n_arms = len(entries)
+        if n_arms <= 0 or n_arms >= mw:
+            return False
+        pattern = (mw == 3 and n_arms == 2)
+        if pattern:
+            off_tuples = list(pattern_entry_offsets(count))
+        else:
+            base = _grid_preferred_offsets(n_arms, mw)
+            if any(o is None for o in base):
+                return False
+            off_tuples = [tuple(o for _ in range(count)) for o in base]
+        arm_cols: set[int] = set()
+        switch_drops: list[int] = []
+        for j, (tok, _idx) in enumerate(entries):
+            offs = off_tuples[j]
+            for k in range(count):
+                col = k * mw + offs[k]
+                arm_cols.add(col)
+                if tok == switch_token:
+                    switch_drops.append(col)
+        if not switch_drops:
+            return False
+        sw_flow = sum(
+            total_rate * shares[i] / total_rate
+            for i, tok in enumerate(tokens) if tok == switch_token)
+        arm_rate = rate
+        for x in range(0, count * mw - 1):
+            if x in arm_cols or x + 1 in arm_cols:
+                continue
+            up = sum(1 for c in switch_drops if c < x)
+            down = sum(1 for c in switch_drops if c > x + 1)
+            if up <= 0 or down <= 0:
+                continue
+            upcap = min(lane_cap, up * arm_rate)
+            downcap = min(lane_cap, down * arm_rate)
+            if sw_flow <= upcap + downcap + 1e-9:
+                return True
+        return False
+
     streams_by_real: dict[str, list[str]] = {}
     stream_real: dict[str, str] = {}
     stream_fraction: dict[str, float] = {}
+    lane_switch_items: set[str] = set()
     for _it in real_produced_items:
         total_rate = sum(
             output_flow[nid][_it] * nodes[nid].machines
             for nid in nodes if _it in output_flow[nid])
-        _k = max(1, math.ceil(total_rate / belt_cap - 1e-9))
-        if _k <= 1:
+        _pn = prod_of_item[_it]
+        _chosen = False
+        if total_rate > lane_cap + 1e-9:
+            if total_rate <= belt_cap + 1e-9:
+                # single-stream lane switch on the near output row
+                _toks = [_it]
+                _shares = [total_rate]
+                if _switch_plan_ok(_pn, _it, _shares, _toks, _it, total_rate):
+                    fracs = [1.0]
+                    toks = _toks
+                    lane_switch_items.add(_it)
+                    _chosen = True
+            else:
+                # one switched stream plus single-lane remainder streams
+                # (fill remainder lanes up to lane_cap so the switched stream
+                # stays below the full-belt arm-count rounding boundary)
+                leftover = max(0.0, total_rate - belt_cap)
+                n_rest = (max(1, math.ceil(leftover / lane_cap - 1e-9))
+                          if leftover > 1e-9 else 0)
+                if n_rest <= 1:
+                    rest_total = n_rest * lane_cap
+                    sw_share = total_rate - rest_total
+                    shares = [sw_share]
+                    if n_rest == 1:
+                        shares.append(rest_total)
+                    toks = [
+                        f"{_it}#{_si}~{shares[_si]:.9f}"
+                        for _si in range(len(shares))]
+                    if 0 < sw_share <= belt_cap + 1e-9 and _switch_plan_ok(
+                            _pn, _it, shares, toks, toks[0], total_rate):
+                        fracs = [sh / total_rate for sh in shares]
+                        lane_switch_items.add(toks[0])
+                        _chosen = True
+        elif total_rate <= lane_cap + 1e-9:
             toks = [_it]
             fracs = [1.0]
-        else:
-            shares: list[float] = []
-            rem_share = total_rate
-            for _si in range(_k):
-                _m = _k - _si
-                if _m == 1:
-                    _cur = rem_share
-                else:
-                    _min_need = max(
-                        0.0, rem_share - (_m - 1) * belt_cap)
-                    _desired = min(belt_cap * 0.49, rem_share / _m)
-                    _cur = min(belt_cap, max(_min_need, _desired))
-                shares.append(_cur)
-                rem_share -= _cur
+            _chosen = True
+        if not _chosen:
+            _k = max(1, math.ceil(total_rate / lane_cap - 1e-9))
+            _base = total_rate / _k
+            shares = [_base] * (_k - 1) + [total_rate - _base * (_k - 1)]
             fracs = [sh / total_rate for sh in shares]
             toks = [
                 f"{_it}#{_si}~{shares[_si]:.9f}" for _si in range(_k)]
@@ -1643,8 +1754,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         real = stream_real.get(token, token)
         if role == "input" and real in supplied_item_set:
             total = input_flow[nid].get(real, 0.0) * nodes[nid].machines
-            if total > belt_cap + 1e-9:
-                return max(1, math.ceil(total / belt_cap - 1e-9))
+            if total > lane_cap + 1e-9:
+                return max(1, math.ceil(total / lane_cap - 1e-9))
         return 1
 
     def arm_count_for(nid: str, role: str, token: str, dist: int) -> int:
@@ -1655,15 +1766,15 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         real = stream_real.get(token, token)
         splits = port_split_count(nid, role, token)
         if splits > 1:
-            flow = input_flow[nid][real] / splits
-            return splits * arm_count(flow, dist)
+            return arm_count(input_flow[nid][real], dist)
         flowmap = (output_stream_flow[nid] if role == "output"
                    else input_stream_flow[nid])
         return arm_count(flowmap.get(token, 0.0), dist)
 
-    need_parallel = bool(split_produced) or any(
+    need_parallel = (bool(split_produced) or bool(lane_switch_items)
+                     or any(
         port_split_count(nid, "input", tok) > 1
-        for nid in nodes for tok in input_stream_flow[nid])
+        for nid in nodes for tok in input_stream_flow[nid]))
 
     if len(all_items) > 32:
         raise UnsupportedCompactPlanError(
@@ -1889,6 +2000,17 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             return (avail[0],)
         return tuple(avail[i] for i in spread(k, len(avail)))
 
+    def side_arm_offsets(nid: str, side: str, arms: list[tuple[str, str, int]]
+                         ) -> list[int | tuple[int, ...]]:
+        """Per-arm offsets: int (same for every machine) or a tuple per machine."""
+        Wn = W_by_node[nid]
+        count = nodes[nid].machines
+        if (Wn == 3 and len(arms) == 2
+                and any(role == "output" and item in lane_switch_items
+                        for role, item, _dist in arms)):
+            return list(pattern_entry_offsets(count))
+        return list(grid_side_offsets(nid, side, len(arms)))
+
     forced_bottom = {
         nid: total_arms[nid] > side_caps[nid]["bottom"] for nid in node_ids
     }
@@ -2008,7 +2130,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     return "top", dist
             return None
 
-        specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+        specs: dict[str, dict[str, list[tuple[
+            int | tuple[int, ...], str, str, int]]]] = {}
         fluid_specs: dict[str, list[tuple[str, str, str, int]]] = {}
         side_specs_info: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
         side_product_items: set[str] = set()
@@ -2047,7 +2170,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             if nid in side_capable:
                 side_specs_info[nid] = side_specs
             lpad = left_pad_by_node[nid]
-            node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+            node_spec: dict[str, list[tuple[int | tuple[int, ...], str, str, int]]] = {}
             used_offsets: dict[str, list[int]] = {"top": [], "bottom": []}
             for side in ("top", "bottom"):
                 arms = by_side[side]
@@ -2056,16 +2179,21 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 arms.sort(key=lambda arm: (
                     0 if arm[0] == ("input" if large_grid_mode else "output")
                     else 1, arm[1], arm[2]))
-                offs = grid_side_offsets(nid, side, len(arms))
+                offs = side_arm_offsets(nid, side, arms)
                 node_spec[side] = [(off, role, item, dist)
                                    for off, (role, item, dist) in zip(offs, arms, strict=True)]
-                used_offsets[side].extend(offs)
+                for off in offs:
+                    if isinstance(off, tuple):
+                        used_offsets[side].extend(off)
+                    else:
+                        used_offsets[side].append(int(off))
                 arm_y = block_y[nid] + (1 if side == "top" else 5)
                 for off, role, item, dist in node_spec[side]:
                     if dist == 2:
                         long_hands += count
                     for k in range(count):
-                        x = block_x[nid] + lpad + k * Wn + off
+                        off_k = off[k] if isinstance(off, tuple) else off
+                        x = block_x[nid] + lpad + k * Wn + off_k
                         arms_global[arm_y].add(x)
                         (drop_xs if role == "output" else pick_xs)[item].append(x)
             for side_name, side_list in side_specs.items():
@@ -2448,7 +2576,6 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     row_groups[other] = set()
             for n in near_nodes:
                 row_group_of[n] = gid
-
         def enumerate_row_candidates(
             active_rows: int, cap: int, limit: int,
         ) -> list[tuple[int, int, tuple[int, ...]]]:
@@ -2586,6 +2713,11 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     pr_row = row_of[pr]
                     yr = row_off[pr_row]
                     for band_y in sorted(acc):
+                        if item in lane_switch_items:
+                            if (band_y in band_rows[pr_row]
+                                    and band_y - (yr + 5) == 1):
+                                opts.append((band_y, 1))
+                            continue
                         if band_y in band_rows[pr_row] and \
                                 band_y - (yr + 5) in (1, 2):
                             opts.append((band_y, 1))
@@ -2939,16 +3071,22 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             0 if a[0] == "input" else 1, a[1], a[2]))
                         if len(arms) > cap_side:
                             avail = max(1, Wn - fcount)
-                            offs = tuple(i % avail for i in range(len(arms)))
+                            offs: list[int | tuple[int, ...]] = [
+                                i % avail for i in range(len(arms))]
                         else:
-                            offs = grid_side_offsets(nid, side, len(arms))
-                        used_offsets[side].extend(offs)
+                            offs = side_arm_offsets(nid, side, arms)
+                        for off in offs:
+                            if isinstance(off, tuple):
+                                used_offsets[side].extend(off)
+                            else:
+                                used_offsets[side].append(int(off))
                         arm_y = by0 + (1 if side == "top" else 5)
                         for off, (role, it, _dist) in zip(
                                 offs, arms, strict=True):
-                            arm_tiles.add((block_x[nid] + lpad + off, arm_y))
                             for k in range(count):
-                                x = block_x[nid] + lpad + k * Wn + off
+                                off_k = off[k] if isinstance(off, tuple) else off
+                                x = block_x[nid] + lpad + k * Wn + off_k
+                                arm_tiles.add((x, arm_y))
                                 (drop_xs if role == "output"
                                  else pick_xs)[it].append(x)
                     for side_name, side_list in side_specs.items():
@@ -3074,9 +3212,6 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if not _slot:
                         pen += 100
                         bad.add(item)
-                    elif item_options[item][choice_idx[item]][1] == 0:
-                        pen += 5
-                        bad.add(item)
                 lanes_by_item = {
                     item: item_options[item][choice_idx[item]][1]
                     for item in all_items}
@@ -3143,7 +3278,17 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             bad.update(left[2])
                             bad.update(right[2])
                 for item in produced_items:
-                    cap = belt_cap * (0.5 if item in mixed_items else 1.0)
+                    cap = (belt_cap if item in lane_switch_items
+                           else lane_cap)
+                    if (item in lane_switch_items
+                            and item in mixed_items):
+                        pen += 100
+                        band_sw, st_sw, en_sw = intervals.get(
+                            item, (-1, 0, -1))
+                        for other, (oband, ost, oen) in intervals.items():
+                            if (other != item and oband == band_sw
+                                    and not (oen < st_sw or en_sw < ost)):
+                                bad.add(other)
                     if item_total_rate.get(item, 0.0) > cap + 1e-6:
                         pen += 100
                         bad.add(item)
@@ -3466,6 +3611,14 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             choice_idx, solved_n, found_rx)
                         if compacted is not None:
                             return compacted
+                        assign_map = {
+                            item: item_options[item][choice_idx[item]]
+                            for item in all_items}
+                        res = evaluate_grid(
+                            row_of, rows, row_orders, row_off, band_rows,
+                            assign_map, found_rx, pad)
+                        if res is not None:
+                            return res[1], res[0]
             return None
 
         solved: CompactPlan | None = None
@@ -3491,8 +3644,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 if active != active_rows:
                     continue
                 res = solve_row_candidate(
-                    active, rt, (3,), (12,), extra,
-                    fast_attempts=2)
+                    active, rt, (3,),
+                    (12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+                    extra, fast_attempts=2)
                 if res is None:
                     continue
                 plan_c, key = res
@@ -3524,7 +3678,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             best = eval_extra((1,) * rows_n)
         if best is not None:
             tested = 0
-            for _round in range(3):
+            for _round in range(0):
                 improved = False
                 cur_extra = best[4]
                 for r in range(1, rows_n - 1):
@@ -3545,7 +3699,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 if not improved:
                     break
             # Refine the winning band layout over deterministic row orders.
-            for _variant in (0, 8, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11):
+            row_variants: tuple[int, ...] = (0, 8, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11)
+            for _variant in row_variants:
                 cand_row = solve_row_candidate(
                     best[2], best[3], (3,), (_variant,), best[4],
                     fast_attempts=2)

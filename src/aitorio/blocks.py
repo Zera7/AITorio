@@ -748,26 +748,33 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
     _TEMPLATE_CACHE[key] = tpl
     return tpl
 
-def _parse_lane_spec(text: str) -> list[tuple[int, str, str, int]]:
+def _parse_lane_spec(
+        text: str,
+) -> list[tuple[int | tuple[int, ...], str, str, int]]:
     if not text:
         return []
-    out: list[tuple[int, str, str, int]] = []
+    out: list[tuple[int | tuple[int, ...], str, str, int]] = []
     for part in text.split(","):
         fields = part.split(":")
         off_s, role_s, item = fields[0], fields[1], fields[2]
         dist = int(fields[3]) if len(fields) > 3 else 1
-        out.append((int(off_s), "input" if role_s == "i" else "output", item, dist))
+        off: int | tuple[int, ...]
+        if "/" in off_s:
+            off = tuple(int(x) for x in off_s.split("/"))
+        else:
+            off = int(off_s)
+        out.append((off, "input" if role_s == "i" else "output", item, dist))
     return out
 
 
 def make_lane_line_template(machine, recipe: Recipe, count: int,
-                            top_spec: list[tuple[int, str, str, int]],
-                            bottom_spec: list[tuple[int, str, str, int]],
+                            top_spec: list[tuple[int | tuple[int, ...], str, str, int]],
+                            bottom_spec: list[tuple[int | tuple[int, ...], str, str, int]],
                             inserter: str, prefix: str = "lane|line|",
                             fluid_ports: list[tuple[str, str, str, int]] | None = None,
                             pipe: str = "pipe",
-                            west_spec: list[tuple[int, str, str, int]] | None = None,
-                            east_spec: list[tuple[int, str, str, int]] | None = None,
+                            west_spec: list[tuple[int | tuple[int, ...], str, str, int]] | None = None,
+                            east_spec: list[tuple[int | tuple[int, ...], str, str, int]] | None = None,
                             side_pads: tuple[int, int] | None = None,
                             port_splits: dict[str, int] | None = None) -> BlockTemplate:
     """Multi-machine single-recipe line block with compact near/far arm specs."""
@@ -789,17 +796,24 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
             return float(token.split("~", 1)[1])
         return 1.0
 
+    def _off_text(off: int | tuple[int, ...]) -> str:
+        if isinstance(off, tuple):
+            return "/".join(str(int(x)) for x in off)
+        return str(int(off))
+
     if (west_spec or east_spec) and side_pads is None:
         side_pads = (2 if west_spec or east_spec else 0,
                      2 if west_spec or east_spec else 0)
     left_pad, right_pad = side_pads or (0, 0)
-    top_s = ",".join(f"{off}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
-                     for off, role, item, dist in top_spec)
-    bottom_s = ",".join(f"{off}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
-                        for off, role, item, dist in bottom_spec)
+    top_s = ",".join(
+        f"{_off_text(off)}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
+        for off, role, item, dist in top_spec)
+    bottom_s = ",".join(
+        f"{_off_text(off)}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
+        for off, role, item, dist in bottom_spec)
     def _side_s(spec):
         return ",".join(
-            f"{off}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
+            f"{_off_text(off)}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
             for off, role, item, dist in spec)
     segs = [
         machine.name, recipe.name, str(count), top_s, bottom_s, inserter,
@@ -836,11 +850,12 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
             y = 1 if side == "top" else bottom_ins_y
             edge = "N" if side == "top" else "S"
             for idx, (off, role, item, dist) in enumerate(spec):
+                off_k = off[k] if isinstance(off, tuple) else off
                 direction, pickup, drop = _edge_arm_dirs(edge, role)
                 arm_name = inserter if dist == 1 else LONG_HANDED_INSERTER
                 entities.append(LocalEntity(
-                    f"{side}_{k}_{idx}", arm_name, "inserter", mx + off, y, 1, 1,
-                    direction, True, {
+                    f"{side}_{k}_{idx}", arm_name, "inserter", mx + int(off_k), y,
+                    1, 1, direction, True, {
                         "role": role, "item": _real_item(item),
                         "pickup_direction": pickup,
                         "drop_direction": drop, "pickup_distance": dist,
@@ -853,6 +868,8 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
         for idx, (y_off, role, item, dist) in enumerate(spec):
             if dist != 1:
                 raise BlockError(f"{recipe.name}: side arms must use fast reach")
+            if isinstance(y_off, tuple):
+                raise BlockError(f"{recipe.name}: side arms must use scalar offsets")
             arm_y = 2 + y_off
             if side_name == "W":
                 if role == "input":
@@ -873,7 +890,8 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                     "side_arm": True}))
     ports: list[LocalPort] = []
     for side, spec in (("top", top_spec), ("bottom", bottom_spec)):
-        groups: dict[tuple[str, str, int], list[int]] = {}
+        groups: dict[tuple[str, str, int],
+                      list[int | tuple[int, ...]]] = {}
         for off, role, item, dist in spec:
             groups.setdefault((role, item, dist), []).append(off)
         for (role, token, dist), offs in sorted(groups.items()):
@@ -881,32 +899,39 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                 y = 0 if dist == 1 else -1
             else:
                 y = 3 + H if dist == 1 else 4 + H
+            all_cols = [
+                k * W + (off[k] if isinstance(off, tuple) else off)
+                for off in offs for k in range(count)]
+            min_col = min(all_cols)
             splits = port_splits.get(token, 1)
             if splits > 1:
-                if len(offs) % splits:
-                    raise BlockError(
-                        f"{recipe.name}: cannot split {token} arms into {splits} ports")
-                chunk = len(offs) // splits
-                chunks = [offs[i * chunk:(i + 1) * chunk]
-                          for i in range(splits)]
+                lo_x = left_pad + min_col
+                xs = [lo_x] * splits
+                for si, px in enumerate(xs):
+                    ports.append(LocalPort(
+                        f"{role[:2]}_{token}_{'n' if side == 'top' else 's'}"
+                        f"_agg_p{si}",
+                        "N" if side == "top" else "S", px, y,
+                        DIR_E, "item", _real_item(token), role, -1,
+                        arms=len(offs) * count, key_item=token,
+                        flow_weight=(_token_weight(token)
+                                     if _is_split_token(token) else 1.0)))
             else:
-                chunks = [offs]
-            for si, sub in enumerate(chunks):
-                suffix = f"_p{si}" if splits > 1 else ""
                 ports.append(LocalPort(
-                    f"{role[:2]}_{token}_{'n' if side == 'top' else 's'}_agg{suffix}",
-                    "N" if side == "top" else "S", left_pad + min(sub), y,
+                    f"{role[:2]}_{token}_{'n' if side == 'top' else 's'}_agg",
+                    "N" if side == "top" else "S", left_pad + min_col, y,
                     DIR_E, "item", _real_item(token), role, -1,
-                    arms=len(sub) * count, key_item=token,
+                    arms=len(offs) * count, key_item=token,
                     flow_weight=(_token_weight(token)
-                                 if _is_split_token(token)
-                                 else (1.0 if splits > 1 else 0.0))))
+                                 if _is_split_token(token) else 0.0)))
     for side_name, spec in (("W", west_spec), ("E", east_spec)):
         if not spec:
             continue
         col_x = 0 if side_name == "W" else width - 1
         groups2: dict[tuple[str, str], list[int]] = {}
         for y_off, role, item, _dist in spec:
+            if isinstance(y_off, tuple):
+                raise BlockError(f"{recipe.name}: side arms must use scalar offsets")
             groups2.setdefault((role, item), []).append(2 + y_off)
         for (role, token), ys in sorted(groups2.items()):
             ports.append(LocalPort(
@@ -1719,16 +1744,18 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7])
+        LaneSpec = tuple[int | tuple[int, ...], str, str, int]
+
         def _lane_extra() -> tuple[
             list[tuple[str, str, str, int]],
-            list[tuple[int, str, str, int]],
-            list[tuple[int, str, str, int]],
+            list[LaneSpec],
+            list[LaneSpec],
             tuple[int, int] | None,
             dict[str, int],
         ]:
             fluids: list[tuple[str, str, str, int]] = []
-            west: list[tuple[int, str, str, int]] = []
-            east: list[tuple[int, str, str, int]] = []
+            west: list[LaneSpec] = []
+            east: list[LaneSpec] = []
             pads: tuple[int, int] | None = None
             splits: dict[str, int] = {}
             idx = 8
