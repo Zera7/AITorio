@@ -135,7 +135,16 @@ def _solve_lp(cfg: Config, reg: Registry, recipes: dict[str, Recipe], choices: d
 
 
 def _integerize(cfg, reg, recipes, choices, x):
-    """Fixpoint integerization: guarantee actual output >= demand at every step."""
+    """Round fractional machine counts up while keeping demand-sized craft rates.
+
+    ``x`` is already a feasible production program: its craft rates satisfy
+    every balance constraint at the requested targets.  Each active recipe
+    gets enough whole machines to cover its fractional machine-equivalents,
+    but its craft rate stays at the LP demand rate instead of being inflated
+    to full machine capacity.  Inflating rates to full capacity cascades
+    overproduction through the recipe graph (e.g. several machines for a
+    0.02/s target).
+    """
     names = sorted(recipes)
     machines: dict[str, int] = {}
     rate: dict[str, float] = {}
@@ -147,7 +156,7 @@ def _integerize(cfg, reg, recipes, choices, x):
         else:
             m = 0
         machines[n] = m
-        rate[n] = m / eff if m else 0.0
+        rate[n] = x[n] if m else 0.0
     supplied = set(cfg.supplied)
     for _ in range(500):
         production: dict[str, float] = {}
@@ -175,11 +184,12 @@ def _integerize(cfg, reg, recipes, choices, x):
                 p = producers[0]
                 eff = recipes[p].energy / choices[p].speed
                 out_amount = max(r.amount for r in recipes[p].results if r.name == item)
-                per_machine = out_amount / eff  # items of `item` produced per second per machine
                 missing = need - have
-                add = max(1, math.ceil(missing / per_machine - 1e-9))
-                machines[p] += add
-                rate[p] = machines[p] / eff
+                new_rate = rate[p] + missing / out_amount
+                need_m = max(1, math.ceil(new_rate * eff - 1e-9))
+                if need_m > machines[p]:
+                    machines[p] = need_m
+                rate[p] = new_rate
                 deficit = True
                 break
         if not deficit:

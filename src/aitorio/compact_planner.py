@@ -1442,6 +1442,14 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 f"intermediate node {nodes[nid].recipe!r} throttles to zero")
         crafts_total[nid] = total
     per = {nid: crafts_total[nid] / nodes[nid].machines for nid in nodes}
+    lh_rate = inserter_rate(reg, LONG_HANDED_INSERTER,
+                            cfg.tiers.inserter_capacity_bonus,
+                            cfg.tiers.bulk_inserter_capacity_bonus)
+    if lh_rate <= 0:
+        raise UnsupportedCompactPlanError(
+            "grid compact layout requires a positive long-handed inserter rate")
+    input_flow: dict[str, dict[str, float]] = {}
+    output_flow: dict[str, dict[str, float]] = {}
     input_arms: dict[str, dict[str, int]] = {}
     output_arms: dict[str, dict[str, int]] = {}
     for nid in nodes:
@@ -1450,10 +1458,18 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         for ing in recipe.ingredients:
             if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
                 amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
-        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
-                           for it, a in amt.items()}
+        input_flow[nid] = {it: per[nid] * a for it, a in amt.items()}
+        input_arms[nid] = {it: max(1, math.ceil(flow / rate - 1e-9))
+                           for it, flow in input_flow[nid].items()}
         res = recipe.results[0]
-        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
+        output_flow[nid] = {res.name: per[nid] * res.amount}
+        output_arms[nid] = {item: max(1, math.ceil(flow / rate - 1e-9))
+                            for item, flow in output_flow[nid].items()}
+
+    def arm_count(flow: float, dist: int) -> int:
+        """Per-machine arms needed when an item rides a near/far belt row."""
+        op_rate = lh_rate if dist == 2 else rate
+        return max(1, math.ceil(flow / op_rate - 1e-9))
     produced_items = sorted(prod_of_item)
     supplied_items = sorted(set(plan.supplied)
                             | {it for nid in nodes for it in input_arms[nid]
@@ -1554,12 +1570,13 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             Wn = W_by_node[nid]
             count = nodes[nid].machines
             by_side: dict[str, list[tuple[str, str, int]]] = {"top": [], "bottom": []}
-            for item, n_arms in sorted(input_arms[nid].items()):
+            for item in sorted(input_flow[nid]):
                 band_y = assign[item][0]
                 edge_info = item_edge(nid, band_y)
                 if edge_info is None:
                     return None
                 side, dist = edge_info
+                n_arms = arm_count(input_flow[nid][item], dist)
                 by_side[side].extend([("input", item, dist)] * n_arms)
             out_item = item_io[nid][1][0]
             band_y = assign[out_item][0]
@@ -1567,7 +1584,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             if edge_info is None:
                 return None
             side, dist = edge_info
-            by_side[side].append(("output", out_item, dist))
+            out_arms = arm_count(output_flow[nid][out_item], dist)
+            by_side[side].extend([("output", out_item, dist)] * out_arms)
             node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
             for side in ("top", "bottom"):
                 arms = by_side[side]
@@ -1645,7 +1663,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         for row_y in row_ranges:
             comps = sorted((c for c in components if c[0] == row_y), key=lambda c: c[1])
             for left_c, right_c in zip(comps, comps[1:], strict=False):
-                if right_c[1] == left_c[2] + 1 and len(left_c[3]) > 1:
+                # Different items on the same physical row need an empty gap
+                # between their belt segments; adjacent belt tiles would merge.
+                if right_c[1] <= left_c[2] + 1:
                     return None
         tiles = sum(hi - lo + 1 for _row, lo, hi, _ord in components)
         min_x = 0
@@ -1812,9 +1832,11 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 return
             if idx == len(node_ids):
                 width = max(rwidth)
-                last_row_off = max(row_off[r] for r in range(rows)
-                                   if any(row_assign[nid] == r for nid in node_ids))
-                height_lb = last_row_off + (7 if rforced[rows - 1] else 5)
+                used_rows = [r for r in range(rows)
+                             if any(row_assign[nid] == r for nid in node_ids)]
+                lo_r, hi_r = min(used_rows), max(used_rows)
+                height_lb = (row_off[hi_r] - row_off[lo_r]
+                             + (7 if rforced[hi_r] else 5))
                 assignments_rows.append((width * height_lb, width, height_lb,
                                          tuple(row_assign[nid] for nid in node_ids)))
                 return
@@ -1888,20 +1910,23 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 assign_map: dict[str, tuple[int, int]] = {}
                 used_arms = {nid: {"top": 0, "bottom": 0} for nid in nodes}
 
-                def item_side(
+                def item_side_dist(
                     nid: str,
                     band_y: int,
                     row_of: dict[str, int] = row_of,
                     row_off: list[int] = row_off,
                     band_rows: list[list[int]] = band_rows,
-                ) -> str | None:
+                ) -> tuple[str, int] | None:
                     r = row_of[nid]
                     yr = row_off[r]
-                    if band_y in band_rows[r] and band_y - (yr + 5) in (1, 2):
-                        return "bottom"
-                    if r > 0 and band_y in band_rows[r - 1] and \
-                            (yr + 1) - band_y in (1, 2):
-                        return "top"
+                    if band_y in band_rows[r]:
+                        dist = band_y - (yr + 5)
+                        if dist in (1, 2):
+                            return "bottom", dist
+                    if r > 0 and band_y in band_rows[r - 1]:
+                        dist = (yr + 1) - band_y
+                        if dist in (1, 2):
+                            return "top", dist
                     return None
 
                 def assign_items(
@@ -1930,22 +1955,24 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         ok = True
                         prod_nid = item_producers.get(item)
                         if prod_nid is not None:
-                            side = item_side(prod_nid, band_y)
-                            if side is None:
+                            edge_info = item_side_dist(prod_nid, band_y)
+                            if edge_info is None:
                                 continue
-                            n_arms = output_arms[prod_nid][item]
+                            side, dist = edge_info
+                            n_arms = arm_count(output_flow[prod_nid][item], dist)
                             if used_arms[prod_nid][side] + n_arms > W_by_node[prod_nid]:
                                 ok = False
                             else:
                                 touched.append((prod_nid, side, n_arms))
                         if ok:
                             for nid in nodes:
-                                if item in input_arms[nid]:
-                                    side = item_side(nid, band_y)
-                                    if side is None:
+                                if item in input_flow[nid]:
+                                    edge_info = item_side_dist(nid, band_y)
+                                    if edge_info is None:
                                         ok = False
                                         break
-                                    n_arms = input_arms[nid][item]
+                                    side, dist = edge_info
+                                    n_arms = arm_count(input_flow[nid][item], dist)
                                     if used_arms[nid][side] + n_arms > W_by_node[nid]:
                                         ok = False
                                         break
@@ -2031,7 +2058,7 @@ def plan_compact_chain(plan: Plan, reg: Registry, cfg: Config,
     total_machines = sum(node.machines for node in plan.nodes)
     total_width = sum(node.machines * reg.machines[node.machine].width
                       for node in plan.nodes)
-    if total_machines > 8 or total_width > 24:
+    if total_machines > 8 or total_width > 24 or len(plan.nodes) >= 5:
         return _lane_grid_plan(plan, reg, cfg, rate)
     result = _lane_general_plan(plan, reg, cfg, rate)
     if result is None:

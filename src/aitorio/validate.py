@@ -876,8 +876,7 @@ def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _C
             mid = machine.entity_id
             node = planned[machine.recipe, machine.name]
             craft = model.val(craft_rates[mid])
-            intended = (node.machines_exact * node.rate / node.machines**2
-                        if node.machines_exact > 0 else node.rate / max(node.machines, 1))
+            intended = node.rate / max(node.machines, 1)
             for (role, item), amount in requirements[mid].items():
                 capacity = available[mid, role, item]
                 required = intended * amount
