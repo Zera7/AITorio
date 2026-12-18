@@ -13,12 +13,18 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
+from .belt_rules import (
+    DIR_E,
+    DIR_N,
+    DIR_S,
+    DIRS,
+    produced_output_lane,
+    supplied_terminal_lane,
+    terminal_side_dy,
+)
 from .config import Config
 from .model import BBox, BlockInstance, Entity, Layout, Net, Plan, Port, PortRef, Registry, Wire
 from .routing import place_power
-
-DIR_N, DIR_E, DIR_S, DIR_W = 0, 4, 8, 12
-_DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
 
 _PRODUCER_PREFIX = "lane|producer|"
 _CONSUMER_PREFIX = "lane|row|"
@@ -170,7 +176,7 @@ class _Builder:
     def place_lane_terminal(self, xs: range, row_y: int, lane: int, item: str,
                             role: str, entity_id: str) -> tuple[int, int]:
         """Place a supply terminal on the side of an east belt feeding lane."""
-        dy = -1 if lane == 0 else 1
+        dy = terminal_side_dy(lane)
         cands = [(x, row_y + dy) for x in xs]
         return self.place_terminal((0, 0), item, role, entity_id, cands)
 
@@ -201,13 +207,15 @@ class _Builder:
         physically side-loads into an already moving belt instead of turning
         the head of a new line.
         """
+        north_side = row_y + terminal_side_dy(0)
+        south_side = row_y + terminal_side_dy(1)
         if any_side or lane is None:
-            sides = [row_y - 1, row_y + 1]
+            sides = [north_side, south_side]
             if lane is not None:
-                first = row_y - 1 if lane == 0 else row_y + 1
+                first = row_y + terminal_side_dy(lane)
                 sides = [first] + [s for s in sides if s != first]
         else:
-            sides = [row_y - 1 if lane == 0 else row_y + 1]
+            sides = [row_y + terminal_side_dy(lane)]
 
         def side_free(x: int, side_y: int) -> bool:
             tile = (x, side_y)
@@ -502,8 +510,8 @@ class _Builder:
             items = list(e.items) if e.items else ([e.item] if e.item else [])
             pick = e.pickup_direction if e.pickup_direction is not None else e.direction
             drop = e.drop_direction if e.drop_direction is not None else e.direction
-            pdx, pdy = _DIRS[int(pick)]
-            ddx, ddy = _DIRS[int(drop)]
+            pdx, pdy = DIRS[int(pick)]
+            ddx, ddy = DIRS[int(drop)]
             pickup = (e.x + pdx * int(e.pickup_distance), e.y + pdy * int(e.pickup_distance))
             drop_tile = (e.x + ddx * int(e.drop_distance), e.y + ddy * int(e.drop_distance))
             if role == "input":
@@ -589,7 +597,10 @@ class _Builder:
                 produced = [it for it in pair if it not in supplied_items]
                 supplied = [it for it in pair if it in supplied_items]
                 if len(produced) == 1 and len(supplied) == 1:
-                    return [produced[0], supplied[0]]
+                    by_lane: list[str] = ["", ""]
+                    by_lane[produced_output_lane("top")] = produced[0]
+                    by_lane[supplied_terminal_lane("top")] = supplied[0]
+                    return by_lane
             return sorted(pair)
 
         for y in sorted({v[0] for v in intervals.values()}):
@@ -652,8 +663,9 @@ class _Builder:
         """Lay row buses for a generalized multi-stage line plan.
 
         Every item's physical row is read from its block ports, and its lane
-        comes from the source side (produced top -> lane0, bottom -> lane1;
-        supplied outer lanes: top -> lane1, bottom -> lane0).
+        comes from the source side via ``belt_rules.produced_output_lane`` for
+        produced items and ``belt_rules.supplied_terminal_lane`` for supplied
+        items.
         """
         source_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
         sink_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
@@ -679,12 +691,12 @@ class _Builder:
                 sides = {p.side for p in outs}
                 if len(sides) != 1:
                     raise RuntimeError(f"lane general: output ports for {item} differ in side")
-                item_lane[item] = 0 if next(iter(sides)) == "N" else 1
+                item_lane[item] = produced_output_lane(next(iter(sides)))
             else:
                 sides = {p.side for p in ins}
                 if len(sides) != 1:
                     raise RuntimeError(f"lane general: input ports for {item} differ in side")
-                item_lane[item] = 1 if next(iter(sides)) == "N" else 0
+                item_lane[item] = supplied_terminal_lane(next(iter(sides)))
             if any(p.side != ("N" if row_y == 0 else "S") for p in ports):
                 raise RuntimeError(f"lane general: port side/row mismatch for {item}")
             item_row[item] = row_y

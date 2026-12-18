@@ -4,6 +4,7 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from .belt_rules import DIRS, entity_lanes_for_render, lane_center, lane_rect
 from .data import find_installation
 from .model import Entity, Layout, Registry
 
@@ -17,7 +18,6 @@ _SPLITTER_NATURAL = {
     8: (82.0, 32.0),
     12: (45.0, 43.0),
 }
-_DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
 LAYER_ORDER = ["ground", "belts", "pipes", "machines", "inserters", "poles", "wires", "terminals"]
 ITEM_COLORS = {
     "iron-plate": "#9fb4c7", "copper-plate": "#c87f4a", "copper-cable": "#d98b4a",
@@ -60,21 +60,9 @@ def _item_color(item: str | None) -> str:
     return ITEM_COLORS.get(item or "", "#888888")
 
 
-def _lane_center(e: Entity, lane: int) -> tuple[float, float]:
-    """Return the tile-centre anchor of one belt lane (E/W or N/S)."""
-    if int(e.direction) in (4, 12):
-        return e.x + 0.5, e.y + (0.25 if lane == 0 else 0.75)
-    return e.x + (0.25 if lane == 0 else 0.75), e.y + 0.5
-
-
 def _lane_attr_map(e: Entity) -> dict[str, str]:
     """Explicit lane->item attributes for machine-checkable SVG output."""
-    if e.lanes:
-        lanes = list(e.lanes)
-    elif e.item:
-        lanes = [e.item, e.item]
-    else:
-        lanes = []
+    lanes = entity_lanes_for_render(e)
     if not lanes:
         return {}
     pairs = [f"{idx}:{item}" for idx, item in enumerate(lanes)]
@@ -98,7 +86,7 @@ def icon_positions(layout: Layout) -> list[tuple[float, float, str]]:
                 "input_stub", "output_stub"):
             if e.lanes:
                 for lane, item in enumerate(e.lanes):
-                    cx, cy = _lane_center(e, lane)
+                    cx, cy = lane_center(e, lane)
                     key = (int(e.x), int(e.y), f"{item}@{lane}")
                     out[key] = (cx, cy, item)
             elif e.item:
@@ -217,12 +205,8 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                     **_lane_attr_map(e),
                 })
                 if e.lanes:
-                    horizontal = int(e.direction) in (4, 12)
                     for lane, item in enumerate(e.lanes):
-                        lx = e.x if horizontal else e.x + lane * 0.5
-                        ly = e.y + lane * 0.5 if horizontal else e.y
-                        lw = 1.0 if horizontal else 0.5
-                        lh = 0.5 if horizontal else 1.0
+                        lx, ly, lw, lh = lane_rect(e, lane)
                         ET.SubElement(g, "rect", {
                             "x": str(lx * TILE), "y": str(ly * TILE),
                             "width": str(lw * TILE), "height": str(lh * TILE),
@@ -315,8 +299,8 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                 color = "#4a90d9" if role == "input" else "#4caf50"
                 pickup = e.pickup_direction if e.pickup_direction is not None else e.direction
                 drop = e.drop_direction if e.drop_direction is not None else e.direction
-                pdx, pdy = _DIRS.get(pickup, (0, 0))
-                ddx, ddy = _DIRS.get(drop, (0, 0))
+                pdx, pdy = DIRS.get(pickup, (0, 0))
+                ddx, ddy = DIRS.get(drop, (0, 0))
                 pdist = max(1, int(e.pickup_distance))
                 ddist = max(1, int(e.drop_distance))
                 pxc, pyc = (e.x + 0.5 + pdx * pdist) * TILE, (e.y + 0.5 + pdy * pdist) * TILE
@@ -694,8 +678,8 @@ def render_png(layout: Layout, reg: Registry, path: str | Path, tile_px: int = T
                 draw.ellipse([x + 6, y + 6, x + tile_px - 6, y + tile_px - 6], fill=(120, 150, 190))
             pickup = e.pickup_direction if e.pickup_direction is not None else e.direction
             drop = e.drop_direction if e.drop_direction is not None else e.direction
-            pdx, pdy = _DIRS.get(pickup, (0, 0))
-            ddx, ddy = _DIRS.get(drop, (0, 0))
+            pdx, pdy = DIRS.get(pickup, (0, 0))
+            ddx, ddy = DIRS.get(drop, (0, 0))
             pdist = max(1, int(e.pickup_distance))
             ddist = max(1, int(e.drop_distance))
             cx, cy = x + tile_px / 2, y + tile_px / 2

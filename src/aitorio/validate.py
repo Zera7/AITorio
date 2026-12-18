@@ -7,6 +7,16 @@ from collections import defaultdict, deque
 import highspy
 import networkx as nx
 
+from .belt_rules import (
+    DIRS,
+    REV,
+    declared_lanes,
+    inserter_drop_lane,
+    lane_assignment,
+    side_load_lane,
+    terminal_feed_lane,
+    upstream_tile,
+)
 from .i18n import SEVERITY, issue_message_ru
 from .inserter_rates import inserter_rate
 from .model import Entity, Issue, Layout, Metrics, Plan, Registry, ValidationReport
@@ -48,8 +58,7 @@ def _belt_carries(e: Entity, item: str | None) -> bool:
 # ---------------------------------------------------------------------------
 # Pipe-to-ground helpers (fluids)
 # ---------------------------------------------------------------------------
-DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
-REV = {0: 8, 8: 0, 4: 12, 12: 4}
+OPP = REV
 
 
 def _pipe_role(e: Entity) -> str | None:
@@ -320,47 +329,9 @@ def _check_mixing(layout: Layout, cb: _CB):
                    sorted(lane_entities[(x, y, lane)]), [x, y])
 
 
-def _lane_far_lane(target_direction: int, offset: tuple[int, int]) -> int | None:
-    """Lane index hit by an inserter drop (far lane).
-
-    Belt lanes are fixed screen halves: horizontal belts use lane 0 = north
-    and lane 1 = south; vertical belts use lane 0 = west and lane 1 = east.
-    An inserter drops onto the lane furthest from its own side: from north ->
-    lane 1 (south/lower), from south -> lane 0 (north/upper).
-    """
-    ox, oy = offset
-    if int(target_direction) in (4, 12):
-        if oy < 0:
-            return 1
-        if oy > 0:
-            return 0
-    else:
-        if ox < 0:
-            return 1
-        if ox > 0:
-            return 0
-    return None
-
-
-def _sideload_lane(target_direction: int, offset: tuple[int, int]) -> int | None:
-    """Lane index hit by a belt side-load or terminal feed (same-side lane).
-
-    A side-load enters the lane on its own side: from the south into an
-    eastbound belt lands on lane 1 (south/lower); from the north lands on
-    lane 0 (north/upper).
-    """
-    ox, oy = offset
-    if int(target_direction) in (4, 12):
-        if oy < 0:
-            return 0
-        if oy > 0:
-            return 1
-    else:
-        if ox < 0:
-            return 0
-        if ox > 0:
-            return 1
-    return None
+# Backwards-compatible private aliases used by older callers/tests.
+_lane_far_lane = inserter_drop_lane
+_sideload_lane = side_load_lane
 
 
 def _belt_lane_items(e: Entity) -> list[str]:
@@ -404,11 +375,6 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         errors_seen.add(key)
         cb.add("error", code, message, sorted(set(entity_ids)),
                list(tile) if tile is not None else None)
-
-    def declared_lanes(e: Entity) -> list[str] | None:
-        if e.lanes and len(e.lanes) == 2 and all(e.lanes):
-            return list(e.lanes)
-        return None
 
     def actual_lanes(tile: tuple[int, int]) -> list[set[str]]:
         e = tile_entity[tile]
@@ -478,7 +444,7 @@ def _check_lane_purity(layout: Layout, cb: _CB):
             if declared_lanes(e) is None and e.item != term.item:
                 continue
             td = int(e.direction) % 16
-            near = _sideload_lane(td, (term.x - tile[0], term.y - tile[1]))
+            near = terminal_feed_lane(td, (term.x - tile[0], term.y - tile[1]))
             lanes = (near,) if near is not None else (0, 1)
             for lane in lanes:
                 add_contribution(tile, lane, str(term.item), term.entity_id)
@@ -493,7 +459,7 @@ def _check_lane_purity(layout: Layout, cb: _CB):
             continue
         e = tile_entity[drop]
         td = int(e.direction) % 16
-        far = _lane_far_lane(td, (arm.x - drop[0], arm.y - drop[1]))
+        far = inserter_drop_lane(td, (arm.x - drop[0], arm.y - drop[1]))
         lanes = (far,) if far is not None else (0, 1)
         for lane in lanes:
             for item in items:
@@ -568,7 +534,7 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         if sd == td:
             mapping = [(0, 0), (1, 1)]
         else:
-            side_lane = _sideload_lane(td, (src[0] - nxt[0], src[1] - nxt[1]))
+            side_lane = side_load_lane(td, (src[0] - nxt[0], src[1] - nxt[1]))
             if side_lane is None:
                 side_lane = 0
             mapping = [(0, side_lane), (1, side_lane)]
@@ -623,27 +589,8 @@ def _check_lane_purity(layout: Layout, cb: _CB):
                     [arm.entity_id, e.entity_id], pickup)
 
 
-def _lane_assignment(e: Entity) -> tuple[str, str] | None:
-    """Return (lane 0 item, lane 1 item) for a belt/splitter, else None.
-
-    Shared tiles declare two explicit lanes; ordinary single-item belts and
-    splitters carry the same item on both lanes.  Explicitly empty painted
-    tiles carry nothing and cannot continue a stream.
-    """
-    if e.kind not in ("belt", "splitter"):
-        return None
-    if (e.extra or {}).get("empty"):
-        return None
-    if e.lanes and len(e.lanes) == 2 and all(e.lanes):
-        return (str(e.lanes[0]), str(e.lanes[1]))
-    item = e.item or (e.extra or {}).get("item")
-    if item:
-        return (str(item), str(item))
-    if e.net_id and e.net_id.startswith("net:"):
-        net_item = e.net_id[4:]
-        if net_item:
-            return (net_item, net_item)
-    return None
+# Backwards-compatible private alias for the shared lane assignment helper.
+_lane_assignment = lane_assignment
 
 
 def _check_side_load_upstream(layout: Layout, cb: _CB):
@@ -697,11 +644,10 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
                 else:
                     if oy != 0 or ox == 0:
                         continue
-                declared = e.lanes if (e.lanes and len(e.lanes) == 2
-                                       and all(e.lanes)) else None
+                declared = declared_lanes(e)
                 if declared is None and e.item != term.item:
                     continue
-                lane = _sideload_lane(td, (ox, oy))
+                lane = terminal_feed_lane(td, (ox, oy))
                 if lane is None:
                     continue
                 add_feed(e, term.entity_id, str(term.item), lane)
@@ -727,9 +673,9 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
                 if not (sp.width == 1 and sp.height == 2):
                     continue
             candidates.append(sp)
-        target_lanes = _lane_assignment(target)
+        target_lanes = lane_assignment(target)
         for cand in candidates:
-            up_lanes = _lane_assignment(cand)
+            up_lanes = lane_assignment(cand)
             if up_lanes is None:
                 continue
             if target_lanes is not None and up_lanes != target_lanes:
@@ -744,10 +690,9 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
     for tid in sorted(feeds, key=lambda key: (targets[key].y, targets[key].x, key)):
         target = targets[tid]
         td = int(target.direction) % 16
-        dx, dy = DIRS.get(td, (0, 0))
-        if not (dx or dy):
+        if td not in DIRS:
             continue
-        prev = (target.x - dx, target.y - dy)
+        prev = upstream_tile((target.x, target.y), td)
         target_feeds = feeds[tid]
         if continuation_ok(prev, td, target, target_feeds):
             continue
@@ -1220,10 +1165,6 @@ def _check_underground_entries(layout: Layout, cb: _CB):
                    f"underground input {e.entity_id} is side-loaded (half throughput)"
                    + (f" at {rate:.2f}/{net.capacity:.1f}/s" if net else ""),
                    [e.entity_id], [e.x, e.y])
-
-
-DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
-OPP = {0: 8, 8: 0, 4: 12, 12: 4}
 
 
 def _strict_feeds(layout: Layout) -> bool:
@@ -2099,7 +2040,6 @@ def _check_inserter_belt_target(layout: Layout, cb: _CB):
     surface (``extra.belt``); output inserters require a real belt on the drop
     tile — a splitter structure alone is not a valid drop target.
     """
-    DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
     belts: dict[tuple[int, int], Entity] = {}
     splitter_tiles: dict[tuple[int, int], Entity] = {}
     for e in _active_entities(layout):

@@ -6,12 +6,11 @@ import math
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 
+from .belt_rules import DIRS
+from .belt_rules import REV as OPP
 from .config import Config
 from .model import Entity, Net, Port, PortRef, Registry, Wire
 from .validate import _pipe_allows
-
-DIRS = {0: (0, -1), 4: (1, 0), 8: (0, 1), 12: (-1, 0)}
-OPP = {0: 8, 8: 0, 4: 12, 12: 4}
 
 
 def direction_between(a: tuple[int, int], b: tuple[int, int]) -> int:

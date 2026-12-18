@@ -7,6 +7,16 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from typing import Any, cast
 
+from .belt_rules import (
+    DIR_E,
+    DIR_N,
+    DIR_S,
+    DIR_W,
+    DIRS,
+    produced_output_lane,
+    supplied_terminal_lane,
+    terminal_side_dy,
+)
 from .config import Config
 from .inserter_rates import inserter_rate, required_inserters
 from .lp import select_machine
@@ -17,7 +27,6 @@ class BlockError(Exception):
     pass
 
 
-DIR_N, DIR_E, DIR_S, DIR_W = 0, 4, 8, 12
 SIDE_DIR = {"N": DIR_N, "E": DIR_E, "S": DIR_S, "W": DIR_W}
 DIR_SIDE = {v: k for k, v in SIDE_DIR.items()}
 LONG_HANDED_INSERTER = "long-handed-inserter"
@@ -518,8 +527,7 @@ def _parallel_template(machine, recipe: Recipe, inputs: list[str], outputs: list
                 segment = LocalEntity(f"run_{tile[0]}_{tile[1]}", belt, "belt", tile[0], tile[1],
                                       electric=False, extra={"item": first.item})
                 entities.append(segment)
-            segment.direction = next(d for d, offset in ((DIR_N, (0, -1)), (DIR_E, (1, 0)),
-                                                           (DIR_S, (0, 1)), (DIR_W, (-1, 0)))
+            segment.direction = next(d for d, offset in DIRS.items()
                                      if offset == (ahead[0] - tile[0], ahead[1] - tile[1]))
             segment.extra["lane"] = True
     _place_fluid_ports(entities, ports, machine, x, y, width, height, fluid_in, fin, "input", pipe)
@@ -1138,7 +1146,10 @@ def _line_audit_supplied_terminals(
             produced = [it for it in pair if it not in supplied_set]
             supplied = [it for it in pair if it in supplied_set]
             if len(produced) == 1 and len(supplied) == 1:
-                return [produced[0], supplied[0]]
+                by_lane: list[str] = ["", ""]
+                by_lane[produced_output_lane("top")] = produced[0]
+                by_lane[supplied_terminal_lane("top")] = supplied[0]
+                return by_lane
         return sorted(pair)
 
     intervals: dict[str, tuple[int, int, int]] = {}
@@ -1212,7 +1223,7 @@ def _line_audit_supplied_terminals(
         row_name = "top" if row_y == top_y else "bottom"
         if len(ordered) == 2:
             lane = ordered.index(item)
-            sides = [row_y - 1 if lane == 0 else row_y + 1]
+            sides = [row_y + terminal_side_dy(lane)]
         else:
             sides = [row_y - 1, row_y + 1]
         item_picks = picks.get(item, [])
@@ -1496,8 +1507,8 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
     Every node becomes a horizontal block with fast single-row arms on top and
     bottom edges; items are assigned to four physical lanes (top/bottom x
     lane0/lane1) with true demand throttling from the final product backward.
-    Produced items choose their output side (top -> lane0, bottom -> lane1);
-    supplied items use the outer terminal lanes (top lane1, bottom lane0).
+    Lane choice follows ``belt_rules.produced_output_lane`` for produced items
+    and ``belt_rules.supplied_terminal_lane`` for supplied items.
     """
     if len(plan.nodes) < 2 or not _lane_plan_ready(plan, rate):
         return None
@@ -1610,13 +1621,15 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
     all_items = sorted(set(produced_items) | set(supplied_items))
     if len(all_items) > 10:
         return None
-    # Each produced item picks top (lane0) or bottom (lane1).  Supplied items
-    # use outer lanes: top lane1 or bottom lane0.
+    # Each produced item picks top or bottom output lane; supplied items use
+    # the outer terminal lanes, both defined in belt_rules.
     choices: dict[str, list[tuple[str, int]]] = {}
     for it in produced_items:
-        choices[it] = [("top", 0), ("bottom", 1)]
+        choices[it] = [("top", produced_output_lane("top")),
+                       ("bottom", produced_output_lane("bottom"))]
     for it in supplied_items:
-        choices[it] = [("top", 1), ("bottom", 0)]
+        choices[it] = [("top", supplied_terminal_lane("top")),
+                       ("bottom", supplied_terminal_lane("bottom"))]
     eval_order = produced_items + supplied_items
 
     best: tuple[tuple, dict, dict[str, tuple[str, int]]] | None = None
@@ -1804,11 +1817,11 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                 comp_row, comp_lo, comp_hi, comp_ordered = comp_of[item]
                 row_y = 0 if comp_row == "top" else bottom_y
                 lane = assign[item][1]
-                preferred_side = row_y - 1 if lane == 0 else row_y + 1
+                preferred_side = row_y + terminal_side_dy(lane)
                 if len(comp_ordered) == 2:
                     terminal_sides = [preferred_side]
                 else:
-                    other_side = row_y + 1 if lane == 0 else row_y - 1
+                    other_side = row_y - terminal_side_dy(lane)
                     terminal_sides = [preferred_side, other_side]
                 sinks_x = pick_xs.get(item, [])
                 if not sinks_x:
