@@ -1,6 +1,6 @@
 {
   "area_bbox": 1960,
-  "area_used": 979,
+  "area_used": 980,
   "bbox": {
     "area": 1960,
     "height": 28,
@@ -10,7 +10,7 @@
     "min_y": 4,
     "width": 70
   },
-  "belt_tiles": 329,
+  "belt_tiles": 331,
   "belts_by_item": {
     "advanced-circuit": {
       "length_cost": 125.39998,
@@ -21,8 +21,8 @@
       "tiles": 2.0
     },
     "copper-cable": {
-      "length_cost": 70.22,
-      "tiles": 95.0
+      "length_cost": 71.193333,
+      "tiles": 96.0
     },
     "copper-plate": {
       "length_cost": 20.995,
@@ -65,8 +65,8 @@
       "tiles": 6.0
     },
     "iron-gear-wheel": {
-      "length_cost": 97.340049,
-      "tiles": 62.0
+      "length_cost": 98.910049,
+      "tiles": 63.0
     },
     "iron-plate": {
       "length_cost": 111.495,
@@ -94,8 +94,8 @@
     }
   },
   "counts": {
-    "belt": 329,
-    "inserter": 176,
+    "belt": 331,
+    "inserter": 175,
     "machine": 48,
     "pipe": 3,
     "pole": 39
@@ -124,7 +124,7 @@
     "transport-belt": 1.5,
     "underground-belt": 0.2
   },
-  "inserter_count": 176,
+  "inserter_count": 175,
   "machine_count": 48,
   "machines_by_recipe": {
     "advanced-circuit": 11,
@@ -156,14 +156,14 @@
   "power_coverage": 1.0,
   "schema_version": "aitorio/1.0",
   "surplus": {},
-  "transport_cost": 567.221479,
+  "transport_cost": 569.764813,
   "underground_blocked_entries": 0,
   "underground_front_entries": 0,
   "underground_side_entries": 0,
   "underground_side_rate": 0.0,
   "underground_unfed_entries": 0,
   "warnings": 0,
-  "weighted_belt_cost": 567.101479,
+  "weighted_belt_cost": 569.644813,
   "weighted_pipe_cost": 0.12,
-  "wire_length": 211.3916
+  "wire_length": 210.7424
 }

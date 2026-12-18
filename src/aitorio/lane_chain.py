@@ -940,9 +940,11 @@ class _Builder:
                             mixed_pair = (ra, rb) if ra <= rb else (rb, ra)
                             mixed_pairs.add(mixed_pair)
         # Insert compact lane switches on single-item produced lines whose
-        # flow exceeds one lane but fits the full belt.  The two-tile detour
-        # above the belt turns upstream lane1 flow onto lane0; downstream arms
-        # keep dropping onto lane1, so both lanes carry the same item.
+        # flow exceeds one lane but fits the full belt.  The three-tile detour
+        # above the belt (E, E, S) turns upstream lane1 flow onto lane0 and
+        # side-loads into the main row from the north; a straight centre belt
+        # fills the main row between the north turn and the side-load receiver.
+        # Downstream arms keep dropping onto lane1, so both lanes carry the item.
         _ic_bonus = self.cfg.tiers.inserter_capacity_bonus
         _bulk_bonus = self.cfg.tiers.bulk_inserter_capacity_bonus
         for comp in components:
@@ -986,16 +988,20 @@ class _Builder:
             drop_cols = {x for x, _r in arms_on_row}
             forbid = drop_cols
             best: tuple[tuple[float, float, int], int] | None = None
-            for x in range(lo, hi):
-                if x in forbid or x + 1 in forbid:
+            for x in range(lo, hi - 1):
+                if x in forbid or x + 1 in forbid or x + 2 in forbid:
                     continue
-                t1, t2 = (x, row - 1), (x + 1, row - 1)
-                if (t1 in self.occupied or t2 in self.occupied
-                        or t1 in self.belt_tiles
-                        or t2 in self.belt_tiles):
+                t1 = (x, row - 1)
+                t2 = (x + 1, row - 1)
+                t3 = (x + 2, row - 1)
+                if any(t in self.occupied or t in self.belt_tiles
+                       for t in (t1, t2, t3)):
+                    continue
+                if ((x + 1, row) not in self.belt_tiles
+                        or (x + 2, row) not in self.belt_tiles):
                     continue
                 upcap = sum(r for dx, r in arms_on_row if dx < x)
-                downcap = sum(r for dx, r in arms_on_row if dx > x + 1)
+                downcap = sum(r for dx, r in arms_on_row if dx > x + 2)
                 if upcap <= 1e-9 or downcap <= 1e-9:
                     continue
                 up = min(self.lane_cap, upcap)
@@ -1018,9 +1024,11 @@ class _Builder:
                     f"lane general: lane-switch tile missing for {real}")
             turn.direction = DIR_N
             self.add_belt(sw_x, row - 1, DIR_E, real, role="lane_switch")
-            self.add_belt(sw_x + 1, row - 1, DIR_S, real, role="lane_switch")
+            self.add_belt(sw_x + 1, row - 1, DIR_E, real, role="lane_switch")
+            self.add_belt(sw_x + 2, row - 1, DIR_S, real, role="lane_switch")
             item_tiles[gid].add((sw_x, row - 1))
             item_tiles[gid].add((sw_x + 1, row - 1))
+            item_tiles[gid].add((sw_x + 2, row - 1))
         for gid, item, p, row_y in side_input_ports:
             sx, sy = p.x, p.y
             turn = next(

@@ -240,7 +240,7 @@
       ],
       "rate": 2.455555556,
       "recipe": "copper-cable",
-      "template": "lane|grid1_4_0|assembling-machine-3|copper-cable|9|2:i:copper-plate:1|0/1/0/1/0/0/1/1/0:o:copper-cable#0~29.200000000:1,1/2/1/2/1/1/2/2/1:o:copper-cable#1~15.000000000:2|fast-inserter|P|copper-plate:2",
+      "template": "lane|grid1_4_0|assembling-machine-3|copper-cable|9|2:i:copper-plate:1|0/1/0/1/0/0/1/1/0:o:copper-cable#0~29.200000000:1,1/2/1/2/1/-1/2/2/1:o:copper-cable#1~15.000000000:2|fast-inserter|P|copper-plate:2",
       "width": 27,
       "x": 0,
       "y": 4
@@ -946,7 +946,7 @@
       ],
       "rate": 2.355,
       "recipe": "iron-gear-wheel",
-      "template": "lane|grid3_18_0|assembling-machine-3|iron-gear-wheel|10|2:i:iron-plate:1|2:o:iron-gear-wheel:1|fast-inserter|P|iron-plate:4",
+      "template": "lane|grid3_18_0|assembling-machine-3|iron-gear-wheel|10|2:i:iron-plate:1|2/2/2/2/2/2/0/2/2/2:o:iron-gear-wheel:1|fast-inserter|P|iron-plate:4",
       "width": 30,
       "x": 0,
       "y": 18
@@ -1549,7 +1549,7 @@
     {
       "block_id": null,
       "capacity": null,
-      "direction": 4,
+      "direction": 0,
       "drop_direction": null,
       "electric": false,
       "entity_id": "belt:copper-cable:16:10",
@@ -1579,7 +1579,37 @@
     {
       "block_id": null,
       "capacity": null,
-      "direction": 0,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:copper-cable:16:9",
+      "extra": {
+        "role": "lane_switch"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "copper-cable",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "fast-transport-belt",
+      "net_id": "net:copper-cable",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 16,
+      "y": 9
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
       "drop_direction": null,
       "electric": false,
       "entity_id": "belt:copper-cable:17:10",
@@ -4072,6 +4102,36 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
+      "entity_id": "belt:iron-gear-wheel:20:23",
+      "extra": {
+        "role": "lane_switch"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "iron-gear-wheel",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "fast-transport-belt",
+      "net_id": "net:iron-gear-wheel",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 20,
+      "y": 23
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": null,
+      "electric": false,
       "entity_id": "belt:iron-gear-wheel:20:24",
       "extra": {
         "role": "input_port"
@@ -4102,6 +4162,36 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
+      "entity_id": "belt:iron-gear-wheel:21:23",
+      "extra": {
+        "role": "lane_switch"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "iron-gear-wheel",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "fast-transport-belt",
+      "net_id": "net:iron-gear-wheel",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 21,
+      "y": 23
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
       "entity_id": "belt:iron-gear-wheel:21:24",
       "extra": {
         "role": "input_port"
@@ -4125,6 +4215,36 @@
       "width": 1,
       "x": 21,
       "y": 24
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 8,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:iron-gear-wheel:22:23",
+      "extra": {
+        "role": "lane_switch"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "iron-gear-wheel",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "fast-transport-belt",
+      "net_id": "net:iron-gear-wheel",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 22,
+      "y": 23
     },
     {
       "block_id": null,
@@ -4192,36 +4312,6 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:iron-gear-wheel:24:23",
-      "extra": {
-        "role": "lane_switch"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "iron-gear-wheel",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "fast-transport-belt",
-      "net_id": "net:iron-gear-wheel",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 24,
-      "y": 23
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": null,
-      "electric": false,
       "entity_id": "belt:iron-gear-wheel:24:24",
       "extra": {
         "role": "input_port"
@@ -4245,36 +4335,6 @@
       "width": 1,
       "x": 24,
       "y": 24
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:iron-gear-wheel:25:23",
-      "extra": {
-        "role": "lane_switch"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "iron-gear-wheel",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "fast-transport-belt",
-      "net_id": "net:iron-gear-wheel",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 25,
-      "y": 23
     },
     {
       "block_id": null,
@@ -14326,40 +14386,6 @@
       "capacity": null,
       "direction": 8,
       "drop_direction": 8,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:copper-cable:0:bottom_5_1",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "copper-cable",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 16,
-      "y": 9
-    },
-    {
-      "block_id": "blk:copper-cable:0",
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
       "electric": true,
       "entity_id": "blk:copper-cable:0:bottom_6_0",
       "extra": {
@@ -16840,7 +16866,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 20,
+      "x": 18,
       "y": 23
     },
     {
@@ -19653,7 +19679,7 @@
       "virtual": false,
       "width": 1,
       "x": 25,
-      "y": 25
+      "y": 23
     },
     {
       "block_id": null,
@@ -20999,7 +21025,7 @@
       "step": 6,
       "uncovered": 0,
       "wire_count": 38,
-      "wire_length": 211.3916
+      "wire_length": 210.7424
     },
     "seed": 1234
   },
@@ -21358,6 +21384,10 @@
         [
           15,
           10
+        ],
+        [
+          16,
+          9
         ],
         [
           16,
@@ -22823,11 +22853,23 @@
         ],
         [
           20,
+          23
+        ],
+        [
+          20,
           24
         ],
         [
           21,
+          23
+        ],
+        [
+          21,
           24
+        ],
+        [
+          22,
+          23
         ],
         [
           22,
@@ -22839,15 +22881,7 @@
         ],
         [
           24,
-          23
-        ],
-        [
-          24,
           24
-        ],
-        [
-          25,
-          23
         ],
         [
           25,
@@ -25025,6 +25059,32 @@
     },
     {
       "a": [
+        19,
+        23
+      ],
+      "b": [
+        25,
+        23
+      ],
+      "kind": "copper",
+      "length": 6.0,
+      "wire_id": "wire:25"
+    },
+    {
+      "a": [
+        25,
+        23
+      ],
+      "b": [
+        31,
+        23
+      ],
+      "kind": "copper",
+      "length": 6.0,
+      "wire_id": "wire:26"
+    },
+    {
+      "a": [
         31,
         23
       ],
@@ -25034,7 +25094,7 @@
       ],
       "kind": "copper",
       "length": 6.0,
-      "wire_id": "wire:25"
+      "wire_id": "wire:27"
     },
     {
       "a": [
@@ -25047,7 +25107,7 @@
       ],
       "kind": "copper",
       "length": 6.0,
-      "wire_id": "wire:26"
+      "wire_id": "wire:28"
     },
     {
       "a": [
@@ -25060,32 +25120,6 @@
       ],
       "kind": "copper",
       "length": 6.0,
-      "wire_id": "wire:27"
-    },
-    {
-      "a": [
-        19,
-        23
-      ],
-      "b": [
-        25,
-        25
-      ],
-      "kind": "copper",
-      "length": 6.3246,
-      "wire_id": "wire:28"
-    },
-    {
-      "a": [
-        25,
-        25
-      ],
-      "b": [
-        31,
-        23
-      ],
-      "kind": "copper",
-      "length": 6.3246,
       "wire_id": "wire:29"
     },
     {

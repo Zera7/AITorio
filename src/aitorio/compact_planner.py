@@ -1566,21 +1566,40 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         op_rate = lh_rate if dist == 2 else rate
         return max(1, math.ceil(flow / op_rate - 1e-9))
 
+    def single_switch_offsets(count: int) -> tuple[int, ...]:
+        """Per-machine offsets for a one-arm W3 side with a 3-cell gap.
+
+        Arms normally sit every 3 columns, leaving only two free cells between
+        neighbours.  Shifting one arm left by two columns near the right third
+        opens a four-column run that fits the three-tile detour + centre tile.
+        """
+        offs = [2] * count
+        k = (2 * count) // 3
+        if 0 < k < count:
+            offs[k] = 0
+        return tuple(offs)
+
     def pattern_entry_offsets(count: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
         """Per-machine offsets for a two-arm W3 side leaving a switch gap.
 
         Each machine leaves one free column; every pair of machines keeps
         adjacent free cells usable for pole placement, while a shifted pair
-        near the right third creates the lane-switch detour slot.
+        near the right third creates the lane-switch detour slot.  One
+        secondary arm is omitted at the gap so three consecutive top cells
+        are free for the three-tile detour and the centre tile.
         """
         free = [2 if m % 2 == 0 else 0 for m in range(count)]
         b = 2 * (count // 3)
+        omit = -1
         if 2 <= b <= count - 2 and b % 2 == 0:
             free[b - 1] = 2
             free[b] = 0
+            omit = b - 1
         e0 = tuple(0 if f == 2 else 1 for f in free)
-        e1 = tuple(1 if f == 2 else 2 for f in free)
-        return e0, e1
+        e1_list = [1 if f == 2 else 2 for f in free]
+        if 0 <= omit < count:
+            e1_list[omit] = -1
+        return e0, tuple(e1_list)
 
     belt_name = cfg.tiers.belt_max or "transport-belt"
     belt_cap = (
@@ -1599,10 +1618,12 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     ) -> bool:
         """Check arm-row geometry and lane capacity for a lane-switch line.
 
-        Output arms on the near row drop onto lane1.  A two-tile detour above
-        the belt moves upstream lane1 flow onto lane0 while downstream arms
-        keep dropping lane1.  Both lane flows must fit lane_cap and every arm
-        group must have enough inserter capacity.
+        Output arms on the near row drop onto lane1.  A three-tile detour above
+        the belt (E, E, S) side-loads into the main row from the north onto
+        lane0, with a straight centre tile filling the main row between the
+        north turn and the side-load receiver; downstream arms keep dropping
+        lane1.  Both lane flows must fit lane_cap and every arm group must
+        have enough inserter capacity.
         """
         if grid_fluid_slots.get(pn):
             return False
@@ -1625,9 +1646,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         n_arms = len(entries)
         if n_arms <= 0 or n_arms >= mw:
             return False
-        pattern = (mw == 3 and n_arms == 2)
-        if pattern:
+        if mw == 3 and n_arms == 2:
             off_tuples = list(pattern_entry_offsets(count))
+        elif mw == 3 and n_arms == 1:
+            off_tuples = [single_switch_offsets(count)]
         else:
             base = _grid_preferred_offsets(n_arms, mw)
             if any(o is None for o in base):
@@ -1638,7 +1660,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         for j, (tok, _idx) in enumerate(entries):
             offs = off_tuples[j]
             for k in range(count):
-                col = k * mw + offs[k]
+                off_k = offs[k]
+                if off_k < 0:
+                    continue
+                col = k * mw + off_k
                 arm_cols.add(col)
                 if tok == switch_token:
                     switch_drops.append(col)
@@ -1648,11 +1673,11 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             total_rate * shares[i] / total_rate
             for i, tok in enumerate(tokens) if tok == switch_token)
         arm_rate = rate
-        for x in range(0, count * mw - 1):
-            if x in arm_cols or x + 1 in arm_cols:
+        for x in range(0, count * mw - 2):
+            if x in arm_cols or x + 1 in arm_cols or x + 2 in arm_cols:
                 continue
             up = sum(1 for c in switch_drops if c < x)
-            down = sum(1 for c in switch_drops if c > x + 1)
+            down = sum(1 for c in switch_drops if c > x + 2)
             if up <= 0 or down <= 0:
                 continue
             upcap = min(lane_cap, up * arm_rate)
@@ -2005,10 +2030,13 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         """Per-arm offsets: int (same for every machine) or a tuple per machine."""
         Wn = W_by_node[nid]
         count = nodes[nid].machines
-        if (Wn == 3 and len(arms) == 2
-                and any(role == "output" and item in lane_switch_items
-                        for role, item, _dist in arms)):
-            return list(pattern_entry_offsets(count))
+        if Wn == 3:
+            sw_out = [a for a in arms
+                      if a[0] == "output" and a[1] in lane_switch_items]
+            if len(arms) == 2 and sw_out:
+                return list(pattern_entry_offsets(count))
+            if len(arms) == 1 and sw_out:
+                return [single_switch_offsets(count)]
         return list(grid_side_offsets(nid, side, len(arms)))
 
     forced_bottom = {
@@ -2184,8 +2212,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                    for off, (role, item, dist) in zip(offs, arms, strict=True)]
                 for off in offs:
                     if isinstance(off, tuple):
-                        used_offsets[side].extend(off)
-                    else:
+                        used_offsets[side].extend(v for v in off if v >= 0)
+                    elif int(off) >= 0:
                         used_offsets[side].append(int(off))
                 arm_y = block_y[nid] + (1 if side == "top" else 5)
                 for off, role, item, dist in node_spec[side]:
@@ -2193,6 +2221,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         long_hands += count
                     for k in range(count):
                         off_k = off[k] if isinstance(off, tuple) else off
+                        if off_k < 0:
+                            continue
                         x = block_x[nid] + lpad + k * Wn + off_k
                         arms_global[arm_y].add(x)
                         (drop_xs if role == "output" else pick_xs)[item].append(x)
@@ -3077,14 +3107,16 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             offs = side_arm_offsets(nid, side, arms)
                         for off in offs:
                             if isinstance(off, tuple):
-                                used_offsets[side].extend(off)
-                            else:
+                                used_offsets[side].extend(v for v in off if v >= 0)
+                            elif int(off) >= 0:
                                 used_offsets[side].append(int(off))
                         arm_y = by0 + (1 if side == "top" else 5)
                         for off, (role, it, _dist) in zip(
                                 offs, arms, strict=True):
                             for k in range(count):
                                 off_k = off[k] if isinstance(off, tuple) else off
+                                if off_k < 0:
+                                    continue
                                 x = block_x[nid] + lpad + k * Wn + off_k
                                 arm_tiles.add((x, arm_y))
                                 (drop_xs if role == "output"

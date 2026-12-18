@@ -851,6 +851,8 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
             edge = "N" if side == "top" else "S"
             for idx, (off, role, item, dist) in enumerate(spec):
                 off_k = off[k] if isinstance(off, tuple) else off
+                if off_k < 0:
+                    continue
                 direction, pickup, drop = _edge_arm_dirs(edge, role)
                 arm_name = inserter if dist == 1 else LONG_HANDED_INSERTER
                 entities.append(LocalEntity(
@@ -901,8 +903,10 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                 y = 3 + H if dist == 1 else 4 + H
             all_cols = [
                 k * W + (off[k] if isinstance(off, tuple) else off)
-                for off in offs for k in range(count)]
+                for off in offs for k in range(count)
+                if (off[k] if isinstance(off, tuple) else off) >= 0]
             min_col = min(all_cols)
+            active_arms = len(all_cols)
             splits = port_splits.get(token, 1)
             if splits > 1:
                 lo_x = left_pad + min_col
@@ -913,7 +917,7 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                         f"_agg_p{si}",
                         "N" if side == "top" else "S", px, y,
                         DIR_E, "item", _real_item(token), role, -1,
-                        arms=len(offs) * count, key_item=token,
+                        arms=active_arms, key_item=token,
                         flow_weight=(_token_weight(token)
                                      if _is_split_token(token) else 1.0)))
             else:
@@ -921,7 +925,7 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                     f"{role[:2]}_{token}_{'n' if side == 'top' else 's'}_agg",
                     "N" if side == "top" else "S", left_pad + min_col, y,
                     DIR_E, "item", _real_item(token), role, -1,
-                    arms=len(offs) * count, key_item=token,
+                    arms=active_arms, key_item=token,
                     flow_weight=(_token_weight(token)
                                  if _is_split_token(token) else 0.0)))
     for side_name, spec in (("W", west_spec), ("E", east_spec)):

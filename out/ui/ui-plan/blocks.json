@@ -245,7 +245,7 @@
       ],
       "rate": 2.455555556,
       "recipe": "copper-cable",
-      "template": "lane|grid1_4_0|assembling-machine-3|copper-cable|9|2:i:copper-plate:1|0/1/0/1/0/0/1/1/0:o:copper-cable#0~29.200000000:1,1/2/1/2/1/1/2/2/1:o:copper-cable#1~15.000000000:2|fast-inserter|P|copper-plate:2",
+      "template": "lane|grid1_4_0|assembling-machine-3|copper-cable|9|2:i:copper-plate:1|0/1/0/1/0/0/1/1/0:o:copper-cable#0~29.200000000:1,1/2/1/2/1/-1/2/2/1:o:copper-cable#1~15.000000000:2|fast-inserter|P|copper-plate:2",
       "width": 27,
       "x": 0,
       "y": 4
@@ -991,7 +991,7 @@
       ],
       "rate": 2.355,
       "recipe": "iron-gear-wheel",
-      "template": "lane|grid3_18_0|assembling-machine-3|iron-gear-wheel|10|2:i:iron-plate:1|2:o:iron-gear-wheel:1|fast-inserter|P|iron-plate:4",
+      "template": "lane|grid3_18_0|assembling-machine-3|iron-gear-wheel|10|2:i:iron-plate:1|2/2/2/2/2/2/0/2/2/2:o:iron-gear-wheel:1|fast-inserter|P|iron-plate:4",
       "width": 30,
       "x": 0,
       "y": 18
