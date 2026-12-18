@@ -2332,6 +2332,29 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 ordered = sorted(comp, key=lambda it: assign[it][1])
                 components.append((row_y, lo, hi, ordered))
                 row_ranges[row_y].append((lo, hi, ordered[0], len(ordered) > 1))
+        # A terminal-only output may not share its lane with another item in
+        # the same continuous belt component: different product outputs must
+        # live on distinct lanes/rows or separate short plain-belt segments.
+        for _row_y, _lo, _hi, _ordered in components:
+            _lane_members: dict[int, set[str]] = {0: set(), 1: set()}
+            _lane_items: dict[int, set[str]] = {0: set(), 1: set()}
+            for _it in _ordered:
+                _ln = assign[_it][1]
+                _lane_items[_ln].add(_it)
+                _lane_members[_ln].add(stream_real.get(_it, _it))
+            for _ln in (0, 1):
+                if (len(_lane_members[_ln]) > 1
+                        and any(_it in terminal_only_items
+                                for _it in _lane_items[_ln])):
+                    return None
+                # Small multi-product plans keep a lane exclusive to its
+                # produced item as well, so dense optional rows never chain
+                # different outputs through gaps on one lane.
+                if (len(all_items) <= 16 and len(terminal_only_items) > 1
+                        and len(_lane_members[_ln]) > 1
+                        and any(_it in produced_item_set
+                                for _it in _lane_items[_ln])):
+                    return None
         for row_y in row_ranges:
             comps = sorted((c for c in components if c[0] == row_y), key=lambda c: c[1])
             for left_c, right_c in zip(comps, comps[1:], strict=False):
