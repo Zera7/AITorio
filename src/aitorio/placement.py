@@ -954,6 +954,51 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
             return pos
     return None
 
+def _lane_general_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
+    """Topologically lay generalized lane-chain blocks in one horizontal row."""
+    by_id = {b.block_id: b for b in blocks}
+    produced: dict[str, str] = {}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind == "item" and p.role == "output":
+                if p.item in produced:
+                    return None
+                produced[p.item] = b.block_id
+    deps: dict[str, set[str]] = {b.block_id: set() for b in blocks}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind == "item" and p.role == "input" and p.item in produced:
+                src = produced[p.item]
+                if src != b.block_id:
+                    deps[b.block_id].add(src)
+    levels: dict[str, int] = {}
+
+    def level_of(bid: str, visiting: set[str]) -> int | None:
+        if bid in levels:
+            return levels[bid]
+        if bid in visiting:
+            return None
+        lv = 0
+        for dep in deps[bid]:
+            dl = level_of(dep, visiting | {bid})
+            if dl is None:
+                return None
+            lv = max(lv, dl + 1)
+        levels[bid] = lv
+        return lv
+
+    for bid in by_id:
+        if level_of(bid, set()) is None:
+            return None
+    order = sorted(by_id, key=lambda bid: (levels[bid], by_id[bid].recipe, bid))
+    pos: dict[str, tuple[int, int]] = {}
+    cx = 0
+    for bid in order:
+        pos[bid] = (cx, 0)
+        cx += by_id[bid].width
+    return pos
+
+
 def _lane_row_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
     """Lay producers left and the consumer row right for a two-producer chain."""
     def line_key(b: BlockInstance) -> tuple[int, str]:
@@ -981,6 +1026,8 @@ def layout_lane_chain(blocks: list[BlockInstance], cfg: Config) -> Placement:
     """Lay producer machines and the consumer row in one horizontal line."""
     if any(str(b.template).startswith("lane|line|") for b in blocks):
         pos = _lane_line_positions(blocks)
+    elif any(str(b.template).startswith("lane|gen|") for b in blocks):
+        pos = _lane_general_positions(blocks)
     else:
         pos = _lane_row_positions(blocks)
     if pos is None:

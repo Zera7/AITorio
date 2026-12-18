@@ -516,6 +516,177 @@ class _Builder:
         self._turn_broken_ends()
         return item_tiles, mixed_pairs
 
+    def build_general_chain(self) -> None:
+        """Lay row buses for a generalized multi-stage line plan.
+
+        Every item's physical row is read from its block ports, and its lane
+        comes from the source side (produced top -> lane0, bottom -> lane1;
+        supplied outer lanes: top -> lane1, bottom -> lane0).
+        """
+        source_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
+        sink_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
+        item_ports: dict[str, list[Port]] = defaultdict(list)
+        for b in self.blocks:
+            for p in b.ports:
+                if p.kind != "item":
+                    continue
+                item_ports[p.item].append(p)
+                (source_ports if p.role == "output" else sink_ports)[p.item].append((b, p))
+        item_row: dict[str, int] = {}
+        item_lane: dict[str, int] = {}
+        produced: set[str] = set()
+        for item, ports in item_ports.items():
+            ys = {p.y for p in ports}
+            if len(ys) != 1:
+                raise RuntimeError(f"lane general: item {item} uses multiple rows {ys}")
+            row_y = next(iter(ys))
+            outs = [p for p in ports if p.role == "output"]
+            ins = [p for p in ports if p.role == "input"]
+            if outs:
+                produced.add(item)
+                sides = {p.side for p in outs}
+                if len(sides) != 1:
+                    raise RuntimeError(f"lane general: output ports for {item} differ in side")
+                item_lane[item] = 0 if next(iter(sides)) == "N" else 1
+            else:
+                sides = {p.side for p in ins}
+                if len(sides) != 1:
+                    raise RuntimeError(f"lane general: input ports for {item} differ in side")
+                item_lane[item] = 1 if next(iter(sides)) == "N" else 0
+            if any(p.side != ("N" if row_y == 0 else "S") for p in ports):
+                raise RuntimeError(f"lane general: port side/row mismatch for {item}")
+            item_row[item] = row_y
+        input_pickups, output_drops = self._arm_tiles()
+        product_item = next(iter(self.plan.products), None)
+        all_items = sorted(set(item_ports) | set(item_row))
+        raw: dict[str, tuple[int, int, int]] = {}
+        for item in all_items:
+            row = item_row[item]
+            picks = [t for t in input_pickups.get(item, []) if t[1] == row]
+            drops = [t for t in output_drops.get(item, []) if t[1] == row]
+            if len(item_row) and any(t[1] != row for t in input_pickups.get(item, [])):
+                raise RuntimeError(f"lane general: pickup row mismatch for {item}")
+            if any(t[1] != row for t in output_drops.get(item, [])):
+                raise RuntimeError(f"lane general: drop row mismatch for {item}")
+            if item in produced:
+                if not drops:
+                    raise RuntimeError(f"lane general: produced item {item} has no output")
+                start = min(t[0] for t in drops)
+                end = max([t[0] for t in picks] + [t[0] for t in drops])
+            else:
+                if not picks:
+                    raise RuntimeError(f"lane general: supplied item {item} unused")
+                start, end = min(t[0] for t in picks), max(t[0] for t in picks)
+            raw[item] = (row, start, end)
+
+        # Extend overlapping two-item row clusters to a common lane-shared span.
+        extended: dict[str, tuple[int, int, int]] = {}
+        components: list[list[str]] = []
+        for row in sorted({v[0] for v in raw.values()}):
+            row_items = [it for it in all_items if raw[it][0] == row]
+            unvisited = set(row_items)
+            while unvisited:
+                seed = sorted(unvisited)[0]
+                comp = [seed]
+                unvisited.remove(seed)
+                changed = True
+                while changed:
+                    changed = False
+                    lo = min(raw[it][1] for it in comp)
+                    hi = max(raw[it][2] for it in comp)
+                    for cand in sorted(unvisited):
+                        if raw[cand][1] <= hi and lo <= raw[cand][2]:
+                            comp.append(cand)
+                            unvisited.remove(cand)
+                            changed = True
+                if len(comp) > 2:
+                    raise RuntimeError(f"lane general: >2 overlapping items on row {row}: {comp}")
+                components.append(comp)
+                lo = min(raw[it][1] for it in comp)
+                hi = max(raw[it][2] for it in comp)
+                for it in comp:
+                    extended[it] = (row, lo, hi)
+        item_tiles: dict[str, set[tuple[int, int]]] = defaultdict(set)
+        mixed_pairs: set[tuple[str, str]] = set()
+        for comp in sorted(components, key=lambda c: (raw[c[0]][0], min(raw[it][1] for it in c))):
+            row, lo, hi = extended[comp[0]]
+            if len(comp) == 2:
+                if item_lane[comp[0]] == item_lane[comp[1]]:
+                    raise RuntimeError(f"lane general: lane collision on row {row}: {comp}")
+                ordered = sorted(comp, key=lambda it: item_lane[it])
+                for x in range(lo, hi + 1):
+                    self.add_belt(x, row, DIR_E, "", role="input_port",
+                                  lanes=list(ordered))
+                    for it in ordered:
+                        item_tiles[it].add((x, row))
+                ia, ib = sorted(ordered)
+                mixed_pairs.add((ia, ib))
+            else:
+                it = comp[0]
+                for x in range(lo, hi + 1):
+                    self.add_belt(x, row, DIR_E, it, role="input_port")
+                    item_tiles[it].add((x, row))
+        self._turn_broken_ends()
+
+        for item in sorted(self.plan.supplied):
+            if item not in extended:
+                raise RuntimeError(f"lane general: missing supplied interval {item}")
+            row, lo, hi = extended[item]
+            lane = item_lane[item]
+            terminal_id = f"terminal:supplied:{item}"
+            tx, ty = self.place_lane_terminal(
+                range(lo, hi + 1), row, lane, item, "producer", terminal_id)
+            sinks = sorted(sink_ports.get(item, []),
+                           key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
+            if not sinks:
+                raise RuntimeError(f"lane general: supplied item {item} has no sinks")
+            refs = [_port_ref(b.block_id, p) for b, p in sinks]
+            rate = round(sum(p.flow for _, p in sinks), 9)
+            net_tiles = set(item_tiles[item]) | {(tx, ty)} | {(p.x, p.y) for _, p in sinks}
+            self.add_net(
+                item, rate, _terminal_ref(terminal_id, tx, ty), refs,
+                [[x, y] for x, y in sorted(net_tiles)],
+                mixed_with=_companions(item, mixed_pairs), deficit=0.0,
+            )
+        for item in sorted(produced - ({product_item} if product_item else set())):
+            sources = sorted(source_ports.get(item, []),
+                             key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
+            sinks = sorted(sink_ports.get(item, []),
+                           key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
+            if not sources or not sinks:
+                raise RuntimeError(f"lane general: incomplete net for {item}")
+            sb, sp = sources[0]
+            rate = round(max(sum(p.flow for _, p in sources),
+                             sum(p.flow for _, p in sinks)), 9)
+            net_tiles = set(item_tiles.get(item, set()))
+            net_tiles.update((p.x, p.y) for _, p in sources)
+            net_tiles.update((p.x, p.y) for _, p in sinks)
+            refs = [_port_ref(b.block_id, p) for b, p in sinks]
+            self.add_net(
+                item, rate, _port_ref(sb.block_id, sp), refs,
+                [[x, y] for x, y in sorted(net_tiles)],
+                mixed_with=_companions(item, mixed_pairs),
+            )
+        if product_item is None or product_item not in source_ports:
+            raise RuntimeError("lane general: missing product output port")
+        sources = sorted(source_ports[product_item],
+                         key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
+        pb, port = sources[0]
+        terminal_id = f"terminal:product:{product_item}"
+        tx, ty = self.place_terminal(
+            (port.x, port.y), product_item, "consumer", terminal_id,
+            [(1, 0), (0, -1), (0, 1), (-1, 0)])
+        rate = round(max(port.flow, self.plan.products.get(product_item, 0.0)), 9)
+        net_tiles = set(item_tiles.get(product_item, set()))
+        net_tiles.update((p.x, p.y) for _, p in sources)
+        net_tiles.add((tx, ty))
+        self.add_net(
+            product_item, rate, _port_ref(pb.block_id, port),
+            [_terminal_ref(terminal_id, tx, ty)],
+            [[x, y] for x, y in sorted(net_tiles)],
+            mixed_with=_companions(product_item, mixed_pairs),
+        )
+
     def build_multichain(self) -> None:
         """Lay compact top/bottom row buses for a multi-stage lane line."""
         consumers = _consumer_rows(self.blocks)
@@ -710,7 +881,9 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
                      method: str = "sa") -> Layout:
     """Complete a lane-chain layout: buses, terminals, power and backpressure warnings."""
     builder = _Builder(list(entities), blocks, plan, reg, cfg)
-    if any(str(b.template).startswith(_LINE_PREFIX) for b in blocks):
+    if any(str(b.template).startswith("lane|gen|") for b in blocks):
+        builder.build_general_chain()
+    elif any(str(b.template).startswith(_LINE_PREFIX) for b in blocks):
         builder.build_multichain()
     else:
         builder.build_supply()

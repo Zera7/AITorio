@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import itertools
 import math
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field, replace
 from typing import Any, cast
 
@@ -1234,6 +1234,278 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
             return {"nodes": info_nodes, "per": per, "order": order}
     return None
 
+def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
+                       rate: float) -> dict | None:
+    """Generalized compact line plan for small item-only multi-stage DAGs.
+
+    Every node becomes a horizontal block with fast single-row arms on top and
+    bottom edges; items are assigned to four physical lanes (top/bottom x
+    lane0/lane1) with true demand throttling from the final product backward.
+    Produced items choose their output side (top -> lane0, bottom -> lane1);
+    supplied items use the outer terminal lanes (top lane1, bottom lane0).
+    """
+    if len(plan.nodes) < 2 or not _lane_plan_ready(plan, rate):
+        return None
+    nodes = {n.node_id: n for n in plan.nodes}
+    recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
+    item_io = {nid: _recipe_items(recipes[nid], reg) for nid in nodes}
+    if any(fin or fout for _, _, fin, fout in item_io.values()):
+        return None
+    if any(len(item_io[nid][1]) != 1 or not item_io[nid][0] for nid in nodes):
+        return None
+    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
+    heights = {m.height for m in machines.values()}
+    if len(heights) != 1:
+        return None
+    if any(n.machines <= 0 or n.machines > cfg.place.max_block_machines
+           for n in plan.nodes):
+        return None
+    prod_of_item: dict[str, str] = {}
+    for nid in nodes:
+        out_item = item_io[nid][1][0]
+        if out_item in prod_of_item:
+            return None
+        prod_of_item[out_item] = nid
+    if len(prod_of_item) != len(nodes):
+        return None
+    out_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    in_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    for edge in plan.edges:
+        if edge.source in nodes and edge.sink in nodes:
+            out_nodes[edge.source].add(edge.sink)
+            in_nodes[edge.sink].add(edge.source)
+    terminals = [nid for nid in nodes if not out_nodes[nid]]
+    if len(terminals) != 1:
+        return None
+    consumer_id = terminals[0]
+    c_out_item = item_io[consumer_id][1][0]
+    if c_out_item not in plan.products:
+        return None
+    # Multi-stage only: at least one intermediate node has both internal
+    # predecessors and successors.  This preserves legacy compact 2-node plans.
+    if not any(in_nodes[nid] and out_nodes[nid] and nid != consumer_id
+               for nid in nodes):
+        return None
+    # Topological ordering (level, recipe) with consumer last.
+    indeg = {nid: len(in_nodes[nid]) for nid in nodes}
+    ready = sorted([nid for nid in nodes if indeg[nid] == 0],
+                   key=lambda nid: nodes[nid].recipe)
+    topo: list[str] = []
+    while ready:
+        nid = ready.pop(0)
+        topo.append(nid)
+        for nxt in sorted(out_nodes[nid], key=lambda n: nodes[n].recipe):
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                ready.append(nxt)
+                ready.sort(key=lambda nid: nodes[nid].recipe)
+    if len(topo) != len(nodes):
+        return None
+    level: dict[str, int] = {}
+    for nid in topo:
+        level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
+    order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
+    if order[-1] != consumer_id:
+        order = [nid for nid in order if nid != consumer_id] + [consumer_id]
+    # True demand propagation from the final product backward.
+    delivered = sum(e.rate for e in plan.edges
+                    if e.source == consumer_id and not e.sink.startswith("backpressure:"))
+    if delivered <= 0:
+        return None
+    c_res = recipes[consumer_id].results[0]
+    c_total = min(nodes[consumer_id].rate, delivered / c_res.amount)
+    if c_total <= 0:
+        return None
+    crafts_total: dict[str, float] = {consumer_id: c_total}
+    consumers_of_item: dict[str, list[tuple[str, float]]] = {}
+    for nid in nodes:
+        for ing in recipes[nid].ingredients:
+            if ing.type == "item" and ing.name in prod_of_item and ing.amount > 0:
+                consumers_of_item.setdefault(ing.name, []).append((nid, ing.amount))
+    for nid in reversed(topo):
+        if nid == consumer_id:
+            continue
+        out_item = item_io[nid][1][0]
+        res = recipes[nid].results[0]
+        need = sum(amount * crafts_total.get(cn, 0.0)
+                   for cn, amount in consumers_of_item.get(out_item, []))
+        if need <= 0:
+            return None
+        total = min(nodes[nid].rate, need / res.amount)
+        if total <= 0:
+            return None
+        crafts_total[nid] = total
+    per = {nid: crafts_total[nid] / nodes[nid].machines for nid in nodes}
+    input_arms: dict[str, dict[str, int]] = {}
+    output_arms: dict[str, dict[str, int]] = {}
+    for nid in nodes:
+        recipe = recipes[nid]
+        amt: dict[str, float] = {}
+        for ing in recipe.ingredients:
+            if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
+                amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
+        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
+                           for it, a in amt.items()}
+        res = recipe.results[0]
+        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
+    produced_items = sorted(prod_of_item)
+    supplied_items = sorted(set(plan.supplied)
+                            | {it for nid in nodes for it in input_arms[nid]
+                               if it not in prod_of_item})
+    all_items = sorted(set(produced_items) | set(supplied_items))
+    if len(all_items) > 10:
+        return None
+    # Each produced item picks top (lane0) or bottom (lane1).  Supplied items
+    # use outer lanes: top lane1 or bottom lane0.
+    choices: dict[str, list[tuple[str, int]]] = {}
+    for it in produced_items:
+        choices[it] = [("top", 0), ("bottom", 1)]
+    for it in supplied_items:
+        choices[it] = [("top", 1), ("bottom", 0)]
+    eval_order = produced_items + supplied_items
+
+    best: tuple[tuple, dict, dict[str, tuple[str, int]]] | None = None
+
+    def evaluate(assign: dict[str, tuple[str, int]]) -> tuple[int, dict] | None:
+        block_x: dict[str, int] = {}
+        cursor = 0
+        for nid in order:
+            block_x[nid] = cursor
+            cursor += nodes[nid].machines * machines[nid].width
+        specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+        for nid in order:
+            W = machines[nid].width
+            sides: dict[str, list[tuple[str, str]]] = {"top": [], "bottom": []}
+            for item in sorted(input_arms[nid]):
+                row = assign[item][0]
+                sides[row].extend([("input", item)] * input_arms[nid][item])
+            out_item = item_io[nid][1][0]
+            out_row = assign[out_item][0]
+            sides[out_row].extend([("output", out_item)] * output_arms[nid][out_item])
+            node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+            for side in ("top", "bottom"):
+                arms = sides[side]
+                if len(arms) > W:
+                    return None
+                arms.sort(key=lambda pair: (0 if pair[0] == "input" else 1, pair[1]))
+                offs = _spread(len(arms), W)
+                node_spec[side] = [(off, role, item, 1)
+                                   for off, (role, item) in zip(offs, arms, strict=True)]
+            specs[nid] = node_spec
+        drop_xs: dict[str, list[int]] = defaultdict(list)
+        pick_xs: dict[str, list[int]] = defaultdict(list)
+        for nid in order:
+            W = machines[nid].width
+            count = nodes[nid].machines
+            for side in ("top", "bottom"):
+                for off, role, item, _dist in specs[nid][side]:
+                    for k in range(count):
+                        x = block_x[nid] + k * W + off
+                        if role == "output":
+                            drop_xs[item].append(x)
+                        else:
+                            pick_xs[item].append(x)
+        intervals: dict[str, tuple[str, int, int]] = {}
+        for item in all_items:
+            row = assign[item][0]
+            drops = drop_xs.get(item, [])
+            picks = pick_xs.get(item, [])
+            if item in prod_of_item:
+                if not drops:
+                    return None
+                start = min(drops)
+                end = max(picks) if picks else max(drops)
+            else:
+                if not picks:
+                    return None
+                start, end = min(picks), max(picks)
+            if end < start:
+                return None
+            intervals[item] = (row, start, end)
+        for i, a in enumerate(all_items):
+            ra, sa, ea = intervals[a]
+            la = assign[a][1]
+            for b in all_items[i + 1:]:
+                rb, sb, eb = intervals[b]
+                if ra != rb:
+                    continue
+                lb = assign[b][1]
+                overlap = sa <= eb and sb <= ea
+                if la == lb:
+                    if overlap or not (ea <= sb - 2 or eb <= sa - 2):
+                        return None
+                elif not overlap and not (ea <= sb - 2 or eb <= sa - 2):
+                    return None
+        # Overlap graph per row may have components of size at most 2.
+        for row in ("top", "bottom"):
+            row_items = [it for it in all_items if intervals[it][0] == row]
+            unvisited = set(row_items)
+            while unvisited:
+                start_it = next(iter(unvisited))
+                comp = {start_it}
+                frontier = [start_it]
+                while frontier:
+                    cur = frontier.pop()
+                    _, cs, ce = intervals[cur]
+                    for other in list(unvisited - comp):
+                        _, os, oe = intervals[other]
+                        if cs <= oe and os <= ce:
+                            comp.add(other)
+                            frontier.append(other)
+                if len(comp) > 2:
+                    return None
+                unvisited -= comp
+        # Estimated row-bus belt tile count (union per overlapping component).
+        tiles = 0
+        for row in ("top", "bottom"):
+            row_items = [it for it in all_items if intervals[it][0] == row]
+            unvisited = set(row_items)
+            while unvisited:
+                start_it = next(iter(unvisited))
+                comp = {start_it}
+                frontier = [start_it]
+                while frontier:
+                    cur = frontier.pop()
+                    _, cs, ce = intervals[cur]
+                    for other in list(unvisited - comp):
+                        _, os, oe = intervals[other]
+                        if cs <= oe and os <= ce:
+                            comp.add(other)
+                            frontier.append(other)
+                lo = min(intervals[it][1] for it in comp)
+                hi = max(intervals[it][2] for it in comp)
+                tiles += hi - lo + 1
+                unvisited -= comp
+        return tiles, specs
+
+    def search(idx: int, assign: dict[str, tuple[str, int]]) -> None:
+        nonlocal best
+        if idx == len(eval_order):
+            result = evaluate(assign)
+            if result is None:
+                return
+            tiles, specs = result
+            key = (tiles, tuple(assign[it] for it in all_items))
+            if best is None or key < best[0]:
+                best = (key, specs, dict(assign))
+            return
+        item = eval_order[idx]
+        for choice in choices[item]:
+            assign[item] = choice
+            search(idx + 1, assign)
+        assign.pop(item, None)
+
+    search(0, {})
+    if best is None:
+        return None
+    _key, specs, _assign = best
+    info_nodes: dict[str, dict] = {}
+    for nid in nodes:
+        info_nodes[nid] = {"top_spec": specs[nid]["top"],
+                           "bottom_spec": specs[nid]["bottom"]}
+    return {"per": per, "nodes": info_nodes, "order": order}
+
+
 def _parse_lane_spec(text: str) -> list[tuple[int, str, str, int]]:
     if not text:
         return []
@@ -1249,14 +1521,14 @@ def _parse_lane_spec(text: str) -> list[tuple[int, str, str, int]]:
 def make_lane_line_template(machine, recipe: Recipe, count: int,
                             top_spec: list[tuple[int, str, str, int]],
                             bottom_spec: list[tuple[int, str, str, int]],
-                            inserter: str) -> BlockTemplate:
+                            inserter: str, prefix: str = "lane|line|") -> BlockTemplate:
     """Multi-machine single-recipe line block with compact near/far arm specs."""
     W, H = machine.width, machine.height
     top_s = ",".join(f"{off}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
                      for off, role, item, dist in top_spec)
     bottom_s = ",".join(f"{off}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
                         for off, role, item, dist in bottom_spec)
-    key = "lane|line|" + "|".join([
+    key = prefix + "|".join([
         machine.name, recipe.name, str(count), top_s, bottom_s, inserter,
     ])
     if key in _TEMPLATE_CACHE:
@@ -1908,6 +2180,8 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     lane_plan = _lane_chain_plan(plan, reg, cfg, rate) if small_item_chain else None
     line_plan = (_lane_line_plan(plan, reg, cfg, rate)
                  if small_item_chain and lane_plan is None else None)
+    gen_plan = (_lane_general_plan(plan, reg, cfg, rate)
+                if small_item_chain and lane_plan is None and line_plan is None else None)
     node_ids = {n.node_id for n in plan.nodes}
     consumers: dict[str, list[str]] = {}
     for edge in plan.edges:
@@ -1940,6 +2214,8 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
         machine = reg.machines[node.machine]
         if line_plan and node.node_id in line_plan["nodes"]:
             per = line_plan["per"][node.node_id]
+        elif gen_plan and node.node_id in gen_plan["nodes"]:
+            per = gen_plan["per"][node.node_id]
         else:
             per = _effective_per(plan, node, recipe,
                                  allow_intermediate=bool(lane_plan and node.node_id in lane_plan))
@@ -1976,6 +2252,14 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                     machine, recipe, node.machines, info["top_spec"],
                     info["bottom_spec"], inserter)
             blocks.append(_make_block(node, recipe, line_tpl, 0, node.machines,
+                                      inputs, outputs))
+            continue
+        if gen_plan and node.node_id in gen_plan["nodes"]:
+            info = gen_plan["nodes"][node.node_id]
+            gen_tpl = make_lane_line_template(
+                machine, recipe, node.machines, info["top_spec"],
+                info["bottom_spec"], inserter, prefix="lane|gen|")
+            blocks.append(_make_block(node, recipe, gen_tpl, 0, node.machines,
                                       inputs, outputs))
             continue
         if small_item_chain and not (fluid_in or fluid_out) and item_in and item_out:
@@ -2109,6 +2393,10 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7])
+        if parts[1] == "gen":
+            return make_lane_line_template(
+                machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
+                _parse_lane_spec(parts[6]), parts[7], prefix="lane|gen|")
     if block.template.startswith("parallel|"):
         bonus = cfg.tiers.inserter_capacity_bonus
         bulk_bonus = cfg.tiers.bulk_inserter_capacity_bonus
