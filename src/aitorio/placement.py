@@ -1031,6 +1031,67 @@ def _lane_general_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int,
     return pos
 
 
+def _lane_grid_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
+    """Lay grid compact blocks into encoded machine rows and y offsets."""
+    by_id = {b.block_id: b for b in blocks}
+    produced: dict[str, str] = {}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind == "item" and p.role == "output":
+                if p.item in produced:
+                    return None
+                produced[p.item] = b.block_id
+    deps: dict[str, set[str]] = {b.block_id: set() for b in blocks}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind == "item" and p.role == "input" and p.item in produced:
+                src = produced[p.item]
+                if src != b.block_id:
+                    deps[b.block_id].add(src)
+    levels: dict[str, int] = {}
+
+    def level_of(bid: str, visiting: set[str]) -> int | None:
+        if bid in levels:
+            return levels[bid]
+        if bid in visiting:
+            return None
+        lv = 0
+        for dep in deps[bid]:
+            dl = level_of(dep, visiting | {bid})
+            if dl is None:
+                return None
+            lv = max(lv, dl + 1)
+        levels[bid] = lv
+        return lv
+
+    for bid in by_id:
+        if level_of(bid, set()) is None:
+            return None
+    row_y: dict[str, int] = {}
+    row_idx: dict[str, int] = {}
+    for b in blocks:
+        parts = str(b.template).split("|")
+        if len(parts) < 2 or not parts[1].startswith("grid"):
+            return None
+        body = parts[1][4:]
+        try:
+            row_s, y_s = body.split("_", 1)
+            row_idx[b.block_id] = int(row_s)
+            row_y[b.block_id] = int(y_s)
+        except ValueError:
+            return None
+    pos: dict[str, tuple[int, int]] = {}
+    for row in sorted(set(row_idx.values())):
+        row_blocks = sorted(
+            [b for b in blocks if row_idx[b.block_id] == row],
+            key=lambda b: (levels[b.block_id], b.recipe, b.block_id))
+        cx = 0
+        for b in row_blocks:
+            pos[b.block_id] = (cx, row_y[b.block_id])
+            cx += b.width
+    return pos
+
+
 def _lane_row_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
     """Lay producers left and the consumer row right for a two-producer chain."""
     def line_key(b: BlockInstance) -> tuple[int, str]:
@@ -1058,6 +1119,8 @@ def layout_lane_chain(blocks: list[BlockInstance], cfg: Config) -> Placement:
     """Lay producer machines and the consumer row in one horizontal line."""
     if any(str(b.template).startswith("lane|line|") for b in blocks):
         pos = _lane_line_positions(blocks)
+    elif any(str(b.template).startswith("lane|grid") for b in blocks):
+        pos = _lane_grid_positions(blocks)
     elif any(str(b.template).startswith("lane|gen|") for b in blocks):
         pos = _lane_general_positions(blocks)
     else:

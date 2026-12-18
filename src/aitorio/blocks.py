@@ -1448,6 +1448,14 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                     info["bottom_spec"], inserter, prefix="lane|gen|")
                 blocks.append(_make_block(node, recipe, tpl, 0, node.machines,
                                           inputs, outputs))
+            elif compact_plan.kind == "grid":
+                prefix = f"lane|grid{info['row']}_{info['y']}|"
+                tpl = make_lane_line_template(
+                    machine, recipe, node.machines, info["top_spec"],
+                    info["bottom_spec"], inserter, prefix=prefix)
+                blocks.append(_make_block(
+                    node, recipe, tpl, 0, node.machines, inputs, outputs,
+                    lanes=compact_plan.item_lanes))
             else:
                 raise UnsupportedCompactPlanError(
                     f"unknown compact plan kind {compact_plan.kind!r}")
@@ -1509,14 +1517,16 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
 
 def _make_block(node, recipe: Recipe, tpl: BlockTemplate, start: int, count: int,
                 inputs: dict[str, float], outputs: dict[str, float],
-                through_candidates: bool = False) -> BlockInstance:
+                through_candidates: bool = False,
+                lanes: dict[str, int] | None = None) -> BlockInstance:
     bid = f"blk:{node.recipe}:{start}"
     occurrences: Counter[tuple[str, str]] = Counter()
     for p in tpl.ports:
         occurrences[p.role, p.item] += p.arms
     ports = [
         Port(port_id=p.port_id, side=cast(Any, p.side), x=p.x, y=p.y, direction=p.direction,
-             kind=cast(Any, p.kind), item=p.item, role=cast(Any, p.role), lane=p.lane,
+             kind=cast(Any, p.kind), item=p.item, role=cast(Any, p.role),
+             lane=(lanes.get(p.item, p.lane) if lanes is not None else p.lane),
              # A through-output candidate is an item output on the N/S edge of a
              # multi-machine row; the routing fold pass confirms it against the
              # real bus and clears the flag on fallback.
@@ -1569,6 +1579,10 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7], prefix="lane|gen|")
+        if parts[1].startswith("grid"):
+            return make_lane_line_template(
+                machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
+                _parse_lane_spec(parts[6]), parts[7], prefix=f"lane|{parts[1]}|")
     if block.template.startswith("parallel|"):
         bonus = cfg.tiers.inserter_capacity_bonus
         bulk_bonus = cfg.tiers.bulk_inserter_capacity_bonus

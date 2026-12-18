@@ -679,6 +679,7 @@ class _Builder:
         item_row: dict[str, int] = {}
         item_lane: dict[str, int] = {}
         produced: set[str] = set()
+        grid_mode = any(str(b.template).startswith("lane|grid") for b in self.blocks)
         for item, ports in item_ports.items():
             ys = {p.y for p in ports}
             if len(ys) != 1:
@@ -686,6 +687,26 @@ class _Builder:
             row_y = next(iter(ys))
             outs = [p for p in ports if p.role == "output"]
             ins = [p for p in ports if p.role == "input"]
+            if grid_mode:
+                if outs:
+                    produced.add(item)
+                lanes = {p.lane for p in ports if p.lane in (0, 1)}
+                if len(lanes) == 1:
+                    item_lane[item] = next(iter(lanes))
+                elif outs:
+                    sides = {p.side for p in outs}
+                    if len(sides) != 1:
+                        raise RuntimeError(
+                            f"lane general: output ports for {item} differ in side")
+                    item_lane[item] = produced_output_lane(next(iter(sides)))
+                else:
+                    sides = {p.side for p in ins}
+                    if len(sides) != 1:
+                        raise RuntimeError(
+                            f"lane general: input ports for {item} differ in side")
+                    item_lane[item] = supplied_terminal_lane(next(iter(sides)))
+                item_row[item] = row_y
+                continue
             if outs:
                 produced.add(item)
                 sides = {p.side for p in outs}
@@ -986,9 +1007,10 @@ class _Builder:
 
 
 def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
-                        cfg: Config, reg: Registry
+                        cfg: Config, reg: Registry,
+                        max_inside_poles: int = 2
                         ) -> tuple[list[Entity], list[Wire], dict] | None:
-    """Cover electric entities with up to two poles minimizing the bbox area."""
+    """Cover electric entities with up to N poles minimizing the bbox area."""
     allowed = [p for p in (cfg.tiers.pole_types or []) if p in reg.poles]
     if not allowed and cfg.tiers.pole_max in reg.poles:
         allowed = [cfg.tiers.pole_max]
@@ -1038,7 +1060,7 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
         hi_y = max([maxy] + [p[1] + ph for p in ps])
         return (hi_x - lo_x) * (hi_y - lo_y)
 
-    best: tuple[tuple[int, float, int, int, int, int],
+    best: tuple[tuple[float, ...],
                 tuple[tuple[int, int], ...]] | None = None
     for i, c in enumerate(cands):
         if masks[i] == full:
@@ -1059,14 +1081,103 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
                 key = (area, round(dist, 4), a[0], a[1], b[0], b[1])
                 if best is None or key < best[0]:
                     best = (key, (a, b))
+    content_area = (maxx - minx) * (maxy - miny)
+    if max_inside_poles >= 3 and (best is None or best[0][0] > content_area):
+        # Compact multi-row grids can need a third pole to stay inside the
+        # content bbox.  Only search it when it can strictly shrink the bbox;
+        # otherwise the historical 1/2-pole choice stays byte-identical.
+        reach = pole.wire_reach
+        inside: list[int] = [
+            i for i, c in enumerate(cands)
+            if minx <= c[0] and c[0] + pw <= maxx
+            and miny <= c[1] and c[1] + ph <= maxy
+        ]
+        best3: tuple[tuple[float, ...], tuple[tuple[int, int], ...]] | None = None
+        for ai in range(len(inside)):
+            i = inside[ai]
+            for bj in range(ai + 1, len(inside)):
+                j = inside[bj]
+                if masks[i] | masks[j] == 0:
+                    continue
+                for ck in range(bj + 1, len(inside)):
+                    k = inside[ck]
+                    if (masks[i] | masks[j] | masks[k]) != full:
+                        continue
+                    combo = tuple(sorted((cands[i], cands[j], cands[k])))
+                    area = bbox_area(combo)
+                    if best is not None and area >= best[0][0]:
+                        continue
+                    edges = []
+                    for u in range(3):
+                        for v in range(u + 1, 3):
+                            d = math.dist(combo[u], combo[v])
+                            if d <= reach + 1e-9:
+                                edges.append((round(d, 4), combo[u], combo[v]))
+                    if len(edges) < 2:
+                        continue
+                    # Kruskal over the three pole positions.
+                    parent = [0, 1, 2]
+
+                    def find(x: int, parent: list[int] = parent) -> int:
+                        while parent[x] != x:
+                            parent[x] = parent[parent[x]]
+                            x = parent[x]
+                        return x
+
+                    mst_len = 0.0
+                    used = 0
+                    for d, u_pos, v_pos in sorted(edges):
+                        ui = combo.index(u_pos)
+                        vi = combo.index(v_pos)
+                        ru, rv = find(ui), find(vi)
+                        if ru == rv:
+                            continue
+                        parent[ru] = rv
+                        mst_len += d
+                        used += 1
+                    if used != 2:
+                        continue
+                    key3 = (float(area), round(mst_len, 4), float(combo[0][0]),
+                            float(combo[0][1]), float(combo[1][0]),
+                            float(combo[1][1]), float(combo[2][0]),
+                            float(combo[2][1]))
+                    if best3 is None or key3 < best3[0]:
+                        best3 = (key3, combo)
+        if best3 is not None:
+            best = (best3[0], best3[1])
     if best is None:
         return None
     chosen = sorted(best[1])
     wires: list[Wire] = []
-    if len(chosen) > 1:
+    if len(chosen) == 2:
         d = math.dist(chosen[0], chosen[1])
         wires.append(Wire(wire_id="wire:0", a=[chosen[0][0], chosen[0][1]],
                           b=[chosen[1][0], chosen[1][1]], length=round(d, 4)))
+    elif len(chosen) > 2:
+        reach = pole.wire_reach
+        candidates_edges = []
+        for u in range(len(chosen)):
+            for v in range(u + 1, len(chosen)):
+                d = math.dist(chosen[u], chosen[v])
+                if d <= reach + 1e-9:
+                    candidates_edges.append((d, chosen[u], chosen[v]))
+        parent = list(range(len(chosen)))
+
+        def find_p(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for d, a, b in sorted(candidates_edges):
+            ia, ib = chosen.index(a), chosen.index(b)
+            ra, rb = find_p(ia), find_p(ib)
+            if ra == rb:
+                continue
+            parent[ra] = rb
+            wires.append(Wire(wire_id=f"wire:{len(wires)}",
+                              a=[a[0], a[1]], b=[b[0], b[1]],
+                              length=round(d, 4)))
     pole_entities = [
         Entity(entity_id=f"pole:{i}", name=pole_name, kind="pole", x=px, y=py,
                width=pole.width, height=pole.height, direction=0, layer="poles",
@@ -1084,7 +1195,8 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
                      method: str = "sa") -> Layout:
     """Complete a lane-chain layout: buses, terminals, power and backpressure warnings."""
     builder = _Builder(list(entities), blocks, plan, reg, cfg)
-    if any(str(b.template).startswith("lane|gen|") for b in blocks):
+    if any(str(b.template).startswith(("lane|gen|", "lane|grid"))
+           for b in blocks):
         builder.build_general_chain()
     elif any(str(b.template).startswith(_LINE_PREFIX) for b in blocks):
         builder.build_multichain()
@@ -1098,7 +1210,10 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
             _stamp_occupied(occupied, e)
         elif e.kind == "terminal":
             occupied.add((e.x, e.y))
-    inside_power = _place_inside_power(all_entities, occupied, cfg, reg)
+    max_inside_poles = 3 if any(
+        str(b.template).startswith("lane|grid") for b in blocks) else 2
+    inside_power = _place_inside_power(
+        all_entities, occupied, cfg, reg, max_inside_poles=max_inside_poles)
     if inside_power is not None:
         poles, wires, power = inside_power
     else:

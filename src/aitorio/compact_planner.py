@@ -45,6 +45,7 @@ class CompactPlan:
     per: dict[str, float]
     nodes: dict[str, dict]
     order: list[str] = field(default_factory=list)
+    item_lanes: dict[str, int] = field(default_factory=dict)
 
 
 def spread(k: int, span: int) -> list[int]:
@@ -1308,6 +1309,665 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
     return CompactPlan(kind="general", per=per, nodes=info_nodes, order=order)
 
 
+def _grid_preferred_offsets(k: int, W: int) -> tuple[int, ...]:
+    """Deterministic compact arm offsets for grid blocks (outputs before inputs)."""
+    if k <= 0:
+        return ()
+    if k >= W:
+        return tuple(range(W))
+    if k == 1:
+        return (W - 1,)
+    return tuple(spread(k, W))
+
+
+def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
+                    rate: float) -> CompactPlan:
+    """Wrap a larger small item-only DAG into stacked machine rows.
+
+    Each machine row uses the shared horizontal service bands adjacent to it;
+    a band may have one or two physical belt rows (fast / long-handed arms) and
+    every physical row carries two item lanes.  The solver searches row
+    partitions, band widths, produced/supplied lane assignments and per-side
+    arm assignments deterministically, choosing the smallest bounding area and
+    then the fewest long-handed arms.
+    """
+    if len(plan.nodes) < 2:
+        raise UnsupportedCompactPlanError(
+            "grid compact layout requires at least 2 recipe nodes")
+    if not _lane_plan_ready(plan, rate):
+        raise UnsupportedCompactPlanError(
+            "grid compact layout requires positive inserter rate, at least one "
+            "target product and backpressure surplus mode")
+    nodes = {n.node_id: n for n in plan.nodes}
+    recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
+    item_io = {nid: recipe_items(recipes[nid], reg) for nid in nodes}
+    for nid in nodes:
+        ins, outs, fin, fout = item_io[nid]
+        if fin or fout:
+            raise UnsupportedCompactPlanError(
+                f"grid compact layout supports item-only recipes; fluid recipe: "
+                f"{nodes[nid].recipe!r}")
+        if len(outs) != 1 or not ins:
+            raise UnsupportedCompactPlanError(
+                f"grid compact layout requires one item output and at least one "
+                f"item input per node; unsupported recipe {nodes[nid].recipe!r}")
+    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
+    H = next(iter(machines.values())).height
+    if any(m.height != H for m in machines.values()):
+        raise UnsupportedCompactPlanError(
+            "grid compact blocks must share machine height")
+    if any(n.machines <= 0 or n.machines > cfg.place.max_block_machines
+           for n in plan.nodes):
+        raise UnsupportedCompactPlanError(
+            f"block machine count must be within 1..{cfg.place.max_block_machines}")
+    prod_of_item: dict[str, str] = {}
+    for nid in nodes:
+        out_item = item_io[nid][1][0]
+        if out_item in prod_of_item:
+            raise UnsupportedCompactPlanError(
+                f"multiple nodes produce item {out_item!r}; compact grid needs unique products")
+        prod_of_item[out_item] = nid
+    out_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    in_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    for edge in plan.edges:
+        if edge.source in nodes and edge.sink in nodes:
+            out_nodes[edge.source].add(edge.sink)
+            in_nodes[edge.sink].add(edge.source)
+    terminals = sorted(nid for nid in nodes if not out_nodes[nid])
+    if not terminals:
+        raise UnsupportedCompactPlanError(
+            "grid compact layout requires at least one terminal consumer node")
+    terminal_set = set(terminals)
+    terminal_items: dict[str, str] = {}
+    for tid in terminals:
+        out_item = item_io[tid][1][0]
+        if out_item not in plan.products:
+            raise UnsupportedCompactPlanError(
+                f"terminal node output {out_item!r} is not a target product")
+        terminal_items[tid] = out_item
+    missing = sorted(set(plan.products) - set(terminal_items.values()))
+    if missing:
+        raise UnsupportedCompactPlanError(
+            f"target product {missing[0]!r} is not produced by a terminal node")
+    indeg = {nid: len(in_nodes[nid]) for nid in nodes}
+    ready = sorted([nid for nid in nodes if indeg[nid] == 0],
+                   key=lambda nid: nodes[nid].recipe)
+    topo: list[str] = []
+    while ready:
+        nid = ready.pop(0)
+        topo.append(nid)
+        for nxt in sorted(out_nodes[nid], key=lambda n: nodes[n].recipe):
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                ready.append(nxt)
+                ready.sort(key=lambda nid: nodes[nid].recipe)
+    if len(topo) != len(nodes):
+        raise UnsupportedCompactPlanError("grid compact layout requires an acyclic node graph")
+    level: dict[str, int] = {}
+    for nid in topo:
+        level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
+    base_order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
+    crafts_total: dict[str, float] = {}
+    for tid in terminals:
+        item = terminal_items[tid]
+        delivered = sum(e.rate for e in plan.edges
+                        if e.source == tid and not e.sink.startswith("backpressure:"))
+        if delivered <= 0:
+            raise UnsupportedCompactPlanError(
+                f"target product {item!r} has no delivered demand edge")
+        res = recipes[tid].results[0]
+        total = min(nodes[tid].rate, delivered / res.amount)
+        if total <= 0:
+            raise UnsupportedCompactPlanError(
+                f"target product {item!r} demand throttles to zero")
+        crafts_total[tid] = total
+    consumers_of_item: dict[str, list[tuple[str, float]]] = {}
+    for nid in nodes:
+        for ing in recipes[nid].ingredients:
+            if ing.type == "item" and ing.name in prod_of_item and ing.amount > 0:
+                consumers_of_item.setdefault(ing.name, []).append((nid, ing.amount))
+    for nid in reversed(topo):
+        if nid in terminal_set:
+            continue
+        out_item = item_io[nid][1][0]
+        res = recipes[nid].results[0]
+        need = sum(amount * crafts_total.get(cn, 0.0)
+                   for cn, amount in consumers_of_item.get(out_item, []))
+        if need <= 0:
+            raise UnsupportedCompactPlanError(
+                f"intermediate node {nodes[nid].recipe!r} has no downstream demand")
+        total = min(nodes[nid].rate, need / res.amount)
+        if total <= 0:
+            raise UnsupportedCompactPlanError(
+                f"intermediate node {nodes[nid].recipe!r} throttles to zero")
+        crafts_total[nid] = total
+    per = {nid: crafts_total[nid] / nodes[nid].machines for nid in nodes}
+    input_arms: dict[str, dict[str, int]] = {}
+    output_arms: dict[str, dict[str, int]] = {}
+    for nid in nodes:
+        recipe = recipes[nid]
+        amt: dict[str, float] = {}
+        for ing in recipe.ingredients:
+            if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
+                amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
+        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
+                           for it, a in amt.items()}
+        res = recipe.results[0]
+        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
+    produced_items = sorted(prod_of_item)
+    supplied_items = sorted(set(plan.supplied)
+                            | {it for nid in nodes for it in input_arms[nid]
+                               if it not in prod_of_item})
+    all_items = sorted(set(produced_items) | set(supplied_items))
+    if len(all_items) > 10:
+        raise UnsupportedCompactPlanError(
+            f"compact grid supports at most 10 items, plan has {len(all_items)}: "
+            f"{', '.join(all_items)}")
+    W_by_node = {nid: machines[nid].width for nid in nodes}
+    total_arms = {nid: sum(input_arms[nid].values()) + sum(output_arms[nid].values())
+                  for nid in nodes}
+    for nid in nodes:
+        if any(v > W_by_node[nid] for v in input_arms[nid].values()) or \
+                any(v > W_by_node[nid] for v in output_arms[nid].values()):
+            raise UnsupportedCompactPlanError(
+                f"node {nodes[nid].recipe!r} needs more arms than machine width "
+                f"{W_by_node[nid]} on one edge")
+        if total_arms[nid] > 2 * W_by_node[nid]:
+            raise UnsupportedCompactPlanError(
+                f"node {nodes[nid].recipe!r} needs {total_arms[nid]} arms per "
+                f"machine, exceeding two edges capacity {2 * W_by_node[nid]}")
+    item_node_sets: dict[str, set[str]] = {it: set() for it in all_items}
+    for nid in nodes:
+        for it in input_arms[nid]:
+            item_node_sets[it].add(nid)
+        for it in output_arms[nid]:
+            item_node_sets[it].add(nid)
+    item_producers = {it: prod_of_item.get(it) for it in all_items}
+    node_ids = list(nodes)
+    width_by_node = {nid: nodes[nid].machines * W_by_node[nid] for nid in node_ids}
+    forced_bottom = {nid: total_arms[nid] > W_by_node[nid] for nid in node_ids}
+
+    def layout_bands(rows: int, extra: tuple[int, ...]) -> tuple[list[int], list[list[int]]]:
+        row_off: list[int] = []
+        band_rows: list[list[int]] = []
+        cur = -2
+        for r in range(rows):
+            row_off.append(cur)
+            if r < rows - 1:
+                if extra[r]:
+                    band_rows.append([cur + 6, cur + 7])
+                    cur = cur + 7
+                else:
+                    band_rows.append([cur + 6])
+                    cur = cur + 6
+            else:
+                if extra[r]:
+                    band_rows.append([cur + 6, cur + 7])
+                else:
+                    band_rows.append([cur + 6])
+        return row_off, band_rows
+
+    def topo_row_orders(row_of: dict[str, int], rows: int) -> list[list[list[str]]]:
+        by_row: list[list[str]] = [[] for _ in range(rows)]
+        for nid in base_order:
+            by_row[row_of[nid]].append(nid)
+        return [by_row]
+
+    def evaluate_grid(
+        row_of: dict[str, int],
+        rows: int,
+        row_orders: list[list[str]],
+        row_off: list[int],
+        band_rows: list[list[int]],
+        assign: dict[str, tuple[int, int]],
+    ) -> tuple[tuple, CompactPlan] | None:
+        block_x: dict[str, int] = {}
+        block_y: dict[str, int] = {nid: row_off[row_of[nid]] for nid in nodes}
+        row_widths: list[int] = []
+        for r in range(rows):
+            cx = 0
+            for nid in row_orders[r]:
+                block_x[nid] = cx
+                cx += width_by_node[nid]
+            row_widths.append(cx)
+        max_row_width = max(row_widths) if row_widths else 0
+
+        def item_edge(nid: str, band_y: int) -> tuple[str, int] | None:
+            r = row_of[nid]
+            yr = row_off[r]
+            if band_y in band_rows[r]:
+                dist = band_y - (yr + 5)
+                if dist in (1, 2):
+                    return "bottom", dist
+            if r > 0 and band_y in band_rows[r - 1]:
+                dist = (yr + 1) - band_y
+                if dist in (1, 2):
+                    return "top", dist
+            return None
+
+        specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+        long_hands = 0
+        arms_global: dict[int, set[int]] = defaultdict(set)
+        drop_xs: dict[str, list[int]] = defaultdict(list)
+        pick_xs: dict[str, list[int]] = defaultdict(list)
+        for nid in nodes:
+            Wn = W_by_node[nid]
+            count = nodes[nid].machines
+            by_side: dict[str, list[tuple[str, str, int]]] = {"top": [], "bottom": []}
+            for item, n_arms in sorted(input_arms[nid].items()):
+                band_y = assign[item][0]
+                edge_info = item_edge(nid, band_y)
+                if edge_info is None:
+                    return None
+                side, dist = edge_info
+                by_side[side].extend([("input", item, dist)] * n_arms)
+            out_item = item_io[nid][1][0]
+            band_y = assign[out_item][0]
+            edge_info = item_edge(nid, band_y)
+            if edge_info is None:
+                return None
+            side, dist = edge_info
+            by_side[side].append(("output", out_item, dist))
+            node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+            for side in ("top", "bottom"):
+                arms = by_side[side]
+                if len(arms) > Wn:
+                    return None
+                arms.sort(key=lambda arm: (0 if arm[0] == "output" else 1, arm[1], arm[2]))
+                offs = _grid_preferred_offsets(len(arms), Wn)
+                node_spec[side] = [(off, role, item, dist)
+                                   for off, (role, item, dist) in zip(offs, arms, strict=True)]
+                arm_y = block_y[nid] + (1 if side == "top" else 5)
+                for off, role, item, dist in node_spec[side]:
+                    if dist == 2:
+                        long_hands += count
+                    for k in range(count):
+                        x = block_x[nid] + k * Wn + off
+                        arms_global[arm_y].add(x)
+                        (drop_xs if role == "output" else pick_xs)[item].append(x)
+            specs[nid] = node_spec
+        intervals: dict[str, tuple[int, int, int]] = {}
+        for item in all_items:
+            band_y, _lane = assign[item]
+            drops = drop_xs.get(item, [])
+            picks = pick_xs.get(item, [])
+            if item in prod_of_item:
+                if not drops:
+                    return None
+                start = min(drops)
+                if picks and min(picks) < start:
+                    return None
+                end = max(picks + drops)
+            else:
+                if not picks:
+                    return None
+                start, end = min(picks), max(picks)
+            if end < start:
+                return None
+            intervals[item] = (band_y, start, end)
+        for i, a in enumerate(all_items):
+            ra, sa, ea = intervals[a]
+            la = assign[a][1]
+            for b in all_items[i + 1:]:
+                rb, sb, eb = intervals[b]
+                if ra != rb:
+                    continue
+                lb = assign[b][1]
+                if la == lb and sa <= eb and sb <= ea:
+                    return None
+        components: list[tuple[int, int, int, list[str]]] = []
+        row_ranges: dict[int, list[tuple[int, int, str, bool]]] = defaultdict(list)
+        for row_y in sorted({v[0] for v in intervals.values()}):
+            row_items = [it for it in all_items if intervals[it][0] == row_y]
+            unvisited = set(row_items)
+            while unvisited:
+                seed = sorted(unvisited)[0]
+                comp = [seed]
+                unvisited.remove(seed)
+                changed = True
+                while changed:
+                    changed = False
+                    for cand in sorted(unvisited):
+                        if any(intervals[cand][1] <= intervals[c][2]
+                               and intervals[c][1] <= intervals[cand][2] for c in comp):
+                            comp.append(cand)
+                            unvisited.remove(cand)
+                            changed = True
+                if len(comp) > 2:
+                    return None
+                lo = min(intervals[it][1] for it in comp)
+                hi = max(intervals[it][2] for it in comp)
+                ordered = sorted(comp, key=lambda it: assign[it][1])
+                if len(ordered) == 2 and assign[ordered[0]][1] == assign[ordered[1]][1]:
+                    return None
+                components.append((row_y, lo, hi, ordered))
+                row_ranges[row_y].append((lo, hi, ordered[0], len(ordered) > 1))
+        for row_y in row_ranges:
+            comps = sorted((c for c in components if c[0] == row_y), key=lambda c: c[1])
+            for left_c, right_c in zip(comps, comps[1:], strict=False):
+                if right_c[1] == left_c[2] + 1 and len(left_c[3]) > 1:
+                    return None
+        tiles = sum(hi - lo + 1 for _row, lo, hi, _ord in components)
+        min_x = 0
+        comp_of: dict[str, tuple[int, int, int, list[str]]] = {}
+        for c in components:
+            for it in c[3]:
+                comp_of[it] = c
+        terminal_tiles: set[tuple[int, int]] = set()
+        extra_belt_tiles: dict[int, set[int]] = defaultdict(set)
+        extra_tile_shared: dict[int, list[tuple[int, int, bool]]] = defaultdict(list)
+        for item in sorted(supplied_items):
+            if item not in comp_of:
+                return None
+            comp_row, comp_lo, comp_hi, comp_ordered = comp_of[item]
+            lane = assign[item][1]
+            side_y = comp_row + terminal_side_dy(lane)
+            picks = pick_xs.get(item, [])
+            if not picks:
+                return None
+            sink_x = min(picks)
+            self_shared = len(comp_ordered) > 1
+            other_ranges = [
+                (rlo, rhi, rshared)
+                for rlo, rhi, seed_item, rshared in row_ranges[comp_row]
+                if not (seed_item == item and rlo == comp_lo and rhi == comp_hi)
+            ]
+            for ex, ey, eshared in extra_tile_shared.get(comp_row, []):
+                other_ranges.append((ex, ey, eshared))
+
+            def left_ok(new_left: int,
+                        ranges: list[tuple[int, int, bool]] = other_ranges) -> bool:
+                for rlo, rhi, rshared in ranges:
+                    if rlo <= new_left <= rhi:
+                        return False
+                    if rhi < new_left and new_left - rhi < 2:
+                        if new_left - rhi == 1 and not rshared:
+                            continue
+                        return False
+                return True
+
+            def side_free(x: int, sy: int) -> bool:
+                tile = (x, sy)
+                if tile in terminal_tiles:
+                    return False
+                if x in arms_global.get(sy, set()):
+                    return False
+                for rlo, rhi, _si, _sh in row_ranges.get(sy, []):
+                    if rlo <= x <= rhi:
+                        return False
+                if x in extra_belt_tiles.get(sy, set()):
+                    return False
+                return True
+
+            found_x: int | None = None
+            found_on_start = False
+            upstream_start = upstream_tile((comp_lo, comp_row), DIR_E)[0]
+            upper = min(comp_hi, sink_x)
+            if upper >= comp_lo:
+                for x in range(comp_lo, upper + 1):
+                    if x == comp_lo and not left_ok(upstream_start):
+                        continue
+                    if side_free(x, side_y):
+                        found_x = x
+                        found_on_start = x == comp_lo
+                        break
+            if found_x is None:
+                x = comp_lo - 1
+                limit = comp_lo - 64
+                while x >= limit:
+                    up_x = upstream_tile((x, comp_row), DIR_E)[0]
+                    if any(rlo <= x <= rhi or rlo <= up_x <= rhi
+                           for rlo, rhi, _rs in other_ranges):
+                        break
+                    if not left_ok(up_x):
+                        break
+                    if side_free(x, side_y):
+                        found_x = x
+                        break
+                    x -= 1
+            if found_x is None:
+                return None
+            terminal_tiles.add((found_x, side_y))
+            if found_x < comp_lo:
+                tiles += comp_lo - found_x + 1
+                up_x = upstream_tile((found_x, comp_row), DIR_E)[0]
+                min_x = min(min_x, up_x)
+                for ax in range(up_x, comp_lo):
+                    extra_belt_tiles[comp_row].add(ax)
+                    extra_tile_shared[comp_row].append((ax, comp_row, self_shared))
+            elif found_on_start:
+                tiles += 1
+                up_x = upstream_start
+                min_x = min(min_x, up_x)
+                extra_belt_tiles[comp_row].add(up_x)
+                extra_tile_shared[comp_row].append((up_x, comp_row, self_shared))
+        # Actual entity bbox estimate (terminals are virtual and ignored).
+        ys: list[int] = []
+        for nid in nodes:
+            yr = block_y[nid]
+            ys.extend([yr + 2, yr + 5])
+            if specs[nid]["top"]:
+                ys.extend([yr + 1, yr + 2])
+            if specs[nid]["bottom"]:
+                ys.extend([yr + 5, yr + 6])
+        for item in all_items:
+            row_y = assign[item][0]
+            ys.extend([row_y, row_y + 1])
+        min_y = min(ys) if ys else 0
+        max_y = max(ys) if ys else 0
+        width_bbox = max_row_width - min(min_x, 0)
+        height_bbox = max_y - min_y
+        area_est = width_bbox * height_bbox
+        info_nodes: dict[str, dict] = {}
+        for nid in nodes:
+            info_nodes[nid] = {
+                "top_spec": specs[nid]["top"],
+                "bottom_spec": specs[nid]["bottom"],
+                "row": row_of[nid],
+                "y": block_y[nid],
+            }
+        item_lanes = {it: assign[it][1] for it in all_items}
+        key = (area_est, long_hands, width_bbox, height_bbox, tiles,
+               tuple((nid, row_of[nid]) for nid in sorted(nodes)),
+               tuple((it, assign[it]) for it in all_items),
+               tuple((nid, tuple(specs[nid]["top"]), tuple(specs[nid]["bottom"]))
+                     for nid in sorted(nodes)))
+        return key, CompactPlan(
+            kind="grid", per=per, nodes=info_nodes,
+            order=[nid for r in range(rows) for nid in row_orders[r]],
+            item_lanes=item_lanes)
+
+    best_grid: tuple[tuple, CompactPlan] | None = None
+    # Try compact arrangements in increasing rough area order.
+    configs: list[tuple[int, int, tuple[int, ...], list[int], list[list[int]]]] = []
+    for rows in range(2, min(3, len(node_ids)) + 1):
+        for extra in itertools.product((0, 1), repeat=rows):
+            row_off, band_rows = layout_bands(rows, extra)
+            min_width_lb = max(max(width_by_node.values()),
+                               ((sum(width_by_node.values()) + rows - 1) // rows + 2) // 3 * 3)
+            min_height_lb = max(row_off) + 5
+            configs.append((min_width_lb * min_height_lb, rows, extra, row_off, band_rows))
+    configs.sort(key=lambda cfg: (cfg[0], cfg[1], cfg[2]))
+
+    for cfg_lb, rows, _extra, row_off, band_rows in configs:
+        if best_grid is not None and cfg_lb > best_grid[0][0]:
+            continue
+        assignments_rows: list[tuple[int, int, int, tuple[int, ...]]] = []
+        rwidth = [0] * rows
+        rforced = [False] * rows
+        row_assign: dict[str, int] = {}
+        min_height_lb = row_off[rows - 1] + 5
+
+        def assign_rows(
+            idx: int,
+            rows: int = rows,
+            row_off: list[int] = row_off,
+            rwidth: list[int] = rwidth,
+            rforced: list[bool] = rforced,
+            row_assign: dict[str, int] = row_assign,
+            assignments_rows: list[tuple[int, int, int, tuple[int, ...]]] = assignments_rows,
+            min_height_lb: int = min_height_lb,
+        ) -> None:
+            if best_grid is not None and max(rwidth) * min_height_lb > best_grid[0][0]:
+                return
+            if idx == len(node_ids):
+                width = max(rwidth)
+                last_row_off = max(row_off[r] for r in range(rows)
+                                   if any(row_assign[nid] == r for nid in node_ids))
+                height_lb = last_row_off + (7 if rforced[rows - 1] else 5)
+                assignments_rows.append((width * height_lb, width, height_lb,
+                                         tuple(row_assign[nid] for nid in node_ids)))
+                return
+            nid = node_ids[idx]
+            for r in range(rows):
+                if r == 0 and forced_bottom[nid]:
+                    continue
+                prev = rforced[r]
+                rforced[r] = prev or forced_bottom[nid]
+                row_assign[nid] = r
+                rwidth[r] += width_by_node[nid]
+                assign_rows(idx + 1)
+                rwidth[r] -= width_by_node[nid]
+                row_assign.pop(nid, None)
+                rforced[r] = prev
+
+        assign_rows(0)
+        assignments_rows.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+        for lb, _width, _height_lb, row_tuple in assignments_rows:
+            if best_grid is not None and lb > best_grid[0][0]:
+                continue
+            row_of = {nid: row_tuple[i] for i, nid in enumerate(node_ids)}
+            accessible: dict[str, set[int]] = {}
+            for nid in node_ids:
+                r = row_of[nid]
+                acc = set(band_rows[r])
+                if r > 0:
+                    acc |= set(band_rows[r - 1])
+                accessible[nid] = acc
+            item_rows: dict[str, list[int]] = {}
+            impossible = False
+            for item in all_items:
+                intersection: set[int] | None = None
+                for nid in item_node_sets[item]:
+                    acc = accessible[nid]
+                    intersection = set(acc) if intersection is None else intersection & acc
+                    if not intersection:
+                        break
+                if not intersection:
+                    impossible = True
+                    break
+                item_rows[item] = sorted(intersection)
+            if impossible:
+                continue
+            item_options: dict[str, list[tuple[int, int]]] = {}
+            for item in all_items:
+                opts: list[tuple[int, int]] = []
+                if item in prod_of_item:
+                    pr = row_of[prod_of_item[item]]
+                    yr = row_off[pr]
+                    for band_y in item_rows[item]:
+                        if band_y in band_rows[pr] and band_y - (yr + 5) in (1, 2):
+                            opts.append((band_y, 1))
+                        elif pr > 0 and band_y in band_rows[pr - 1] and \
+                                (yr + 1) - band_y in (1, 2):
+                            opts.append((band_y, 0))
+                else:
+                    for band_y in item_rows[item]:
+                        opts.extend([(band_y, 0), (band_y, 1)])
+                if not opts:
+                    impossible = True
+                    break
+                item_options[item] = opts
+            if impossible:
+                continue
+            row_order_candidates = topo_row_orders(row_of, rows)
+            order_items = sorted(all_items, key=lambda it: (len(item_options[it]), it))
+            for row_orders in row_order_candidates:
+                if best_grid is not None and lb > best_grid[0][0]:
+                    break
+                assign_map: dict[str, tuple[int, int]] = {}
+                used_arms = {nid: {"top": 0, "bottom": 0} for nid in nodes}
+
+                def item_side(
+                    nid: str,
+                    band_y: int,
+                    row_of: dict[str, int] = row_of,
+                    row_off: list[int] = row_off,
+                    band_rows: list[list[int]] = band_rows,
+                ) -> str | None:
+                    r = row_of[nid]
+                    yr = row_off[r]
+                    if band_y in band_rows[r] and band_y - (yr + 5) in (1, 2):
+                        return "bottom"
+                    if r > 0 and band_y in band_rows[r - 1] and \
+                            (yr + 1) - band_y in (1, 2):
+                        return "top"
+                    return None
+
+                def assign_items(
+                    idx: int,
+                    order_items: list[str] = order_items,
+                    item_options: dict[str, list[tuple[int, int]]] = item_options,
+                    assign_map: dict[str, tuple[int, int]] = assign_map,
+                    used_arms: dict[str, dict[str, int]] = used_arms,
+                    row_of: dict[str, int] = row_of,
+                    rows: int = rows,
+                    row_orders: list[list[str]] = row_orders,
+                    row_off: list[int] = row_off,
+                    band_rows: list[list[int]] = band_rows,
+                ) -> None:
+                    nonlocal best_grid
+                    if idx == len(order_items):
+                        result = evaluate_grid(row_of, rows, row_orders, row_off,
+                                               band_rows, assign_map)
+                        if result is not None:
+                            if best_grid is None or result[0] < best_grid[0]:
+                                best_grid = result
+                        return
+                    item = order_items[idx]
+                    for band_y, lane in item_options[item]:
+                        touched: list[tuple[str, str, int]] = []
+                        ok = True
+                        prod_nid = item_producers.get(item)
+                        if prod_nid is not None:
+                            side = item_side(prod_nid, band_y)
+                            if side is None:
+                                continue
+                            n_arms = output_arms[prod_nid][item]
+                            if used_arms[prod_nid][side] + n_arms > W_by_node[prod_nid]:
+                                ok = False
+                            else:
+                                touched.append((prod_nid, side, n_arms))
+                        if ok:
+                            for nid in nodes:
+                                if item in input_arms[nid]:
+                                    side = item_side(nid, band_y)
+                                    if side is None:
+                                        ok = False
+                                        break
+                                    n_arms = input_arms[nid][item]
+                                    if used_arms[nid][side] + n_arms > W_by_node[nid]:
+                                        ok = False
+                                        break
+                                    touched.append((nid, side, n_arms))
+                        if not ok:
+                            continue
+                        for nid, side, n_arms in touched:
+                            used_arms[nid][side] += n_arms
+                        assign_map[item] = (band_y, lane)
+                        assign_items(idx + 1)
+                        assign_map.pop(item, None)
+                        for nid, side, n_arms in touched:
+                            used_arms[nid][side] -= n_arms
+
+                assign_items(0)
+
+    if best_grid is None:
+        raise UnsupportedCompactPlanError(
+            "no feasible compact grid packing for eligible DAG "
+            f"({len(nodes)} nodes, {sum(n.machines for n in plan.nodes)} machines, "
+            f"{len(all_items)} items)")
+    return best_grid[1]
 
 
 def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
@@ -1315,7 +1975,7 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
     """Return whether the compact lane-chain planner owns this plan.
 
     Eligibility covers physical/configuration limits only: item-only recipes,
-    a small item DAG (1+ nodes, at most 12 machines), classic lane-chain placement
+    a small item DAG (1+ nodes, at most 24 machines), classic lane-chain placement
     settings, a positive fast inserter rate, long-handed availability and
     backpressure products used by demand throttling.
     """
@@ -1326,8 +1986,8 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
     if len(plan.nodes) < 1:
         return False, "plan has no production nodes"
     total_machines = sum(node.machines for node in plan.nodes)
-    if total_machines > 12:
-        return False, f"plan has {total_machines} machines (compact limit is 12)"
+    if total_machines > 24:
+        return False, f"plan has {total_machines} machines (compact limit is 24)"
     for node in plan.nodes:
         _ins, _outs, fin, fout = recipe_items(reg.recipes[node.recipe], reg)
         if fin or fout:
@@ -1368,6 +2028,11 @@ def plan_compact_chain(plan: Plan, reg: Registry, cfg: Config,
     if line is not None:
         return CompactPlan(kind="line", per=line["per"], nodes=line["nodes"],
                            order=line["order"])
+    total_machines = sum(node.machines for node in plan.nodes)
+    total_width = sum(node.machines * reg.machines[node.machine].width
+                      for node in plan.nodes)
+    if total_machines > 8 or total_width > 24:
+        return _lane_grid_plan(plan, reg, cfg, rate)
     result = _lane_general_plan(plan, reg, cfg, rate)
     if result is None:
         raise UnsupportedCompactPlanError(
