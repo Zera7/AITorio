@@ -202,6 +202,10 @@ class Port(BaseModel):
     # tile; no belt tile or belt net is laid for the item.  Kept in-memory only
     # (template keys carry the C marker) so legacy JSON stays byte-stable.
     direct: bool = Field(default=False, exclude=True)
+    # A wrapped item leaves its producer on the fast bottom-near lane and
+    # drops through a one-tile vertical connector onto the free lane of the
+    # bottom far service row, keeping the machine line single-row.
+    wrapped: bool = Field(default=False, exclude=True)
 
 
 class BlockInstance(BaseModel):

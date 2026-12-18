@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 648,
-    "height": 18,
-    "max_x": 36,
-    "max_y": 18,
+    "area": 195,
+    "height": 5,
+    "max_x": 39,
+    "max_y": 5,
     "min_x": 0,
     "min_y": 0,
-    "width": 36
+    "width": 39
   },
   "blocks": [
     {
@@ -14,78 +14,78 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 21,
-      "y": 11
+      "x": 24,
+      "y": -2
     },
     {
       "block_id": "blk:advanced-circuit:0",
       "height": 7,
       "rotated": false,
       "width": 9,
-      "x": 12,
-      "y": 11
+      "x": 15,
+      "y": -2
     },
     {
       "block_id": "blk:buffer-chest:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 24,
-      "y": 11
+      "x": 27,
+      "y": -2
     },
     {
       "block_id": "blk:copper-cable:0",
       "height": 7,
       "rotated": false,
       "width": 6,
-      "x": 0,
-      "y": 11
+      "x": 3,
+      "y": -2
     },
     {
       "block_id": "blk:electronic-circuit:0",
       "height": 7,
       "rotated": false,
       "width": 6,
-      "x": 6,
-      "y": 11
+      "x": 9,
+      "y": -2
     },
     {
       "block_id": "blk:passive-provider-chest:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 27,
-      "y": 11
+      "x": 30,
+      "y": -2
     },
     {
       "block_id": "blk:requester-chest:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 30,
-      "y": 11
+      "x": 33,
+      "y": -2
     },
     {
       "block_id": "blk:steel-chest:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 21,
-      "y": 4
+      "x": 0,
+      "y": -2
     },
     {
       "block_id": "blk:storage-chest:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 33,
-      "y": 11
+      "x": 36,
+      "y": -2
     }
   ],
-  "cost": 648.0,
+  "cost": 195.0,
   "cost_breakdown": {
-    "J": 648.0,
-    "area": 648.0,
+    "J": 195.0,
+    "area": 195.0,
     "area_norm": 1.0,
     "transport": 0.0,
     "transport_norm": 0.0

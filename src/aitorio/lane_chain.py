@@ -323,6 +323,15 @@ class _Builder:
                 return False
             return True
 
+        def add_upstream_tile(tx: int, feed_x: int) -> None:
+            target = belt_at(feed_x, row_y)
+            if (row_uses_lanes and lane is not None
+                    and target is not None and not target.lanes):
+                self.add_belt(tx, row_y, DIR_E, item, role="input_port")
+                item_tiles[item].add((tx, row_y))
+                return
+            add_row_tile(tx)
+
         upper = min(hi, sink_x)
         if upper >= lo:
             for x in range(lo, upper + 1):
@@ -334,7 +343,7 @@ class _Builder:
                         fl = 0 if side_y < row_y else 1
                         if (require_side_load and (x - 1, row_y) not in self.occupied
                                 and belt_at(x - 1, row_y) is None):
-                            add_row_tile(x - 1)
+                            add_upstream_tile(x - 1, x)
                         if dense_rows:
                             dense_bridge(x, fl)
                         return place(x, side_y)
@@ -394,7 +403,7 @@ class _Builder:
                         add_row_tile(tx)
                 if (require_side_load and belt_at(x - 1, row_y) is None
                         and (x - 1, row_y) not in self.occupied):
-                    add_row_tile(x - 1)
+                    add_upstream_tile(x - 1, x)
                 dense_bridge(x, fl)
                 return place(x, side_y)
             x -= 1
@@ -813,12 +822,26 @@ class _Builder:
         sink_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
         item_ports: dict[str, list[Port]] = defaultdict(list)
         direct_product_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
+        wrapped_producers: dict[str, tuple[BlockInstance, Port]] = {}
+        wrapped_dest_row: dict[str, int] = {}
         for b in self.blocks:
             for p in b.ports:
                 if p.kind != "item":
                     continue
                 if p.role == "output" and p.direct:
                     direct_product_ports[p.item].append((b, p))
+                    continue
+                if p.wrapped and p.role == "output":
+                    wrapped_producers[p.item] = (b, p)
+                    source_ports[p.item].append((b, p))
+                    continue
+                if p.wrapped and p.role == "input":
+                    if p.item in wrapped_dest_row and wrapped_dest_row[p.item] != p.y:
+                        raise RuntimeError(
+                            f"lane general: wrapped item {p.item} uses multiple rows")
+                    wrapped_dest_row[p.item] = p.y
+                    item_ports[p.item].append(p)
+                    sink_ports[p.item].append((b, p))
                     continue
                 item_ports[p.item].append(p)
                 (source_ports if p.role == "output" else sink_ports)[p.item].append((b, p))
@@ -890,6 +913,15 @@ class _Builder:
                            for p in rports):
                         raise RuntimeError(
                             f"lane general: port side/row mismatch for {item}")
+        for item, row_y in wrapped_dest_row.items():
+            if item not in item_row:
+                raise RuntimeError(
+                    f"lane general: wrapped item {item} has no destination row")
+            gid = item if rows_by_item[item] == [row_y] else f"{item}@{row_y}"
+            if gid not in item_row:
+                raise RuntimeError(f"lane general: wrapped item {item} gid mismatch")
+            produced.add(gid)
+            item_lane[gid] = 0
         input_pickups, output_drops = self._arm_tiles()
         side_input_ports: list[tuple[str, str, Port, int]] = []
         for item, ports in item_ports.items():
@@ -921,9 +953,16 @@ class _Builder:
             all_drops = output_drops.get(real, [])
             if any(t[1] not in valid_rows for t in all_picks):
                 raise RuntimeError(f"lane general: pickup row mismatch for {real}")
+            picks = [t for t in all_picks if t[1] == row]
+            if real in wrapped_producers:
+                if not picks:
+                    raise RuntimeError(
+                        f"lane general: wrapped item {real} has no sinks")
+                _wpb, _wpp = wrapped_producers[real]
+                raw[gid] = (row, _wpp.x, max(t[0] for t in picks))
+                continue
             if any(t[1] not in valid_rows for t in all_drops):
                 raise RuntimeError(f"lane general: drop row mismatch for {real}")
-            picks = [t for t in all_picks if t[1] == row]
             drops = [t for t in all_drops if t[1] == row]
             if gid in produced:
                 if not drops:
@@ -1021,6 +1060,20 @@ class _Builder:
                             group_mixed[ib].add(ra)
                             mixed_pair = (ra, rb) if ra <= rb else (rb, ra)
                             mixed_pairs.add(mixed_pair)
+        for item, (_pb, port) in sorted(wrapped_producers.items()):
+            row_y = wrapped_dest_row[item]
+            gid = item if item in item_tiles else f"{item}@{row_y}"
+            if gid not in item_tiles:
+                gids = gids_by_item.get(item, [])
+                gid = gids[0] if gids else gid
+            if port.y != row_y - 1:
+                raise RuntimeError(
+                    f"lane general: wrapped item {item} needs a one-tile "
+                    f"connector from row {port.y} to row {row_y}")
+            self.add_belt(
+                port.x, port.y, DIR_S, "", role="wrap_connector",
+                lanes=[item, ""])
+            item_tiles[gid].add((port.x, port.y))
         # Insert compact lane switches on single-item produced lines whose
         # flow exceeds one lane but fits the full belt.  The three-tile detour
         # above the belt (E, E, S) turns upstream lane1 flow onto lane0 and
@@ -1219,10 +1272,13 @@ class _Builder:
         for item in produced_reals:
             for gid in sorted(gids_by_item[item]):
                 row = item_row[gid]
-                sources = sorted(
-                    (pair for pair in source_ports.get(item, [])
-                     if pair[1].y == row),
-                    key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
+                if item in wrapped_producers:
+                    sources = [wrapped_producers[item]]
+                else:
+                    sources = sorted(
+                        (pair for pair in source_ports.get(item, [])
+                         if pair[1].y == row),
+                        key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
                 sinks = sorted(
                     (pair for pair in sink_ports.get(item, [])
                      if pair[1].y == row),
@@ -1308,20 +1364,21 @@ class _Builder:
                              key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
             pb, port = sources[0]
             terminal_id = f"terminal:product:{product_item}"
+            product_y = wrapped_dest_row.get(product_item, port.y)
             product_row_xs = [x for x, y in item_tiles.get(product_gid, set())
-                              if y == port.y]
+                              if y == product_y]
             end_x = max(product_row_xs) if product_row_xs else port.x
             found_tile: tuple[int, int] | None = None
             candidates_x = sorted(set(product_row_xs), reverse=True) or [port.x]
             for avoid_fluid in (True, False):
                 for cand_x in candidates_x:
                     for dx, dy in ((1, 0), (0, -1), (0, 1), (-1, 0)):
-                        tile = (cand_x + dx, port.y + dy)
+                        tile = (cand_x + dx, product_y + dy)
                         if avoid_fluid and tile in reserved_fluid_adj:
                             continue
                         try:
                             found_tile = self.place_terminal(
-                                (cand_x, port.y), product_item, "consumer",
+                                (cand_x, product_y), product_item, "consumer",
                                 terminal_id, [(dx, dy)])
                             end_x = cand_x
                             break
@@ -1333,7 +1390,7 @@ class _Builder:
                     break
             if found_tile is None:
                 raise RuntimeError(
-                    f"lane chain: no compact terminal slot near ({end_x}, {port.y}) "
+                    f"lane chain: no compact terminal slot near ({end_x}, {product_y}) "
                     f"for {product_item}")
             tx, ty = found_tile
             rate = round(max(port.flow, self.plan.products.get(product_item, 0.0)), 9)

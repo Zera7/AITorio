@@ -2091,6 +2091,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     def layout_bands(rows: int, extra: tuple[int, ...]) -> tuple[list[int], list[list[int]]]:
         row_off: list[int] = []
         band_rows: list[list[int]] = []
+        if rows == 1:
+            # Single-row grids expose both far/near service bands: above
+            # (yr-1, yr) and below (yr+6, yr+7) the machine line.
+            return [-2], [[-3, -2, 4, 5]]
         cur = -2
         for r in range(rows):
             row_off.append(cur)
@@ -2133,6 +2137,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         row_x: dict[int, int] | None = None,
         row_pad: int = 0,
         block_x_override: dict[str, int] | None = None,
+        wrapped_item: str | None = None,
     ) -> tuple[tuple, CompactPlan] | None:
         block_x: dict[str, int] = (
             dict(block_x_override) if block_x_override is not None else {})
@@ -2160,11 +2165,22 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 if band_y == yr + 3 + H_side:
                     return "bottom", 1
                 return None
+            if item is not None and item == wrapped_item:
+                _wb = yr + 4 + H_side
+                if nid == prod_of_stream.get(item):
+                    if band_y == _wb:
+                        return "bottom", 1
+                    return None
+                if band_y == _wb:
+                    return "bottom", 2
+                return None
             if band_y in band_rows[r]:
                 dist = band_y - (yr + 5)
                 if dist in (1, 2):
                     return "bottom", dist
-            if r > 0 and band_y in band_rows[r - 1]:
+            top_bands = (band_rows[r - 1] if r > 0
+                         else (band_rows[0] if rows == 1 else []))
+            if band_y in top_bands:
                 dist = (yr + 1) - band_y
                 if dist in (1, 2):
                     return "top", dist
@@ -2273,6 +2289,31 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 return None
             fluid_specs[nid] = fports
             specs[nid] = node_spec
+        wrapped_connectors: list[tuple[str, int, int, int]] = []
+        if wrapped_item is not None:
+            pn = prod_of_stream.get(wrapped_item)
+            if pn is None or pn not in specs:
+                return None
+            dest_row = assign[wrapped_item][0]
+            pr0 = row_of[pn]
+            yr0 = row_off[pr0]
+            if dest_row != yr0 + 4 + H_side:
+                return None
+            for side in ("top", "bottom"):
+                for off, role, item, dist in specs[pn][side]:
+                    if role != "output" or item != wrapped_item:
+                        continue
+                    if side != "bottom" or dist != 1:
+                        return None
+                    for k in range(nodes[pn].machines):
+                        off_k = off[k] if isinstance(off, tuple) else off
+                        if off_k < 0:
+                            continue
+                        x = (block_x[pn] + left_pad_by_node[pn]
+                             + k * W_by_node[pn] + off_k)
+                        y_in = block_y[pn] + 3 + H_side
+                        y_out = dest_row
+                        wrapped_connectors.append((wrapped_item, x, y_in, y_out))
         for _real_item, toks in split_produced.items():
             if len({assign[tok][0] for tok in toks}) != len(toks):
                 return None
@@ -2438,6 +2479,15 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         terminal_tiles: set[tuple[int, int]] = set()
         extra_belt_tiles: dict[int, set[int]] = defaultdict(set)
         extra_tile_shared: dict[int, list[tuple[int, int, bool]]] = defaultdict(list)
+        if wrapped_connectors:
+            for _witem, _wx, _wy_in, _wy_out in wrapped_connectors:
+                if _wy_out != _wy_in + 1:
+                    return None
+                _pt = (_wx, _wy_in)
+                if _pt in _blocked or _pt in terminal_tiles:
+                    return None
+                terminal_tiles.add(_pt)
+                _blocked.add(_pt)
         for _ditem, _dx, _dy in direct_terms:
             _dt = (_dx, _dy)
             if _dt in _blocked or _dt in terminal_tiles:
@@ -2621,6 +2671,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         for item in all_items:
             row_y = assign[item][0]
             ys.extend([row_y, row_y + 1])
+        for _witem, _wx, _wy_in, _wy_out in wrapped_connectors:
+            ys.extend([_wy_in, _wy_out])
         min_y = min(ys) if ys else 0
         max_y = max(ys) if ys else 0
         min_block_x = min((block_x[nid] for nid in nodes), default=0)
@@ -2641,6 +2693,11 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             }
             if _direct_here:
                 info_nodes[nid]["direct_items"] = _direct_here
+            if wrapped_item is not None and any(
+                    item == wrapped_item
+                    for side in ("top", "bottom")
+                    for _off, _role, item, _dist in specs[nid][side]):
+                info_nodes[nid]["wrapped_items"] = [wrapped_item]
             node_splits = {
                 tok: splits for tok in input_stream_flow[nid]
                 if (splits := port_split_count(nid, "input", tok))
@@ -2653,12 +2710,12 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 info_nodes[nid]["east_spec"] = side_specs_info.get(
                     nid, {}).get("E", [])
                 info_nodes[nid]["side_pads"] = list(side_pads.get(nid, (0, 0)))
-            if row_x is not None:
+            if row_x is not None or rows == 1:
                 info_nodes[nid]["x"] = block_x[nid]
         item_lanes = {it: assign[it][1] for it in all_items}
         key: tuple[object, ...]
         if direct_chest_items:
-            key = (product_long_hands, area_est, height_bbox, long_hands,
+            key = (area_est, height_bbox, product_long_hands, long_hands,
                    width_bbox, tiles,
                    tuple((nid, row_of[nid]) for nid in sorted(nodes)),
                    tuple((it, assign[it]) for it in all_items),
@@ -3888,8 +3945,18 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     # Try compact arrangements in increasing rough area order.
     configs: list[tuple[int, int, tuple[int, ...], list[int], list[list[int]]]] = []
     max_rows = 4 if fast_mode else 3
-    for rows in range(2, min(max_rows, len(node_ids)) + 1):
-        for extra in itertools.product((0, 1), repeat=rows):
+    _belt_produced = [
+        tok for tok in produced_items if tok not in direct_chest_items]
+    _wrap_candidates = sorted(
+        tok for tok in _belt_produced
+        if nodes[prod_of_stream[tok]].machines == 1
+        and stream_real.get(tok, tok) == tok)
+    min_rows = 1 if (direct_chest_items and (
+        len(_belt_produced) <= 4 or _wrap_candidates)) else 2
+    for rows in range(min_rows, min(max_rows, len(node_ids)) + 1):
+        extras = ([(0,)] if rows == 1
+                  else list(itertools.product((0, 1), repeat=rows)))
+        for extra in extras:
             row_off, band_rows = layout_bands(rows, extra)
             min_width_lb = max(max(width_by_node.values()),
                                ((sum(width_by_node.values()) + rows - 1) // rows + 2) // 3 * 3)
@@ -3903,6 +3970,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         configs.sort(key=lambda cfg: (cfg[0], cfg[1], cfg[2]))
 
     for cfg_lb, rows, _extra, row_off, band_rows in configs:
+        wrapped_item = (_wrap_candidates[0]
+                        if (rows == 1 and direct_chest_items
+                            and len(_belt_produced) > 4 and _wrap_candidates)
+                        else None)
         if fast_mode and best_grid is not None and not direct_chest_items:
             break
         if best_grid is not None and cfg_lb > best_grid[0][0]:
@@ -3937,7 +4008,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 return
             nid = node_ids[idx]
             for r in range(rows):
-                if r == 0 and forced_bottom[nid]:
+                if r == 0 and rows > 1 and forced_bottom[nid]:
                     continue
                 prev = rforced[r]
                 rforced[r] = prev or forced_bottom[nid]
@@ -3986,13 +4057,18 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     pr = row_of[prod_of_stream[item]]
                     yr = row_off[pr]
                     opts = [(yr, 0), (yr + 3 + H_side, 1)]
+                elif item == wrapped_item:
+                    pr = row_of[prod_of_stream[item]]
+                    yr = row_off[pr]
+                    opts = [(yr + 4 + H_side, 0)]
                 elif item in produced_item_set:
                     pr = row_of[prod_of_stream[item]]
                     yr = row_off[pr]
                     for band_y in item_rows[item]:
                         if band_y in band_rows[pr] and band_y - (yr + 5) in (1, 2):
                             opts.append((band_y, 1))
-                        elif pr > 0 and band_y in band_rows[pr - 1] and \
+                        elif ((pr > 0 and band_y in band_rows[pr - 1])
+                              or (pr == 0 and rows == 1 and band_y in band_rows[0])) and \
                                 (yr + 1) - band_y in (1, 2):
                             opts.append((band_y, 0))
                 else:
@@ -4005,6 +4081,15 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             if impossible:
                 continue
             row_order_candidates = topo_row_orders(row_of, rows)
+            if rows == 1 and wrapped_item is not None:
+                _rpn = prod_of_stream.get(wrapped_item)
+                if _rpn is not None and row_order_candidates:
+                    _r0 = list(row_order_candidates[0][0])
+                    _r0.sort(key=lambda nid: (
+                        level[nid],
+                        0 if nid == _rpn else 1,
+                        nodes[nid].recipe, nid))
+                    row_order_candidates = [[_r0]]
             order_items = sorted(all_items, key=lambda it: (len(item_options[it]), it))
             for row_orders in row_order_candidates:
                 if best_grid is not None and lb > best_grid[0][0]:
@@ -4018,6 +4103,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     row_of: dict[str, int] = row_of,
                     row_off: list[int] = row_off,
                     band_rows: list[list[int]] = band_rows,
+                    _rows: int = rows,
+                    _wrapped_item: str | None = wrapped_item,
                 ) -> tuple[str, int] | None:
                     r = row_of[nid]
                     yr = row_off[r]
@@ -4027,11 +4114,22 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         if band_y == yr + 3 + H_side:
                             return "bottom", 1
                         return None
+                    if item is not None and item == _wrapped_item:
+                        _wb = yr + 4 + H_side
+                        if nid == prod_of_stream.get(item):
+                            if band_y == _wb:
+                                return "bottom", 1
+                            return None
+                        if band_y == _wb:
+                            return "bottom", 2
+                        return None
                     if band_y in band_rows[r]:
                         dist = band_y - (yr + 5)
                         if dist in (1, 2):
                             return "bottom", dist
-                    if r > 0 and band_y in band_rows[r - 1]:
+                    top_bands = (band_rows[r - 1] if r > 0
+                                 else (band_rows[0] if _rows == 1 else []))
+                    if band_y in top_bands:
                         dist = (yr + 1) - band_y
                         if dist in (1, 2):
                             return "top", dist
@@ -4045,6 +4143,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     row_orders: list[list[str]] = row_orders,
                     row_off: list[int] = row_off,
                     band_rows: list[list[int]] = band_rows,
+                    _wrapped: str | None = wrapped_item,
                 ) -> tuple[tuple, CompactPlan] | None:
                     if res is None or not direct_chest_items:
                         return res
@@ -4064,7 +4163,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             rx = {rr: trial[rr] for rr in range(rows)}
                             cand = evaluate_grid(
                                 row_of, rows, row_orders, row_off, band_rows,
-                                assign, rx)
+                                assign, rx, wrapped_item=_wrapped)
                             if cand is not None and cand[0] < best_res[0]:
                                 best_res = cand
                                 offsets = trial
@@ -4120,6 +4219,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         row_of: dict[str, int] = row_of,
                         row_off: list[int] = row_off,
                         band_rows: list[list[int]] = band_rows,
+                        _wrapped: str | None = wrapped_item,
                     ) -> None:
                         nonlocal best_grid
                         block_x: dict[str, int] = {}
@@ -4230,7 +4330,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                 result = refine_direct_offsets(
                                     evaluate_grid(
                                         row_of, rows, row_orders, row_off,
-                                        band_rows, assign),
+                                        band_rows, assign,
+                                        wrapped_item=_wrapped),
                                     assign)
                                 if result is not None:
                                     if best_grid is None or result[0] < best_grid[0]:
@@ -4248,7 +4349,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     # Deterministic beam over item band rows: keeps the most
                     # balanced arm allocations instead of enumerating every
                     # row combination of large DAGs.
-                    beam_width = 160
+                    beam_width = 4096 if (rows == 1 and direct_chest_items) else 160
                     beam: list[tuple[
                         dict[str, tuple[int, int | None]],
                         dict[str, dict[str, int]],
@@ -4306,7 +4407,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         # Balance arm usage across both machine edges and
                         # prefer fewer far-lane arms; stable tie on choices.
                         def beam_score(entry, fast_items=fast_items,
-                                       _approx_span=_approx_span):
+                                       _approx_span=_approx_span,
+                                       _rows: int = rows,
+                                       _rblock: dict[str, int] = _row_block_x):
                             bm, used, _key = entry
                             bal = 0
                             total = 0
@@ -4337,7 +4440,54 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                     if (ei is not None and ei[1] == 2
                                             and stream_real.get(it, it) in plan.products):
                                         product_long += 1
-                                return (conflict, product_long, bal, total,
+                                hard_lane = 0
+                                for it, (by, ln) in bm.items():
+                                    if ln is not None:
+                                        continue
+                                    sp0, sp1 = _approx_span[it]
+                                    blocked_lanes: set[int] = set()
+                                    for pit, (pby, pln) in bm.items():
+                                        if (pit in direct_chest_items
+                                                or pit not in produced_item_set
+                                                or pln is None or pby != by):
+                                            continue
+                                        q0, q1 = _approx_span[pit]
+                                        if sp0 <= q1 and q0 <= sp1:
+                                            blocked_lanes.add(int(pln))
+                                    if len(blocked_lanes) >= 2:
+                                        hard_lane += 1
+                                direct_conf = 0
+                                gap_conf = 0
+                                _belt_cands = [
+                                    (_it, _by)
+                                    for _it, (_by, _ln) in bm.items()
+                                    if _it not in direct_chest_items]
+                                if _rows == 1:
+                                    for _it, (_by, _ln) in bm.items():
+                                        if _it not in direct_chest_items:
+                                            continue
+                                        _pn = item_producers.get(_it)
+                                        if _pn is None:
+                                            continue
+                                        _tx = _rblock[_pn]
+                                        for _oit, (_oby, _oln) in bm.items():
+                                            if _oit in direct_chest_items or _oby != _by:
+                                                continue
+                                            _o0, _o1 = _approx_span[_oit]
+                                            if _o0 <= _tx < _o1:
+                                                direct_conf += 1
+                                    for _i, (_it, _by) in enumerate(_belt_cands):
+                                        _a0, _a1 = _approx_span[_it]
+                                        for _oit, _oby in _belt_cands[_i + 1:]:
+                                            if _oby != _by:
+                                                continue
+                                            _b0, _b1 = _approx_span[_oit]
+                                            if _a1 <= _b0 and _b0 - _a1 <= 1:
+                                                gap_conf += 1
+                                            elif _b1 <= _a0 and _a0 - _b1 <= 1:
+                                                gap_conf += 1
+                                return (conflict, direct_conf, gap_conf,
+                                        hard_lane, product_long, bal, total,
                                         tuple((it, bm.get(it))
                                               for it in fast_items if it in bm))
                             return (conflict, bal, total,
@@ -4376,12 +4526,14 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     row_orders: list[list[str]] = row_orders,
                     row_off: list[int] = row_off,
                     band_rows: list[list[int]] = band_rows,
+                    _wrapped: str | None = wrapped_item,
                 ) -> None:
                     nonlocal best_grid
                     if idx == len(order_items):
                         result = refine_direct_offsets(
                             evaluate_grid(row_of, rows, row_orders, row_off,
-                                          band_rows, assign_map),
+                                          band_rows, assign_map,
+                                          wrapped_item=_wrapped),
                             assign_map)
                         if result is not None:
                             if best_grid is None or result[0] < best_grid[0]:
