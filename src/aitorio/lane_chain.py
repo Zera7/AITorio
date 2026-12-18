@@ -250,6 +250,24 @@ class _Builder:
             return True
 
         def place(x: int, side_y: int) -> tuple[int, int]:
+            target = belt_at(x, row_y)
+            if (dense_rows and target is not None and target.lanes is not None
+                    and len(target.lanes) == 2
+                    and not (target.extra or {}).get("lane_optional")):
+                fl = 0 if side_y < row_y else 1
+                up = belt_at(x - 1, row_y)
+                up_lanes = None
+                if up is not None:
+                    if up.lanes is not None and len(up.lanes) == 2:
+                        up_lanes = list(up.lanes)
+                    elif up.item:
+                        up_lanes = [up.item, up.item]
+                    elif up.net_id and up.net_id.startswith("net:"):
+                        net_item = up.net_id[4:]
+                        up_lanes = [net_item, net_item]
+                if up_lanes != list(target.lanes) and target.lanes[fl] == item:
+                    target.extra = dict(target.extra or {})
+                    target.extra["lane_optional"] = True
             return self.place_terminal((0, 0), item, role, entity_id, [(x, side_y)])
 
         row_uses_lanes = dense_rows and any(
