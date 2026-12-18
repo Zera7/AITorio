@@ -375,7 +375,7 @@
           "port_id": "in_iron-gear-wheel_n_agg",
           "role": "input",
           "side": "N",
-          "x": 72,
+          "x": 74,
           "y": 25
         },
         {
@@ -387,7 +387,7 @@
           "port_id": "in_fast-transport-belt_s_agg",
           "role": "input",
           "side": "S",
-          "x": 72,
+          "x": 74,
           "y": 32
         },
         {
@@ -399,7 +399,7 @@
           "port_id": "ou_express-transport-belt_s_agg",
           "role": "output",
           "side": "S",
-          "x": 74,
+          "x": 76,
           "y": 32
         },
         {
@@ -411,15 +411,15 @@
           "port_id": "fluid_input_lubricant",
           "role": "input",
           "side": "N",
-          "x": 73,
+          "x": 75,
           "y": 27
         }
       ],
       "rate": 0.2,
       "recipe": "express-transport-belt",
-      "template": "lane|grid4_26_72|assembling-machine-3|express-transport-belt|1|0:i:iron-gear-wheel:2,2:i:iron-gear-wheel:2|0:i:fast-transport-belt:1,2:o:express-transport-belt:1|fast-inserter|F|N:input:lubricant:1",
+      "template": "lane|grid4_26_74|assembling-machine-3|express-transport-belt|1|0:i:iron-gear-wheel:2,2:i:iron-gear-wheel:2|0:i:fast-transport-belt:1,2:o:express-transport-belt:1|fast-inserter|F|N:input:lubricant:1",
       "width": 3,
-      "x": 72,
+      "x": 74,
       "y": 26
     },
     {
@@ -670,7 +670,7 @@
           "port_id": "in_iron-gear-wheel_n_agg",
           "role": "input",
           "side": "N",
-          "x": 66,
+          "x": 68,
           "y": 25
         },
         {
@@ -682,7 +682,7 @@
           "port_id": "in_transport-belt_n_agg",
           "role": "input",
           "side": "N",
-          "x": 68,
+          "x": 70,
           "y": 26
         },
         {
@@ -694,15 +694,15 @@
           "port_id": "ou_fast-transport-belt_s_agg",
           "role": "output",
           "side": "S",
-          "x": 68,
+          "x": 70,
           "y": 32
         }
       ],
       "rate": 0.2,
       "recipe": "fast-transport-belt",
-      "template": "lane|grid4_26_66|assembling-machine-3|fast-transport-belt|1|0:i:iron-gear-wheel:2,2:i:transport-belt:1|2:o:fast-transport-belt:1|fast-inserter",
+      "template": "lane|grid4_26_68|assembling-machine-3|fast-transport-belt|1|0:i:iron-gear-wheel:2,2:i:transport-belt:1|2:o:fast-transport-belt:1|fast-inserter",
       "width": 3,
-      "x": 66,
+      "x": 68,
       "y": 26
     },
     {
@@ -719,6 +719,18 @@
         "fast-underground-belt": 0.2
       },
       "ports": [
+        {
+          "direction": 4,
+          "flow": 0.2,
+          "item": "underground-belt",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "in_underground-belt_n_agg",
+          "role": "input",
+          "side": "N",
+          "x": 78,
+          "y": 19
+        },
         {
           "direction": 4,
           "flow": 0.2,
@@ -742,23 +754,11 @@
           "side": "S",
           "x": 78,
           "y": 25
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "underground-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_underground-belt_s_agg",
-          "role": "input",
-          "side": "S",
-          "x": 80,
-          "y": 26
         }
       ],
       "rate": 0.1,
       "recipe": "fast-underground-belt",
-      "template": "lane|grid3_19_78|assembling-machine-3|fast-underground-belt|1|2:o:fast-underground-belt:1|0:i:iron-gear-wheel:1,1:i:iron-gear-wheel:1,2:i:underground-belt:2|fast-inserter",
+      "template": "lane|grid3_19_78|assembling-machine-3|fast-underground-belt|1|0:i:underground-belt:1,2:o:fast-underground-belt:1|0:i:iron-gear-wheel:1,2:i:iron-gear-wheel:1|fast-inserter",
       "width": 3,
       "x": 78,
       "y": 19
@@ -1102,6 +1102,18 @@
           "port_id": "in_iron-plate_n_agg",
           "role": "input",
           "side": "N",
+          "x": 72,
+          "y": 19
+        },
+        {
+          "direction": 4,
+          "flow": 0.2,
+          "item": "underground-belt",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "ou_underground-belt_n_agg",
+          "role": "output",
+          "side": "N",
           "x": 74,
           "y": 19
         },
@@ -1114,25 +1126,13 @@
           "port_id": "in_transport-belt_s_agg",
           "role": "input",
           "side": "S",
-          "x": 72,
-          "y": 26
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "underground-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_underground-belt_s_agg",
-          "role": "output",
-          "side": "S",
           "x": 74,
           "y": 26
         }
       ],
       "rate": 0.1,
       "recipe": "underground-belt",
-      "template": "lane|grid3_19_72|assembling-machine-3|underground-belt|1|2:i:iron-plate:1|0:i:transport-belt:2,2:o:underground-belt:2|fast-inserter",
+      "template": "lane|grid3_19_72|assembling-machine-3|underground-belt|1|0:i:iron-plate:1,2:o:underground-belt:1|2:i:transport-belt:2|fast-inserter",
       "width": 3,
       "x": 72,
       "y": 19
@@ -4210,7 +4210,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:express-transport-belt:74:32",
+      "entity_id": "belt:express-transport-belt:76:32",
       "extra": {
         "role": "input_port"
       },
@@ -4231,7 +4231,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 74,
+      "x": 76,
       "y": 32
     },
     {
@@ -4510,66 +4510,6 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:fast-transport-belt:68:32",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "fast-transport-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:fast-transport-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 68,
-      "y": 32
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:fast-transport-belt:69:32",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "fast-transport-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:fast-transport-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 69,
-      "y": 32
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
       "entity_id": "belt:fast-transport-belt:70:32",
       "extra": {
         "role": "input_port"
@@ -4652,6 +4592,66 @@
       "virtual": false,
       "width": 1,
       "x": 72,
+      "y": 32
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:fast-transport-belt:73:32",
+      "extra": {
+        "role": "input_port"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "fast-transport-belt",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:fast-transport-belt",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 73,
+      "y": 32
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:fast-transport-belt:74:32",
+      "extra": {
+        "role": "input_port"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "fast-transport-belt",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:fast-transport-belt",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 74,
       "y": 32
     },
     {
@@ -11450,6 +11450,7 @@
       "electric": false,
       "entity_id": "belt:lanes:73:19",
       "extra": {
+        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -11458,7 +11459,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "iron-plate",
+        "",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -11526,7 +11527,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "iron-plate",
+        "underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -11586,7 +11587,6 @@
       "electric": false,
       "entity_id": "belt:lanes:75:19",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -11595,7 +11595,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -11655,7 +11655,6 @@
       "electric": false,
       "entity_id": "belt:lanes:76:19",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -11664,7 +11663,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -11724,7 +11723,6 @@
       "electric": false,
       "entity_id": "belt:lanes:77:19",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -11733,7 +11731,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -11793,7 +11791,6 @@
       "electric": false,
       "entity_id": "belt:lanes:78:19",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -11802,7 +11799,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -14544,18 +14541,48 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:underground-belt:74:26",
+      "entity_id": "belt:transport-belt:73:26",
       "extra": {
         "role": "input_port"
       },
       "flow": null,
       "fluid": null,
       "height": 1,
-      "item": "underground-belt",
+      "item": "transport-belt",
       "kind": "belt",
       "layer": "belts",
       "name": "turbo-transport-belt",
-      "net_id": "net:underground-belt",
+      "net_id": "net:transport-belt",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 73,
+      "y": 26
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:transport-belt:74:26",
+      "extra": {
+        "role": "input_port"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "transport-belt",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:transport-belt",
       "pickup_direction": null,
       "product": null,
       "products": [],
@@ -14566,186 +14593,6 @@
       "virtual": false,
       "width": 1,
       "x": 74,
-      "y": 26
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:underground-belt:75:26",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 75,
-      "y": 26
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:underground-belt:76:26",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 76,
-      "y": 26
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:underground-belt:77:26",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 77,
-      "y": 26
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:underground-belt:78:26",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 78,
-      "y": 26
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:underground-belt:79:26",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 79,
-      "y": 26
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:underground-belt:80:26",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 80,
       "y": 26
     },
     {
@@ -19869,7 +19716,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 72,
+      "x": 74,
       "y": 31
     },
     {
@@ -19901,7 +19748,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 74,
+      "x": 76,
       "y": 31
     },
     {
@@ -19935,7 +19782,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 72,
+      "x": 74,
       "y": 27
     },
     {
@@ -19969,7 +19816,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 74,
+      "x": 76,
       "y": 27
     },
     {
@@ -20525,7 +20372,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 68,
+      "x": 70,
       "y": 31
     },
     {
@@ -20559,7 +20406,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 66,
+      "x": 68,
       "y": 27
     },
     {
@@ -20591,7 +20438,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 68,
+      "x": 70,
       "y": 27
     },
     {
@@ -20655,20 +20502,19 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 79,
+      "x": 80,
       "y": 24
     },
     {
       "block_id": "blk:fast-underground-belt:0",
       "capacity": null,
-      "direction": 0,
-      "drop_direction": 0,
-      "drop_distance": 2,
+      "direction": 8,
+      "drop_direction": 8,
       "electric": true,
-      "entity_id": "blk:fast-underground-belt:0:bottom_0_2",
+      "entity_id": "blk:fast-underground-belt:0:top_0_0",
       "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
+        "drop_distance": 1,
+        "pickup_distance": 1,
         "role": "input"
       },
       "flow": null,
@@ -20677,10 +20523,9 @@
       "item": "underground-belt",
       "kind": "inserter",
       "layer": "inserters",
-      "name": "long-handed-inserter",
+      "name": "fast-inserter",
       "net_id": null,
-      "pickup_direction": 8,
-      "pickup_distance": 2,
+      "pickup_direction": 0,
       "product": null,
       "products": [],
       "recipe": null,
@@ -20689,8 +20534,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 80,
-      "y": 24
+      "x": 78,
+      "y": 20
     },
     {
       "block_id": "blk:fast-underground-belt:0",
@@ -20698,7 +20543,7 @@
       "direction": 0,
       "drop_direction": 0,
       "electric": true,
-      "entity_id": "blk:fast-underground-belt:0:top_0_0",
+      "entity_id": "blk:fast-underground-belt:0:top_0_1",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
@@ -22241,40 +22086,6 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 72,
-      "y": 24
-    },
-    {
-      "block_id": "blk:underground-belt:0",
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:underground-belt:0:bottom_0_1",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "underground-belt",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
       "x": 74,
       "y": 24
     },
@@ -22299,6 +22110,38 @@
       "name": "fast-inserter",
       "net_id": null,
       "pickup_direction": 0,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 72,
+      "y": 20
+    },
+    {
+      "block_id": "blk:underground-belt:0",
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": 0,
+      "electric": true,
+      "entity_id": "blk:underground-belt:0:top_0_1",
+      "extra": {
+        "drop_distance": 1,
+        "pickup_distance": 1,
+        "role": "output"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "underground-belt",
+      "kind": "inserter",
+      "layer": "inserters",
+      "name": "fast-inserter",
+      "net_id": null,
+      "pickup_direction": 8,
       "product": null,
       "products": [],
       "recipe": null,
@@ -23395,7 +23238,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 72,
+      "x": 74,
       "y": 28
     },
     {
@@ -23555,7 +23398,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 66,
+      "x": 68,
       "y": 28
     },
     {
@@ -24127,7 +23970,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 73,
+      "x": 75,
       "y": 27
     },
     {
@@ -24557,7 +24400,7 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 73,
+      "x": 75,
       "y": 26
     },
     {
@@ -24712,7 +24555,7 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 75,
+      "x": 77,
       "y": 32
     },
     {
@@ -25704,7 +25547,8 @@
       "kind": "belt",
       "mixed_with": [
         "fast-underground-belt",
-        "iron-plate"
+        "iron-plate",
+        "underground-belt"
       ],
       "net_id": "net:electronic-circuit",
       "policy": "",
@@ -26119,7 +25963,7 @@
           "block_id": "terminal:product:express-transport-belt",
           "direction": 4,
           "port_id": "terminal:product:express-transport-belt",
-          "x": 75,
+          "x": 77,
           "y": 32
         }
       ],
@@ -26127,16 +25971,16 @@
         "block_id": "blk:express-transport-belt:0",
         "direction": 4,
         "port_id": "ou_express-transport-belt_s_agg",
-        "x": 74,
+        "x": 76,
         "y": 32
       },
       "tiles": [
         [
-          74,
+          76,
           32
         ],
         [
-          75,
+          77,
           32
         ]
       ],
@@ -26329,7 +26173,7 @@
           "block_id": "blk:express-transport-belt:0",
           "direction": 4,
           "port_id": "in_fast-transport-belt_s_agg",
-          "x": 72,
+          "x": 74,
           "y": 32
         }
       ],
@@ -26337,18 +26181,10 @@
         "block_id": "blk:fast-transport-belt:0",
         "direction": 4,
         "port_id": "ou_fast-transport-belt_s_agg",
-        "x": 68,
+        "x": 70,
         "y": 32
       },
       "tiles": [
-        [
-          68,
-          32
-        ],
-        [
-          69,
-          32
-        ],
         [
           70,
           32
@@ -26359,6 +26195,14 @@
         ],
         [
           72,
+          32
+        ],
+        [
+          73,
+          32
+        ],
+        [
+          74,
           32
         ]
       ],
@@ -26565,14 +26409,14 @@
           "block_id": "blk:fast-transport-belt:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_n_agg",
-          "x": 66,
+          "x": 68,
           "y": 25
         },
         {
           "block_id": "blk:express-transport-belt:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_n_agg",
-          "x": 72,
+          "x": 74,
           "y": 25
         },
         {
@@ -27350,14 +27194,6 @@
         [
           72,
           19
-        ],
-        [
-          73,
-          19
-        ],
-        [
-          74,
-          19
         ]
       ],
       "util": 0.998333
@@ -27404,7 +27240,7 @@
           "block_id": "blk:underground-belt:0",
           "direction": 4,
           "port_id": "in_iron-plate_n_agg",
-          "x": 74,
+          "x": 72,
           "y": 19
         }
       ],
@@ -27714,14 +27550,6 @@
         ],
         [
           72,
-          19
-        ],
-        [
-          73,
-          19
-        ],
-        [
-          74,
           19
         ]
       ],
@@ -28083,13 +27911,6 @@
       "rate": 1.5,
       "sinks": [
         {
-          "block_id": "blk:fast-transport-belt:0",
-          "direction": 4,
-          "port_id": "in_transport-belt_n_agg",
-          "x": 68,
-          "y": 26
-        },
-        {
           "block_id": "blk:splitter:0",
           "direction": 4,
           "port_id": "in_transport-belt_s_agg",
@@ -28097,10 +27918,17 @@
           "y": 26
         },
         {
+          "block_id": "blk:fast-transport-belt:0",
+          "direction": 4,
+          "port_id": "in_transport-belt_n_agg",
+          "x": 70,
+          "y": 26
+        },
+        {
           "block_id": "blk:underground-belt:0",
           "direction": 4,
           "port_id": "in_transport-belt_s_agg",
-          "x": 72,
+          "x": 74,
           "y": 26
         }
       ],
@@ -28159,6 +27987,14 @@
         [
           72,
           26
+        ],
+        [
+          73,
+          26
+        ],
+        [
+          74,
+          26
         ]
       ],
       "util": 0.025
@@ -28168,7 +28004,9 @@
       "deficit": 0.0,
       "item": "underground-belt",
       "kind": "belt",
-      "mixed_with": [],
+      "mixed_with": [
+        "electronic-circuit"
+      ],
       "net_id": "net:underground-belt",
       "policy": "",
       "rate": 0.2,
@@ -28176,46 +28014,38 @@
         {
           "block_id": "blk:fast-underground-belt:0",
           "direction": 4,
-          "port_id": "in_underground-belt_s_agg",
-          "x": 80,
-          "y": 26
+          "port_id": "in_underground-belt_n_agg",
+          "x": 78,
+          "y": 19
         }
       ],
       "source": {
         "block_id": "blk:underground-belt:0",
         "direction": 4,
-        "port_id": "ou_underground-belt_s_agg",
+        "port_id": "ou_underground-belt_n_agg",
         "x": 74,
-        "y": 26
+        "y": 19
       },
       "tiles": [
         [
           74,
-          26
+          19
         ],
         [
           75,
-          26
+          19
         ],
         [
           76,
-          26
+          19
         ],
         [
           77,
-          26
+          19
         ],
         [
           78,
-          26
-        ],
-        [
-          79,
-          26
-        ],
-        [
-          80,
-          26
+          19
         ]
       ],
       "util": 0.003333
@@ -28241,7 +28071,7 @@
           "block_id": "blk:express-transport-belt:0",
           "direction": 0,
           "port_id": "fluid_input_lubricant",
-          "x": 73,
+          "x": 75,
           "y": 27
         },
         {
@@ -28268,11 +28098,11 @@
       },
       "tiles": [
         [
-          73,
+          75,
           26
         ],
         [
-          73,
+          75,
           27
         ],
         [

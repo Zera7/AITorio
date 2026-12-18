@@ -2538,7 +2538,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         return False
                 return True
 
-            def penalty(choice_idx: dict[str, int], block_x: dict[str, int]) -> tuple[int, set[str]]:
+            def penalty(choice_idx: dict[str, int], block_x: dict[str, int]
+                        ) -> tuple[int, int, set[str]]:
                 top_arms: dict[str, list[tuple[str, str, int]]] = {
                     nid: [] for nid in nodes}
                 bot_arms: dict[str, list[tuple[str, str, int]]] = {
@@ -2552,6 +2553,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 pick_xs: dict[str, list[int]] = defaultdict(list)
                 over_pen = 0
                 over_bad: set[str] = set()
+                long_arms_total = 0
                 for nid in nodes:
                     Wn = W_by_node[nid]
                     count = nodes[nid].machines
@@ -2561,6 +2563,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                        ("bottom", bot_arms[nid])):
                         cap_side = side_caps[nid][side]
                         fcount = fluid_side_counts[nid][side]
+                        long_arms_total += sum(
+                            nodes[nid].machines for a in arms if a[2] == 2)
                         if len(arms) > cap_side:
                             over_pen += 40 * (len(arms) - cap_side)
                             over_bad.update(a[1] for a in arms)
@@ -2579,7 +2583,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                 (drop_xs if role == "output"
                                  else pick_xs)[it].append(x)
                     if grid_fluid_ports(nid, used_offsets) is None:
-                        return 10000, set()
+                        return 10000, 0, set()
                 intervals: dict[str, tuple[int, int, int]] = {}
                 pen = over_pen
                 bad: set[str] = set(over_bad)
@@ -2589,7 +2593,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     picks = pick_xs.get(item, [])
                     if item in prod_of_item:
                         if not drops:
-                            return 10000, set()
+                            return 10000, 0, set()
                         start = min(drops)
                         if picks and min(picks) < start:
                             pen += 10
@@ -2597,10 +2601,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         end = max(picks + drops)
                     else:
                         if not picks:
-                            return 10000, set()
+                            return 10000, 0, set()
                         start, end = min(picks), max(picks)
                     if end < start:
-                        return 10000, set()
+                        return 10000, 0, set()
                     intervals[item] = (band_y, start, end)
                 lanes_by_item = {
                     item: item_options[item][choice_idx[item]][1]
@@ -2672,7 +2676,100 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if item_total_rate.get(item, 0.0) > cap + 1e-6:
                         pen += 100
                         bad.add(item)
-                return pen, bad
+                return pen, long_arms_total, bad
+
+            def improve_long(
+                row_orders: list[list[str]], block_x: dict[str, int],
+                row_x: dict[int, int], pad: int,
+                choice_idx: dict[str, int],
+            ) -> tuple[CompactPlan, dict[str, int]] | None:
+                """Greedily cut long-handed arms while preserving hard checks."""
+
+                def geometry_ok(ch: dict[str, int]) -> CompactPlan | None:
+                    assign_map = {
+                        item: item_options[item][ch[item]]
+                        for item in all_items}
+                    fluid_rows = sorted({
+                        row_of[nid] for nid in nodes
+                        if grid_fluid_slots.get(nid)})
+                    shift_tries: list[dict[int, int]] = [dict(row_x)]
+                    for fr in fluid_rows:
+                        for k in range(1, 13):
+                            cand_rx = dict(row_x)
+                            cand_rx[fr] = cand_rx.get(fr, 0) + k
+                            shift_tries.append(cand_rx)
+                    for cand_rx in shift_tries:
+                        res = evaluate_grid(
+                            row_of, rows, row_orders, row_off,
+                            band_rows, assign_map, cand_rx, pad)
+                        if res is not None:
+                            return res[1]
+                    return None
+
+                cur = dict(choice_idx)
+                pen, cur_long, _bad = penalty(cur, block_x)
+                if pen != 0:
+                    return None
+                cur_plan = geometry_ok(cur)
+                if cur_plan is None:
+                    return None
+                items_sorted = sorted(all_items)
+
+                def better_candidate(
+                    cands: list[tuple[int, dict[str, int]]],
+                ) -> tuple[CompactPlan, dict[str, int]] | None:
+                    cands.sort(key=lambda c: c[0])
+                    for new_long, cand in cands:
+                        if new_long >= cur_long:
+                            break
+                        cpen, clong, _cbad = penalty(cand, block_x)
+                        if cpen != 0 or clong != new_long:
+                            continue
+                        plan = geometry_ok(cand)
+                        if plan is not None:
+                            return plan, cand
+                    return None
+
+                for _round in range(12):
+                    singles: list[tuple[int, dict[str, int]]] = []
+                    for item in items_sorted:
+                        old = cur[item]
+                        for oi in range(len(item_options[item])):
+                            if oi == old:
+                                continue
+                            cand = dict(cur)
+                            cand[item] = oi
+                            cpen, clong, _cbad = penalty(cand, block_x)
+                            if cpen == 0 and clong < cur_long:
+                                singles.append((clong, cand))
+                    got = better_candidate(singles)
+                    if got is None:
+                        pairs: list[tuple[int, dict[str, int]]] = []
+                        for ia, it_a in enumerate(items_sorted):
+                            old_a = cur[it_a]
+                            opts_a = range(len(item_options[it_a]))
+                            for it_b in items_sorted[ia + 1:]:
+                                old_b = cur[it_b]
+                                opts_b = range(len(item_options[it_b]))
+                                for oa in opts_a:
+                                    if oa == old_a:
+                                        continue
+                                    for ob in opts_b:
+                                        if ob == old_b:
+                                            continue
+                                        cand = dict(cur)
+                                        cand[it_a] = oa
+                                        cand[it_b] = ob
+                                        cpen, clong, _cbad = penalty(
+                                            cand, block_x)
+                                        if cpen == 0 and clong < cur_long:
+                                            pairs.append((clong, cand))
+                        got = better_candidate(pairs)
+                    if got is None:
+                        break
+                    cur_plan, cur = got
+                    _cpen, cur_long, _cbad = penalty(cur, block_x)
+                return cur_plan, cur
 
             def run_variant(
                 row_orders: list[list[str]], block_x: dict[str, int],
@@ -2693,7 +2790,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if seed_assign is None:
                         return None
                     choice_idx = seed_assign
-                    pen, bad = penalty(choice_idx, block_x)
+                    pen, _long_count, bad = penalty(choice_idx, block_x)
                     _bestpen = pen
                     _bestchoice = dict(choice_idx)
                     for _step in range(450):
@@ -2715,6 +2812,11 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                     row_of, rows, row_orders, row_off,
                                     band_rows, assign_map, cand_rx, pad)
                                 if result is not None:
+                                    improved = improve_long(
+                                        row_orders, block_x, row_x, pad,
+                                        choice_idx)
+                                    if improved is not None:
+                                        return improved
                                     return result[1], dict(choice_idx)
                             break
                         if bad and rng.random() < 0.75:
@@ -2730,7 +2832,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         best_cand: list[tuple[int, int, set[str]]] = []
                         for oi in choices_oi:
                             choice_idx[item] = oi
-                            np, nb = penalty(choice_idx, block_x)
+                            np, _cand_long, nb = penalty(choice_idx, block_x)
                             best_cand.append((np, oi, nb))
                         choice_idx[item] = old
                         best_cand.sort(key=lambda t: (t[0], rng.random()))
@@ -2744,7 +2846,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             _bestchoice = dict(choice_idx)
                         if _bestpen < pen and rng.random() < 0.05:
                             choice_idx = dict(_bestchoice)
-                            pen, bad = penalty(choice_idx, block_x)
+                            pen, _long_count, bad = penalty(
+                                choice_idx, block_x)
                 return None
 
             def compact_positions(
@@ -2757,7 +2860,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     for item in all_items}
 
                 def valid(bx: dict[str, int]) -> CompactPlan | None:
-                    pen_ok, _bad = penalty(choice_idx, bx)
+                    pen_ok, _long_ok, _bad = penalty(choice_idx, bx)
                     if pen_ok != 0:
                         return None
                     res = evaluate_grid(

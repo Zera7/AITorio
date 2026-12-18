@@ -431,9 +431,9 @@
       ],
       "rate": 0.2,
       "recipe": "express-transport-belt",
-      "template": "lane|grid4_26_72|assembling-machine-3|express-transport-belt|1|0:i:iron-gear-wheel:2,2:i:iron-gear-wheel:2|0:i:fast-transport-belt:1,2:o:express-transport-belt:1|fast-inserter|F|N:input:lubricant:1",
+      "template": "lane|grid4_26_74|assembling-machine-3|express-transport-belt|1|0:i:iron-gear-wheel:2,2:i:iron-gear-wheel:2|0:i:fast-transport-belt:1,2:o:express-transport-belt:1|fast-inserter|F|N:input:lubricant:1",
       "width": 3,
-      "x": 72,
+      "x": 74,
       "y": 26
     },
     {
@@ -730,9 +730,9 @@
       ],
       "rate": 0.2,
       "recipe": "fast-transport-belt",
-      "template": "lane|grid4_26_66|assembling-machine-3|fast-transport-belt|1|0:i:iron-gear-wheel:2,2:i:transport-belt:1|2:o:fast-transport-belt:1|fast-inserter",
+      "template": "lane|grid4_26_68|assembling-machine-3|fast-transport-belt|1|0:i:iron-gear-wheel:2,2:i:transport-belt:1|2:o:fast-transport-belt:1|fast-inserter",
       "width": 3,
-      "x": 66,
+      "x": 68,
       "y": 26
     },
     {
@@ -749,6 +749,19 @@
         "fast-underground-belt": 0.2
       },
       "ports": [
+        {
+          "direction": 4,
+          "flow": 0.2,
+          "item": "underground-belt",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "in_underground-belt_n_agg",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 0,
+          "y": 0
+        },
         {
           "direction": 4,
           "flow": 0.2,
@@ -774,24 +787,11 @@
           "through": false,
           "x": 0,
           "y": 6
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "underground-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_underground-belt_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 7
         }
       ],
       "rate": 0.1,
       "recipe": "fast-underground-belt",
-      "template": "lane|grid3_19_78|assembling-machine-3|fast-underground-belt|1|2:o:fast-underground-belt:1|0:i:iron-gear-wheel:1,1:i:iron-gear-wheel:1,2:i:underground-belt:2|fast-inserter",
+      "template": "lane|grid3_19_78|assembling-machine-3|fast-underground-belt|1|0:i:underground-belt:1,2:o:fast-underground-belt:1|0:i:iron-gear-wheel:1,2:i:iron-gear-wheel:1|fast-inserter",
       "width": 3,
       "x": 78,
       "y": 19
@@ -1153,6 +1153,19 @@
           "role": "input",
           "side": "N",
           "through": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 4,
+          "flow": 0.2,
+          "item": "underground-belt",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "ou_underground-belt_n_agg",
+          "role": "output",
+          "side": "N",
+          "through": false,
           "x": 2,
           "y": 0
         },
@@ -1166,26 +1179,13 @@
           "role": "input",
           "side": "S",
           "through": false,
-          "x": 0,
-          "y": 7
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "underground-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_underground-belt_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
           "x": 2,
           "y": 7
         }
       ],
       "rate": 0.1,
       "recipe": "underground-belt",
-      "template": "lane|grid3_19_72|assembling-machine-3|underground-belt|1|2:i:iron-plate:1|0:i:transport-belt:2,2:o:underground-belt:2|fast-inserter",
+      "template": "lane|grid3_19_72|assembling-machine-3|underground-belt|1|0:i:iron-plate:1,2:o:underground-belt:1|2:i:transport-belt:2|fast-inserter",
       "width": 3,
       "x": 72,
       "y": 19
