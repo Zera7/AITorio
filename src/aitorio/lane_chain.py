@@ -164,12 +164,12 @@ class _Builder:
 
     def add_net(self, item: str, rate: float, source: PortRef, sinks: list[PortRef],
                 tiles: list[list[int]], *, mixed_with: list[str] | None = None,
-                deficit: float = 0.0) -> None:
+                deficit: float = 0.0, policy: str = "") -> None:
         self.nets.append(Net(
             net_id=f"net:{item}", kind="belt", item=item, rate=rate,
             capacity=self.belt_cap, util=round(rate / self.belt_cap, 6),
             source=source, sinks=sinks, tiles=tiles,
-            mixed_with=mixed_with or [], deficit=deficit,
+            mixed_with=mixed_with or [], deficit=deficit, policy=policy,
         ))
 
     def place_terminal(self, base: tuple[int, int], item: str, role: str,
@@ -812,9 +812,13 @@ class _Builder:
         source_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
         sink_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
         item_ports: dict[str, list[Port]] = defaultdict(list)
+        direct_product_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
         for b in self.blocks:
             for p in b.ports:
                 if p.kind != "item":
+                    continue
+                if p.role == "output" and p.direct:
+                    direct_product_ports[p.item].append((b, p))
                     continue
                 item_ports[p.item].append(p)
                 (source_ports if p.role == "output" else sink_ports)[p.item].append((b, p))
@@ -1246,6 +1250,22 @@ class _Builder:
                     for _dx, _dy in ((0, -1), (0, 1), (1, 0), (-1, 0)):
                         reserved_fluid_adj.add((_fp.x + _dx, _fp.y + _dy))
         for product_item in sorted(product_items):
+            if product_item in direct_product_ports:
+                sources = sorted(
+                    direct_product_ports[product_item],
+                    key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
+                pb, port = sources[0]
+                terminal_id = f"terminal:product:{product_item}"
+                tx, ty = self.place_terminal(
+                    (port.x, port.y), product_item, "consumer",
+                    terminal_id, [(0, 0)])
+                rate = round(max(
+                    port.flow, self.plan.products.get(product_item, 0.0)), 9)
+                self.add_net(
+                    product_item, rate, _port_ref(pb.block_id, port),
+                    [_terminal_ref(terminal_id, tx, ty)], [],
+                    mixed_with=[], policy="chest_sink")
+                continue
             if product_item not in source_ports:
                 raise RuntimeError(
                     f"lane general: missing product output port for {product_item}")
@@ -1792,6 +1812,7 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
 def _repair_power_coverage(
         all_entities: list[Entity], occupied: set[tuple[int, int]],
         cfg: Config, reg: Registry, poles: list[Entity],
+        *, cover_all: bool = False,
 ) -> tuple[list[Entity], list[Wire], dict] | None:
     """Greedy set-cover fallback when the periodic pole grid leaves gaps."""
     allowed = [p for p in (cfg.tiers.pole_types or []) if p in reg.poles]
@@ -1813,7 +1834,7 @@ def _repair_power_coverage(
         return (e.x - radius <= px < e.x + e.width + radius
                 and e.y - radius <= py < e.y + e.height + radius)
 
-    missing = [
+    missing = list(elec) if cover_all else [
         e for e in elec
         if not any(covers(p.x, p.y, e) for p in poles)]
     if not missing:
@@ -1823,41 +1844,53 @@ def _repair_power_coverage(
     maxx = max(e.x + e.width for e in routed)
     miny = min(e.y for e in routed)
     maxy = max(e.y + e.height for e in routed)
-    cands: list[tuple[int, int, int]] = []
-    for py in range(miny, maxy):
-        for px in range(minx, maxx):
-            if (px, py) in occupied:
-                continue
-            mask = 0
-            for i, e in enumerate(elec):
-                if covers(px, py, e):
-                    mask |= 1 << i
-            if mask:
-                cands.append((px, py, mask))
+    def build_cands(margin: int) -> list[tuple[int, int, int]]:
+        out: list[tuple[int, int, int]] = []
+        for py in range(miny - margin, maxy + margin):
+            for px in range(minx - margin, maxx + margin):
+                if (px, py) in occupied:
+                    continue
+                mask = 0
+                for i, e in enumerate(elec):
+                    if covers(px, py, e):
+                        mask |= 1 << i
+                if mask:
+                    out.append((px, py, mask))
+        return out
+
+    def pick_poles(cand_list: list[tuple[int, int, int]]) -> tuple[
+            list[tuple[int, int]], set[tuple[int, int]], int]:
+        rem_ = (1 << len(elec)) - 1
+        chosen_: list[tuple[int, int]] = []
+        used_: set[tuple[int, int]] = set()
+        while rem_:
+            best = None
+            for px, py, mask in cand_list:
+                if (px, py) in used_:
+                    continue
+                gain = (mask & rem_).bit_count()
+                if gain <= 0:
+                    continue
+                key = (-gain, abs(px * 2 - minx - maxx) + abs(py * 2 - miny - maxy),
+                       py, px)
+                if best is None or key < best[0]:
+                    best = (key, px, py, mask)
+            if best is None:
+                break
+            _key, px, py, mask = best
+            chosen_.append((px, py))
+            used_.add((px, py))
+            rem_ &= ~mask
+        return chosen_, used_, rem_
+
+    cands = build_cands(0)
     if not cands:
         return None
-    full = (1 << len(elec)) - 1
-    rem = full
-    chosen: list[tuple[int, int]] = []
-    used_c: set[tuple[int, int]] = set()
-    while rem:
-        best = None
-        for px, py, mask in cands:
-            if (px, py) in used_c:
-                continue
-            gain = (mask & rem).bit_count()
-            if gain <= 0:
-                continue
-            key = (-gain, abs(px * 2 - minx - maxx) + abs(py * 2 - miny - maxy),
-                   py, px)
-            if best is None or key < best[0]:
-                best = (key, px, py, mask)
-        if best is None:
-            break
-        _key, px, py, mask = best
-        chosen.append((px, py))
-        used_c.add((px, py))
-        rem &= ~mask
+    chosen, used_c, rem = pick_poles(cands)
+    if rem and cover_all:
+        expanded = build_cands(radius)
+        chosen, used_c, rem = pick_poles(expanded)
+        cands = expanded
     if rem:
         return None
     # Guarantee a connected wire graph by adding bridge poles when needed.
@@ -2010,6 +2043,19 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
             all_entities, occupied, cfg, reg, poles)
         if repair is not None:
             poles, wires, power = repair
+        elif any(p.direct for b in blocks for p in b.ports):
+            alt = _repair_power_coverage(
+                all_entities, occupied, cfg, reg, poles, cover_all=True)
+            if alt is not None:
+                def _bounds(ps):
+                    es = [e for e in all_entities if not e.virtual] + ps
+                    if not es:
+                        return (0, 0, 0)
+                    w = max(e.x + e.width for e in es) - min(e.x for e in es)
+                    h = max(e.y + e.height for e in es) - min(e.y for e in es)
+                    return (w * h, w, h)
+                if _bounds(alt[0]) < _bounds(poles):
+                    poles, wires, power = alt
     all_entities.extend(poles)
     warnings: list[dict] = list(plan.warnings)
     warnings.extend(builder.pipe_warnings)

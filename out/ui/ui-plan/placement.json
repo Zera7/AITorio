@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 750,
-    "height": 25,
-    "max_x": 30,
-    "max_y": 25,
+    "area": 648,
+    "height": 18,
+    "max_x": 36,
+    "max_y": 18,
     "min_x": 0,
     "min_y": 0,
-    "width": 30
+    "width": 36
   },
   "blocks": [
     {
@@ -14,7 +14,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 15,
+      "x": 21,
       "y": 11
     },
     {
@@ -22,7 +22,7 @@
       "height": 7,
       "rotated": false,
       "width": 9,
-      "x": 6,
+      "x": 12,
       "y": 11
     },
     {
@@ -30,7 +30,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 18,
+      "x": 24,
       "y": 11
     },
     {
@@ -39,14 +39,14 @@
       "rotated": false,
       "width": 6,
       "x": 0,
-      "y": 4
+      "y": 11
     },
     {
       "block_id": "blk:electronic-circuit:0",
       "height": 7,
       "rotated": false,
       "width": 6,
-      "x": 0,
+      "x": 6,
       "y": 11
     },
     {
@@ -54,7 +54,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 21,
+      "x": 27,
       "y": 11
     },
     {
@@ -62,7 +62,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 24,
+      "x": 30,
       "y": 11
     },
     {
@@ -70,22 +70,22 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 0,
-      "y": 18
+      "x": 21,
+      "y": 4
     },
     {
       "block_id": "blk:storage-chest:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 27,
+      "x": 33,
       "y": 11
     }
   ],
-  "cost": 750.0,
+  "cost": 648.0,
   "cost_breakdown": {
-    "J": 750.0,
-    "area": 750.0,
+    "J": 648.0,
+    "area": 648.0,
     "area_norm": 1.0,
     "transport": 0.0,
     "transport_norm": 0.0

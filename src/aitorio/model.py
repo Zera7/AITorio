@@ -198,6 +198,10 @@ class Port(BaseModel):
     # A "through" output drops directly onto the transit row bus: there is no
     # one-tile output stub and ``x, y`` is the bus tile itself.
     through: bool = False
+    # A direct-chest output drops straight into a consumer terminal on the port
+    # tile; no belt tile or belt net is laid for the item.  Kept in-memory only
+    # (template keys carry the C marker) so legacy JSON stays byte-stable.
+    direct: bool = Field(default=False, exclude=True)
 
 
 class BlockInstance(BaseModel):

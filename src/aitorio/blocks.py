@@ -60,6 +60,7 @@ class LocalPort:
     arms: int = 1
     key_item: str = ""
     flow_weight: float = 0.0
+    direct: bool = False
 
 
 @dataclass
@@ -776,12 +777,14 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                             west_spec: list[tuple[int | tuple[int, ...], str, str, int]] | None = None,
                             east_spec: list[tuple[int | tuple[int, ...], str, str, int]] | None = None,
                             side_pads: tuple[int, int] | None = None,
-                            port_splits: dict[str, int] | None = None) -> BlockTemplate:
+                            port_splits: dict[str, int] | None = None,
+                            direct_items: list[str] | None = None) -> BlockTemplate:
     """Multi-machine single-recipe line block with compact near/far arm specs."""
     W, H = machine.width, machine.height
     west_spec = west_spec or []
     east_spec = east_spec or []
     port_splits = port_splits or {}
+    direct_set = set(direct_items or [])
 
     def _real_item(token: str) -> str:
         return token.split("#", 1)[0]
@@ -828,6 +831,8 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
         segs += ["F", ",".join(
             f"{side}:{role}:{fluid}:{off}"
             for side, role, fluid, off in fluid_ports)]
+    if direct_set:
+        segs += ["C", ",".join(sorted(direct_set))]
     key = prefix + "|".join(segs)
     if key in _TEMPLATE_CACHE:
         return _TEMPLATE_CACHE[key]
@@ -918,6 +923,7 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                         "N" if side == "top" else "S", px, y,
                         DIR_E, "item", _real_item(token), role, -1,
                         arms=active_arms, key_item=token,
+                        direct=(role == "output" and token in direct_set),
                         flow_weight=(_token_weight(token)
                                      if _is_split_token(token) else 1.0)))
             else:
@@ -926,6 +932,7 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                     "N" if side == "top" else "S", left_pad + min_col, y,
                     DIR_E, "item", _real_item(token), role, -1,
                     arms=active_arms, key_item=token,
+                    direct=(role == "output" and token in direct_set),
                     flow_weight=(_token_weight(token)
                                  if _is_split_token(token) else 0.0)))
     for side_name, spec in (("W", west_spec), ("E", east_spec)):
@@ -1620,7 +1627,8 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                         side_pads=(tuple(info["side_pads"])
                                    if info.get("side_pads") is not None
                                    else None),
-                        port_splits=info.get("port_splits"))
+                        port_splits=info.get("port_splits"),
+                        direct_items=info.get("direct_items"))
                 blocks.append(_make_block(
                     node, recipe, tpl, 0, node.machines, inputs, outputs,
                     lanes=compact_plan.item_lanes))
@@ -1704,6 +1712,7 @@ def _make_block(node, recipe: Recipe, tpl: BlockTemplate, start: int, count: int
              # real bus and clears the flag on fallback.
              through=(through_candidates and p.kind == "item" and p.role == "output"
                       and p.side in ("N", "S")),
+             direct=p.direct,
              flow=round(count * (p.flow_weight if p.flow_weight else p.arms)
                         * (inputs if p.role == "input" else outputs).get(p.item, 0.0)
                         / occurrences[p.role, p.item], 9))
@@ -1756,12 +1765,14 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             list[LaneSpec],
             tuple[int, int] | None,
             dict[str, int],
+            list[str],
         ]:
             fluids: list[tuple[str, str, str, int]] = []
             west: list[LaneSpec] = []
             east: list[LaneSpec] = []
             pads: tuple[int, int] | None = None
             splits: dict[str, int] = {}
+            direct: list[str] = []
             idx = 8
             while idx < len(parts):
                 tag = parts[idx]
@@ -1785,28 +1796,31 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
                         item, count_s = token.rsplit(":", 1)
                         splits[item] = int(count_s)
                     idx += 2
+                elif tag == "C" and idx + 1 < len(parts):
+                    direct = [tok for tok in parts[idx + 1].split(",") if tok]
+                    idx += 2
                 else:
                     break
-            return fluids, west, east, pads, splits
-        _fl, _west, _east, _pads, _splits = _lane_extra()
+            return fluids, west, east, pads, splits, direct
+        _fl, _west, _east, _pads, _splits, _direct = _lane_extra()
         if parts[1] == "gen":
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7], prefix="lane|gen|",
                 fluid_ports=_fl, pipe=pipe, west_spec=_west, east_spec=_east,
-                side_pads=_pads, port_splits=_splits)
+                side_pads=_pads, port_splits=_splits, direct_items=_direct)
         if parts[1] == "fluid":
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7], prefix="lane|fluid|",
                 fluid_ports=_fl, pipe=pipe, west_spec=_west, east_spec=_east,
-                side_pads=_pads, port_splits=_splits)
+                side_pads=_pads, port_splits=_splits, direct_items=_direct)
         if parts[1].startswith("grid"):
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7], prefix=f"lane|{parts[1]}|",
                 fluid_ports=_fl, pipe=pipe, west_spec=_west, east_spec=_east,
-                side_pads=_pads, port_splits=_splits)
+                side_pads=_pads, port_splits=_splits, direct_items=_direct)
     if block.template.startswith("parallel|"):
         bonus = cfg.tiers.inserter_capacity_bonus
         bulk_bonus = cfg.tiers.bulk_inserter_capacity_bonus
@@ -1896,7 +1910,7 @@ def instantiate(blocks: list[BlockInstance], reg: Registry, cfg: Config) -> tupl
         abs_ports = [
             Port(port_id=p.port_id, side=cast(Any, p.side), x=bx + p.x, y=by + p.y, direction=p.direction,
                  kind=cast(Any, p.kind), item=p.item, role=cast(Any, p.role), lane=p.lane,
-                 through=p.through, flow=p.flow)
+                 through=p.through, direct=p.direct, flow=p.flow)
             for p in block.ports
         ]
         nb = block.model_copy(update={"ports": abs_ports})

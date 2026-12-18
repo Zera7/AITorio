@@ -19,7 +19,7 @@ from .belt_rules import (
 )
 from .i18n import SEVERITY, issue_message_ru
 from .inserter_rates import inserter_rate
-from .model import Entity, Issue, Layout, Metrics, Plan, Registry, ValidationReport
+from .model import Entity, Issue, Layout, Metrics, Net, Plan, Registry, ValidationReport
 
 TOL = 1e-6
 
@@ -912,6 +912,9 @@ def _check_inserter_reach(layout: Layout, reg: Registry, cb: _CB):
             belts |= set(entity_tiles(e))
     machines = [e for e in _active_entities(layout) if e.kind == "machine"]
     machine_tiles = {(c) for m in machines for c in entity_tiles(m)}
+    consumer_terms = {
+        (t.x, t.y): t for t in layout.entities
+        if t.kind == "terminal" and str((t.extra or {}).get("role") or "") == "consumer"}
     for e in _active_entities(layout):
         if e.kind != "inserter":
             continue
@@ -919,6 +922,14 @@ def _check_inserter_reach(layout: Layout, reg: Registry, cb: _CB):
         reach = int(round(ins_tier.reach)) if ins_tier else 1
         touched_belt = False
         touched_machine = False
+        drop_dir = (e.drop_direction if e.drop_direction is not None
+                    else e.direction)
+        ddx, ddy = DIRS.get(int(drop_dir), (0, 0))
+        drop_tile = (e.x + ddx * max(1, int(e.drop_distance)),
+                     e.y + ddy * max(1, int(e.drop_distance)))
+        if (str((e.extra or {}).get("role") or "") == "output"
+                and drop_tile in consumer_terms):
+            touched_belt = True
         for d in range(1, max(1, reach) + 1):
             for dx, dy in ((0, -d), (d, 0), (0, d), (-d, 0)):
                 t = (e.x + dx, e.y + dy)
@@ -943,6 +954,9 @@ def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _C
     for entity in active:
         for tile in entity_tiles(entity):
             occupied[tile].append(entity)
+    consumer_terms = {
+        (e.x, e.y): e for e in layout.entities
+        if e.kind == "terminal" and str((e.extra or {}).get("role") or "") == "consumer"}
     machines = [e for e in active if e.kind == "machine" and (e.recipe, e.name) in planned
                 and e.recipe in reg.recipes and e.name in reg.machines
                 and e.x == int(e.x) and e.y == int(e.y)]
@@ -986,18 +1000,32 @@ def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _C
             continue
         pdx, pdy = DIRS[pick_dir]
         ddx, ddy = DIRS[drop_dir]
-        pickup = occupied[arm.x + pdx * arm.pickup_distance, arm.y + pdy * arm.pickup_distance]
-        drop = occupied[arm.x + ddx * arm.drop_distance, arm.y + ddy * arm.drop_distance]
+        pickup_tile = (arm.x + pdx * arm.pickup_distance,
+                       arm.y + pdy * arm.pickup_distance)
+        drop_tile = (arm.x + ddx * arm.drop_distance,
+                     arm.y + ddy * arm.drop_distance)
+        pickup = occupied.get(pickup_tile, [])
+        drop = occupied.get(drop_tile, [])
+        if len(drop) != 1 and drop_tile in consumer_terms:
+            drop = [consumer_terms[drop_tile]]
         if len(pickup) != 1 or len(drop) != 1:
             continue
         variables = []
-        for role, machine, belt in (("input", drop[0], pickup[0]), ("output", pickup[0], drop[0])):
-            if machine.entity_id not in requirements or belt.kind not in ("belt", "splitter"):
+        for role, machine, target in (("input", drop[0], pickup[0]),
+                                      ("output", pickup[0], drop[0])):
+            if machine.entity_id not in requirements:
                 continue
-            belt_item = belt.item or net_items.get(belt.net_id or "")
+            sink_term = (role == "output" and target.kind == "terminal"
+                         and str((target.extra or {}).get("role") or "") == "consumer")
+            if not sink_term and target.kind not in ("belt", "splitter"):
+                continue
+            belt_item = (target.item if sink_term
+                         else (target.item or net_items.get(target.net_id or "")))
             for needs_role, item in requirements[machine.entity_id]:
-                if belt.lanes:
-                    belt_ok = item in belt.lanes
+                if sink_term:
+                    belt_ok = target.item == item
+                elif target.lanes:
+                    belt_ok = item in target.lanes
                 else:
                     belt_ok = not belt_item or belt_item == item
                 if arm.items:
@@ -2146,27 +2174,34 @@ def _check_net_connectivity(layout: Layout, cb: _CB):
         if ra != rb:
             parent[ra] = rb
 
+    nets_by_id: dict[str, list[Net]] = defaultdict(list)
     for n in layout.nets:
-        if n.kind != "belt":
+        if n.kind == "belt":
+            nets_by_id[n.net_id].append(n)
+    for net_id, ns in sorted(nets_by_id.items()):
+        if all(n.policy in ("surplus_backpressure", "chest_sink") for n in ns):
+            # Dead-end fill nets and direct chest sinks have no belt surface.
             continue
-        if n.policy == "surplus_backpressure":
-            # Dead-end fill net: producer stubs are intentionally disconnected
-            # from any consumer; they must not be reported as broken.
-            continue
-        es = by_net.get(n.net_id, [])
+        n = ns[0]
+        es = by_net.get(net_id, [])
         tiles: set[tuple[int, int]] = set()
         for e in es:
             tiles |= set(entity_tiles(e))
         refs: list[tuple[int, int]] = []
-        if n.source is not None:
-            refs.append((n.source.x, n.source.y))
+        sources: set[tuple[int, int]] = set()
+        for nn in ns:
+            if nn.source is not None:
+                src_pt = (nn.source.x, nn.source.y)
+                refs.append(src_pt)
+                sources.add(src_pt)
         providers: set[tuple[int, int]] = set()
         for te in layout.entities:
             if (te.kind == "terminal" and te.item == n.item
                     and str((te.extra or {}).get("role") or "") == "producer"):
                 refs.append((te.x, te.y))
                 providers.add((te.x, te.y))
-        refs.extend((s.x, s.y) for s in n.sinks)
+        for nn in ns:
+            refs.extend((s.x, s.y) for s in nn.sinks)
         nodes = set(tiles) | set(refs)
         if not nodes:
             continue
@@ -2188,6 +2223,11 @@ def _check_net_connectivity(layout: Layout, cb: _CB):
         for t in nodes:
             groups[find(parent, t)].add(t)
         if len(groups) <= 1:
+            continue
+        if len(sources) > 1 and all(
+                any(src in grp for src in sources) for grp in groups.values()):
+            # Independent split streams of the same produced item may feed
+            # separate belt rows from distinct output ports/arms.
             continue
         if len(providers) >= 2:
             # Multiple abstract supply terminals may feed independent rows.
@@ -2227,6 +2267,9 @@ def _check_inserter_belt_target(layout: Layout, cb: _CB):
         elif e.kind == "splitter":
             for c in entity_tiles(e):
                 splitter_tiles[c] = e
+    consumer_terms = {
+        (t.x, t.y): t for t in layout.entities
+        if t.kind == "terminal" and str((t.extra or {}).get("role") or "") == "consumer"}
     for e in _active_entities(layout):
         if e.kind != "inserter":
             continue
@@ -2245,6 +2288,10 @@ def _check_inserter_belt_target(layout: Layout, cb: _CB):
         if role == "output":
             belt = belts.get(drop)
             ok = belt is not None and (not items or all(_belt_carries(belt, it) for it in items))
+            if not ok:
+                term = consumer_terms.get(drop)
+                ok = bool(term is not None
+                          and (not items or term.item in items))
             if not ok:
                 cb.add("error", "inserter_output_no_belt",
                        f"{e.entity_id} drops onto {drop} without its own belt",
