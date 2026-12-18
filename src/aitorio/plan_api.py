@@ -288,6 +288,19 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
                     reg.machines[name].width * reg.machines[name].height,
                     name,
                 ))
+    produced_items: list[str] = []
+    if current:
+        supplied = set(current.get("supplied") or [])
+        targets = set((current.get("targets") or {}).keys())
+        for recipe_name in sorted(current.get("allowed_recipes") or []):
+            recipe = reg.recipes.get(recipe_name)
+            if recipe is None:
+                continue
+            for result in recipe.results:
+                if (result.type == "item" and result.name in reg.items
+                        and result.name not in supplied and result.name not in targets
+                        and result.name not in produced_items):
+                    produced_items.append(result.name)
     return {
         "items": items,
         "fluids": fluids,
@@ -298,6 +311,7 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
         "categories": [{"id": c, "category": c, "display": d("category", c),
                         "machines": sorted(ms)} for c, ms in sorted(categories.items())],
         "current": current or {},
+        "produced": sorted(produced_items),
         "defaults": {
             "seed": 1234,
             "weights": dict(DEFAULT_WEIGHTS),

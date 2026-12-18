@@ -843,6 +843,7 @@
       tiers: tiers,
       categories: categories,
       current: asObject(r.current),
+      produced: asArray(r.produced).map(String),
       defaults: {
         seed: Math.trunc(numOr(defaults.seed, 1234)),
         weights: {
@@ -1801,6 +1802,7 @@
         await ensureI18n();
         const raw = await fetchJson("/api/plan/options");
         planOptions = normalizePlanOptions(raw);
+        for (const id of planOptions.produced) planProduced.add(id);
         renderPlanOptions();
         panel.dataset.ready = "1";
         setPlanStatus("", false);
