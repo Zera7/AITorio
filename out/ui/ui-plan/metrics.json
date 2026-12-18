@@ -1,92 +1,92 @@
 {
-  "area_bbox": 1960,
-  "area_used": 1059,
+  "area_bbox": 1904,
+  "area_used": 961,
   "bbox": {
-    "area": 1960,
+    "area": 1904,
     "height": 28,
-    "max_x": 69,
-    "max_y": 31,
-    "min_x": -1,
-    "min_y": 3,
-    "width": 70
+    "max_x": 65,
+    "max_y": 32,
+    "min_x": -3,
+    "min_y": 4,
+    "width": 68
   },
-  "belt_tiles": 320,
+  "belt_tiles": 321,
   "belts_by_item": {
     "advanced-circuit": {
-      "length_cost": 43.193327,
-      "tiles": 31.0
+      "length_cost": 62.69999,
+      "tiles": 45.0
     },
     "bulk-inserter": {
-      "length_cost": 1.145417,
+      "length_cost": 1.119375,
       "tiles": 2.0
     },
     "copper-cable": {
-      "length_cost": 48.62,
-      "tiles": 66.0
+      "length_cost": 33.886667,
+      "tiles": 46.0
     },
     "copper-plate": {
-      "length_cost": 10.681667,
-      "tiles": 29.0
+      "length_cost": 10.313333,
+      "tiles": 28.0
     },
     "electronic-circuit": {
-      "length_cost": 58.016667,
-      "tiles": 59.0
+      "length_cost": 56.05,
+      "tiles": 57.0
     },
     "express-splitter": {
       "length_cost": 3.486667,
       "tiles": 2.0
     },
     "express-transport-belt": {
-      "length_cost": 0.246508,
+      "length_cost": 0.24,
       "tiles": 2.0
     },
     "express-underground-belt": {
-      "length_cost": 0.95381,
+      "length_cost": 0.913016,
       "tiles": 2.0
     },
     "fast-inserter": {
-      "length_cost": 0.7,
-      "tiles": 5.0
+      "length_cost": 0.42,
+      "tiles": 3.0
     },
     "fast-splitter": {
-      "length_cost": 0.766667,
-      "tiles": 2.0
+      "length_cost": 1.15,
+      "tiles": 3.0
     },
     "fast-transport-belt": {
-      "length_cost": 0.093333,
-      "tiles": 2.0
+      "length_cost": 0.326667,
+      "tiles": 7.0
     },
     "fast-underground-belt": {
-      "length_cost": 1.876112,
-      "tiles": 11.0
+      "length_cost": 0.68,
+      "tiles": 4.0
     },
     "inserter": {
-      "length_cost": 0.45,
-      "tiles": 5.0
+      "length_cost": 0.54,
+      "tiles": 6.0
     },
     "iron-gear-wheel": {
-      "length_cost": 54.950027,
-      "tiles": 70.0
+      "length_cost": 47.100024,
+      "tiles": 60.0
     },
     "iron-plate": {
-      "length_cost": 55.870833,
-      "tiles": 106.0
+      "length_cost": 53.818333,
+      "tiles": 103.0
     },
     "long-handed-inserter": {
       "length_cost": 0.086667,
       "tiles": 2.0
     },
     "plastic-bar": {
-      "length_cost": 2.42,
-      "tiles": 33.0
+      "length_cost": 3.813333,
+      "tiles": 52.0
     },
     "splitter": {
-      "length_cost": 3.823334,
-      "tiles": 31.0
+      "length_cost": 1.603333,
+      "tiles": 13.0
     },
     "transport-belt": {
-      "length_cost": 0.4,
-      "tiles": 8.0
+      "length_cost": 0.35,
+      "tiles": 7.0
     },
     "underground-belt": {
       "length_cost": 0.046667,
@@ -94,13 +94,13 @@
     }
   },
   "counts": {
-    "belt": 320,
-    "inserter": 215,
-    "machine": 53,
+    "belt": 321,
+    "inserter": 165,
+    "machine": 48,
     "pipe": 3,
-    "pole": 44
+    "pole": 40
   },
-  "energy_total": 19875000.0,
+  "energy_total": 18000000.0,
   "flows": {
     "advanced-circuit": 2.2,
     "bulk-inserter": 0.2,
@@ -124,13 +124,13 @@
     "transport-belt": 1.5,
     "underground-belt": 0.2
   },
-  "inserter_count": 215,
-  "machine_count": 53,
+  "inserter_count": 165,
+  "machine_count": 48,
   "machines_by_recipe": {
     "advanced-circuit": 11,
     "bulk-inserter": 1,
     "copper-cable": 9,
-    "electronic-circuit": 10,
+    "electronic-circuit": 5,
     "express-splitter": 1,
     "express-transport-belt": 1,
     "express-underground-belt": 1,
@@ -152,18 +152,18 @@
       "tiles": 6.0
     }
   },
-  "pole_count": 44,
+  "pole_count": 40,
   "power_coverage": 1.0,
   "schema_version": "aitorio/1.0",
   "surplus": {},
-  "transport_cost": 287.947701,
+  "transport_cost": 278.764072,
   "underground_blocked_entries": 0,
   "underground_front_entries": 0,
   "underground_side_entries": 0,
   "underground_side_rate": 0.0,
   "underground_unfed_entries": 0,
   "warnings": 0,
-  "weighted_belt_cost": 287.827701,
+  "weighted_belt_cost": 278.644072,
   "weighted_pipe_cost": 0.12,
-  "wire_length": 229.3827
+  "wire_length": 200.6288
 }

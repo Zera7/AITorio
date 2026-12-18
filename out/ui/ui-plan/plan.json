@@ -87,7 +87,7 @@
       "belt_deny": [],
       "belt_max": "turbo-transport-belt",
       "bulk_inserter_capacity_bonus": 0,
-      "inserter_capacity_bonus": 0,
+      "inserter_capacity_bonus": 1,
       "inserter_deny": [],
       "inserter_max": "fast-inserter",
       "pipe_max": "pipe",
@@ -457,7 +457,7 @@
       "source": "node:underground-belt"
     }
   ],
-  "energy_total": 19875000.0,
+  "energy_total": 18000000.0,
   "nodes": [
     {
       "category": "crafting",
@@ -488,7 +488,7 @@
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.3125,
+      "machines_exact": 0.15625,
       "node_id": "node:bulk-inserter",
       "outputs": {
         "bulk-inserter": 0.2
@@ -514,13 +514,13 @@
     },
     {
       "category": "crafting",
-      "energy": 3750000.0,
+      "energy": 1875000.0,
       "inputs": {
         "copper-cable": 35.4,
         "iron-plate": 11.8
       },
       "machine": "assembling-machine-3",
-      "machines": 10,
+      "machines": 5,
       "machines_exact": 4.72,
       "node_id": "node:electronic-circuit",
       "outputs": {
@@ -558,7 +558,7 @@
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.119048,
+      "machines_exact": 0.08,
       "node_id": "node:express-transport-belt",
       "outputs": {
         "express-transport-belt": 0.2
@@ -576,7 +576,7 @@
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.47619,
+      "machines_exact": 0.238095,
       "node_id": "node:express-underground-belt",
       "outputs": {
         "express-underground-belt": 0.2
@@ -646,7 +646,7 @@
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.166667,
+      "machines_exact": 0.16,
       "node_id": "node:fast-underground-belt",
       "outputs": {
         "fast-underground-belt": 0.2
@@ -780,17 +780,17 @@
   "surplus_mode": {},
   "values": {
     "advanced-circuit": 37.999994,
-    "bulk-inserter": 171.812502,
+    "bulk-inserter": 167.906253,
     "copper-cable": 1.0,
     "copper-plate": 1.0,
     "electronic-circuit": 5.0,
     "express-splitter": 522.999998,
-    "express-transport-belt": 36.976209,
-    "express-underground-belt": 143.071471,
+    "express-transport-belt": 36.000019,
+    "express-underground-belt": 136.952426,
     "fast-inserter": 21.000001,
     "fast-splitter": 115.000006,
     "fast-transport-belt": 14.000002,
-    "fast-underground-belt": 51.16668,
+    "fast-underground-belt": 51.000013,
     "inserter": 9.000001,
     "iron-gear-wheel": 2.000001,
     "iron-plate": 1.0,

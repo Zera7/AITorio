@@ -41,7 +41,7 @@ machines:
 tiers:
   belt_max: turbo-transport-belt
   inserter_max: fast-inserter
-  inserter_capacity_bonus: 0
+  inserter_capacity_bonus: 1
   bulk_inserter_capacity_bonus: 0
   pole_max: medium-electric-pole
   pole_types:

@@ -124,6 +124,7 @@ class _Builder:
         self.terminals: list[Entity] = []
         self.nets: list[Net] = []
         self.occupied: set[tuple[int, int]] = set()
+        self.belt_tiles: set[tuple[int, int]] = set()
         self.terminal_tiles: set[tuple[int, int]] = set()
         self.pipe_warnings: list[dict] = []
         self.fluid_flow: dict = {}
@@ -131,6 +132,8 @@ class _Builder:
             if e.virtual or e.kind not in ("machine", "inserter", "belt", "splitter", "pipe"):
                 continue
             _stamp_occupied(self.occupied, e)
+            if e.kind in ("belt", "splitter", "underground-belt"):
+                _stamp_occupied(self.belt_tiles, e)
 
     def add_belt(self, x: int, y: int, direction: int, item: str,
                  role: str | None = None, lanes: list[str] | None = None) -> Entity:
@@ -138,6 +141,7 @@ class _Builder:
         if tile in self.occupied:
             raise RuntimeError(f"lane chain: belt collision at {tile}")
         self.occupied.add(tile)
+        self.belt_tiles.add(tile)
         extra: dict[str, object] = {"role": role} if role else {}
         if lanes and any(not it for it in lanes):
             extra["lane_optional"] = True
@@ -224,7 +228,16 @@ class _Builder:
 
         def side_free(x: int, side_y: int) -> bool:
             tile = (x, side_y)
-            return tile not in self.occupied and tile not in self.terminal_tiles
+            if tile in self.occupied or tile in self.terminal_tiles:
+                return False
+            # A terminal must not sit next to a belt segment from another bus
+            # row: the validator treats every adjacent belt as a side feed and
+            # would mix this item into that row's lane.
+            away_y = side_y + (side_y - row_y)
+            for neighbor in ((x - 1, side_y), (x + 1, side_y), (x, away_y)):
+                if neighbor in self.belt_tiles:
+                    return False
+            return True
 
         def place(x: int, side_y: int) -> tuple[int, int]:
             return self.place_terminal((0, 0), item, role, entity_id, [(x, side_y)])
@@ -252,16 +265,41 @@ class _Builder:
         x = lo - 1
         limit = lo - 64
         while x >= limit:
-            if (x, row_y) in self.occupied:
+            tile_belt = next(
+                (e for e in self.new_entities
+                 if e.kind == "belt" and e.x == x and e.y == row_y),
+                None)
+            if (x, row_y) in self.occupied and tile_belt is None:
                 break
+            row_tile_present = tile_belt is not None
+            if tile_belt is not None:
+                compatible = (
+                    item in tile_belt.lanes if tile_belt.lanes
+                    else tile_belt.item == item)
+                if not compatible:
+                    break
             if require_side_load and (x - 1, row_y) in self.occupied:
-                break
-            add_row_tile(x)
+                # Only allow an already present upstream belt when it is the
+                # same item (dense shared grids can pre-extend the row).
+                up_belt = next(
+                    (e for e in self.new_entities
+                     if e.kind == "belt" and e.x == x - 1 and e.y == row_y),
+                    None)
+                if up_belt is None:
+                    break
+                if up_belt.lanes and item not in up_belt.lanes:
+                    break
+                if not up_belt.lanes and up_belt.item != item:
+                    break
+            if not row_tile_present:
+                add_row_tile(x)
             for side_y in sides:
                 if side_free(x, side_y):
-                    if require_side_load:
+                    if require_side_load and (x - 1, row_y) not in self.occupied:
                         add_row_tile(x - 1)
                     return place(x, side_y)
+            if row_tile_present:
+                break
             x -= 1
         raise RuntimeError(
             f"lane chain: no accessible terminal slot for {item} on row {row_y}"
@@ -924,6 +962,10 @@ class _Builder:
                       for grp in split_groups]
             if len(offers) > 1:
                 offers[-1] = round(nominal - sum(offers[:-1]), 9)
+            row_lanes_declared = any(
+                e.kind == "belt" and e.x == lo and e.y == row
+                and e.lanes is not None
+                for e in self.new_entities)
             for gi, grp in enumerate(split_groups):
                 g_id = (terminal_id if gi == 0
                         else f"{terminal_id}:outlet:{gi + 1}")
@@ -931,7 +973,7 @@ class _Builder:
                 tx, ty = self.place_row_terminal(
                     item, "producer", g_id, row, lo, hi, sink_x, item_tiles,
                     lane=lane, lanes=lane_lists.get(item),
-                    any_side=item not in lane_lists,
+                    any_side=item not in lane_lists and not row_lanes_declared,
                     require_side_load=True)
                 if len(split_groups) > 1:
                     for term in self.terminals:
