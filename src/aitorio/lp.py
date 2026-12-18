@@ -142,7 +142,7 @@ def _recipe_arm_slots(recipe: Recipe, reg: Registry, machine) -> int:
     fluid_ports += sum(
         1 for res in recipe.results
         if res.type == "fluid" or res.name in reg.fluids)
-    return max(0, 2 * machine.width - fluid_ports)
+    return max(0, 2 * machine.width + 2 * machine.height - fluid_ports)
 
 
 def _recipe_side_arm_caps(recipe: Recipe, reg: Registry,
@@ -326,6 +326,10 @@ def _integerize(cfg, reg, recipes, choices, x):
                 if len(item_ins) < 2:
                     continue
                 machine = reg.machines[choices[n].name]
+                total_slots = _recipe_arm_slots(recipe, reg, machine)
+                if m == 1 and _recipe_arms(
+                        recipe, rate[n] / m, reg, lh_rate) <= total_slots:
+                    continue
                 top_cap, bottom_cap = _recipe_side_arm_caps(
                     recipe, reg, machine)
                 max_cap = max(top_cap, bottom_cap)

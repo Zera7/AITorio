@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 2170,
+    "area": 2139,
     "height": 31,
-    "max_x": 70,
+    "max_x": 69,
     "max_y": 31,
     "min_x": 0,
     "min_y": 0,
-    "width": 70
+    "width": 69
   },
   "blocks": [
     {
@@ -14,14 +14,14 @@
       "height": 7,
       "rotated": false,
       "width": 33,
-      "x": 37,
+      "x": 35,
       "y": 10
     },
     {
       "block_id": "blk:bulk-inserter:0",
       "height": 7,
       "rotated": false,
-      "width": 6,
+      "width": 5,
       "x": 39,
       "y": 17
     },
@@ -38,7 +38,7 @@
       "height": 7,
       "rotated": false,
       "width": 30,
-      "x": 7,
+      "x": 5,
       "y": 10
     },
     {
@@ -46,7 +46,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 67,
+      "x": 59,
       "y": 17
     },
     {
@@ -54,15 +54,15 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 53,
+      "x": 46,
       "y": 24
     },
     {
       "block_id": "blk:express-underground-belt:0",
       "height": 7,
       "rotated": false,
-      "width": 6,
-      "x": 58,
+      "width": 7,
+      "x": 62,
       "y": 17
     },
     {
@@ -78,7 +78,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 64,
+      "x": 56,
       "y": 17
     },
     {
@@ -86,7 +86,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 50,
+      "x": 43,
       "y": 24
     },
     {
@@ -94,7 +94,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 54,
+      "x": 53,
       "y": 17
     },
     {
@@ -126,7 +126,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 48,
+      "x": 47,
       "y": 17
     },
     {
@@ -134,7 +134,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 45,
+      "x": 44,
       "y": 17
     },
     {
@@ -142,14 +142,14 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 51,
+      "x": 50,
       "y": 17
     }
   ],
-  "cost": 2170.0,
+  "cost": 2139.0,
   "cost_breakdown": {
-    "J": 2170.0,
-    "area": 2170.0,
+    "J": 2139.0,
+    "area": 2139.0,
     "area_norm": 1.0,
     "transport": 0.0,
     "transport_norm": 0.0

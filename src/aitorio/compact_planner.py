@@ -1595,18 +1595,46 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     }
     total_arms = {nid: sum(input_arms[nid].values()) + sum(output_arms[nid].values())
                   for nid in nodes}
+    H_side = next(iter(machines.values())).height
+    side_capable: set[str] = set()
+    side_input_needed: set[str] = set()
     for nid in nodes:
         max_edge = max(side_caps[nid]["top"], side_caps[nid]["bottom"])
-        if any(v > max_edge for v in input_arms[nid].values()) or \
-                any(v > max_edge for v in output_arms[nid].values()):
-            raise UnsupportedCompactPlanError(
-                f"node {nodes[nid].recipe!r} needs more arms than machine width "
-                f"{max_edge} on one edge")
-        total_cap = side_caps[nid]["top"] + side_caps[nid]["bottom"]
-        if total_arms[nid] > total_cap:
-            raise UnsupportedCompactPlanError(
-                f"node {nodes[nid].recipe!r} needs {total_arms[nid]} arms per "
-                f"machine, exceeding two edges capacity {total_cap}")
+        ns_total = side_caps[nid]["top"] + side_caps[nid]["bottom"]
+        max_item = max(
+            list(input_arms[nid].values()) + list(output_arms[nid].values()),
+            default=0)
+        needs_side = (max_item > max_edge or total_arms[nid] > ns_total)
+        if needs_side and nodes[nid].machines == 1:
+            if (total_arms[nid] > ns_total + 2 * H_side
+                    or max_item > max_edge + H_side):
+                raise UnsupportedCompactPlanError(
+                    f"node {nodes[nid].recipe!r} needs {total_arms[nid]} arms "
+                    f"per machine, exceeding four-edge capacity "
+                    f"{ns_total + 2 * H_side}")
+            side_capable.add(nid)
+            max_in = max(input_arms[nid].values(), default=0)
+            in_total = sum(input_arms[nid].values())
+            if max_in > max_edge or in_total > ns_total:
+                side_input_needed.add(nid)
+        else:
+            if max_item > max_edge:
+                raise UnsupportedCompactPlanError(
+                    f"node {nodes[nid].recipe!r} needs more arms than machine width "
+                    f"{max_edge} on one edge")
+            if total_arms[nid] > ns_total:
+                raise UnsupportedCompactPlanError(
+                    f"node {nodes[nid].recipe!r} needs {total_arms[nid]} arms per "
+                    f"machine, exceeding two edges capacity {ns_total}")
+    side_pads = {
+        nid: (2, 2 if nid in side_input_needed else 0)
+        for nid in side_capable}
+    arm_side_caps = {
+        nid: {
+            side: side_caps[nid][side]
+            + (2 * H_side if nid in side_capable else 0)
+            for side in ("top", "bottom")}
+        for nid in nodes}
 
     def grid_fluid_ports(
         nid: str, used_offsets: dict[str, list[int]],
@@ -1635,7 +1663,118 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             item_node_sets[it].add(nid)
     item_producers = {it: prod_of_item.get(it) for it in all_items}
     node_ids = list(nodes)
-    width_by_node = {nid: nodes[nid].machines * W_by_node[nid] for nid in node_ids}
+    left_pad_by_node = {nid: side_pads.get(nid, (0, 0))[0] for nid in node_ids}
+    right_pad_by_node = {nid: side_pads.get(nid, (0, 0))[1] for nid in node_ids}
+    width_by_node = {
+        nid: nodes[nid].machines * W_by_node[nid]
+        + left_pad_by_node[nid] + right_pad_by_node[nid]
+        for nid in node_ids}
+    terminal_only_items = {
+        it for it in produced_items
+        if not consumers_of_item.get(it)}
+
+    def _split_side_arms(
+        nid: str, top_in: list[tuple[str, str, int]],
+        bot_in: list[tuple[str, str, int]],
+    ) -> tuple[
+        list[tuple[str, str, int]], list[tuple[str, str, int]],
+        dict[str, list[tuple[int, str, str, int]]]] | None:
+        """Move overflow arms of a single-machine block to E/W side columns."""
+        if nid not in side_capable:
+            return list(top_in), list(bot_in), {}
+        cap_t = side_caps[nid]["top"]
+        cap_b = side_caps[nid]["bottom"]
+        top = sorted(top_in, key=lambda a: (
+            0 if a[0] == "input" else 1, a[1], a[2]))
+        bot = sorted(bot_in, key=lambda a: (
+            0 if a[0] == "input" else 1, a[1], a[2]))
+        moved: list[tuple[str, str, int]] = []
+
+        def assign_groups(
+            arms: list[tuple[str, str, int]],
+        ) -> dict[str, tuple[tuple[str, str], int]] | None:
+            cnt: dict[tuple[str, str], int] = {}
+            for role, item, _dist in arms:
+                cnt[(role, item)] = cnt.get((role, item), 0) + 1
+            if any(v > H_side for v in cnt.values()):
+                return None
+            info = list(cnt.items())
+            if len(info) > 2:
+                return None
+            outs = [g for g in info if g[0][0] == "output"]
+            ins = [g for g in info if g[0][0] == "input"]
+            if outs and ins:
+                if len(outs) != 1 or len(ins) != 1:
+                    return None
+                return {"W": outs[0], "E": ins[0]}
+            if outs:
+                out = {"W": outs[0]}
+                if len(outs) > 1:
+                    out["E"] = outs[1]
+                return out
+            out = {}
+            if ins:
+                out["E"] = ins[0]
+                if len(ins) > 1:
+                    out["W"] = ins[1]
+            return out
+
+        guard = 0
+        while (len(top) > cap_t or len(bot) > cap_b) and guard < 64:
+            guard += 1
+            src = top if len(top) > cap_t else bot
+            cand = sorted(
+                enumerate(src),
+                key=lambda pair: (
+                    0 if (pair[1][0] == "output"
+                          and pair[1][1] in terminal_only_items) else 1,
+                    0 if pair[1][2] == 2 else 1,
+                    0 if pair[1][0] == "output" else 1,
+                    pair[1][1], pair[0]),
+            )
+            applied = False
+            for _idx, arm in cand:
+                role, item, _dist = arm
+                if role == "output" and item in terminal_only_items:
+                    all_arms = [
+                        a for a in top + bot
+                        if a[0] == role and a[1] == item]
+                    if not all_arms:
+                        continue
+                    trial = moved + all_arms
+                    if assign_groups(trial) is None:
+                        continue
+                    for a in all_arms:
+                        if a in top:
+                            top.remove(a)
+                        elif a in bot:
+                            bot.remove(a)
+                    moved = trial
+                    applied = True
+                    break
+                trial = moved + [arm]
+                if assign_groups(trial) is None:
+                    continue
+                try:
+                    src.remove(arm)
+                except ValueError:
+                    continue
+                moved = trial
+                applied = True
+                break
+            if not applied:
+                return None
+        if len(top) > cap_t or len(bot) > cap_b:
+            return None
+        assigned = assign_groups(moved)
+        if assigned is None:
+            return None
+        specs: dict[str, list[tuple[int, str, str, int]]] = {
+            "W": [], "E": []}
+        for side_name, ((role, item), count_arms) in assigned.items():
+            for off in spread(count_arms, H_side):
+                specs[side_name].append((int(off), role, item, 1))
+        return top, bot, specs
     def grid_side_offsets(nid: str, side: str, k: int) -> tuple[int, ...]:
         """Item-arm offsets on one machine side, reserving fluid columns."""
         Wn = W_by_node[nid]
@@ -1644,7 +1783,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             return _grid_preferred_offsets(k, Wn)
         if k <= 0:
             return ()
-        excluded = set(spread(fcount, Wn))
+        excluded = set(range(max(0, Wn - fcount), Wn))
         avail = [off for off in range(Wn) if off not in excluded]
         if k >= len(avail):
             return tuple(avail[:k])
@@ -1771,6 +1910,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
 
         specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
         fluid_specs: dict[str, list[tuple[str, str, str, int]]] = {}
+        side_specs_info: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+        side_product_items: set[str] = set()
+        side_input_coords: list[tuple[str, int]] = []
         long_hands = 0
         arms_global: dict[int, set[int]] = defaultdict(set)
         drop_xs: dict[str, list[int]] = defaultdict(list)
@@ -1795,6 +1937,15 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             side, dist = edge_info
             out_arms = arm_count(output_flow[nid][out_item], dist)
             by_side[side].extend([("output", out_item, dist)] * out_arms)
+            split = _split_side_arms(
+                nid, by_side["top"], by_side["bottom"])
+            if split is None:
+                return None
+            kept_top, kept_bottom, side_specs = split
+            by_side = {"top": kept_top, "bottom": kept_bottom}
+            if nid in side_capable:
+                side_specs_info[nid] = side_specs
+            lpad = left_pad_by_node[nid]
             node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
             used_offsets: dict[str, list[int]] = {"top": [], "bottom": []}
             for side in ("top", "bottom"):
@@ -1813,16 +1964,47 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if dist == 2:
                         long_hands += count
                     for k in range(count):
-                        x = block_x[nid] + k * Wn + off
+                        x = block_x[nid] + lpad + k * Wn + off
                         arms_global[arm_y].add(x)
                         (drop_xs if role == "output" else pick_xs)[item].append(x)
+            for side_name, side_list in side_specs.items():
+                if not side_list:
+                    continue
+                arm_x = block_x[nid] + (
+                    lpad - 1 if side_name == "W"
+                    else lpad + count * Wn)
+                col_x = block_x[nid] + (
+                    0 if side_name == "W"
+                    else lpad + count * Wn + 1)
+                for y_off, role, item, _dist in side_list:
+                    arms_global[block_y[nid] + 2 + y_off].add(arm_x)
+                    if role == "input":
+                        pick_xs[item].append(col_x)
+                        side_input_coords.append((item, col_x))
+                    elif item in terminal_only_items:
+                        side_product_items.add(item)
+                    else:
+                        return None
             fports = grid_fluid_ports(nid, used_offsets)
             if fports is None:
                 return None
             fluid_specs[nid] = fports
             specs[nid] = node_spec
+        for item, col_x in side_input_coords:
+            others = drop_xs.get(item, []) + pick_xs.get(item, [])
+            removed = False
+            other_max = None
+            for x in others:
+                if not removed and x == col_x:
+                    removed = True
+                    continue
+                other_max = x if other_max is None else max(other_max, x)
+            if other_max is not None and col_x <= other_max:
+                return None
         intervals: dict[str, tuple[int, int, int]] = {}
         for item in all_items:
+            if item in side_product_items:
+                continue
             band_y, _lane = assign[item]
             drops = drop_xs.get(item, [])
             picks = pick_xs.get(item, [])
@@ -1841,9 +2023,13 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 return None
             intervals[item] = (band_y, start, end)
         for i, a in enumerate(all_items):
+            if a not in intervals:
+                continue
             ra, sa, ea = intervals[a]
             la = assign[a][1]
             for b in all_items[i + 1:]:
+                if b not in intervals:
+                    continue
                 rb, sb, eb = intervals[b]
                 if ra != rb:
                     continue
@@ -1863,7 +2049,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         components: list[tuple[int, int, int, list[str]]] = []
         row_ranges: dict[int, list[tuple[int, int, str, bool]]] = defaultdict(list)
         for row_y in sorted({v[0] for v in intervals.values()}):
-            row_items = [it for it in all_items if intervals[it][0] == row_y]
+            row_items = [it for it in all_items
+                         if it in intervals and intervals[it][0] == row_y]
             unvisited = set(row_items)
             while unvisited:
                 seed = sorted(unvisited)[0]
@@ -1903,9 +2090,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             for _x in range(_lo, _hi + 1):
                 _blocked.add((_x, _row_y))
         for _nid in nodes:
-            _bx0 = block_x[_nid]
+            _bx0 = block_x[_nid] + left_pad_by_node[_nid]
             _by0 = block_y[_nid]
-            for _x in range(_bx0, _bx0 + width_by_node[_nid]):
+            _mw = nodes[_nid].machines * W_by_node[_nid]
+            for _x in range(_bx0, _bx0 + _mw):
                 for _yy in range(_by0 + 2, _by0 + 2 + H):
                     _blocked.add((_x, _yy))
         for _nid in nodes:
@@ -1914,13 +2102,16 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 _py = _by0 + (1 if _side == "N" else 2 + H)
                 _outward = (0, -1) if _side == "N" else (0, 1)
                 for _k in range(nodes[_nid].machines):
-                    _px = (block_x[_nid] + _k * W_by_node[_nid] + _off)
+                    _px = (block_x[_nid] + left_pad_by_node[_nid]
+                           + _k * W_by_node[_nid] + _off)
                     _free = False
                     for _dx, _dy in ((_outward), (1, 0), (-1, 0)):
                         _nx, _ny = _px + _dx, _py + _dy
                         if (_nx, _ny) in _blocked:
                             continue
-                        if any(block_x[_o] <= _nx < block_x[_o] + width_by_node[_o]
+                        if any(block_x[_o] + left_pad_by_node[_o] <= _nx
+                               < block_x[_o] + left_pad_by_node[_o]
+                               + nodes[_o].machines * W_by_node[_o]
                                and block_y[_o] + 2 <= _ny < block_y[_o] + 2 + H
                                for _o in nodes):
                             continue
@@ -2051,6 +2242,12 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 "y": block_y[nid],
                 "fluid_ports": fluid_specs[nid],
             }
+            if nid in side_capable:
+                info_nodes[nid]["west_spec"] = side_specs_info.get(
+                    nid, {}).get("W", [])
+                info_nodes[nid]["east_spec"] = side_specs_info.get(
+                    nid, {}).get("E", [])
+                info_nodes[nid]["side_pads"] = list(side_pads.get(nid, (0, 0)))
             if row_x is not None:
                 info_nodes[nid]["x"] = block_x[nid]
         item_lanes = {it: assign[it][1] for it in all_items}
@@ -2346,7 +2543,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             }
 
         def make_arm_solver(prep: dict):
-            caps = side_caps
+            caps = arm_side_caps
             arm_opts_local = prep["arm_opts"]
             order_items = prep["order_items"]
             cidx: dict[tuple[str, str], int] = {}
@@ -2467,7 +2664,14 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     row_rng = (
                         random.Random(435 + r) if variant == 12 else orng)
                     while ready:
-                        pick = ready.pop(row_rng.randrange(len(ready)))
+                        min_tier = min(
+                            1 if nid in side_input_needed else 0
+                            for nid in ready)
+                        pool = [
+                            n for n in ready
+                            if (1 if n in side_input_needed else 0) == min_tier]
+                        pick = pool[row_rng.randrange(len(pool))]
+                        ready.remove(pick)
                         ordered.append(pick)
                         for nxt in sorted(rnodes):
                             if pick in deps[nxt]:
@@ -2571,13 +2775,25 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 over_pen = 0
                 over_bad: set[str] = set()
                 long_arms_total = 0
+                side_product_items: set[str] = set()
+                side_input_coords: list[tuple[str, int]] = []
+                pen_fluid_ports: dict[str, list[tuple[str, str, str, int]]] = {}
+                arm_tiles: set[tuple[int, int]] = set()
                 for nid in nodes:
                     Wn = W_by_node[nid]
                     count = nodes[nid].machines
+                    lpad = left_pad_by_node[nid]
+                    split = _split_side_arms(
+                        nid, top_arms[nid], bot_arms[nid])
+                    if split is None:
+                        return 10000, 0, {
+                            a[1] for a in top_arms[nid] + bot_arms[nid]}
+                    k_top, k_bottom, side_specs = split
                     used_offsets: dict[str, list[int]] = {
                         "top": [], "bottom": []}
-                    for side, arms in (("top", top_arms[nid]),
-                                       ("bottom", bot_arms[nid])):
+                    by0 = row_off[row_of[nid]]
+                    for side, arms in (("top", k_top),
+                                       ("bottom", k_bottom)):
                         cap_side = side_caps[nid][side]
                         fcount = fluid_side_counts[nid][side]
                         long_arms_total += sum(
@@ -2593,18 +2809,53 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         else:
                             offs = grid_side_offsets(nid, side, len(arms))
                         used_offsets[side].extend(offs)
+                        arm_y = by0 + (1 if side == "top" else 5)
                         for off, (role, it, _dist) in zip(
                                 offs, arms, strict=True):
+                            arm_tiles.add((block_x[nid] + lpad + off, arm_y))
                             for k in range(count):
-                                x = block_x[nid] + k * Wn + off
+                                x = block_x[nid] + lpad + k * Wn + off
                                 (drop_xs if role == "output"
                                  else pick_xs)[it].append(x)
-                    if grid_fluid_ports(nid, used_offsets) is None:
+                    for side_name, side_list in side_specs.items():
+                        if not side_list:
+                            continue
+                        col_x = block_x[nid] + (
+                            0 if side_name == "W"
+                            else lpad + count * Wn + 1)
+                        arm_sx = block_x[nid] + (
+                            lpad - 1 if side_name == "W"
+                            else lpad + count * Wn)
+                        for _y_off, role, item, _dist in side_list:
+                            arm_tiles.add((arm_sx, by0 + 2 + _y_off))
+                            if role == "input":
+                                pick_xs[item].append(col_x)
+                                side_input_coords.append((item, col_x))
+                            elif item in terminal_only_items:
+                                side_product_items.add(item)
+                            else:
+                                return 10000, 0, set()
+                    fports = grid_fluid_ports(nid, used_offsets)
+                    if fports is None:
                         return 10000, 0, set()
+                    pen_fluid_ports[nid] = fports
+                for item, col_x in side_input_coords:
+                    others = drop_xs.get(item, []) + pick_xs.get(item, [])
+                    removed = False
+                    other_max = None
+                    for x in others:
+                        if not removed and x == col_x:
+                            removed = True
+                            continue
+                        other_max = x if other_max is None else max(other_max, x)
+                    if other_max is not None and col_x <= other_max:
+                        return 10000, 0, {item}
                 intervals: dict[str, tuple[int, int, int]] = {}
                 pen = over_pen
                 bad: set[str] = set(over_bad)
                 for item in all_items:
+                    if item in side_product_items:
+                        continue
                     band_y = item_options[item][choice_idx[item]][0]
                     drops = drop_xs.get(item, [])
                     picks = pick_xs.get(item, [])
@@ -2623,6 +2874,39 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if end < start:
                         return 10000, 0, set()
                     intervals[item] = (band_y, start, end)
+                occupied_machine: set[tuple[int, int]] = set()
+                for nid in nodes:
+                    by0 = row_off[row_of[nid]]
+                    bx0 = block_x[nid] + left_pad_by_node[nid]
+                    for kk in range(nodes[nid].machines * W_by_node[nid]):
+                        for yy in range(by0 + 2, by0 + 2 + H_side):
+                            occupied_machine.add((bx0 + kk, yy))
+
+                def _tile_blocked(nx: int, ny: int) -> bool:
+                    if (nx, ny) in occupied_machine or (nx, ny) in arm_tiles:
+                        return True
+                    for _itm, (by, st, en) in intervals.items():
+                        if by == ny and st <= nx <= en:
+                            return True
+                    return False
+
+                for nid, fports in pen_fluid_ports.items():
+                    by0 = row_off[row_of[nid]]
+                    lpad0 = left_pad_by_node[nid]
+                    for fside, _frole, _fluid, foff in fports:
+                        px = block_x[nid] + lpad0 + foff
+                        py = by0 + (1 if fside == "N" else 2 + H_side)
+                        dx, dy = ((0, -1) if fside == "N" else (0, 1))
+                        if any(
+                            not _tile_blocked(px + ddx, py + ddy)
+                            for ddx, ddy in ((dx, dy), (1, 0), (-1, 0))
+                        ):
+                            continue
+                        pen += 100
+                        for itm in all_items:
+                            if any(e[0] == nid
+                                   for e in opt_edges[itm][choice_idx[itm]]):
+                                bad.add(itm)
                 lanes_by_item = {
                     item: item_options[item][choice_idx[item]][1]
                     for item in all_items}

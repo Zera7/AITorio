@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 2044,
+    "area": 1960,
     "height": 28,
-    "max_x": 72,
+    "max_x": 69,
     "max_y": 31,
     "min_x": -1,
     "min_y": 3,
-    "width": 73
+    "width": 70
   },
   "blocks": [
     {
@@ -33,7 +33,7 @@
           "port_id": "in_copper-cable_n_agg",
           "role": "input",
           "side": "N",
-          "x": 37,
+          "x": 35,
           "y": 10
         },
         {
@@ -45,7 +45,7 @@
           "port_id": "in_plastic-bar_n_agg",
           "role": "input",
           "side": "N",
-          "x": 39,
+          "x": 37,
           "y": 9
         },
         {
@@ -57,7 +57,7 @@
           "port_id": "in_electronic-circuit_s_agg",
           "role": "input",
           "side": "S",
-          "x": 37,
+          "x": 35,
           "y": 17
         },
         {
@@ -69,15 +69,15 @@
           "port_id": "ou_advanced-circuit_s_agg",
           "role": "output",
           "side": "S",
-          "x": 39,
+          "x": 37,
           "y": 16
         }
       ],
       "rate": 0.2,
       "recipe": "advanced-circuit",
-      "template": "lane|grid2_10_37|assembling-machine-3|advanced-circuit|11|0:i:copper-cable:1,2:i:plastic-bar:2|0:i:electronic-circuit:2,2:o:advanced-circuit:1|fast-inserter",
+      "template": "lane|grid2_10_35|assembling-machine-3|advanced-circuit|11|0:i:copper-cable:1,2:i:plastic-bar:2|0:i:electronic-circuit:2,2:o:advanced-circuit:1|fast-inserter",
       "width": 33,
-      "x": 37,
+      "x": 35,
       "y": 10
     },
     {
@@ -85,15 +85,15 @@
       "direction": 0,
       "height": 7,
       "inputs": {
-        "advanced-circuit": 0.1,
-        "electronic-circuit": 1.5,
-        "fast-inserter": 0.1,
-        "iron-gear-wheel": 1.5
+        "advanced-circuit": 0.2,
+        "electronic-circuit": 3.0,
+        "fast-inserter": 0.2,
+        "iron-gear-wheel": 3.0
       },
       "machine": "assembling-machine-3",
-      "machines": 2,
+      "machines": 1,
       "outputs": {
-        "bulk-inserter": 0.1
+        "bulk-inserter": 0.2
       },
       "ports": [
         {
@@ -105,7 +105,7 @@
           "port_id": "in_advanced-circuit_n_agg",
           "role": "input",
           "side": "N",
-          "x": 39,
+          "x": 41,
           "y": 16
         },
         {
@@ -117,20 +117,8 @@
           "port_id": "in_electronic-circuit_n_agg",
           "role": "input",
           "side": "N",
-          "x": 40,
+          "x": 42,
           "y": 17
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "bulk-inserter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "ou_bulk-inserter_n_agg",
-          "role": "output",
-          "side": "N",
-          "x": 41,
-          "y": 16
         },
         {
           "direction": 4,
@@ -141,7 +129,7 @@
           "port_id": "in_fast-inserter_s_agg",
           "role": "input",
           "side": "S",
-          "x": 39,
+          "x": 41,
           "y": 24
         },
         {
@@ -153,14 +141,26 @@
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 41,
+          "x": 42,
           "y": 23
+        },
+        {
+          "direction": 0,
+          "flow": 0.2,
+          "item": "bulk-inserter",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "ou_bulk-inserter_w_side",
+          "role": "output",
+          "side": "W",
+          "x": 39,
+          "y": 20
         }
       ],
-      "rate": 0.1,
+      "rate": 0.2,
       "recipe": "bulk-inserter",
-      "template": "lane|grid3_17_39|assembling-machine-3|bulk-inserter|2|0:i:advanced-circuit:2,1:i:electronic-circuit:1,2:o:bulk-inserter:2|0:i:fast-inserter:2,2:i:iron-gear-wheel:1|fast-inserter",
-      "width": 6,
+      "template": "lane|grid3_17_39|assembling-machine-3|bulk-inserter|1|0:i:advanced-circuit:2,1:i:electronic-circuit:1,2:i:electronic-circuit:1|0:i:fast-inserter:2,1:i:iron-gear-wheel:1,2:i:iron-gear-wheel:1|fast-inserter|S|2,0|1:o:bulk-inserter:1|",
+      "width": 5,
       "x": 39,
       "y": 17
     },
@@ -232,7 +232,7 @@
           "port_id": "in_copper-cable_n_agg",
           "role": "input",
           "side": "N",
-          "x": 7,
+          "x": 5,
           "y": 10
         },
         {
@@ -244,7 +244,7 @@
           "port_id": "in_iron-plate_s_agg",
           "role": "input",
           "side": "S",
-          "x": 7,
+          "x": 5,
           "y": 17
         },
         {
@@ -256,15 +256,15 @@
           "port_id": "ou_electronic-circuit_s_agg",
           "role": "output",
           "side": "S",
-          "x": 9,
+          "x": 7,
           "y": 17
         }
       ],
       "rate": 1.18,
       "recipe": "electronic-circuit",
-      "template": "lane|grid2_10_7|assembling-machine-3|electronic-circuit|10|0:i:copper-cable:1,2:i:copper-cable:1|0:i:iron-plate:2,2:o:electronic-circuit:2|fast-inserter",
+      "template": "lane|grid2_10_5|assembling-machine-3|electronic-circuit|10|0:i:copper-cable:1,2:i:copper-cable:1|0:i:iron-plate:2,2:o:electronic-circuit:2|fast-inserter",
       "width": 30,
-      "x": 7,
+      "x": 5,
       "y": 10
     },
     {
@@ -292,7 +292,7 @@
           "port_id": "in_advanced-circuit_n_agg",
           "role": "input",
           "side": "N",
-          "x": 67,
+          "x": 59,
           "y": 16
         },
         {
@@ -304,7 +304,7 @@
           "port_id": "in_fast-splitter_s_agg",
           "role": "input",
           "side": "S",
-          "x": 67,
+          "x": 59,
           "y": 24
         },
         {
@@ -316,7 +316,7 @@
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 68,
+          "x": 60,
           "y": 23
         },
         {
@@ -328,7 +328,7 @@
           "port_id": "ou_express-splitter_s_agg",
           "role": "output",
           "side": "S",
-          "x": 69,
+          "x": 61,
           "y": 24
         },
         {
@@ -340,15 +340,15 @@
           "port_id": "fluid_input_lubricant",
           "role": "input",
           "side": "N",
-          "x": 68,
+          "x": 61,
           "y": 18
         }
       ],
       "rate": 0.2,
       "recipe": "express-splitter",
-      "template": "lane|grid3_17_67|assembling-machine-3|express-splitter|1|0:i:advanced-circuit:2,2:i:advanced-circuit:2|0:i:fast-splitter:2,1:i:iron-gear-wheel:1,2:o:express-splitter:2|fast-inserter|F|N:input:lubricant:1",
+      "template": "lane|grid3_17_59|assembling-machine-3|express-splitter|1|0:i:advanced-circuit:2,1:i:advanced-circuit:2|0:i:fast-splitter:2,1:i:iron-gear-wheel:1,2:o:express-splitter:2|fast-inserter|F|N:input:lubricant:2",
       "width": 3,
-      "x": 67,
+      "x": 59,
       "y": 17
     },
     {
@@ -375,7 +375,7 @@
           "port_id": "in_iron-gear-wheel_n_agg",
           "role": "input",
           "side": "N",
-          "x": 53,
+          "x": 46,
           "y": 23
         },
         {
@@ -387,7 +387,7 @@
           "port_id": "in_fast-transport-belt_s_agg",
           "role": "input",
           "side": "S",
-          "x": 53,
+          "x": 46,
           "y": 30
         },
         {
@@ -399,7 +399,7 @@
           "port_id": "ou_express-transport-belt_s_agg",
           "role": "output",
           "side": "S",
-          "x": 55,
+          "x": 48,
           "y": 30
         },
         {
@@ -411,15 +411,15 @@
           "port_id": "fluid_input_lubricant",
           "role": "input",
           "side": "N",
-          "x": 54,
+          "x": 48,
           "y": 25
         }
       ],
       "rate": 0.2,
       "recipe": "express-transport-belt",
-      "template": "lane|grid4_24_53|assembling-machine-3|express-transport-belt|1|0:i:iron-gear-wheel:2,2:i:iron-gear-wheel:2|0:i:fast-transport-belt:1,2:o:express-transport-belt:1|fast-inserter|F|N:input:lubricant:1",
+      "template": "lane|grid4_24_46|assembling-machine-3|express-transport-belt|1|0:i:iron-gear-wheel:2,1:i:iron-gear-wheel:2|0:i:fast-transport-belt:1,2:o:express-transport-belt:1|fast-inserter|F|N:input:lubricant:2",
       "width": 3,
-      "x": 53,
+      "x": 46,
       "y": 24
     },
     {
@@ -427,14 +427,14 @@
       "direction": 0,
       "height": 7,
       "inputs": {
-        "fast-underground-belt": 0.1,
-        "iron-gear-wheel": 4.0,
-        "lubricant": 2.0
+        "fast-underground-belt": 0.2,
+        "iron-gear-wheel": 8.0,
+        "lubricant": 4.0
       },
       "machine": "assembling-machine-3",
-      "machines": 2,
+      "machines": 1,
       "outputs": {
-        "express-underground-belt": 0.1
+        "express-underground-belt": 0.2
       },
       "ports": [
         {
@@ -446,63 +446,63 @@
           "port_id": "in_fast-underground-belt_n_agg",
           "role": "input",
           "side": "N",
-          "x": 60,
+          "x": 65,
           "y": 17
         },
         {
           "direction": 4,
-          "flow": 8.0,
+          "flow": 6.0,
           "item": "iron-gear-wheel",
           "kind": "item",
           "lane": 1,
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 58,
+          "x": 64,
           "y": 23
         },
         {
-          "direction": 4,
+          "direction": 0,
           "flow": 0.2,
           "item": "express-underground-belt",
           "kind": "item",
           "lane": 1,
-          "port_id": "ou_express-underground-belt_s_agg",
+          "port_id": "ou_express-underground-belt_w_side",
           "role": "output",
-          "side": "S",
-          "x": 60,
-          "y": 24
-        },
-        {
-          "direction": 0,
-          "flow": 2.0,
-          "item": "lubricant",
-          "kind": "fluid",
-          "lane": -1,
-          "port_id": "fluid_input_lubricant_0",
-          "role": "input",
-          "side": "N",
-          "x": 59,
-          "y": 18
-        },
-        {
-          "direction": 0,
-          "flow": 2.0,
-          "item": "lubricant",
-          "kind": "fluid",
-          "lane": -1,
-          "port_id": "fluid_input_lubricant_1",
-          "role": "input",
-          "side": "N",
+          "side": "W",
           "x": 62,
+          "y": 20
+        },
+        {
+          "direction": 0,
+          "flow": 2.0,
+          "item": "iron-gear-wheel",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "in_iron-gear-wheel_e_side",
+          "role": "input",
+          "side": "E",
+          "x": 68,
+          "y": 20
+        },
+        {
+          "direction": 0,
+          "flow": 4.0,
+          "item": "lubricant",
+          "kind": "fluid",
+          "lane": -1,
+          "port_id": "fluid_input_lubricant",
+          "role": "input",
+          "side": "N",
+          "x": 64,
           "y": 18
         }
       ],
-      "rate": 0.05,
+      "rate": 0.1,
       "recipe": "express-underground-belt",
-      "template": "lane|grid3_17_58|assembling-machine-3|express-underground-belt|2|2:i:fast-underground-belt:1|0:i:iron-gear-wheel:1,1:i:iron-gear-wheel:1,2:o:express-underground-belt:2|fast-inserter|F|N:input:lubricant:1",
-      "width": 6,
-      "x": 58,
+      "template": "lane|grid3_17_62|assembling-machine-3|express-underground-belt|1|1:i:fast-underground-belt:1|0:i:iron-gear-wheel:1,1:i:iron-gear-wheel:1,2:i:iron-gear-wheel:1|fast-inserter|S|2,2|1:o:express-underground-belt:1|1:i:iron-gear-wheel:1|F|N:input:lubricant:0",
+      "width": 7,
+      "x": 62,
       "y": 17
     },
     {
@@ -534,18 +534,6 @@
         },
         {
           "direction": 4,
-          "flow": 0.4,
-          "item": "inserter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_inserter_n_agg",
-          "role": "input",
-          "side": "N",
-          "x": 37,
-          "y": 16
-        },
-        {
-          "direction": 4,
           "flow": 0.8,
           "item": "iron-plate",
           "kind": "item",
@@ -555,6 +543,18 @@
           "side": "N",
           "x": 38,
           "y": 17
+        },
+        {
+          "direction": 4,
+          "flow": 0.4,
+          "item": "inserter",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "in_inserter_s_agg",
+          "role": "input",
+          "side": "S",
+          "x": 36,
+          "y": 24
         },
         {
           "direction": 4,
@@ -571,7 +571,7 @@
       ],
       "rate": 0.4,
       "recipe": "fast-inserter",
-      "template": "lane|grid3_17_36|assembling-machine-3|fast-inserter|1|0:i:electronic-circuit:1,1:i:inserter:2,2:i:iron-plate:1|2:o:fast-inserter:2|fast-inserter",
+      "template": "lane|grid3_17_36|assembling-machine-3|fast-inserter|1|0:i:electronic-circuit:1,2:i:iron-plate:1|0:i:inserter:2,2:o:fast-inserter:2|fast-inserter",
       "width": 3,
       "x": 36,
       "y": 17
@@ -600,7 +600,7 @@
           "port_id": "in_electronic-circuit_n_agg",
           "role": "input",
           "side": "N",
-          "x": 64,
+          "x": 56,
           "y": 17
         },
         {
@@ -612,7 +612,7 @@
           "port_id": "in_splitter_n_agg",
           "role": "input",
           "side": "N",
-          "x": 66,
+          "x": 58,
           "y": 16
         },
         {
@@ -624,7 +624,7 @@
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 64,
+          "x": 56,
           "y": 23
         },
         {
@@ -636,15 +636,15 @@
           "port_id": "ou_fast-splitter_s_agg",
           "role": "output",
           "side": "S",
-          "x": 66,
+          "x": 58,
           "y": 24
         }
       ],
       "rate": 0.2,
       "recipe": "fast-splitter",
-      "template": "lane|grid3_17_64|assembling-machine-3|fast-splitter|1|0:i:electronic-circuit:1,2:i:splitter:2|0:i:iron-gear-wheel:1,2:o:fast-splitter:2|fast-inserter",
+      "template": "lane|grid3_17_56|assembling-machine-3|fast-splitter|1|0:i:electronic-circuit:1,2:i:splitter:2|0:i:iron-gear-wheel:1,2:o:fast-splitter:2|fast-inserter",
       "width": 3,
-      "x": 64,
+      "x": 56,
       "y": 17
     },
     {
@@ -670,7 +670,7 @@
           "port_id": "in_iron-gear-wheel_n_agg",
           "role": "input",
           "side": "N",
-          "x": 50,
+          "x": 43,
           "y": 23
         },
         {
@@ -682,7 +682,7 @@
           "port_id": "in_transport-belt_n_agg",
           "role": "input",
           "side": "N",
-          "x": 52,
+          "x": 45,
           "y": 24
         },
         {
@@ -694,15 +694,15 @@
           "port_id": "ou_fast-transport-belt_s_agg",
           "role": "output",
           "side": "S",
-          "x": 52,
+          "x": 45,
           "y": 30
         }
       ],
       "rate": 0.2,
       "recipe": "fast-transport-belt",
-      "template": "lane|grid4_24_50|assembling-machine-3|fast-transport-belt|1|0:i:iron-gear-wheel:2,2:i:transport-belt:1|2:o:fast-transport-belt:1|fast-inserter",
+      "template": "lane|grid4_24_43|assembling-machine-3|fast-transport-belt|1|0:i:iron-gear-wheel:2,2:i:transport-belt:1|2:o:fast-transport-belt:1|fast-inserter",
       "width": 3,
-      "x": 50,
+      "x": 43,
       "y": 24
     },
     {
@@ -728,7 +728,7 @@
           "port_id": "in_underground-belt_n_agg",
           "role": "input",
           "side": "N",
-          "x": 54,
+          "x": 53,
           "y": 17
         },
         {
@@ -740,7 +740,7 @@
           "port_id": "ou_fast-underground-belt_n_agg",
           "role": "output",
           "side": "N",
-          "x": 56,
+          "x": 55,
           "y": 17
         },
         {
@@ -752,15 +752,15 @@
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 54,
+          "x": 53,
           "y": 23
         }
       ],
       "rate": 0.1,
       "recipe": "fast-underground-belt",
-      "template": "lane|grid3_17_54|assembling-machine-3|fast-underground-belt|1|0:i:underground-belt:1,2:o:fast-underground-belt:1|0:i:iron-gear-wheel:1,2:i:iron-gear-wheel:1|fast-inserter",
+      "template": "lane|grid3_17_53|assembling-machine-3|fast-underground-belt|1|0:i:underground-belt:1,2:o:fast-underground-belt:1|0:i:iron-gear-wheel:1,2:i:iron-gear-wheel:1|fast-inserter",
       "width": 3,
-      "x": 54,
+      "x": 53,
       "y": 17
     },
     {
@@ -799,20 +799,8 @@
           "port_id": "in_iron-plate_n_agg",
           "role": "input",
           "side": "N",
-          "x": 31,
-          "y": 17
-        },
-        {
-          "direction": 4,
-          "flow": 0.6,
-          "item": "inserter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "ou_inserter_n_agg",
-          "role": "output",
-          "side": "N",
           "x": 32,
-          "y": 16
+          "y": 17
         },
         {
           "direction": 4,
@@ -823,13 +811,25 @@
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 32,
+          "x": 30,
           "y": 23
+        },
+        {
+          "direction": 4,
+          "flow": 0.6,
+          "item": "inserter",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "ou_inserter_s_agg",
+          "role": "output",
+          "side": "S",
+          "x": 32,
+          "y": 24
         }
       ],
       "rate": 0.6,
       "recipe": "inserter",
-      "template": "lane|grid3_17_30|assembling-machine-3|inserter|1|0:i:electronic-circuit:1,1:i:iron-plate:1,2:o:inserter:2|2:i:iron-gear-wheel:1|fast-inserter",
+      "template": "lane|grid3_17_30|assembling-machine-3|inserter|1|0:i:electronic-circuit:1,2:i:iron-plate:1|0:i:iron-gear-wheel:1,2:o:inserter:2|fast-inserter",
       "width": 3,
       "x": 30,
       "y": 17
@@ -897,26 +897,38 @@
         {
           "direction": 4,
           "flow": 0.2,
-          "item": "inserter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_inserter_n_agg",
-          "role": "input",
-          "side": "N",
-          "x": 33,
-          "y": 16
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
           "item": "iron-plate",
           "kind": "item",
           "lane": 0,
           "port_id": "in_iron-plate_n_agg",
           "role": "input",
           "side": "N",
-          "x": 35,
+          "x": 33,
           "y": 17
+        },
+        {
+          "direction": 4,
+          "flow": 0.2,
+          "item": "long-handed-inserter",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "ou_long-handed-inserter_n_agg",
+          "role": "output",
+          "side": "N",
+          "x": 35,
+          "y": 16
+        },
+        {
+          "direction": 4,
+          "flow": 0.2,
+          "item": "inserter",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "in_inserter_s_agg",
+          "role": "input",
+          "side": "S",
+          "x": 33,
+          "y": 24
         },
         {
           "direction": 4,
@@ -927,25 +939,13 @@
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 33,
-          "y": 23
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "long-handed-inserter",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_long-handed-inserter_s_agg",
-          "role": "output",
-          "side": "S",
           "x": 35,
-          "y": 24
+          "y": 23
         }
       ],
       "rate": 0.2,
       "recipe": "long-handed-inserter",
-      "template": "lane|grid3_17_33|assembling-machine-3|long-handed-inserter|1|0:i:inserter:2,2:i:iron-plate:1|0:i:iron-gear-wheel:1,2:o:long-handed-inserter:2|fast-inserter",
+      "template": "lane|grid3_17_33|assembling-machine-3|long-handed-inserter|1|0:i:iron-plate:1,2:o:long-handed-inserter:2|0:i:inserter:2,2:i:iron-gear-wheel:1|fast-inserter",
       "width": 3,
       "x": 33,
       "y": 17
@@ -974,7 +974,7 @@
           "port_id": "in_electronic-circuit_n_agg",
           "role": "input",
           "side": "N",
-          "x": 48,
+          "x": 47,
           "y": 17
         },
         {
@@ -986,7 +986,7 @@
           "port_id": "in_iron-plate_n_agg",
           "role": "input",
           "side": "N",
-          "x": 49,
+          "x": 48,
           "y": 17
         },
         {
@@ -998,7 +998,7 @@
           "port_id": "ou_splitter_n_agg",
           "role": "output",
           "side": "N",
-          "x": 50,
+          "x": 49,
           "y": 16
         },
         {
@@ -1010,15 +1010,15 @@
           "port_id": "in_transport-belt_s_agg",
           "role": "input",
           "side": "S",
-          "x": 50,
+          "x": 49,
           "y": 24
         }
       ],
       "rate": 0.2,
       "recipe": "splitter",
-      "template": "lane|grid3_17_48|assembling-machine-3|splitter|1|0:i:electronic-circuit:1,1:i:iron-plate:1,2:o:splitter:2|2:i:transport-belt:2|fast-inserter",
+      "template": "lane|grid3_17_47|assembling-machine-3|splitter|1|0:i:electronic-circuit:1,1:i:iron-plate:1,2:o:splitter:2|2:i:transport-belt:2|fast-inserter",
       "width": 3,
-      "x": 48,
+      "x": 47,
       "y": 17
     },
     {
@@ -1044,7 +1044,7 @@
           "port_id": "in_iron-plate_n_agg",
           "role": "input",
           "side": "N",
-          "x": 47,
+          "x": 46,
           "y": 17
         },
         {
@@ -1056,7 +1056,7 @@
           "port_id": "in_iron-gear-wheel_s_agg",
           "role": "input",
           "side": "S",
-          "x": 45,
+          "x": 44,
           "y": 23
         },
         {
@@ -1068,15 +1068,15 @@
           "port_id": "ou_transport-belt_s_agg",
           "role": "output",
           "side": "S",
-          "x": 46,
+          "x": 45,
           "y": 24
         }
       ],
       "rate": 0.75,
       "recipe": "transport-belt",
-      "template": "lane|grid3_17_45|assembling-machine-3|transport-belt|1|2:i:iron-plate:1|0:i:iron-gear-wheel:1,1:o:transport-belt:2,2:o:transport-belt:2|fast-inserter",
+      "template": "lane|grid3_17_44|assembling-machine-3|transport-belt|1|2:i:iron-plate:1|0:i:iron-gear-wheel:1,1:o:transport-belt:2,2:o:transport-belt:2|fast-inserter",
       "width": 3,
-      "x": 45,
+      "x": 44,
       "y": 17
     },
     {
@@ -1102,7 +1102,7 @@
           "port_id": "in_iron-plate_n_agg",
           "role": "input",
           "side": "N",
-          "x": 51,
+          "x": 50,
           "y": 17
         },
         {
@@ -1114,7 +1114,7 @@
           "port_id": "ou_underground-belt_n_agg",
           "role": "output",
           "side": "N",
-          "x": 53,
+          "x": 52,
           "y": 17
         },
         {
@@ -1126,15 +1126,15 @@
           "port_id": "in_transport-belt_s_agg",
           "role": "input",
           "side": "S",
-          "x": 53,
+          "x": 52,
           "y": 24
         }
       ],
       "rate": 0.1,
       "recipe": "underground-belt",
-      "template": "lane|grid3_17_51|assembling-machine-3|underground-belt|1|0:i:iron-plate:1,2:o:underground-belt:1|2:i:transport-belt:2|fast-inserter",
+      "template": "lane|grid3_17_50|assembling-machine-3|underground-belt|1|0:i:iron-plate:1,2:o:underground-belt:1|2:i:transport-belt:2|fast-inserter",
       "width": 3,
-      "x": 51,
+      "x": 50,
       "y": 17
     }
   ],
@@ -1233,6 +1233,36 @@
     }
   },
   "entities": [
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:bulk-inserter:39:20",
+      "extra": {
+        "role": "output_stub"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "bulk-inserter",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:bulk-inserter",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 39,
+      "y": 20
+    },
     {
       "block_id": null,
       "capacity": null,
@@ -3099,66 +3129,6 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:copper-cable:66:10",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "copper-cable",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:copper-cable",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 66,
-      "y": 10
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:copper-cable:67:10",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "copper-cable",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:copper-cable",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 67,
-      "y": 10
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
       "entity_id": "belt:copper-cable:6:10",
       "extra": {
         "role": "input_port"
@@ -4119,7 +4089,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:express-splitter:69:24",
+      "entity_id": "belt:express-splitter:61:24",
       "extra": {
         "role": "input_port"
       },
@@ -4140,7 +4110,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 69,
+      "x": 61,
       "y": 24
     },
     {
@@ -4149,7 +4119,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:express-transport-belt:55:30",
+      "entity_id": "belt:express-transport-belt:48:30",
       "extra": {
         "role": "input_port"
       },
@@ -4170,78 +4140,18 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 55,
+      "x": 48,
       "y": 30
     },
     {
       "block_id": null,
       "capacity": null,
-      "direction": 4,
+      "direction": 0,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:express-underground-belt:60:24",
+      "entity_id": "belt:express-underground-belt:62:20",
       "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "express-underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:express-underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 60,
-      "y": 24
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:express-underground-belt:61:24",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "express-underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:express-underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 61,
-      "y": 24
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:express-underground-belt:62:24",
-      "extra": {
-        "role": "input_port"
+        "role": "output_stub"
       },
       "flow": null,
       "fluid": null,
@@ -4261,37 +4171,7 @@
       "virtual": false,
       "width": 1,
       "x": 62,
-      "y": 24
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:express-underground-belt:63:24",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "express-underground-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:express-underground-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 63,
-      "y": 24
+      "y": 20
     },
     {
       "block_id": null,
@@ -4419,37 +4299,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:fast-inserter:42:24",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "fast-inserter",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:fast-inserter",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 42,
-      "y": 24
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:fast-splitter:66:24",
+      "entity_id": "belt:fast-splitter:58:24",
       "extra": {
         "role": "input_port"
       },
@@ -4470,7 +4320,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 66,
+      "x": 58,
       "y": 24
     },
     {
@@ -4479,7 +4329,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:fast-splitter:67:24",
+      "entity_id": "belt:fast-splitter:59:24",
       "extra": {
         "role": "input_port"
       },
@@ -4500,7 +4350,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 67,
+      "x": 59,
       "y": 24
     },
     {
@@ -4509,7 +4359,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:fast-transport-belt:52:30",
+      "entity_id": "belt:fast-transport-belt:45:30",
       "extra": {
         "role": "input_port"
       },
@@ -4530,7 +4380,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 52,
+      "x": 45,
       "y": 30
     },
     {
@@ -4539,7 +4389,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:fast-transport-belt:53:30",
+      "entity_id": "belt:fast-transport-belt:46:30",
       "extra": {
         "role": "input_port"
       },
@@ -4560,7 +4410,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 53,
+      "x": 46,
       "y": 30
     },
     {
@@ -4569,7 +4419,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:inserter:32:16",
+      "entity_id": "belt:inserter:32:24",
       "extra": {
         "role": "input_port"
       },
@@ -4591,7 +4441,7 @@
       "virtual": false,
       "width": 1,
       "x": 32,
-      "y": 16
+      "y": 24
     },
     {
       "block_id": null,
@@ -4599,7 +4449,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:inserter:33:16",
+      "entity_id": "belt:inserter:33:24",
       "extra": {
         "role": "input_port"
       },
@@ -4621,7 +4471,7 @@
       "virtual": false,
       "width": 1,
       "x": 33,
-      "y": 16
+      "y": 24
     },
     {
       "block_id": null,
@@ -4629,7 +4479,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:inserter:34:16",
+      "entity_id": "belt:inserter:34:24",
       "extra": {
         "role": "input_port"
       },
@@ -4651,7 +4501,7 @@
       "virtual": false,
       "width": 1,
       "x": 34,
-      "y": 16
+      "y": 24
     },
     {
       "block_id": null,
@@ -4659,7 +4509,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:inserter:35:16",
+      "entity_id": "belt:inserter:35:24",
       "extra": {
         "role": "input_port"
       },
@@ -4681,7 +4531,7 @@
       "virtual": false,
       "width": 1,
       "x": 35,
-      "y": 16
+      "y": 24
     },
     {
       "block_id": null,
@@ -4689,7 +4539,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:inserter:36:16",
+      "entity_id": "belt:inserter:36:24",
       "extra": {
         "role": "input_port"
       },
@@ -4711,37 +4561,7 @@
       "virtual": false,
       "width": 1,
       "x": 36,
-      "y": 16
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:inserter:37:16",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "inserter",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:inserter",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 37,
-      "y": 16
+      "y": 24
     },
     {
       "block_id": null,
@@ -6606,7 +6426,97 @@
     {
       "block_id": null,
       "capacity": null,
-      "direction": 4,
+      "direction": 12,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:iron-gear-wheel:68:20",
+      "extra": {
+        "role": "side_column"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "iron-gear-wheel",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:iron-gear-wheel",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 68,
+      "y": 20
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:iron-gear-wheel:68:21",
+      "extra": {
+        "role": "side_column"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "iron-gear-wheel",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:iron-gear-wheel",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 68,
+      "y": 21
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:iron-gear-wheel:68:22",
+      "extra": {
+        "role": "side_column"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "iron-gear-wheel",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:iron-gear-wheel",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 68,
+      "y": 22
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 0,
       "drop_direction": null,
       "electric": false,
       "entity_id": "belt:iron-gear-wheel:68:23",
@@ -7812,6 +7722,40 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
+      "entity_id": "belt:lanes:37:16",
+      "extra": {
+        "role": "input_port"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": null,
+      "kind": "belt",
+      "lanes": [
+        "splitter",
+        "advanced-circuit"
+      ],
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": null,
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 37,
+      "y": 16
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
       "entity_id": "belt:lanes:37:17",
       "extra": {
         "role": "input_port"
@@ -7839,6 +7783,40 @@
       "width": 1,
       "x": 37,
       "y": 17
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:lanes:38:16",
+      "extra": {
+        "role": "input_port"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": null,
+      "kind": "belt",
+      "lanes": [
+        "splitter",
+        "advanced-circuit"
+      ],
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": null,
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 38,
+      "y": 16
     },
     {
       "block_id": null,
@@ -7882,7 +7860,6 @@
       "electric": false,
       "entity_id": "belt:lanes:39:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -7891,7 +7868,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -7986,7 +7963,6 @@
       "electric": false,
       "entity_id": "belt:lanes:40:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -7995,7 +7971,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8063,7 +8039,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "bulk-inserter",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8131,7 +8107,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "bulk-inserter",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8199,7 +8175,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "bulk-inserter",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8267,7 +8243,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "bulk-inserter",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8327,7 +8303,6 @@
       "electric": false,
       "entity_id": "belt:lanes:45:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -8336,7 +8311,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8396,7 +8371,6 @@
       "electric": false,
       "entity_id": "belt:lanes:46:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -8405,7 +8379,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8465,7 +8439,6 @@
       "electric": false,
       "entity_id": "belt:lanes:47:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -8474,7 +8447,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8534,7 +8507,6 @@
       "electric": false,
       "entity_id": "belt:lanes:48:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -8543,7 +8515,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8603,7 +8575,6 @@
       "electric": false,
       "entity_id": "belt:lanes:49:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -8612,7 +8583,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -8809,6 +8780,7 @@
       "electric": false,
       "entity_id": "belt:lanes:51:17",
       "extra": {
+        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -8817,7 +8789,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "iron-plate",
+        "",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -8877,7 +8849,6 @@
       "electric": false,
       "entity_id": "belt:lanes:52:17",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -8886,7 +8857,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -9014,6 +8985,7 @@
       "electric": false,
       "entity_id": "belt:lanes:54:17",
       "extra": {
+        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -9022,7 +8994,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "underground-belt",
+        "",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -9082,7 +9054,6 @@
       "electric": false,
       "entity_id": "belt:lanes:55:17",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -9091,7 +9062,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "fast-underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -9730,7 +9701,6 @@
       "electric": false,
       "entity_id": "belt:lanes:64:17",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -9739,7 +9709,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "fast-underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -9799,7 +9769,6 @@
       "electric": false,
       "entity_id": "belt:lanes:65:17",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -9808,7 +9777,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "fast-underground-belt",
         "electronic-circuit"
       ],
       "layer": "belts",
@@ -9866,44 +9835,8 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:lanes:66:17",
-      "extra": {
-        "lane_optional": true,
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": null,
-      "kind": "belt",
-      "lanes": [
-        "",
-        "electronic-circuit"
-      ],
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 66,
-      "y": 17
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
       "entity_id": "belt:lanes:67:16",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -9912,7 +9845,7 @@
       "item": null,
       "kind": "belt",
       "lanes": [
-        "",
+        "splitter",
         "advanced-circuit"
       ],
       "layer": "belts",
@@ -9928,111 +9861,6 @@
       "virtual": false,
       "width": 1,
       "x": 67,
-      "y": 16
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:lanes:67:17",
-      "extra": {
-        "lane_optional": true,
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": null,
-      "kind": "belt",
-      "lanes": [
-        "",
-        "electronic-circuit"
-      ],
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 67,
-      "y": 17
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:lanes:68:16",
-      "extra": {
-        "lane_optional": true,
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": null,
-      "kind": "belt",
-      "lanes": [
-        "",
-        "advanced-circuit"
-      ],
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 68,
-      "y": 16
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:lanes:69:16",
-      "extra": {
-        "lane_optional": true,
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": null,
-      "kind": "belt",
-      "lanes": [
-        "",
-        "advanced-circuit"
-      ],
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 69,
       "y": 16
     },
     {
@@ -10078,7 +9906,6 @@
       "electric": false,
       "entity_id": "belt:lanes:7:17",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -10088,7 +9915,7 @@
       "kind": "belt",
       "lanes": [
         "iron-plate",
-        ""
+        "electronic-circuit"
       ],
       "layer": "belts",
       "name": "turbo-transport-belt",
@@ -10113,7 +9940,6 @@
       "electric": false,
       "entity_id": "belt:lanes:8:17",
       "extra": {
-        "lane_optional": true,
         "role": "input_port"
       },
       "flow": null,
@@ -10123,7 +9949,7 @@
       "kind": "belt",
       "lanes": [
         "iron-plate",
-        ""
+        "electronic-circuit"
       ],
       "layer": "belts",
       "name": "turbo-transport-belt",
@@ -10180,7 +10006,7 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:long-handed-inserter:35:24",
+      "entity_id": "belt:long-handed-inserter:35:16",
       "extra": {
         "role": "input_port"
       },
@@ -10202,7 +10028,67 @@
       "virtual": false,
       "width": 1,
       "x": 35,
-      "y": 24
+      "y": 16
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:plastic-bar:36:9",
+      "extra": {
+        "role": "input_port"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "plastic-bar",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:plastic-bar",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 36,
+      "y": 9
+    },
+    {
+      "block_id": null,
+      "capacity": null,
+      "direction": 4,
+      "drop_direction": null,
+      "electric": false,
+      "entity_id": "belt:plastic-bar:37:9",
+      "extra": {
+        "role": "input_port"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "plastic-bar",
+      "kind": "belt",
+      "layer": "belts",
+      "name": "turbo-transport-belt",
+      "net_id": "net:plastic-bar",
+      "pickup_direction": null,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 37,
+      "y": 9
     },
     {
       "block_id": null,
@@ -11110,18 +10996,18 @@
       "direction": 4,
       "drop_direction": null,
       "electric": false,
-      "entity_id": "belt:plastic-bar:68:9",
+      "entity_id": "belt:transport-belt:45:24",
       "extra": {
         "role": "input_port"
       },
       "flow": null,
       "fluid": null,
       "height": 1,
-      "item": "plastic-bar",
+      "item": "transport-belt",
       "kind": "belt",
       "layer": "belts",
       "name": "turbo-transport-belt",
-      "net_id": "net:plastic-bar",
+      "net_id": "net:transport-belt",
       "pickup_direction": null,
       "product": null,
       "products": [],
@@ -11131,38 +11017,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 68,
-      "y": 9
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:plastic-bar:69:9",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "plastic-bar",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:plastic-bar",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 69,
-      "y": 9
+      "x": 45,
+      "y": 24
     },
     {
       "block_id": null,
@@ -11375,36 +11231,6 @@
       "y": 24
     },
     {
-      "block_id": null,
-      "capacity": null,
-      "direction": 4,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "belt:transport-belt:53:24",
-      "extra": {
-        "role": "input_port"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "transport-belt",
-      "kind": "belt",
-      "layer": "belts",
-      "name": "turbo-transport-belt",
-      "net_id": "net:transport-belt",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 53,
-      "y": 24
-    },
-    {
       "block_id": "blk:advanced-circuit:0",
       "capacity": null,
       "direction": 0,
@@ -11435,7 +11261,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 37,
+      "x": 35,
       "y": 15
     },
     {
@@ -11467,7 +11293,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 39,
+      "x": 37,
       "y": 15
     },
     {
@@ -11501,7 +11327,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 67,
+      "x": 65,
       "y": 15
     },
     {
@@ -11533,7 +11359,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 69,
+      "x": 67,
       "y": 15
     },
     {
@@ -11567,7 +11393,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 40,
+      "x": 38,
       "y": 15
     },
     {
@@ -11599,7 +11425,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 42,
+      "x": 40,
       "y": 15
     },
     {
@@ -11633,7 +11459,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 43,
+      "x": 41,
       "y": 15
     },
     {
@@ -11665,7 +11491,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 45,
+      "x": 43,
       "y": 15
     },
     {
@@ -11699,7 +11525,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 46,
+      "x": 44,
       "y": 15
     },
     {
@@ -11731,7 +11557,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 48,
+      "x": 46,
       "y": 15
     },
     {
@@ -11765,7 +11591,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 49,
+      "x": 47,
       "y": 15
     },
     {
@@ -11797,7 +11623,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 51,
+      "x": 49,
       "y": 15
     },
     {
@@ -11831,7 +11657,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 52,
+      "x": 50,
       "y": 15
     },
     {
@@ -11863,7 +11689,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 54,
+      "x": 52,
       "y": 15
     },
     {
@@ -11897,7 +11723,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 55,
+      "x": 53,
       "y": 15
     },
     {
@@ -11929,7 +11755,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 57,
+      "x": 55,
       "y": 15
     },
     {
@@ -11963,7 +11789,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 58,
+      "x": 56,
       "y": 15
     },
     {
@@ -11995,7 +11821,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 60,
+      "x": 58,
       "y": 15
     },
     {
@@ -12029,7 +11855,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 61,
+      "x": 59,
       "y": 15
     },
     {
@@ -12061,7 +11887,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 63,
+      "x": 61,
       "y": 15
     },
     {
@@ -12095,7 +11921,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 64,
+      "x": 62,
       "y": 15
     },
     {
@@ -12127,7 +11953,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 66,
+      "x": 64,
       "y": 15
     },
     {
@@ -12159,7 +11985,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 37,
+      "x": 35,
       "y": 11
     },
     {
@@ -12193,7 +12019,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 39,
+      "x": 37,
       "y": 11
     },
     {
@@ -12225,7 +12051,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 67,
+      "x": 65,
       "y": 11
     },
     {
@@ -12259,7 +12085,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 69,
+      "x": 67,
       "y": 11
     },
     {
@@ -12291,7 +12117,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 40,
+      "x": 38,
       "y": 11
     },
     {
@@ -12325,7 +12151,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 42,
+      "x": 40,
       "y": 11
     },
     {
@@ -12357,7 +12183,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 43,
+      "x": 41,
       "y": 11
     },
     {
@@ -12391,7 +12217,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 45,
+      "x": 43,
       "y": 11
     },
     {
@@ -12423,7 +12249,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 46,
+      "x": 44,
       "y": 11
     },
     {
@@ -12457,7 +12283,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 48,
+      "x": 46,
       "y": 11
     },
     {
@@ -12489,7 +12315,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 49,
+      "x": 47,
       "y": 11
     },
     {
@@ -12523,7 +12349,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 51,
+      "x": 49,
       "y": 11
     },
     {
@@ -12555,7 +12381,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 52,
+      "x": 50,
       "y": 11
     },
     {
@@ -12589,7 +12415,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 54,
+      "x": 52,
       "y": 11
     },
     {
@@ -12621,7 +12447,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 55,
+      "x": 53,
       "y": 11
     },
     {
@@ -12655,7 +12481,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 57,
+      "x": 55,
       "y": 11
     },
     {
@@ -12687,7 +12513,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 58,
+      "x": 56,
       "y": 11
     },
     {
@@ -12721,7 +12547,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 60,
+      "x": 58,
       "y": 11
     },
     {
@@ -12753,7 +12579,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 61,
+      "x": 59,
       "y": 11
     },
     {
@@ -12787,7 +12613,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 63,
+      "x": 61,
       "y": 11
     },
     {
@@ -12819,7 +12645,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 64,
+      "x": 62,
       "y": 11
     },
     {
@@ -12853,7 +12679,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 66,
+      "x": 64,
       "y": 11
     },
     {
@@ -12887,7 +12713,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 39,
+      "x": 41,
       "y": 22
     },
     {
@@ -12919,40 +12745,6 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 41,
-      "y": 22
-    },
-    {
-      "block_id": "blk:bulk-inserter:0",
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": 0,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:bulk-inserter:0:bottom_1_0",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "input"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "fast-inserter",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 8,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
       "x": 42,
       "y": 22
     },
@@ -12962,7 +12754,7 @@
       "direction": 0,
       "drop_direction": 0,
       "electric": true,
-      "entity_id": "blk:bulk-inserter:0:bottom_1_1",
+      "entity_id": "blk:bulk-inserter:0:bottom_0_2",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
@@ -12985,7 +12777,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 44,
+      "x": 43,
       "y": 22
     },
     {
@@ -13019,7 +12811,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 39,
+      "x": 41,
       "y": 18
     },
     {
@@ -13051,74 +12843,6 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 40,
-      "y": 18
-    },
-    {
-      "block_id": "blk:bulk-inserter:0",
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": 0,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:bulk-inserter:0:top_0_2",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "bulk-inserter",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 8,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 41,
-      "y": 18
-    },
-    {
-      "block_id": "blk:bulk-inserter:0",
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:bulk-inserter:0:top_1_0",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "input"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "advanced-circuit",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
       "x": 42,
       "y": 18
     },
@@ -13128,7 +12852,7 @@
       "direction": 8,
       "drop_direction": 8,
       "electric": true,
-      "entity_id": "blk:bulk-inserter:0:top_1_1",
+      "entity_id": "blk:bulk-inserter:0:top_0_2",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
@@ -13157,15 +12881,15 @@
     {
       "block_id": "blk:bulk-inserter:0",
       "capacity": null,
-      "direction": 0,
-      "drop_direction": 0,
-      "drop_distance": 2,
+      "direction": 12,
+      "drop_direction": 12,
       "electric": true,
-      "entity_id": "blk:bulk-inserter:0:top_1_2",
+      "entity_id": "blk:bulk-inserter:0:w_0",
       "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
+        "drop_distance": 1,
+        "pickup_distance": 1,
+        "role": "output",
+        "side_arm": true
       },
       "flow": null,
       "fluid": null,
@@ -13173,10 +12897,9 @@
       "item": "bulk-inserter",
       "kind": "inserter",
       "layer": "inserters",
-      "name": "long-handed-inserter",
+      "name": "fast-inserter",
       "net_id": null,
-      "pickup_direction": 8,
-      "pickup_distance": 2,
+      "pickup_direction": 4,
       "product": null,
       "products": [],
       "recipe": null,
@@ -13185,8 +12908,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 44,
-      "y": 18
+      "x": 40,
+      "y": 20
     },
     {
       "block_id": "blk:copper-cable:0",
@@ -14659,7 +14382,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 7,
+      "x": 5,
       "y": 15
     },
     {
@@ -14693,7 +14416,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 9,
+      "x": 7,
       "y": 15
     },
     {
@@ -14727,7 +14450,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 10,
+      "x": 8,
       "y": 15
     },
     {
@@ -14761,7 +14484,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 12,
+      "x": 10,
       "y": 15
     },
     {
@@ -14795,7 +14518,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 13,
+      "x": 11,
       "y": 15
     },
     {
@@ -14829,7 +14552,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 15,
+      "x": 13,
       "y": 15
     },
     {
@@ -14863,7 +14586,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 16,
+      "x": 14,
       "y": 15
     },
     {
@@ -14897,7 +14620,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 18,
+      "x": 16,
       "y": 15
     },
     {
@@ -14931,7 +14654,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 19,
+      "x": 17,
       "y": 15
     },
     {
@@ -14965,7 +14688,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 21,
+      "x": 19,
       "y": 15
     },
     {
@@ -14999,7 +14722,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 22,
+      "x": 20,
       "y": 15
     },
     {
@@ -15033,7 +14756,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 24,
+      "x": 22,
       "y": 15
     },
     {
@@ -15067,7 +14790,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 25,
+      "x": 23,
       "y": 15
     },
     {
@@ -15101,7 +14824,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 27,
+      "x": 25,
       "y": 15
     },
     {
@@ -15135,7 +14858,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 28,
+      "x": 26,
       "y": 15
     },
     {
@@ -15169,7 +14892,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 30,
+      "x": 28,
       "y": 15
     },
     {
@@ -15203,7 +14926,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 31,
+      "x": 29,
       "y": 15
     },
     {
@@ -15237,7 +14960,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 33,
+      "x": 31,
       "y": 15
     },
     {
@@ -15271,7 +14994,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 34,
+      "x": 32,
       "y": 15
     },
     {
@@ -15305,7 +15028,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 36,
+      "x": 34,
       "y": 15
     },
     {
@@ -15337,7 +15060,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 7,
+      "x": 5,
       "y": 11
     },
     {
@@ -15369,7 +15092,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 9,
+      "x": 7,
       "y": 11
     },
     {
@@ -15401,7 +15124,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 10,
+      "x": 8,
       "y": 11
     },
     {
@@ -15433,7 +15156,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 12,
+      "x": 10,
       "y": 11
     },
     {
@@ -15465,7 +15188,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 13,
+      "x": 11,
       "y": 11
     },
     {
@@ -15497,7 +15220,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 15,
+      "x": 13,
       "y": 11
     },
     {
@@ -15529,7 +15252,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 16,
+      "x": 14,
       "y": 11
     },
     {
@@ -15561,7 +15284,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 18,
+      "x": 16,
       "y": 11
     },
     {
@@ -15593,7 +15316,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 19,
+      "x": 17,
       "y": 11
     },
     {
@@ -15625,7 +15348,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 21,
+      "x": 19,
       "y": 11
     },
     {
@@ -15657,7 +15380,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 22,
+      "x": 20,
       "y": 11
     },
     {
@@ -15689,7 +15412,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 24,
+      "x": 22,
       "y": 11
     },
     {
@@ -15721,7 +15444,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 25,
+      "x": 23,
       "y": 11
     },
     {
@@ -15753,7 +15476,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 27,
+      "x": 25,
       "y": 11
     },
     {
@@ -15785,7 +15508,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 28,
+      "x": 26,
       "y": 11
     },
     {
@@ -15817,7 +15540,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 30,
+      "x": 28,
       "y": 11
     },
     {
@@ -15849,7 +15572,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 31,
+      "x": 29,
       "y": 11
     },
     {
@@ -15881,7 +15604,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 33,
+      "x": 31,
       "y": 11
     },
     {
@@ -15913,7 +15636,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 34,
+      "x": 32,
       "y": 11
     },
     {
@@ -15945,7 +15668,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 36,
+      "x": 34,
       "y": 11
     },
     {
@@ -15979,7 +15702,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 67,
+      "x": 59,
       "y": 22
     },
     {
@@ -16011,7 +15734,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 68,
+      "x": 60,
       "y": 22
     },
     {
@@ -16045,7 +15768,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 69,
+      "x": 61,
       "y": 22
     },
     {
@@ -16079,7 +15802,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 67,
+      "x": 59,
       "y": 18
     },
     {
@@ -16113,7 +15836,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 69,
+      "x": 60,
       "y": 18
     },
     {
@@ -16145,7 +15868,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 53,
+      "x": 46,
       "y": 29
     },
     {
@@ -16177,7 +15900,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 55,
+      "x": 48,
       "y": 29
     },
     {
@@ -16211,7 +15934,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 53,
+      "x": 46,
       "y": 25
     },
     {
@@ -16245,7 +15968,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 55,
+      "x": 47,
       "y": 25
     },
     {
@@ -16277,7 +16000,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 58,
+      "x": 64,
       "y": 22
     },
     {
@@ -16309,51 +16032,17 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 59,
+      "x": 65,
       "y": 22
     },
     {
       "block_id": "blk:express-underground-belt:0",
       "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
-      "drop_distance": 2,
+      "direction": 0,
+      "drop_direction": 0,
       "electric": true,
       "entity_id": "blk:express-underground-belt:0:bottom_0_2",
       "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "express-underground-belt",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 60,
-      "y": 22
-    },
-    {
-      "block_id": "blk:express-underground-belt:0",
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": 0,
-      "electric": true,
-      "entity_id": "blk:express-underground-belt:0:bottom_1_0",
-      "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
         "role": "input"
@@ -16375,20 +16064,21 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 61,
+      "x": 66,
       "y": 22
     },
     {
       "block_id": "blk:express-underground-belt:0",
       "capacity": null,
-      "direction": 0,
-      "drop_direction": 0,
+      "direction": 12,
+      "drop_direction": 12,
       "electric": true,
-      "entity_id": "blk:express-underground-belt:0:bottom_1_1",
+      "entity_id": "blk:express-underground-belt:0:e_0",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
-        "role": "input"
+        "role": "input",
+        "side_arm": true
       },
       "flow": null,
       "fluid": null,
@@ -16398,7 +16088,7 @@
       "layer": "inserters",
       "name": "fast-inserter",
       "net_id": null,
-      "pickup_direction": 8,
+      "pickup_direction": 4,
       "product": null,
       "products": [],
       "recipe": null,
@@ -16407,42 +16097,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 62,
-      "y": 22
-    },
-    {
-      "block_id": "blk:express-underground-belt:0",
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:express-underground-belt:0:bottom_1_2",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "express-underground-belt",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 63,
-      "y": 22
+      "x": 67,
+      "y": 20
     },
     {
       "block_id": "blk:express-underground-belt:0",
@@ -16473,30 +16129,31 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 60,
+      "x": 65,
       "y": 18
     },
     {
       "block_id": "blk:express-underground-belt:0",
       "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
+      "direction": 12,
+      "drop_direction": 12,
       "electric": true,
-      "entity_id": "blk:express-underground-belt:0:top_1_0",
+      "entity_id": "blk:express-underground-belt:0:w_0",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
-        "role": "input"
+        "role": "output",
+        "side_arm": true
       },
       "flow": null,
       "fluid": null,
       "height": 1,
-      "item": "fast-underground-belt",
+      "item": "express-underground-belt",
       "kind": "inserter",
       "layer": "inserters",
       "name": "fast-inserter",
       "net_id": null,
-      "pickup_direction": 0,
+      "pickup_direction": 4,
       "product": null,
       "products": [],
       "recipe": null,
@@ -16506,7 +16163,41 @@
       "virtual": false,
       "width": 1,
       "x": 63,
-      "y": 18
+      "y": 20
+    },
+    {
+      "block_id": "blk:fast-inserter:0",
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": 0,
+      "drop_distance": 2,
+      "electric": true,
+      "entity_id": "blk:fast-inserter:0:bottom_0_0",
+      "extra": {
+        "drop_distance": 2,
+        "pickup_distance": 2,
+        "role": "input"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "inserter",
+      "kind": "inserter",
+      "layer": "inserters",
+      "name": "long-handed-inserter",
+      "net_id": null,
+      "pickup_direction": 8,
+      "pickup_distance": 2,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 36,
+      "y": 22
     },
     {
       "block_id": "blk:fast-inserter:0",
@@ -16515,7 +16206,7 @@
       "drop_direction": 8,
       "drop_distance": 2,
       "electric": true,
-      "entity_id": "blk:fast-inserter:0:bottom_0_0",
+      "entity_id": "blk:fast-inserter:0:bottom_0_1",
       "extra": {
         "drop_distance": 2,
         "pickup_distance": 2,
@@ -16579,42 +16270,8 @@
       "capacity": null,
       "direction": 8,
       "drop_direction": 8,
-      "drop_distance": 2,
       "electric": true,
       "entity_id": "blk:fast-inserter:0:top_0_1",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "input"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "inserter",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 37,
-      "y": 18
-    },
-    {
-      "block_id": "blk:fast-inserter:0",
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
-      "electric": true,
-      "entity_id": "blk:fast-inserter:0:top_0_2",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
@@ -16669,7 +16326,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 64,
+      "x": 56,
       "y": 22
     },
     {
@@ -16703,7 +16360,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 66,
+      "x": 58,
       "y": 22
     },
     {
@@ -16735,7 +16392,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 64,
+      "x": 56,
       "y": 18
     },
     {
@@ -16769,7 +16426,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 66,
+      "x": 58,
       "y": 18
     },
     {
@@ -16801,7 +16458,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 52,
+      "x": 45,
       "y": 29
     },
     {
@@ -16835,7 +16492,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 50,
+      "x": 43,
       "y": 25
     },
     {
@@ -16867,7 +16524,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 52,
+      "x": 45,
       "y": 25
     },
     {
@@ -16899,7 +16556,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 54,
+      "x": 53,
       "y": 22
     },
     {
@@ -16931,7 +16588,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 56,
+      "x": 55,
       "y": 22
     },
     {
@@ -16963,7 +16620,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 54,
+      "x": 53,
       "y": 18
     },
     {
@@ -16995,7 +16652,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 56,
+      "x": 55,
       "y": 18
     },
     {
@@ -17019,6 +16676,40 @@
       "name": "fast-inserter",
       "net_id": null,
       "pickup_direction": 8,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 30,
+      "y": 22
+    },
+    {
+      "block_id": "blk:inserter:0",
+      "capacity": null,
+      "direction": 8,
+      "drop_direction": 8,
+      "drop_distance": 2,
+      "electric": true,
+      "entity_id": "blk:inserter:0:bottom_0_1",
+      "extra": {
+        "drop_distance": 2,
+        "pickup_distance": 2,
+        "role": "output"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "inserter",
+      "kind": "inserter",
+      "layer": "inserters",
+      "name": "long-handed-inserter",
+      "net_id": null,
+      "pickup_direction": 0,
+      "pickup_distance": 2,
       "product": null,
       "products": [],
       "recipe": null,
@@ -17083,40 +16774,6 @@
       "name": "fast-inserter",
       "net_id": null,
       "pickup_direction": 0,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 31,
-      "y": 18
-    },
-    {
-      "block_id": "blk:inserter:0",
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": 0,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:inserter:0:top_0_2",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "inserter",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 8,
-      "pickup_distance": 2,
       "product": null,
       "products": [],
       "recipe": null,
@@ -18093,8 +17750,42 @@
       "capacity": null,
       "direction": 0,
       "drop_direction": 0,
+      "drop_distance": 2,
       "electric": true,
       "entity_id": "blk:long-handed-inserter:0:bottom_0_0",
+      "extra": {
+        "drop_distance": 2,
+        "pickup_distance": 2,
+        "role": "input"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "inserter",
+      "kind": "inserter",
+      "layer": "inserters",
+      "name": "long-handed-inserter",
+      "net_id": null,
+      "pickup_direction": 8,
+      "pickup_distance": 2,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 33,
+      "y": 22
+    },
+    {
+      "block_id": "blk:long-handed-inserter:0",
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": 0,
+      "electric": true,
+      "entity_id": "blk:long-handed-inserter:0:bottom_0_1",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
@@ -18117,40 +17808,6 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 33,
-      "y": 22
-    },
-    {
-      "block_id": "blk:long-handed-inserter:0",
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
-      "drop_distance": 2,
-      "electric": true,
-      "entity_id": "blk:long-handed-inserter:0:bottom_0_1",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "output"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "long-handed-inserter",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
       "x": 35,
       "y": 22
     },
@@ -18159,42 +17816,8 @@
       "capacity": null,
       "direction": 8,
       "drop_direction": 8,
-      "drop_distance": 2,
       "electric": true,
       "entity_id": "blk:long-handed-inserter:0:top_0_0",
-      "extra": {
-        "drop_distance": 2,
-        "pickup_distance": 2,
-        "role": "input"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": "inserter",
-      "kind": "inserter",
-      "layer": "inserters",
-      "name": "long-handed-inserter",
-      "net_id": null,
-      "pickup_direction": 0,
-      "pickup_distance": 2,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 33,
-      "y": 18
-    },
-    {
-      "block_id": "blk:long-handed-inserter:0",
-      "capacity": null,
-      "direction": 8,
-      "drop_direction": 8,
-      "electric": true,
-      "entity_id": "blk:long-handed-inserter:0:top_0_1",
       "extra": {
         "drop_distance": 1,
         "pickup_distance": 1,
@@ -18209,6 +17832,40 @@
       "name": "fast-inserter",
       "net_id": null,
       "pickup_direction": 0,
+      "product": null,
+      "products": [],
+      "recipe": null,
+      "shape": null,
+      "sprite_row": null,
+      "util": null,
+      "virtual": false,
+      "width": 1,
+      "x": 33,
+      "y": 18
+    },
+    {
+      "block_id": "blk:long-handed-inserter:0",
+      "capacity": null,
+      "direction": 0,
+      "drop_direction": 0,
+      "drop_distance": 2,
+      "electric": true,
+      "entity_id": "blk:long-handed-inserter:0:top_0_1",
+      "extra": {
+        "drop_distance": 2,
+        "pickup_distance": 2,
+        "role": "output"
+      },
+      "flow": null,
+      "fluid": null,
+      "height": 1,
+      "item": "long-handed-inserter",
+      "kind": "inserter",
+      "layer": "inserters",
+      "name": "long-handed-inserter",
+      "net_id": null,
+      "pickup_direction": 8,
+      "pickup_distance": 2,
       "product": null,
       "products": [],
       "recipe": null,
@@ -18251,7 +17908,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 50,
+      "x": 49,
       "y": 22
     },
     {
@@ -18283,7 +17940,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 48,
+      "x": 47,
       "y": 18
     },
     {
@@ -18315,7 +17972,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 49,
+      "x": 48,
       "y": 18
     },
     {
@@ -18349,7 +18006,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 50,
+      "x": 49,
       "y": 18
     },
     {
@@ -18381,7 +18038,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 45,
+      "x": 44,
       "y": 22
     },
     {
@@ -18415,7 +18072,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 46,
+      "x": 45,
       "y": 22
     },
     {
@@ -18449,7 +18106,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 47,
+      "x": 46,
       "y": 22
     },
     {
@@ -18481,7 +18138,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 47,
+      "x": 46,
       "y": 18
     },
     {
@@ -18515,7 +18172,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 53,
+      "x": 52,
       "y": 22
     },
     {
@@ -18547,7 +18204,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 51,
+      "x": 50,
       "y": 18
     },
     {
@@ -18579,7 +18236,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 53,
+      "x": 52,
       "y": 18
     },
     {
@@ -18611,7 +18268,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 37,
+      "x": 35,
       "y": 12
     },
     {
@@ -18643,7 +18300,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 40,
+      "x": 38,
       "y": 12
     },
     {
@@ -18675,7 +18332,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 67,
+      "x": 65,
       "y": 12
     },
     {
@@ -18707,7 +18364,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 43,
+      "x": 41,
       "y": 12
     },
     {
@@ -18739,7 +18396,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 46,
+      "x": 44,
       "y": 12
     },
     {
@@ -18771,7 +18428,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 49,
+      "x": 47,
       "y": 12
     },
     {
@@ -18803,7 +18460,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 52,
+      "x": 50,
       "y": 12
     },
     {
@@ -18835,7 +18492,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 55,
+      "x": 53,
       "y": 12
     },
     {
@@ -18867,7 +18524,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 58,
+      "x": 56,
       "y": 12
     },
     {
@@ -18899,7 +18556,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 61,
+      "x": 59,
       "y": 12
     },
     {
@@ -18931,7 +18588,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 64,
+      "x": 62,
       "y": 12
     },
     {
@@ -18963,39 +18620,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 39,
-      "y": 19
-    },
-    {
-      "block_id": "blk:bulk-inserter:0",
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": null,
-      "electric": true,
-      "entity_id": "blk:bulk-inserter:0:machine_1",
-      "extra": {
-        "recipe": "bulk-inserter"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 3,
-      "item": null,
-      "kind": "machine",
-      "layer": "machines",
-      "name": "assembling-machine-3",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": "bulk-inserter",
-      "products": [
-        "bulk-inserter"
-      ],
-      "recipe": "bulk-inserter",
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 3,
-      "x": 42,
+      "x": 41,
       "y": 19
     },
     {
@@ -19315,7 +18940,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 7,
+      "x": 5,
       "y": 12
     },
     {
@@ -19347,7 +18972,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 10,
+      "x": 8,
       "y": 12
     },
     {
@@ -19379,7 +19004,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 13,
+      "x": 11,
       "y": 12
     },
     {
@@ -19411,7 +19036,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 16,
+      "x": 14,
       "y": 12
     },
     {
@@ -19443,7 +19068,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 19,
+      "x": 17,
       "y": 12
     },
     {
@@ -19475,7 +19100,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 22,
+      "x": 20,
       "y": 12
     },
     {
@@ -19507,7 +19132,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 25,
+      "x": 23,
       "y": 12
     },
     {
@@ -19539,7 +19164,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 28,
+      "x": 26,
       "y": 12
     },
     {
@@ -19571,7 +19196,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 31,
+      "x": 29,
       "y": 12
     },
     {
@@ -19603,7 +19228,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 34,
+      "x": 32,
       "y": 12
     },
     {
@@ -19635,7 +19260,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 67,
+      "x": 59,
       "y": 19
     },
     {
@@ -19667,7 +19292,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 53,
+      "x": 46,
       "y": 26
     },
     {
@@ -19699,39 +19324,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 58,
-      "y": 19
-    },
-    {
-      "block_id": "blk:express-underground-belt:0",
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": null,
-      "electric": true,
-      "entity_id": "blk:express-underground-belt:0:machine_1",
-      "extra": {
-        "recipe": "express-underground-belt"
-      },
-      "flow": null,
-      "fluid": null,
-      "height": 3,
-      "item": null,
-      "kind": "machine",
-      "layer": "machines",
-      "name": "assembling-machine-3",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": "express-underground-belt",
-      "products": [
-        "express-underground-belt"
-      ],
-      "recipe": "express-underground-belt",
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 3,
-      "x": 61,
+      "x": 64,
       "y": 19
     },
     {
@@ -19795,7 +19388,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 64,
+      "x": 56,
       "y": 19
     },
     {
@@ -19827,7 +19420,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 50,
+      "x": 43,
       "y": 26
     },
     {
@@ -19859,7 +19452,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 54,
+      "x": 53,
       "y": 19
     },
     {
@@ -20275,7 +19868,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 48,
+      "x": 47,
       "y": 19
     },
     {
@@ -20307,7 +19900,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 45,
+      "x": 44,
       "y": 19
     },
     {
@@ -20339,7 +19932,7 @@
       "util": null,
       "virtual": false,
       "width": 3,
-      "x": 51,
+      "x": 50,
       "y": 19
     },
     {
@@ -20369,7 +19962,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 68,
+      "x": 61,
       "y": 18
     },
     {
@@ -20399,7 +19992,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 54,
+      "x": 48,
       "y": 25
     },
     {
@@ -20429,37 +20022,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 59,
-      "y": 18
-    },
-    {
-      "block_id": "blk:express-underground-belt:0",
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "blk:express-underground-belt:0:fluid_0_1",
-      "extra": {
-        "role": "fluid_input"
-      },
-      "flow": null,
-      "fluid": "lubricant",
-      "height": 1,
-      "item": null,
-      "kind": "pipe",
-      "layer": "pipes",
-      "name": "pipe",
-      "net_id": "netfluid:lubricant",
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 62,
+      "x": 64,
       "y": 18
     },
     {
@@ -20516,7 +20079,7 @@
       "virtual": false,
       "width": 1,
       "x": -1,
-      "y": 9
+      "y": 21
     },
     {
       "block_id": null,
@@ -20543,8 +20106,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 11,
-      "y": 24
+      "x": 15,
+      "y": 11
     },
     {
       "block_id": null,
@@ -20600,7 +20163,7 @@
       "virtual": false,
       "width": 1,
       "x": 17,
-      "y": 11
+      "y": 24
     },
     {
       "block_id": null,
@@ -20627,7 +20190,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 17,
+      "x": 18,
       "y": 15
     },
     {
@@ -20655,8 +20218,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 17,
-      "y": 24
+      "x": 21,
+      "y": 11
     },
     {
       "block_id": null,
@@ -20712,7 +20275,7 @@
       "virtual": false,
       "width": 1,
       "x": 23,
-      "y": 11
+      "y": 24
     },
     {
       "block_id": null,
@@ -20739,7 +20302,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 23,
+      "x": 24,
       "y": 15
     },
     {
@@ -20767,8 +20330,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 23,
-      "y": 24
+      "x": 27,
+      "y": 9
     },
     {
       "block_id": null,
@@ -20823,8 +20386,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": -1,
-      "y": 21
+      "x": 3,
+      "y": 11
     },
     {
       "block_id": null,
@@ -20852,7 +20415,7 @@
       "virtual": false,
       "width": 1,
       "x": 29,
-      "y": 15
+      "y": 24
     },
     {
       "block_id": null,
@@ -20879,8 +20442,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 29,
-      "y": 24
+      "x": 30,
+      "y": 15
     },
     {
       "block_id": null,
@@ -20907,8 +20470,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 35,
-      "y": 9
+      "x": 34,
+      "y": 22
     },
     {
       "block_id": null,
@@ -20936,7 +20499,7 @@
       "virtual": false,
       "width": 1,
       "x": 35,
-      "y": 15
+      "y": 9
     },
     {
       "block_id": null,
@@ -20963,8 +20526,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 35,
-      "y": 25
+      "x": 36,
+      "y": 15
     },
     {
       "block_id": null,
@@ -20991,8 +20554,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 38,
-      "y": 16
+      "x": 39,
+      "y": 21
     },
     {
       "block_id": null,
@@ -21020,7 +20583,7 @@
       "virtual": false,
       "width": 1,
       "x": 41,
-      "y": 11
+      "y": 25
     },
     {
       "block_id": null,
@@ -21047,8 +20610,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 41,
-      "y": 25
+      "x": 42,
+      "y": 11
     },
     {
       "block_id": null,
@@ -21075,8 +20638,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 45,
-      "y": 18
+      "x": 42,
+      "y": 15
     },
     {
       "block_id": null,
@@ -21103,8 +20666,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 47,
-      "y": 11
+      "x": 44,
+      "y": 29
     },
     {
       "block_id": null,
@@ -21160,7 +20723,7 @@
       "virtual": false,
       "width": 1,
       "x": 47,
-      "y": 25
+      "y": 22
     },
     {
       "block_id": null,
@@ -21187,8 +20750,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 51,
-      "y": 29
+      "x": 48,
+      "y": 11
     },
     {
       "block_id": null,
@@ -21215,8 +20778,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 52,
-      "y": 18
+      "x": 48,
+      "y": 15
     },
     {
       "block_id": null,
@@ -21243,8 +20806,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 52,
-      "y": 22
+      "x": 49,
+      "y": 27
     },
     {
       "block_id": null,
@@ -21272,7 +20835,7 @@
       "virtual": false,
       "width": 1,
       "x": 53,
-      "y": 11
+      "y": 24
     },
     {
       "block_id": null,
@@ -21299,8 +20862,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 56,
-      "y": 27
+      "x": 54,
+      "y": 11
     },
     {
       "block_id": null,
@@ -21327,8 +20890,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 59,
-      "y": 11
+      "x": 54,
+      "y": 15
     },
     {
       "block_id": null,
@@ -21355,8 +20918,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 59,
-      "y": 15
+      "x": 57,
+      "y": 22
     },
     {
       "block_id": null,
@@ -21383,8 +20946,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 59,
-      "y": 24
+      "x": 60,
+      "y": 11
     },
     {
       "block_id": null,
@@ -21411,8 +20974,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 65,
-      "y": 11
+      "x": 60,
+      "y": 15
     },
     {
       "block_id": null,
@@ -21440,7 +21003,7 @@
       "virtual": false,
       "width": 1,
       "x": 5,
-      "y": 11
+      "y": 24
     },
     {
       "block_id": null,
@@ -21467,8 +21030,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 65,
-      "y": 18
+      "x": 62,
+      "y": 21
     },
     {
       "block_id": null,
@@ -21495,8 +21058,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 65,
-      "y": 24
+      "x": 66,
+      "y": 11
     },
     {
       "block_id": null,
@@ -21523,8 +21086,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 71,
-      "y": 9
+      "x": 66,
+      "y": 15
     },
     {
       "block_id": null,
@@ -21551,35 +21114,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 71,
-      "y": 15
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "pole:44",
-      "extra": {},
-      "flow": null,
-      "fluid": null,
-      "height": 1,
-      "item": null,
-      "kind": "pole",
-      "layer": "poles",
-      "name": "medium-electric-pole",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": false,
-      "width": 1,
-      "x": 71,
+      "x": 67,
       "y": 21
     },
     {
@@ -21607,7 +21142,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 5,
+      "x": 6,
       "y": 15
     },
     {
@@ -21635,8 +21170,8 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 5,
-      "y": 24
+      "x": 9,
+      "y": 11
     },
     {
       "block_id": null,
@@ -21692,7 +21227,7 @@
       "virtual": false,
       "width": 1,
       "x": 11,
-      "y": 11
+      "y": 24
     },
     {
       "block_id": null,
@@ -21719,7 +21254,7 @@
       "util": null,
       "virtual": false,
       "width": 1,
-      "x": 11,
+      "x": 12,
       "y": 15
     },
     {
@@ -21750,8 +21285,8 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 68,
-      "y": 17
+      "x": 62,
+      "y": 18
     },
     {
       "block_id": null,
@@ -21781,8 +21316,8 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 54,
-      "y": 24
+      "x": 49,
+      "y": 25
     },
     {
       "block_id": null,
@@ -21812,38 +21347,7 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 58,
-      "y": 18
-    },
-    {
-      "block_id": null,
-      "capacity": null,
-      "direction": 0,
-      "drop_direction": null,
-      "electric": false,
-      "entity_id": "terminal:fluid-supplied:lubricant:port:4",
-      "extra": {
-        "kind": "fluid",
-        "role": "producer"
-      },
-      "flow": null,
-      "fluid": "lubricant",
-      "height": 1,
-      "item": "lubricant",
-      "kind": "terminal",
-      "layer": "terminals",
-      "name": "supplied-terminal",
-      "net_id": null,
-      "pickup_direction": null,
-      "product": null,
-      "products": [],
-      "recipe": null,
-      "shape": null,
-      "sprite_row": null,
-      "util": null,
-      "virtual": true,
-      "width": 1,
-      "x": 61,
+      "x": 63,
       "y": 18
     },
     {
@@ -21874,8 +21378,8 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 44,
-      "y": 15
+      "x": 39,
+      "y": 19
     },
     {
       "block_id": null,
@@ -21905,7 +21409,7 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 70,
+      "x": 62,
       "y": 24
     },
     {
@@ -21936,7 +21440,7 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 56,
+      "x": 49,
       "y": 30
     },
     {
@@ -21967,8 +21471,8 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 64,
-      "y": 24
+      "x": 62,
+      "y": 19
     },
     {
       "block_id": null,
@@ -21998,7 +21502,7 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 43,
+      "x": 42,
       "y": 24
     },
     {
@@ -22030,7 +21534,7 @@
       "virtual": true,
       "width": 1,
       "x": 36,
-      "y": 24
+      "y": 16
     },
     {
       "block_id": null,
@@ -22157,7 +21661,7 @@
       "util": null,
       "virtual": true,
       "width": 1,
-      "x": 39,
+      "x": 37,
       "y": 8
     }
   ],
@@ -22167,19 +21671,19 @@
         "capacity": 1200.0,
         "deficit": 0.0,
         "demand": 24.0,
-        "max_flow": 4800.0,
-        "tiles": 8
+        "max_flow": 3600.0,
+        "tiles": 6
       }
     },
     "method": "sa",
     "power": {
       "coverage": 1.0,
-      "pole_count": 45,
+      "pole_count": 44,
       "pole_type": "medium-electric-pole",
       "step": 6,
       "uncovered": 0,
-      "wire_count": 44,
-      "wire_length": 249.2574
+      "wire_count": 43,
+      "wire_length": 229.3827
     },
     "seed": 1234
   },
@@ -22190,7 +21694,6 @@
       "item": "advanced-circuit",
       "kind": "belt",
       "mixed_with": [
-        "bulk-inserter",
         "splitter"
       ],
       "net_id": "net:advanced-circuit",
@@ -22201,14 +21704,14 @@
           "block_id": "blk:bulk-inserter:0",
           "direction": 4,
           "port_id": "in_advanced-circuit_n_agg",
-          "x": 39,
+          "x": 41,
           "y": 16
         },
         {
           "block_id": "blk:express-splitter:0",
           "direction": 4,
           "port_id": "in_advanced-circuit_n_agg",
-          "x": 67,
+          "x": 59,
           "y": 16
         }
       ],
@@ -22216,10 +21719,18 @@
         "block_id": "blk:advanced-circuit:0",
         "direction": 4,
         "port_id": "ou_advanced-circuit_s_agg",
-        "x": 39,
+        "x": 37,
         "y": 16
       },
       "tiles": [
+        [
+          37,
+          16
+        ],
+        [
+          38,
+          16
+        ],
         [
           39,
           16
@@ -22335,14 +21846,6 @@
         [
           67,
           16
-        ],
-        [
-          68,
-          16
-        ],
-        [
-          69,
-          16
         ]
       ],
       "util": 0.036667
@@ -22352,9 +21855,7 @@
       "deficit": 0.0,
       "item": "bulk-inserter",
       "kind": "belt",
-      "mixed_with": [
-        "advanced-circuit"
-      ],
+      "mixed_with": [],
       "net_id": "net:bulk-inserter",
       "policy": "",
       "rate": 0.2,
@@ -22363,37 +21864,25 @@
           "block_id": "terminal:product:bulk-inserter",
           "direction": 4,
           "port_id": "terminal:product:bulk-inserter",
-          "x": 44,
-          "y": 15
+          "x": 39,
+          "y": 19
         }
       ],
       "source": {
         "block_id": "blk:bulk-inserter:0",
-        "direction": 4,
-        "port_id": "ou_bulk-inserter_n_agg",
-        "x": 41,
-        "y": 16
+        "direction": 0,
+        "port_id": "ou_bulk-inserter_w_side",
+        "x": 39,
+        "y": 20
       },
       "tiles": [
         [
-          41,
-          16
+          39,
+          20
         ],
         [
-          42,
-          16
-        ],
-        [
-          43,
-          16
-        ],
-        [
-          44,
-          15
-        ],
-        [
-          44,
-          16
+          39,
+          19
         ]
       ],
       "util": 0.003333
@@ -22412,14 +21901,14 @@
           "block_id": "blk:electronic-circuit:0",
           "direction": 4,
           "port_id": "in_copper-cable_n_agg",
-          "x": 7,
+          "x": 5,
           "y": 10
         },
         {
           "block_id": "blk:advanced-circuit:0",
           "direction": 4,
           "port_id": "in_copper-cable_n_agg",
-          "x": 37,
+          "x": 35,
           "y": 10
         }
       ],
@@ -22694,14 +22183,6 @@
         [
           65,
           10
-        ],
-        [
-          66,
-          10
-        ],
-        [
-          67,
-          10
         ]
       ],
       "util": 0.736667
@@ -22873,6 +22354,13 @@
           "y": 17
         },
         {
+          "block_id": "blk:advanced-circuit:0",
+          "direction": 4,
+          "port_id": "in_electronic-circuit_s_agg",
+          "x": 35,
+          "y": 17
+        },
+        {
           "block_id": "blk:fast-inserter:0",
           "direction": 4,
           "port_id": "in_electronic-circuit_n_agg",
@@ -22880,31 +22368,24 @@
           "y": 17
         },
         {
-          "block_id": "blk:advanced-circuit:0",
-          "direction": 4,
-          "port_id": "in_electronic-circuit_s_agg",
-          "x": 37,
-          "y": 17
-        },
-        {
           "block_id": "blk:bulk-inserter:0",
           "direction": 4,
           "port_id": "in_electronic-circuit_n_agg",
-          "x": 40,
+          "x": 42,
           "y": 17
         },
         {
           "block_id": "blk:splitter:0",
           "direction": 4,
           "port_id": "in_electronic-circuit_n_agg",
-          "x": 48,
+          "x": 47,
           "y": 17
         },
         {
           "block_id": "blk:fast-splitter:0",
           "direction": 4,
           "port_id": "in_electronic-circuit_n_agg",
-          "x": 64,
+          "x": 56,
           "y": 17
         }
       ],
@@ -22912,10 +22393,18 @@
         "block_id": "blk:electronic-circuit:0",
         "direction": 4,
         "port_id": "ou_electronic-circuit_s_agg",
-        "x": 9,
+        "x": 7,
         "y": 17
       },
       "tiles": [
+        [
+          7,
+          17
+        ],
+        [
+          8,
+          17
+        ],
         [
           9,
           17
@@ -23143,14 +22632,6 @@
         [
           65,
           17
-        ],
-        [
-          66,
-          17
-        ],
-        [
-          67,
-          17
         ]
       ],
       "util": 0.196667
@@ -23169,7 +22650,7 @@
           "block_id": "terminal:product:express-splitter",
           "direction": 4,
           "port_id": "terminal:product:express-splitter",
-          "x": 70,
+          "x": 62,
           "y": 24
         }
       ],
@@ -23177,16 +22658,16 @@
         "block_id": "blk:express-splitter:0",
         "direction": 4,
         "port_id": "ou_express-splitter_s_agg",
-        "x": 69,
+        "x": 61,
         "y": 24
       },
       "tiles": [
         [
-          69,
+          61,
           24
         ],
         [
-          70,
+          62,
           24
         ]
       ],
@@ -23206,7 +22687,7 @@
           "block_id": "terminal:product:express-transport-belt",
           "direction": 4,
           "port_id": "terminal:product:express-transport-belt",
-          "x": 56,
+          "x": 49,
           "y": 30
         }
       ],
@@ -23214,16 +22695,16 @@
         "block_id": "blk:express-transport-belt:0",
         "direction": 4,
         "port_id": "ou_express-transport-belt_s_agg",
-        "x": 55,
+        "x": 48,
         "y": 30
       },
       "tiles": [
         [
-          55,
+          48,
           30
         ],
         [
-          56,
+          49,
           30
         ]
       ],
@@ -23243,37 +22724,25 @@
           "block_id": "terminal:product:express-underground-belt",
           "direction": 4,
           "port_id": "terminal:product:express-underground-belt",
-          "x": 64,
-          "y": 24
+          "x": 62,
+          "y": 19
         }
       ],
       "source": {
         "block_id": "blk:express-underground-belt:0",
-        "direction": 4,
-        "port_id": "ou_express-underground-belt_s_agg",
-        "x": 60,
-        "y": 24
+        "direction": 0,
+        "port_id": "ou_express-underground-belt_w_side",
+        "x": 62,
+        "y": 20
       },
       "tiles": [
         [
-          60,
-          24
-        ],
-        [
-          61,
-          24
+          62,
+          20
         ],
         [
           62,
-          24
-        ],
-        [
-          63,
-          24
-        ],
-        [
-          64,
-          24
+          19
         ]
       ],
       "util": 0.003333
@@ -23292,7 +22761,7 @@
           "block_id": "terminal:product:fast-inserter",
           "direction": 4,
           "port_id": "terminal:product:fast-inserter",
-          "x": 43,
+          "x": 42,
           "y": 24
         }
       ],
@@ -23323,10 +22792,6 @@
         [
           42,
           24
-        ],
-        [
-          43,
-          24
         ]
       ],
       "util": 0.006667
@@ -23345,7 +22810,7 @@
           "block_id": "blk:express-splitter:0",
           "direction": 4,
           "port_id": "in_fast-splitter_s_agg",
-          "x": 67,
+          "x": 59,
           "y": 24
         }
       ],
@@ -23353,16 +22818,16 @@
         "block_id": "blk:fast-splitter:0",
         "direction": 4,
         "port_id": "ou_fast-splitter_s_agg",
-        "x": 66,
+        "x": 58,
         "y": 24
       },
       "tiles": [
         [
-          66,
+          58,
           24
         ],
         [
-          67,
+          59,
           24
         ]
       ],
@@ -23382,7 +22847,7 @@
           "block_id": "blk:express-transport-belt:0",
           "direction": 4,
           "port_id": "in_fast-transport-belt_s_agg",
-          "x": 53,
+          "x": 46,
           "y": 30
         }
       ],
@@ -23390,16 +22855,16 @@
         "block_id": "blk:fast-transport-belt:0",
         "direction": 4,
         "port_id": "ou_fast-transport-belt_s_agg",
-        "x": 52,
+        "x": 45,
         "y": 30
       },
       "tiles": [
         [
-          52,
+          45,
           30
         ],
         [
-          53,
+          46,
           30
         ]
       ],
@@ -23421,7 +22886,7 @@
           "block_id": "blk:express-underground-belt:0",
           "direction": 4,
           "port_id": "in_fast-underground-belt_n_agg",
-          "x": 60,
+          "x": 65,
           "y": 17
         }
       ],
@@ -23429,10 +22894,14 @@
         "block_id": "blk:fast-underground-belt:0",
         "direction": 4,
         "port_id": "ou_fast-underground-belt_n_agg",
-        "x": 56,
+        "x": 55,
         "y": 17
       },
       "tiles": [
+        [
+          55,
+          17
+        ],
         [
           56,
           17
@@ -23464,6 +22933,14 @@
         [
           63,
           17
+        ],
+        [
+          64,
+          17
+        ],
+        [
+          65,
+          17
         ]
       ],
       "util": 0.003333
@@ -23481,49 +22958,45 @@
         {
           "block_id": "blk:long-handed-inserter:0",
           "direction": 4,
-          "port_id": "in_inserter_n_agg",
+          "port_id": "in_inserter_s_agg",
           "x": 33,
-          "y": 16
+          "y": 24
         },
         {
           "block_id": "blk:fast-inserter:0",
           "direction": 4,
-          "port_id": "in_inserter_n_agg",
-          "x": 37,
-          "y": 16
+          "port_id": "in_inserter_s_agg",
+          "x": 36,
+          "y": 24
         }
       ],
       "source": {
         "block_id": "blk:inserter:0",
         "direction": 4,
-        "port_id": "ou_inserter_n_agg",
+        "port_id": "ou_inserter_s_agg",
         "x": 32,
-        "y": 16
+        "y": 24
       },
       "tiles": [
         [
           32,
-          16
+          24
         ],
         [
           33,
-          16
+          24
         ],
         [
           34,
-          16
+          24
         ],
         [
           35,
-          16
+          24
         ],
         [
           36,
-          16
-        ],
-        [
-          37,
-          16
+          24
         ]
       ],
       "util": 0.01
@@ -23542,71 +23015,78 @@
           "block_id": "blk:inserter:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 32,
+          "x": 30,
           "y": 23
         },
         {
           "block_id": "blk:long-handed-inserter:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 33,
+          "x": 35,
           "y": 23
         },
         {
           "block_id": "blk:bulk-inserter:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 41,
-          "y": 23
-        },
-        {
-          "block_id": "blk:transport-belt:0",
-          "direction": 4,
-          "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 45,
+          "x": 42,
           "y": 23
         },
         {
           "block_id": "blk:fast-transport-belt:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_n_agg",
-          "x": 50,
+          "x": 43,
+          "y": 23
+        },
+        {
+          "block_id": "blk:transport-belt:0",
+          "direction": 4,
+          "port_id": "in_iron-gear-wheel_s_agg",
+          "x": 44,
           "y": 23
         },
         {
           "block_id": "blk:express-transport-belt:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_n_agg",
-          "x": 53,
+          "x": 46,
           "y": 23
         },
         {
           "block_id": "blk:fast-underground-belt:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 54,
-          "y": 23
-        },
-        {
-          "block_id": "blk:express-underground-belt:0",
-          "direction": 4,
-          "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 58,
+          "x": 53,
           "y": 23
         },
         {
           "block_id": "blk:fast-splitter:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 64,
+          "x": 56,
           "y": 23
         },
         {
           "block_id": "blk:express-splitter:0",
           "direction": 4,
           "port_id": "in_iron-gear-wheel_s_agg",
-          "x": 68,
+          "x": 60,
           "y": 23
+        },
+        {
+          "block_id": "blk:express-underground-belt:0",
+          "direction": 4,
+          "port_id": "in_iron-gear-wheel_s_agg",
+          "x": 64,
+          "y": 23
+        },
+        {
+          "block_id": "blk:express-underground-belt:0",
+          "direction": 0,
+          "port_id": "in_iron-gear-wheel_e_side",
+          "x": 68,
+          "y": 20
         }
       ],
       "source": {
@@ -23883,6 +23363,18 @@
         ],
         [
           68,
+          20
+        ],
+        [
+          68,
+          21
+        ],
+        [
+          68,
+          22
+        ],
+        [
+          68,
           23
         ]
       ],
@@ -23909,14 +23401,14 @@
           "block_id": "blk:electronic-circuit:0",
           "direction": 4,
           "port_id": "in_iron-plate_s_agg",
-          "x": 7,
+          "x": 5,
           "y": 17
         },
         {
           "block_id": "blk:splitter:0",
           "direction": 4,
           "port_id": "in_iron-plate_n_agg",
-          "x": 49,
+          "x": 48,
           "y": 17
         }
       ],
@@ -24139,10 +23631,6 @@
         [
           50,
           17
-        ],
-        [
-          51,
-          17
         ]
       ],
       "util": 0.998333
@@ -24161,14 +23649,14 @@
           "block_id": "blk:inserter:0",
           "direction": 4,
           "port_id": "in_iron-plate_n_agg",
-          "x": 31,
+          "x": 32,
           "y": 17
         },
         {
           "block_id": "blk:long-handed-inserter:0",
           "direction": 4,
           "port_id": "in_iron-plate_n_agg",
-          "x": 35,
+          "x": 33,
           "y": 17
         },
         {
@@ -24182,14 +23670,14 @@
           "block_id": "blk:transport-belt:0",
           "direction": 4,
           "port_id": "in_iron-plate_n_agg",
-          "x": 47,
+          "x": 46,
           "y": 17
         },
         {
           "block_id": "blk:underground-belt:0",
           "direction": 4,
           "port_id": "in_iron-plate_n_agg",
-          "x": 51,
+          "x": 50,
           "y": 17
         }
       ],
@@ -24412,10 +23900,6 @@
         [
           50,
           17
-        ],
-        [
-          51,
-          17
         ]
       ],
       "util": 0.055833
@@ -24435,24 +23919,24 @@
           "direction": 4,
           "port_id": "terminal:product:long-handed-inserter",
           "x": 36,
-          "y": 24
+          "y": 16
         }
       ],
       "source": {
         "block_id": "blk:long-handed-inserter:0",
         "direction": 4,
-        "port_id": "ou_long-handed-inserter_s_agg",
+        "port_id": "ou_long-handed-inserter_n_agg",
         "x": 35,
-        "y": 24
+        "y": 16
       },
       "tiles": [
         [
           35,
-          24
+          16
         ],
         [
           36,
-          24
+          16
         ]
       ],
       "util": 0.003333
@@ -24471,7 +23955,7 @@
           "block_id": "blk:advanced-circuit:0",
           "direction": 4,
           "port_id": "in_plastic-bar_n_agg",
-          "x": 39,
+          "x": 37,
           "y": 9
         }
       ],
@@ -24479,17 +23963,25 @@
         "block_id": "terminal:supplied:plastic-bar",
         "direction": 4,
         "port_id": "terminal:supplied:plastic-bar",
-        "x": 39,
+        "x": 37,
         "y": 8
       },
       "tiles": [
         [
-          38,
+          36,
           9
         ],
         [
-          39,
+          37,
           8
+        ],
+        [
+          37,
+          9
+        ],
+        [
+          38,
+          9
         ],
         [
           39,
@@ -24606,14 +24098,6 @@
         [
           67,
           9
-        ],
-        [
-          68,
-          9
-        ],
-        [
-          69,
-          9
         ]
       ],
       "util": 0.073333
@@ -24634,7 +24118,7 @@
           "block_id": "blk:fast-splitter:0",
           "direction": 4,
           "port_id": "in_splitter_n_agg",
-          "x": 66,
+          "x": 58,
           "y": 16
         }
       ],
@@ -24642,10 +24126,62 @@
         "block_id": "blk:splitter:0",
         "direction": 4,
         "port_id": "ou_splitter_n_agg",
-        "x": 50,
+        "x": 49,
         "y": 16
       },
       "tiles": [
+        [
+          37,
+          16
+        ],
+        [
+          38,
+          16
+        ],
+        [
+          39,
+          16
+        ],
+        [
+          40,
+          16
+        ],
+        [
+          41,
+          16
+        ],
+        [
+          42,
+          16
+        ],
+        [
+          43,
+          16
+        ],
+        [
+          44,
+          16
+        ],
+        [
+          45,
+          16
+        ],
+        [
+          46,
+          16
+        ],
+        [
+          47,
+          16
+        ],
+        [
+          48,
+          16
+        ],
+        [
+          49,
+          16
+        ],
         [
           50,
           16
@@ -24713,6 +24249,10 @@
         [
           66,
           16
+        ],
+        [
+          67,
+          16
         ]
       ],
       "util": 0.003333
@@ -24728,24 +24268,24 @@
       "rate": 1.5,
       "sinks": [
         {
-          "block_id": "blk:splitter:0",
-          "direction": 4,
-          "port_id": "in_transport-belt_s_agg",
-          "x": 50,
-          "y": 24
-        },
-        {
           "block_id": "blk:fast-transport-belt:0",
           "direction": 4,
           "port_id": "in_transport-belt_n_agg",
-          "x": 52,
+          "x": 45,
+          "y": 24
+        },
+        {
+          "block_id": "blk:splitter:0",
+          "direction": 4,
+          "port_id": "in_transport-belt_s_agg",
+          "x": 49,
           "y": 24
         },
         {
           "block_id": "blk:underground-belt:0",
           "direction": 4,
           "port_id": "in_transport-belt_s_agg",
-          "x": 53,
+          "x": 52,
           "y": 24
         }
       ],
@@ -24753,10 +24293,14 @@
         "block_id": "blk:transport-belt:0",
         "direction": 4,
         "port_id": "ou_transport-belt_s_agg",
-        "x": 46,
+        "x": 45,
         "y": 24
       },
       "tiles": [
+        [
+          45,
+          24
+        ],
         [
           46,
           24
@@ -24784,10 +24328,6 @@
         [
           52,
           24
-        ],
-        [
-          53,
-          24
         ]
       ],
       "util": 0.025
@@ -24808,7 +24348,7 @@
           "block_id": "blk:fast-underground-belt:0",
           "direction": 4,
           "port_id": "in_underground-belt_n_agg",
-          "x": 54,
+          "x": 53,
           "y": 17
         }
       ],
@@ -24816,16 +24356,16 @@
         "block_id": "blk:underground-belt:0",
         "direction": 4,
         "port_id": "ou_underground-belt_n_agg",
-        "x": 53,
+        "x": 52,
         "y": 17
       },
       "tiles": [
         [
-          53,
+          52,
           17
         ],
         [
-          54,
+          53,
           17
         ]
       ],
@@ -24845,28 +24385,21 @@
           "block_id": "blk:express-splitter:0",
           "direction": 0,
           "port_id": "fluid_input_lubricant",
-          "x": 68,
+          "x": 61,
           "y": 18
         },
         {
           "block_id": "blk:express-transport-belt:0",
           "direction": 0,
           "port_id": "fluid_input_lubricant",
-          "x": 54,
+          "x": 48,
           "y": 25
         },
         {
           "block_id": "blk:express-underground-belt:0",
           "direction": 0,
-          "port_id": "fluid_input_lubricant_0",
-          "x": 59,
-          "y": 18
-        },
-        {
-          "block_id": "blk:express-underground-belt:0",
-          "direction": 0,
-          "port_id": "fluid_input_lubricant_1",
-          "x": 62,
+          "port_id": "fluid_input_lubricant",
+          "x": 64,
           "y": 18
         }
       ],
@@ -24874,25 +24407,17 @@
         "block_id": "terminal:fluid-supplied:lubricant",
         "direction": 4,
         "port_id": "terminal:fluid-supplied:lubricant",
-        "x": 68,
-        "y": 17
+        "x": 62,
+        "y": 18
       },
       "tiles": [
         [
-          54,
-          24
-        ],
-        [
-          54,
+          48,
           25
         ],
         [
-          58,
-          18
-        ],
-        [
-          59,
-          18
+          49,
+          25
         ],
         [
           61,
@@ -24903,11 +24428,11 @@
           18
         ],
         [
-          68,
-          17
+          63,
+          18
         ],
         [
-          68,
+          64,
           18
         ]
       ],
@@ -24919,25 +24444,25 @@
   "wires": [
     {
       "a": [
-        35,
-        15
+        27,
+        9
       ],
       "b": [
-        38,
-        16
+        29,
+        9
       ],
       "kind": "copper",
-      "length": 3.1623,
+      "length": 2.0,
       "wire_id": "wire:0"
     },
     {
       "a": [
-        5,
-        11
+        42,
+        15
       ],
       "b": [
-        5,
-        15
+        42,
+        11
       ],
       "kind": "copper",
       "length": 4.0,
@@ -24945,142 +24470,142 @@
     },
     {
       "a": [
-        41,
-        11
+        12,
+        15
       ],
       "b": [
-        38,
-        16
+        9,
+        11
       ],
       "kind": "copper",
-      "length": 5.831,
+      "length": 5.0,
       "wire_id": "wire:10"
     },
     {
       "a": [
-        47,
-        25
+        12,
+        15
       ],
       "b": [
-        52,
-        22
+        15,
+        11
       ],
       "kind": "copper",
-      "length": 5.831,
+      "length": 5.0,
       "wire_id": "wire:11"
     },
     {
       "a": [
-        -1,
-        3
+        18,
+        15
       ],
       "b": [
-        5,
-        3
+        15,
+        11
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.0,
       "wire_id": "wire:12"
     },
     {
       "a": [
-        -1,
-        3
+        18,
+        15
       ],
       "b": [
-        -1,
-        9
+        21,
+        11
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.0,
       "wire_id": "wire:13"
     },
     {
       "a": [
-        5,
-        3
+        24,
+        15
       ],
       "b": [
-        11,
-        3
+        21,
+        11
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.0,
       "wire_id": "wire:14"
     },
     {
       "a": [
-        11,
-        3
+        41,
+        25
       ],
       "b": [
-        17,
-        3
+        44,
+        29
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.0,
       "wire_id": "wire:15"
     },
     {
       "a": [
-        17,
-        3
+        53,
+        24
       ],
       "b": [
-        23,
-        3
+        49,
+        27
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.0,
       "wire_id": "wire:16"
     },
     {
       "a": [
-        5,
-        11
+        62,
+        21
       ],
       "b": [
-        11,
-        11
+        67,
+        21
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.0,
       "wire_id": "wire:17"
     },
     {
       "a": [
-        11,
-        11
+        39,
+        21
       ],
       "b": [
-        17,
-        11
+        34,
+        22
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.099,
       "wire_id": "wire:18"
     },
     {
       "a": [
-        17,
-        11
+        62,
+        21
       ],
       "b": [
-        23,
-        11
+        57,
+        22
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.099,
       "wire_id": "wire:19"
     },
     {
       "a": [
-        11,
-        11
+        48,
+        15
       ],
       "b": [
-        11,
-        15
+        48,
+        11
       ],
       "kind": "copper",
       "length": 4.0,
@@ -25089,50 +24614,50 @@
     {
       "a": [
         29,
-        9
+        24
       ],
       "b": [
-        35,
-        9
+        34,
+        22
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.3852,
       "wire_id": "wire:20"
     },
     {
       "a": [
-        29,
-        9
+        47,
+        22
       ],
       "b": [
-        29,
-        15
+        49,
+        27
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.3852,
       "wire_id": "wire:21"
     },
     {
       "a": [
-        35,
-        9
+        49,
+        27
       ],
       "b": [
-        35,
-        15
+        44,
+        29
       ],
       "kind": "copper",
-      "length": 6.0,
+      "length": 5.3852,
       "wire_id": "wire:22"
     },
     {
       "a": [
-        41,
-        11
+        -1,
+        3
       ],
       "b": [
-        47,
-        11
+        5,
+        3
       ],
       "kind": "copper",
       "length": 6.0,
@@ -25140,12 +24665,12 @@
     },
     {
       "a": [
-        47,
-        11
+        5,
+        3
       ],
       "b": [
-        53,
-        11
+        11,
+        3
       ],
       "kind": "copper",
       "length": 6.0,
@@ -25153,12 +24678,12 @@
     },
     {
       "a": [
-        53,
-        11
+        11,
+        3
       ],
       "b": [
-        59,
-        11
+        17,
+        3
       ],
       "kind": "copper",
       "length": 6.0,
@@ -25166,12 +24691,12 @@
     },
     {
       "a": [
-        59,
-        11
+        17,
+        3
       ],
       "b": [
-        65,
-        11
+        23,
+        3
       ],
       "kind": "copper",
       "length": 6.0,
@@ -25179,12 +24704,12 @@
     },
     {
       "a": [
-        71,
+        29,
         9
       ],
       "b": [
-        71,
-        15
+        35,
+        9
       ],
       "kind": "copper",
       "length": 6.0,
@@ -25192,11 +24717,11 @@
     },
     {
       "a": [
-        23,
+        24,
         15
       ],
       "b": [
-        29,
+        30,
         15
       ],
       "kind": "copper",
@@ -25205,12 +24730,12 @@
     },
     {
       "a": [
-        71,
+        30,
         15
       ],
       "b": [
-        71,
-        21
+        36,
+        15
       ],
       "kind": "copper",
       "length": 6.0,
@@ -25218,16 +24743,81 @@
     },
     {
       "a": [
-        17,
-        11
+        54,
+        15
       ],
       "b": [
-        17,
-        15
+        54,
+        11
       ],
       "kind": "copper",
       "length": 4.0,
       "wire_id": "wire:3"
+    },
+    {
+      "a": [
+        36,
+        15
+      ],
+      "b": [
+        42,
+        15
+      ],
+      "kind": "copper",
+      "length": 6.0,
+      "wire_id": "wire:30"
+    },
+    {
+      "a": [
+        42,
+        15
+      ],
+      "b": [
+        48,
+        15
+      ],
+      "kind": "copper",
+      "length": 6.0,
+      "wire_id": "wire:31"
+    },
+    {
+      "a": [
+        48,
+        15
+      ],
+      "b": [
+        54,
+        15
+      ],
+      "kind": "copper",
+      "length": 6.0,
+      "wire_id": "wire:32"
+    },
+    {
+      "a": [
+        54,
+        15
+      ],
+      "b": [
+        60,
+        15
+      ],
+      "kind": "copper",
+      "length": 6.0,
+      "wire_id": "wire:33"
+    },
+    {
+      "a": [
+        60,
+        15
+      ],
+      "b": [
+        66,
+        15
+      ],
+      "kind": "copper",
+      "length": 6.0,
+      "wire_id": "wire:34"
     },
     {
       "a": [
@@ -25240,7 +24830,7 @@
       ],
       "kind": "copper",
       "length": 6.0,
-      "wire_id": "wire:30"
+      "wire_id": "wire:35"
     },
     {
       "a": [
@@ -25249,71 +24839,6 @@
       ],
       "b": [
         17,
-        24
-      ],
-      "kind": "copper",
-      "length": 6.0,
-      "wire_id": "wire:31"
-    },
-    {
-      "a": [
-        17,
-        24
-      ],
-      "b": [
-        23,
-        24
-      ],
-      "kind": "copper",
-      "length": 6.0,
-      "wire_id": "wire:32"
-    },
-    {
-      "a": [
-        23,
-        24
-      ],
-      "b": [
-        29,
-        24
-      ],
-      "kind": "copper",
-      "length": 6.0,
-      "wire_id": "wire:33"
-    },
-    {
-      "a": [
-        35,
-        25
-      ],
-      "b": [
-        41,
-        25
-      ],
-      "kind": "copper",
-      "length": 6.0,
-      "wire_id": "wire:34"
-    },
-    {
-      "a": [
-        41,
-        25
-      ],
-      "b": [
-        47,
-        25
-      ],
-      "kind": "copper",
-      "length": 6.0,
-      "wire_id": "wire:35"
-    },
-    {
-      "a": [
-        59,
-        24
-      ],
-      "b": [
-        65,
         24
       ],
       "kind": "copper",
@@ -25322,12 +24847,12 @@
     },
     {
       "a": [
-        65,
+        17,
         24
       ],
       "b": [
-        65,
-        18
+        23,
+        24
       ],
       "kind": "copper",
       "length": 6.0,
@@ -25335,38 +24860,38 @@
     },
     {
       "a": [
-        29,
+        23,
         24
       ],
       "b": [
-        35,
-        25
+        29,
+        24
       ],
       "kind": "copper",
-      "length": 6.0828,
+      "length": 6.0,
       "wire_id": "wire:38"
     },
     {
       "a": [
-        -1,
+        29,
         9
       ],
       "b": [
-        5,
-        11
+        30,
+        15
       ],
       "kind": "copper",
-      "length": 6.3246,
+      "length": 6.0828,
       "wire_id": "wire:39"
     },
     {
       "a": [
-        59,
-        11
+        60,
+        15
       ],
       "b": [
-        59,
-        15
+        60,
+        11
       ],
       "kind": "copper",
       "length": 4.0,
@@ -25374,29 +24899,16 @@
     },
     {
       "a": [
-        71,
-        9
-      ],
-      "b": [
-        65,
-        11
-      ],
-      "kind": "copper",
-      "length": 6.3246,
-      "wire_id": "wire:40"
-    },
-    {
-      "a": [
-        59,
+        66,
         15
       ],
       "b": [
-        65,
-        18
+        67,
+        21
       ],
       "kind": "copper",
-      "length": 6.7082,
-      "wire_id": "wire:41"
+      "length": 6.0828,
+      "wire_id": "wire:40"
     },
     {
       "a": [
@@ -25409,28 +24921,28 @@
       ],
       "kind": "copper",
       "length": 6.7082,
+      "wire_id": "wire:41"
+    },
+    {
+      "a": [
+        23,
+        3
+      ],
+      "b": [
+        27,
+        9
+      ],
+      "kind": "copper",
+      "length": 7.2111,
       "wire_id": "wire:42"
     },
     {
       "a": [
-        45,
-        18
-      ],
-      "b": [
-        52,
-        18
-      ],
-      "kind": "copper",
-      "length": 7.0,
-      "wire_id": "wire:43"
-    },
-    {
-      "a": [
-        23,
+        66,
         15
       ],
       "b": [
-        23,
+        66,
         11
       ],
       "kind": "copper",
@@ -25439,54 +24951,54 @@
     },
     {
       "a": [
-        52,
-        22
+        39,
+        21
       ],
       "b": [
-        52,
-        18
+        41,
+        25
       ],
       "kind": "copper",
-      "length": 4.0,
+      "length": 4.4721,
       "wire_id": "wire:6"
     },
     {
       "a": [
-        59,
+        53,
         24
       ],
       "b": [
-        56,
-        27
+        57,
+        22
       ],
       "kind": "copper",
-      "length": 4.2426,
+      "length": 4.4721,
       "wire_id": "wire:7"
     },
     {
       "a": [
-        56,
-        27
+        6,
+        15
       ],
       "b": [
-        51,
-        29
+        3,
+        11
       ],
       "kind": "copper",
-      "length": 5.3852,
+      "length": 5.0,
       "wire_id": "wire:8"
     },
     {
       "a": [
-        47,
-        25
+        6,
+        15
       ],
       "b": [
-        51,
-        29
+        9,
+        11
       ],
       "kind": "copper",
-      "length": 5.6569,
+      "length": 5.0,
       "wire_id": "wire:9"
     }
   ]

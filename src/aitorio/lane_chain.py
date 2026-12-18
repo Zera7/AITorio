@@ -17,6 +17,7 @@ from .belt_rules import (
     DIR_E,
     DIR_N,
     DIR_S,
+    DIR_W,
     DIRS,
     produced_output_lane,
     supplied_terminal_lane,
@@ -510,6 +511,8 @@ class _Builder:
         for e in self.entities:
             if e.kind != "inserter":
                 continue
+            if (e.extra or {}).get("side_arm"):
+                continue
             role = str((e.extra or {}).get("role") or "")
             items = list(e.items) if e.items else ([e.item] if e.item else [])
             pick = e.pickup_direction if e.pickup_direction is not None else e.direction
@@ -683,28 +686,40 @@ class _Builder:
         item_row: dict[str, int] = {}
         item_lane: dict[str, int] = {}
         produced: set[str] = set()
+        side_only_outputs: dict[str, list[Port]] = {}
         grid_mode = any(str(b.template).startswith("lane|grid") for b in self.blocks)
         for item, ports in item_ports.items():
-            ys = {p.y for p in ports}
+            reg_ports = [p for p in ports if p.side in ("N", "S")]
+            side_ports = [p for p in ports if p.side in ("E", "W")]
+            outs = [p for p in ports if p.role == "output"]
+            if not reg_ports:
+                if side_ports and all(p.role == "output" for p in side_ports):
+                    side_only_outputs[item] = side_ports
+                    produced.add(item)
+                    continue
+                raise RuntimeError(
+                    f"lane general: item {item} has no N/S ports")
+            ys = {p.y for p in reg_ports}
             if len(ys) != 1:
                 raise RuntimeError(f"lane general: item {item} uses multiple rows {ys}")
             row_y = next(iter(ys))
-            outs = [p for p in ports if p.role == "output"]
             ins = [p for p in ports if p.role == "input"]
+            reg_outs = [p for p in reg_ports if p.role == "output"]
+            reg_ins = [p for p in reg_ports if p.role == "input"]
             if grid_mode:
                 if outs:
                     produced.add(item)
-                lanes = {p.lane for p in ports if p.lane in (0, 1)}
+                lanes = {p.lane for p in reg_ports if p.lane in (0, 1)}
                 if len(lanes) == 1:
                     item_lane[item] = next(iter(lanes))
-                elif outs:
-                    sides = {p.side for p in outs}
+                elif reg_outs:
+                    sides = {p.side for p in reg_outs}
                     if len(sides) != 1:
                         raise RuntimeError(
                             f"lane general: output ports for {item} differ in side")
                     item_lane[item] = produced_output_lane(next(iter(sides)))
                 else:
-                    sides = {p.side for p in ins}
+                    sides = {p.side for p in reg_ins}
                     if len(sides) != 1:
                         raise RuntimeError(
                             f"lane general: input ports for {item} differ in side")
@@ -722,12 +737,27 @@ class _Builder:
                 if len(sides) != 1:
                     raise RuntimeError(f"lane general: input ports for {item} differ in side")
                 item_lane[item] = supplied_terminal_lane(next(iter(sides)))
-            if any(p.side != ("N" if row_y == 0 else "S") for p in ports):
+            if any(p.side != ("N" if row_y == 0 else "S") for p in reg_ports):
                 raise RuntimeError(f"lane general: port side/row mismatch for {item}")
             item_row[item] = row_y
         input_pickups, output_drops = self._arm_tiles()
+        side_input_ports: list[tuple[str, Port, int]] = []
+        for item, ports in item_ports.items():
+            for p in ports:
+                if p.side not in ("E", "W"):
+                    continue
+                if p.role == "input":
+                    if item not in item_row:
+                        raise RuntimeError(
+                            f"lane general: side input {item} has no row bus")
+                    input_pickups[item].append((p.x, item_row[item]))
+                    side_input_ports.append((item, p, item_row[item]))
+                elif item not in side_only_outputs:
+                    raise RuntimeError(
+                        f"lane general: side output {item} must feed a product terminal")
         product_items = {it for it in self.plan.products if it not in self.reg.fluids}
-        all_items = sorted(set(item_ports) | set(item_row))
+        all_items = sorted(
+            (set(item_ports) | set(item_row)) - set(side_only_outputs))
         raw: dict[str, tuple[int, int, int]] = {}
         for item in all_items:
             row = item_row[item]
@@ -823,6 +853,27 @@ class _Builder:
                         for ib in active[i + 1:]:
                             mixed_pair = (ia, ib) if ia <= ib else (ib, ia)
                             mixed_pairs.add(mixed_pair)
+        for item, p, row_y in side_input_ports:
+            sx, sy = p.x, p.y
+            turn = next(
+                (e for e in self.new_entities
+                 if e.kind == "belt" and e.x == sx and e.y == row_y), None)
+            if turn is None:
+                raise RuntimeError(
+                    f"lane general: side input {item} bus has no endpoint at {(sx, row_y)}")
+            step = -1 if sy < row_y else 1
+            col_dir = DIR_N if step < 0 else DIR_S
+            turn.direction = col_dir
+            end_dir = DIR_W if p.side == "E" else DIR_E
+            for yy in range(row_y + step, sy + step, step):
+                tile = (sx, yy)
+                if tile in self.occupied:
+                    raise RuntimeError(
+                        f"lane general: side input {item} column collides at {tile}")
+                self.add_belt(
+                    sx, yy, end_dir if yy == sy else col_dir,
+                    item, role="side_column")
+                item_tiles[item].add(tile)
         self._turn_broken_ends()
 
         for item in sorted(self.plan.supplied):
@@ -931,6 +982,39 @@ class _Builder:
             if product_item not in source_ports:
                 raise RuntimeError(
                     f"lane general: missing product output port for {product_item}")
+            if product_item in side_only_outputs:
+                sources = sorted(source_ports[product_item],
+                                 key=lambda pair: (pair[1].x, pair[1].y,
+                                                   pair[0].block_id))
+                pb, port = sources[0]
+                terminal_id = f"terminal:product:{product_item}"
+                side_placed: tuple[int, int] | None = None
+                for pdir, (dx, dy) in (
+                        (DIR_N, (0, -1)), (DIR_S, (0, 1)),
+                        (DIR_E, (1, 0)), (DIR_W, (-1, 0))):
+                    tile = (port.x + dx, port.y + dy)
+                    if tile in self.occupied or tile in self.terminal_tiles:
+                        continue
+                    if (port.x, port.y) in self.occupied:
+                        continue
+                    self.add_belt(port.x, port.y, pdir, product_item,
+                                  role="output_stub")
+                    tx, ty = self.place_terminal(
+                        (port.x, port.y), product_item, "consumer",
+                        terminal_id, [(dx, dy)])
+                    side_placed = (tx, ty)
+                    break
+                if side_placed is None:
+                    raise RuntimeError(
+                        f"lane chain: no side terminal slot for {product_item}")
+                tx, ty = side_placed
+                rate = round(max(
+                    port.flow, self.plan.products.get(product_item, 0.0)), 9)
+                self.add_net(
+                    product_item, rate, _port_ref(pb.block_id, port),
+                    [_terminal_ref(terminal_id, tx, ty)],
+                    [[port.x, port.y], [tx, ty]], mixed_with=[])
+                continue
             sources = sorted(source_ports[product_item],
                              key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
             pb, port = sources[0]
