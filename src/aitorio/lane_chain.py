@@ -254,6 +254,51 @@ class _Builder:
             f"lane chain: no accessible terminal slot for {item} on row {row_y}"
         )
 
+    def ensure_upstream_belt(
+        self,
+        target_x: int,
+        row_y: int,
+        *,
+        item: str | None = None,
+        lanes: list[str] | None = None,
+        item_tiles: dict[str, set[tuple[int, int]]] | None = None,
+        tile_set: set[tuple[int, int]] | None = None,
+    ) -> None:
+        """Ensure a side-loaded belt tile has a matching belt tile behind it."""
+        px = target_x - 1
+        tile = (px, row_y)
+        for e in list(self.entities) + list(self.new_entities):
+            if e.kind != "belt" or (e.x, e.y) != tile:
+                continue
+            if lanes is not None:
+                ok = list(e.lanes) == list(lanes) and                     int(e.direction) % 16 == DIR_E
+            else:
+                ok = (not e.lanes and e.item == item
+                      and int(e.direction) % 16 == DIR_E)
+            if not ok:
+                raise RuntimeError(
+                    f"lane chain: incompatible upstream tile at {tile}")
+            if tile_set is not None:
+                tile_set.add(tile)
+            if item_tiles is not None:
+                for it in (lanes if lanes is not None else [str(item)]):
+                    item_tiles[it].add(tile)
+            return
+        if tile in self.occupied:
+            raise RuntimeError(f"lane chain: upstream tile {tile} is occupied")
+        if lanes is not None:
+            self.add_belt(px, row_y, DIR_E, "", role="input_port",
+                          lanes=list(lanes))
+            if item_tiles is not None:
+                for it in lanes:
+                    item_tiles[it].add(tile)
+        else:
+            self.add_belt(px, row_y, DIR_E, str(item), role="input_port")
+            if item_tiles is not None:
+                item_tiles[str(item)].add(tile)
+        if tile_set is not None:
+            tile_set.add(tile)
+
     def _turn_broken_ends(self) -> None:
         """Turn single-item belt ends that would otherwise feed another item.
 
@@ -356,6 +401,8 @@ class _Builder:
         for x in range(start_x, max_x + 1):
             self.add_belt(x, row_y, DIR_E, "", role="input_port", lanes=list(shared))
         shared_tiles = {(x, row_y) for x in range(start_x, max_x + 1)}
+        self.ensure_upstream_belt(
+            start_x, row_y, lanes=list(shared), tile_set=shared_tiles)
         shared_term_pos: dict[str, tuple[int, int]] = {}
         for lane, item in enumerate(shared):
             shared_term_pos[item] = self.place_lane_terminal(
@@ -866,13 +913,18 @@ class _Builder:
             sink_x = min(p.x for _, p in sinks)
             if item in self._lane_info:
                 row_y, lane, lo, hi = self._lane_info[item]
+                lanes = self._lane_items.get(item)
                 tx, ty = self.place_row_terminal(
                     item, "producer", terminal_id, row_y, lo, hi, sink_x, item_tiles,
-                    lane=lane, lanes=self._lane_items.get(item), any_side=False)
+                    lane=lane, lanes=lanes, any_side=False)
+                self.ensure_upstream_belt(
+                    tx, row_y, lanes=lanes, item_tiles=item_tiles)
             else:
                 tx, ty = self.place_row_terminal(
                     item, "producer", terminal_id, y, start, end, sink_x, item_tiles,
                     lane=None, lanes=None, any_side=True)
+                self.ensure_upstream_belt(
+                    tx, y, item=item, item_tiles=item_tiles)
             refs = [_port_ref(b.block_id, p) for b, p in sinks]
             rate = round(sum(p.flow for _, p in sinks), 9)
             net_tiles = set(item_tiles[item]) | {(tx, ty)} | {(p.x, p.y) for _, p in sinks}
