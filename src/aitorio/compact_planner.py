@@ -1701,15 +1701,24 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         cur = -2
         for r in range(rows):
             row_off.append(cur)
+            style = extra[r]
             if r < rows - 1:
-                if extra[r]:
+                if style == 2:
+                    # Shared near row plus a far-only row for the lower row.
+                    band_rows.append([cur + 5, cur + 6])
+                    cur = cur + 6
+                elif style == 3:
+                    # Shared near row plus a far-only row for the upper row.
+                    band_rows.append([cur + 6, cur + 7])
+                    cur = cur + 6
+                elif style == 1:
                     band_rows.append([cur + 6, cur + 7])
                     cur = cur + 7
                 else:
                     band_rows.append([cur + 6])
                     cur = cur + 6
             else:
-                if extra[r]:
+                if style in (1, 3):
                     band_rows.append([cur + 6, cur + 7])
                 else:
                     band_rows.append([cur + 6])
@@ -1888,6 +1897,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             for _x in _xs:
                 _blocked.add((_x, _arm_y))
         for _row_y, _lo, _hi, _ord in components:
+            _arm_xs = arms_global.get(_row_y)
+            if _arm_xs and any(_lo <= _x <= _hi for _x in _arm_xs):
+                return None
             for _x in range(_lo, _hi + 1):
                 _blocked.add((_x, _row_y))
         for _nid in nodes:
@@ -2202,10 +2214,13 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
 
         def prepare_row(
             active: int, row_tuple: tuple[int, ...],
+            extra: tuple[int, ...] | None = None,
         ) -> dict | None:
             rows = active + 1
             row_of = {nid: row_tuple[i] for i, nid in enumerate(node_ids)}
-            row_off, band_rows = layout_bands(rows, (1,) * rows)
+            if extra is None:
+                extra = (1,) * rows
+            row_off, band_rows = layout_bands(rows, extra)
             row_orders: list[list[str]] = [[] for _ in range(rows)]
             for nid in base_order:
                 row_orders[row_of[nid]].append(nid)
@@ -2417,8 +2432,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             active: int, row_tuple: tuple[int, ...],
             pads: tuple[int, ...] = (3, 2, 1, 0),
             variant_choices: tuple[int, ...] | None = None,
-        ) -> CompactPlan | None:
-            prep = prepare_row(active, row_tuple)
+            extra: tuple[int, ...] | None = None,
+            fast_attempts: int = 2,
+        ) -> tuple[CompactPlan, tuple] | None:
+            prep = prepare_row(active, row_tuple, extra)
             if prep is None:
                 return None
             rows = prep["rows"]
@@ -2682,10 +2699,12 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 row_orders: list[list[str]], block_x: dict[str, int],
                 row_x: dict[int, int], pad: int,
                 choice_idx: dict[str, int],
-            ) -> tuple[CompactPlan, dict[str, int]] | None:
+            ) -> tuple[CompactPlan, dict[str, int], dict[int, int]] | None:
                 """Greedily cut long-handed arms while preserving hard checks."""
 
-                def geometry_ok(ch: dict[str, int]) -> CompactPlan | None:
+                def geometry_ok(
+                    ch: dict[str, int],
+                ) -> tuple[CompactPlan, dict[int, int]] | None:
                     assign_map = {
                         item: item_options[item][ch[item]]
                         for item in all_items}
@@ -2703,21 +2722,22 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             row_of, rows, row_orders, row_off,
                             band_rows, assign_map, cand_rx, pad)
                         if res is not None:
-                            return res[1]
+                            return res[1], cand_rx
                     return None
 
                 cur = dict(choice_idx)
                 pen, cur_long, _bad = penalty(cur, block_x)
                 if pen != 0:
                     return None
-                cur_plan = geometry_ok(cur)
-                if cur_plan is None:
+                got0 = geometry_ok(cur)
+                if got0 is None:
                     return None
+                cur_plan, cur_rx = got0
                 items_sorted = sorted(all_items)
 
                 def better_candidate(
                     cands: list[tuple[int, dict[str, int]]],
-                ) -> tuple[CompactPlan, dict[str, int]] | None:
+                ) -> tuple[CompactPlan, dict[str, int], dict[int, int]] | None:
                     cands.sort(key=lambda c: c[0])
                     for new_long, cand in cands:
                         if new_long >= cur_long:
@@ -2725,9 +2745,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         cpen, clong, _cbad = penalty(cand, block_x)
                         if cpen != 0 or clong != new_long:
                             continue
-                        plan = geometry_ok(cand)
-                        if plan is not None:
-                            return plan, cand
+                        got = geometry_ok(cand)
+                        if got is not None:
+                            return got[0], cand, got[1]
                     return None
 
                 for _round in range(12):
@@ -2767,20 +2787,23 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         got = better_candidate(pairs)
                     if got is None:
                         break
-                    cur_plan, cur = got
+                    cur_plan, cur, cur_rx = got
                     _cpen, cur_long, _cbad = penalty(cur, block_x)
-                return cur_plan, cur
+                return cur_plan, cur, cur_rx
 
             def run_variant(
                 row_orders: list[list[str]], block_x: dict[str, int],
                 row_x: dict[int, int], pad: int, seed_offset: int,
                 seed_choice: dict[str, int] | None = None,
-            ) -> tuple[CompactPlan, dict[str, int]] | None:
+                fast_attempts: int = 2,
+            ) -> tuple[CompactPlan, dict[str, int], dict[int, int]] | None:
 
                 rng = random.Random(
                     cfg.seed + 1009 * active + 31 * pad + seed_offset + sum(
                         (i + 1) * r for i, r in enumerate(row_tuple)))
-                max_attempts = 1 if seed_choice is not None else 2
+                max_attempts = (
+                    1 if seed_choice is not None
+                    else max(1, fast_attempts))
                 for _attempt in range(max_attempts):
                     seed_assign: dict[str, int] | None
                     if seed_choice is not None:
@@ -2792,6 +2815,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     choice_idx = seed_assign
                     pen, _long_count, bad = penalty(choice_idx, block_x)
                     _bestpen = pen
+                    _bestlong = _long_count
                     _bestchoice = dict(choice_idx)
                     for _step in range(450):
                         if pen == 0:
@@ -2817,7 +2841,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                         choice_idx)
                                     if improved is not None:
                                         return improved
-                                    return result[1], dict(choice_idx)
+                                    return result[1], dict(choice_idx), cand_rx
                             break
                         if bad and rng.random() < 0.75:
                             item = rng.choice(sorted(bad))
@@ -2829,20 +2853,22 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             if oi != old]
                         if not choices_oi:
                             continue
-                        best_cand: list[tuple[int, int, set[str]]] = []
+                        best_cand: list[tuple[int, int, int, set[str]]] = []
                         for oi in choices_oi:
                             choice_idx[item] = oi
-                            np, _cand_long, nb = penalty(choice_idx, block_x)
-                            best_cand.append((np, oi, nb))
+                            np, nl, nb = penalty(choice_idx, block_x)
+                            best_cand.append((np, nl, oi, nb))
                         choice_idx[item] = old
-                        best_cand.sort(key=lambda t: (t[0], rng.random()))
-                        np, oi, nb = best_cand[0]
+                        best_cand.sort(
+                            key=lambda t: (t[0], t[1], rng.random()))
+                        np, nl, oi, nb = best_cand[0]
                         if np > pen and rng.random() < 0.25:
-                            np, oi, nb = rng.choice(best_cand)
+                            np, nl, oi, nb = rng.choice(best_cand)
                         choice_idx[item] = oi
-                        pen, bad = np, nb
-                        if pen < _bestpen:
+                        pen, _long_count, bad = np, nl, nb
+                        if (pen, _long_count) < (_bestpen, _bestlong):
                             _bestpen = pen
+                            _bestlong = _long_count
                             _bestchoice = dict(choice_idx)
                         if _bestpen < pen and rng.random() < 0.05:
                             choice_idx = dict(_bestchoice)
@@ -2853,28 +2879,40 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             def compact_positions(
                 row_orders: list[list[str]], block_x: dict[str, int],
                 row_x: dict[int, int], pad: int, choice_idx: dict[str, int],
-                solved: CompactPlan,
-            ) -> CompactPlan:
+                solved: CompactPlan, found_rx: dict[int, int],
+            ) -> tuple[CompactPlan, tuple] | None:
                 assign_map = {
                     item: item_options[item][choice_idx[item]]
                     for item in all_items}
+                solved_key: tuple | None = None
 
-                def valid(bx: dict[str, int]) -> CompactPlan | None:
+                def valid(
+                    bx: dict[str, int],
+                ) -> tuple[CompactPlan, tuple] | None:
                     pen_ok, _long_ok, _bad = penalty(choice_idx, bx)
                     if pen_ok != 0:
                         return None
                     res = evaluate_grid(
                         row_of, rows, row_orders, row_off, band_rows,
-                        assign_map, row_x, pad, bx)
-                    return res[1] if res is not None else None
+                        assign_map, found_rx, pad, bx)
+                    return (res[1], res[0]) if res is not None else None
 
-                bx = dict(block_x)
+                local_x: dict[str, int] = {}
+                for _r in range(rows):
+                    _cx = 0
+                    for _nid in row_orders[_r]:
+                        local_x[_nid] = _cx
+                        _cx += width_by_node[_nid] + pad
+                bx = {
+                    _nid: found_rx.get(row_of[_nid], 0) + local_x[_nid]
+                    for _nid in node_ids}
                 min_x = min(bx.values())
                 if min_x > 0:
                     cand = {nid: x - min_x for nid, x in bx.items()}
-                    res = valid(cand)
-                    if res is not None:
-                        bx, solved = cand, res
+                    res0 = valid(cand)
+                    if res0 is not None:
+                        bx = cand
+                        solved, solved_key = res0
                 changed = True
                 guard = 0
                 while changed and guard < 80:
@@ -2895,11 +2933,17 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                 cand[nid2] -= 1
                             if min(cand.values()) < 0:
                                 continue
-                            res = valid(cand)
-                            if res is not None:
-                                bx, solved = cand, res
+                            res1 = valid(cand)
+                            if res1 is not None:
+                                bx = cand
+                                solved, solved_key = res1
                                 changed = True
-                return solved
+                if solved_key is None:
+                    resf = valid(bx)
+                    if resf is None:
+                        return None
+                    solved, solved_key = resf
+                return solved, solved_key
 
             # The arm feasibility check is independent of row ordering and
             # spacing, so reject impossible row partitions immediately.
@@ -2926,27 +2970,105 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     block_x, row_x = coords
                     solved_data = run_variant(
                         row_orders, block_x, row_x, pad,
-                        seed_offset=variant * 131 + pad * 17)
+                        seed_offset=variant * 131 + pad * 17,
+                        fast_attempts=fast_attempts)
                     if solved_data is not None:
-                        solved, choice_idx = solved_data
-                        return compact_positions(
+                        solved_n, choice_idx, found_rx = solved_data
+                        compacted = compact_positions(
                             row_orders, block_x, row_x, pad,
-                            choice_idx, solved)
+                            choice_idx, solved_n, found_rx)
+                        if compacted is not None:
+                            return compacted
             return None
 
         solved: CompactPlan | None = None
         partitions = candidate_row_partitions()
-        for pads in ((3,), (2, 1, 0)):
-            for variant_pass in ((12,), None):
-                for active, rt in partitions:
-                    solved = solve_row_candidate(
-                        active, rt, pads, variant_pass)
-                    if solved is not None:
-                        break
-                if solved is not None:
-                    break
-            if solved is not None:
+        if not partitions:
+            raise UnsupportedCompactPlanError(
+                "no feasible compact grid packing for eligible large DAG "
+                f"({len(nodes)} nodes, "
+                f"{sum(n.machines for n in plan.nodes)} machines, "
+                f"{len(all_items)} items)")
+        active_rows = partitions[0][0]
+        rows_n = active_rows + 1
+
+        def solve_extra(
+            extra: tuple[int, ...], fast: bool = True,
+        ) -> tuple[
+            tuple[int, int], CompactPlan, int, tuple[int, ...],
+            tuple[int, ...]] | None:
+            best_cand: tuple[
+                tuple[int, int], CompactPlan, int, tuple[int, ...],
+                tuple[int, ...]] | None = None
+            for active, rt in partitions:
+                if active != active_rows:
+                    continue
+                res = solve_row_candidate(
+                    active, rt, (3,), (12,), extra,
+                    fast_attempts=2)
+                if res is None:
+                    continue
+                plan_c, key = res
+                score = (int(key[1]), int(key[0]))
+                if best_cand is None or score < best_cand[0]:
+                    best_cand = (score, plan_c, active, rt, extra)
                 break
+            return best_cand
+
+        cache: dict[
+            tuple[int, ...],
+            tuple[
+                tuple[int, int], CompactPlan, int, tuple[int, ...],
+                tuple[int, ...]] | None,
+        ] = {}
+
+        def eval_extra(
+            extra: tuple[int, ...],
+        ) -> tuple[
+            tuple[int, int], CompactPlan, int, tuple[int, ...],
+            tuple[int, ...]] | None:
+            if extra not in cache:
+                cache[extra] = solve_extra(extra)
+            return cache[extra]
+
+        start_extra = (0,) + (1,) * max(0, rows_n - 2) + (0,)
+        best = eval_extra(start_extra)
+        if best is None:
+            best = eval_extra((1,) * rows_n)
+        if best is not None:
+            tested = 0
+            for _round in range(3):
+                improved = False
+                cur_extra = best[4]
+                for r in range(1, rows_n - 1):
+                    for st in (0, 2, 3, 1):
+                        if st == cur_extra[r]:
+                            continue
+                        cand_extra = list(cur_extra)
+                        cand_extra[r] = st
+                        cand_extra_t = tuple(cand_extra)
+                        if cand_extra_t in cache or tested >= 8:
+                            continue
+                        tested += 1
+                        cand = eval_extra(cand_extra_t)
+                        if cand is not None and cand[0] < best[0]:
+                            best = cand
+                            cur_extra = best[4]
+                            improved = True
+                if not improved:
+                    break
+            # Refine the winning band layout over deterministic row orders.
+            for _variant in (0, 8, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11):
+                res = solve_row_candidate(
+                    best[2], best[3], (3,), (_variant,), best[4],
+                    fast_attempts=2)
+                if res is None:
+                    continue
+                plan_v, key_v = res
+                score_v = (int(key_v[1]), int(key_v[0]))
+                if score_v < best[0]:
+                    best = (score_v, plan_v, best[2], best[3], best[4])
+            solved = best[1]
         if solved is None:
             raise UnsupportedCompactPlanError(
                 "no feasible compact grid packing for eligible large DAG "
