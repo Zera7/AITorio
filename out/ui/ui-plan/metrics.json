@@ -1,127 +1,169 @@
 {
-  "area_bbox": 408,
-  "area_used": 205,
+  "area_bbox": 768,
+  "area_used": 376,
   "bbox": {
-    "area": 408,
+    "area": 768,
     "height": 24,
-    "max_x": 17,
-    "max_y": 27,
-    "min_x": 0,
-    "min_y": 3,
-    "width": 17
+    "max_x": 31,
+    "max_y": 29,
+    "min_x": -1,
+    "min_y": 5,
+    "width": 32
   },
-  "belt_tiles": 44,
+  "belt_tiles": 129,
   "belts_by_item": {
     "advanced-circuit": {
-      "length_cost": 0.147728,
-      "tiles": 6.0
+      "length_cost": 4.040666,
+      "tiles": 29.0
     },
     "bulk-inserter": {
-      "length_cost": 0.138451,
+      "length_cost": 0.114542,
       "tiles": 2.0
     },
-    "coal": {
-      "length_cost": 0.001,
-      "tiles": 3.0
-    },
     "copper-cable": {
-      "length_cost": 0.126667,
-      "tiles": 5.0
+      "length_cost": 0.442,
+      "tiles": 6.0
     },
     "copper-plate": {
-      "length_cost": 0.038,
-      "tiles": 3.0
+      "length_cost": 0.184167,
+      "tiles": 5.0
     },
     "electronic-circuit": {
-      "length_cost": 0.32,
-      "tiles": 8.0
+      "length_cost": 2.851667,
+      "tiles": 29.0
     },
-    "fast-inserter": {
-      "length_cost": 0.126,
+    "express-splitter": {
+      "length_cost": 0.348667,
+      "tiles": 2.0
+    },
+    "express-transport-belt": {
+      "length_cost": 0.110929,
       "tiles": 9.0
     },
-    "inserter": {
-      "length_cost": 0.063,
+    "express-underground-belt": {
+      "length_cost": 0.095381,
+      "tiles": 2.0
+    },
+    "fast-inserter": {
+      "length_cost": 0.098,
       "tiles": 7.0
     },
+    "fast-splitter": {
+      "length_cost": 0.345,
+      "tiles": 9.0
+    },
+    "fast-transport-belt": {
+      "length_cost": 0.023333,
+      "tiles": 5.0
+    },
+    "fast-underground-belt": {
+      "length_cost": 0.119389,
+      "tiles": 7.0
+    },
+    "inserter": {
+      "length_cost": 0.072,
+      "tiles": 8.0
+    },
     "iron-gear-wheel": {
-      "length_cost": 0.152,
-      "tiles": 12.0
+      "length_cost": 2.198001,
+      "tiles": 28.0
     },
     "iron-plate": {
-      "length_cost": 0.303333,
-      "tiles": 13.0
+      "length_cost": 3.057083,
+      "tiles": 29.0
     },
     "long-handed-inserter": {
       "length_cost": 0.008667,
       "tiles": 2.0
     },
     "plastic-bar": {
-      "length_cost": 0.071728,
+      "length_cost": 0.044,
       "tiles": 6.0
+    },
+    "splitter": {
+      "length_cost": 0.074,
+      "tiles": 6.0
+    },
+    "transport-belt": {
+      "length_cost": 0.045,
+      "tiles": 9.0
+    },
+    "underground-belt": {
+      "length_cost": 0.028,
+      "tiles": 12.0
     }
   },
   "counts": {
-    "belt": 44,
-    "inserter": 31,
-    "machine": 10,
-    "pipe": 20,
-    "pole": 1
+    "belt": 129,
+    "inserter": 66,
+    "machine": 18,
+    "pipe": 3,
+    "pole": 4
   },
-  "energy_total": 3630000.0,
+  "energy_total": 6750000.0,
   "flows": {
-    "advanced-circuit": 0.02,
+    "advanced-circuit": 0.22,
     "bulk-inserter": 0.02,
-    "coal": 0.02,
-    "copper-cable": 1.52,
-    "copper-plate": 0.76,
-    "crude-oil": 0.888889,
-    "electronic-circuit": 0.48,
+    "copper-cable": 4.42,
+    "copper-plate": 2.21,
+    "electronic-circuit": 1.18,
+    "express-splitter": 0.02,
+    "express-transport-belt": 0.02,
+    "express-underground-belt": 0.02,
     "fast-inserter": 0.04,
+    "fast-splitter": 0.02,
+    "fast-transport-belt": 0.02,
+    "fast-underground-belt": 0.02,
     "inserter": 0.06,
-    "iron-gear-wheel": 0.38,
-    "iron-plate": 1.4,
+    "iron-gear-wheel": 2.355,
+    "iron-plate": 6.325,
     "long-handed-inserter": 0.02,
-    "petroleum-gas": 0.4,
-    "plastic-bar": 0.04
+    "lubricant": 2.4,
+    "plastic-bar": 0.44,
+    "splitter": 0.02,
+    "transport-belt": 0.15,
+    "underground-belt": 0.02
   },
-  "inserter_count": 31,
-  "machine_count": 10,
+  "inserter_count": 66,
+  "machine_count": 18,
   "machines_by_recipe": {
-    "advanced-circuit": 1,
-    "basic-oil-processing": 1,
+    "advanced-circuit": 2,
     "bulk-inserter": 1,
     "copper-cable": 1,
     "electronic-circuit": 1,
+    "express-splitter": 1,
+    "express-transport-belt": 1,
+    "express-underground-belt": 1,
     "fast-inserter": 1,
+    "fast-splitter": 1,
+    "fast-transport-belt": 1,
+    "fast-underground-belt": 1,
     "inserter": 1,
     "iron-gear-wheel": 1,
     "long-handed-inserter": 1,
-    "plastic-bar": 1
+    "splitter": 1,
+    "transport-belt": 1,
+    "underground-belt": 1
   },
-  "pipe_tiles": 20,
+  "pipe_tiles": 3,
   "pipes_by_fluid": {
-    "crude-oil": {
-      "length_cost": 0.001481,
-      "tiles": 2.0
-    },
-    "petroleum-gas": {
-      "length_cost": 0.009774,
-      "tiles": 19.0
+    "lubricant": {
+      "length_cost": 0.012,
+      "tiles": 6.0
     }
   },
-  "pole_count": 1,
+  "pole_count": 4,
   "power_coverage": 1.0,
   "schema_version": "aitorio/1.0",
   "surplus": {},
-  "transport_cost": 1.50783,
+  "transport_cost": 14.312491,
   "underground_blocked_entries": 0,
   "underground_front_entries": 0,
   "underground_side_entries": 0,
   "underground_side_rate": 0.0,
   "underground_unfed_entries": 0,
   "warnings": 0,
-  "weighted_belt_cost": 1.496575,
-  "weighted_pipe_cost": 0.011255,
-  "wire_length": 0.0
+  "weighted_belt_cost": 14.300491,
+  "weighted_pipe_cost": 0.012,
+  "wire_length": 36.5617
 }

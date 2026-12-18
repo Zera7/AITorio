@@ -1074,15 +1074,19 @@ def _lane_grid_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
             return None
     row_y: dict[str, int] = {}
     row_idx: dict[str, int] = {}
+    row_xabs: dict[str, int | None] = {}
     for b in grid_blocks:
         parts = str(b.template).split("|")
         if len(parts) < 2 or not parts[1].startswith("grid"):
             return None
         body = parts[1][4:]
         try:
-            row_s, y_s = body.split("_", 1)
-            row_idx[b.block_id] = int(row_s)
-            row_y[b.block_id] = int(y_s)
+            fields = body.split("_")
+            if len(fields) not in (2, 3):
+                return None
+            row_idx[b.block_id] = int(fields[0])
+            row_y[b.block_id] = int(fields[1])
+            row_xabs[b.block_id] = int(fields[2]) if len(fields) == 3 else None
         except ValueError:
             return None
     pos: dict[str, tuple[int, int]] = {}
@@ -1090,10 +1094,15 @@ def _lane_grid_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
         row_blocks = sorted(
             [b for b in grid_blocks if row_idx[b.block_id] == row],
             key=lambda b: (levels[b.block_id], b.recipe, b.block_id))
+        use_abs = all(row_xabs[b.block_id] is not None for b in row_blocks)
         cx = 0
         for b in row_blocks:
-            pos[b.block_id] = (cx, row_y[b.block_id])
-            cx += b.width
+            abs_x = row_xabs[b.block_id]
+            if use_abs and abs_x is not None:
+                pos[b.block_id] = (abs_x, row_y[b.block_id])
+            else:
+                pos[b.block_id] = (cx, row_y[b.block_id])
+                cx += b.width
     # Place fluid annex blocks just outside the compact grid, aligned so a
     # matching fluid port shares the partner row when possible.
     max_x = max(pos[b.block_id][0] + b.width for b in grid_blocks)

@@ -1,28 +1,20 @@
 {
   "bbox": {
-    "area": 442,
+    "area": 806,
     "height": 26,
-    "max_x": 17,
+    "max_x": 31,
     "max_y": 26,
     "min_x": 0,
     "min_y": 0,
-    "width": 17
+    "width": 31
   },
   "blocks": [
     {
       "block_id": "blk:advanced-circuit:0",
       "height": 7,
       "rotated": false,
-      "width": 3,
-      "x": 3,
-      "y": 12
-    },
-    {
-      "block_id": "blk:basic-oil-processing:0",
-      "height": 9,
-      "rotated": false,
-      "width": 5,
-      "x": 12,
+      "width": 6,
+      "x": 1,
       "y": 5
     },
     {
@@ -30,7 +22,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 6,
+      "x": 28,
       "y": 12
     },
     {
@@ -39,22 +31,70 @@
       "rotated": false,
       "width": 3,
       "x": 0,
-      "y": 5
+      "y": 12
     },
     {
       "block_id": "blk:electronic-circuit:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 0,
+      "x": 3,
       "y": 12
+    },
+    {
+      "block_id": "blk:express-splitter:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 14,
+      "y": 12
+    },
+    {
+      "block_id": "blk:express-transport-belt:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 18,
+      "y": 19
+    },
+    {
+      "block_id": "blk:express-underground-belt:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 26,
+      "y": 19
     },
     {
       "block_id": "blk:fast-inserter:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 6,
+      "x": 25,
+      "y": 12
+    },
+    {
+      "block_id": "blk:fast-splitter:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 10,
+      "y": 12
+    },
+    {
+      "block_id": "blk:fast-transport-belt:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 14,
+      "y": 19
+    },
+    {
+      "block_id": "blk:fast-underground-belt:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 22,
       "y": 19
     },
     {
@@ -62,15 +102,15 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 3,
-      "y": 19
+      "x": 18,
+      "y": 12
     },
     {
       "block_id": "blk:iron-gear-wheel:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 0,
+      "x": 5,
       "y": 19
     },
     {
@@ -78,22 +118,38 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 9,
-      "y": 19
+      "x": 21,
+      "y": 12
     },
     {
-      "block_id": "blk:plastic-bar:0",
+      "block_id": "blk:splitter:0",
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 3,
-      "y": 5
+      "x": 7,
+      "y": 12
+    },
+    {
+      "block_id": "blk:transport-belt:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 8,
+      "y": 19
+    },
+    {
+      "block_id": "blk:underground-belt:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 11,
+      "y": 19
     }
   ],
-  "cost": 442.0,
+  "cost": 806.0,
   "cost_breakdown": {
-    "J": 442.0,
-    "area": 442.0,
+    "J": 806.0,
+    "area": 806.0,
     "area_norm": 1.0,
     "transport": 0.0,
     "transport_norm": 0.0

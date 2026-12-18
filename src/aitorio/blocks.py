@@ -1476,7 +1476,10 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                         inserter, prefix="lane|fluid|",
                         fluid_ports=info.get("fluid_ports"), pipe=pipe)
                 else:
-                    prefix = f"lane|grid{info['row']}_{info['y']}|"
+                    if "x" in info:
+                        prefix = f"lane|grid{info['row']}_{info['y']}_{int(info['x'])}|"
+                    else:
+                        prefix = f"lane|grid{info['row']}_{info['y']}|"
                     tpl = make_lane_line_template(
                         machine, recipe, node.machines, info["top_spec"],
                         info["bottom_spec"], inserter, prefix=prefix,

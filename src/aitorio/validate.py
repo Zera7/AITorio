@@ -358,7 +358,8 @@ def _check_lane_purity(layout: Layout, cb: _CB):
     for e in belts:
         tile_entity.setdefault((e.x, e.y), e)
     inserters = [e for e in active if e.kind == "inserter"]
-    terminals = [e for e in layout.entities if e.kind == "terminal" and e.item]
+    terminals = [e for e in layout.entities if e.kind == "terminal" and e.item
+                 and str((e.extra or {}).get("kind") or "") != "fluid"]
     incoming: dict[tuple[int, int], list[set[str]]] = {}
     errors_seen: set[tuple[str, tuple[int, int] | None, str]] = set()
 
@@ -625,6 +626,8 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
     # 1. Producer terminals feeding a belt tile from a perpendicular side.
     for term in layout.entities:
         if term.kind != "terminal" or not term.item:
+            continue
+        if str((term.extra or {}).get("kind") or "") == "fluid":
             continue
         role = str((term.extra or {}).get("role") or "")
         if role == "consumer":

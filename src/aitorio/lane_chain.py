@@ -883,60 +883,89 @@ class _Builder:
                 _stamp_occupied(occ, e)
         for t in self.terminals:
             occ.add((t.x, t.y))
-        fluid_terms: list[Terminal] = []
 
-        def free_adjacent(port_x: int, port_y: int, side: str) -> tuple[int, int]:
+        def free_adjacent(
+            port_x: int, port_y: int, side: str,
+            used_terms: set[tuple[int, int]],
+        ) -> tuple[int, int]:
             outward = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}.get(side, (0, 1))
             cands = [outward, (1, 0), (-1, 0), (0, 1), (0, -1)]
             for dx, dy in cands:
                 x, y = port_x + dx, port_y + dy
                 if (x, y) in occ or (x, y) in self.terminal_tiles:
                     continue
-                if any(abs(t.x - x) + abs(t.y - y) == 0 for t in fluid_terms):
-                    continue
-                if (x, y) in {(t.x, t.y) for t in fluid_terms}:
+                if (x, y) in used_terms:
                     continue
                 return x, y
             raise RuntimeError(
                 f"lane chain: no free fluid terminal tile beside port {(port_x, port_y)}")
 
-        for fluid in sorted(self.plan.supplied):
-            if fluid not in self.reg.fluids:
-                continue
-            sinks = sorted(
-                [(b, p) for b in self.blocks for p in b.ports
-                 if p.kind == "fluid" and p.role == "input" and p.item == fluid],
-                key=lambda pair: (pair[0].block_id, pair[1].port_id))
-            if not sinks:
-                continue
-            _sb, sp = sinks[0]
-            tx, ty = free_adjacent(sp.x, sp.y, sp.side)
-            tid = f"terminal:fluid-supplied:{fluid}"
-            fluid_terms.append(Terminal(
-                item=fluid, x=tx, y=ty, role="producer", kind="fluid",
-                name="fluid-terminal", entity_id=tid))
-            self.terminal_tiles.add((tx, ty))
-            self.terminals.append(_terminal_entity(fluid, "producer", "fluid", tx, ty, tid))
-        for fluid in sorted(self.plan.products):
-            if fluid not in self.reg.fluids:
-                continue
-            sources = sorted(
-                [(b, p) for b in self.blocks for p in b.ports
-                 if p.kind == "fluid" and p.role == "output" and p.item == fluid],
-                key=lambda pair: (pair[0].block_id, pair[1].port_id))
-            if not sources:
-                continue
-            _sb, sp = sources[0]
-            tx, ty = free_adjacent(sp.x, sp.y, sp.side)
-            tid = f"terminal:fluid-product:{fluid}"
-            fluid_terms.append(Terminal(
-                item=fluid, x=tx, y=ty, role="consumer", kind="fluid",
-                name="fluid-terminal", entity_id=tid))
-            self.terminal_tiles.add((tx, ty))
-            self.terminals.append(_terminal_entity(fluid, "consumer", "fluid", tx, ty, tid))
+        sink_ports: dict[str, list[tuple[BlockInstance, Port]]] = defaultdict(list)
+        for b in self.blocks:
+            for p in b.ports:
+                if p.kind == "fluid" and p.role == "input":
+                    sink_ports[p.item].append((b, p))
+        for sinks in sink_ports.values():
+            sinks.sort(key=lambda pair: (pair[0].block_id, pair[1].port_id))
+
+        def build_terms(per_port: bool
+                        ) -> tuple[list[Terminal], list[Entity], set[tuple[int, int]]]:
+            terms: list[Terminal] = []
+            entities: list[Entity] = []
+            used_terms: set[tuple[int, int]] = set()
+            for fluid in sorted(self.plan.supplied):
+                if fluid not in self.reg.fluids:
+                    continue
+                sinks = sink_ports.get(fluid, [])
+                if not sinks:
+                    continue
+                chosen = sinks if per_port else sinks[:1]
+                for idx, (_sb, sp) in enumerate(chosen):
+                    tx, ty = free_adjacent(sp.x, sp.y, sp.side, used_terms)
+                    tid = f"terminal:fluid-supplied:{fluid}"
+                    if idx:
+                        tid += f":port:{idx + 1}"
+                    terms.append(Terminal(
+                        item=fluid, x=tx, y=ty, role="producer", kind="fluid",
+                        name="fluid-terminal", entity_id=tid))
+                    entities.append(
+                        _terminal_entity(fluid, "producer", "fluid", tx, ty, tid))
+                    used_terms.add((tx, ty))
+            for fluid in sorted(self.plan.products):
+                if fluid not in self.reg.fluids:
+                    continue
+                sources = sorted(
+                    [(b, p) for b in self.blocks for p in b.ports
+                     if p.kind == "fluid" and p.role == "output" and p.item == fluid],
+                    key=lambda pair: (pair[0].block_id, pair[1].port_id))
+                if not sources:
+                    continue
+                _sb, sp = sources[0]
+                tx, ty = free_adjacent(sp.x, sp.y, sp.side, used_terms)
+                tid = f"terminal:fluid-product:{fluid}"
+                terms.append(Terminal(
+                    item=fluid, x=tx, y=ty, role="consumer", kind="fluid",
+                    name="fluid-terminal", entity_id=tid))
+                entities.append(
+                    _terminal_entity(fluid, "consumer", "fluid", tx, ty, tid))
+                used_terms.add((tx, ty))
+            return terms, entities, used_terms
+
+        fluid_terms, term_entities, term_tiles = build_terms(False)
         pipe_entities, pipe_nets, pipe_warn, flow_report = route_fluid_nets(
             base_entities, self.blocks, self.plan, self.reg, self.cfg,
             fluid_terms, occ)
+        if any(w.get("code") == "fluid_port_unreachable" for w in pipe_warn):
+            # Dense compact grids can isolate a fluid stub between continuous
+            # belt rows.  In that case attach a dedicated supplied terminal to
+            # every port so the fluid network stays directly connected.
+            fluid_terms, term_entities, term_tiles = build_terms(True)
+            pipe_entities, pipe_nets, pipe_warn, flow_report = route_fluid_nets(
+                base_entities, self.blocks, self.plan, self.reg, self.cfg,
+                fluid_terms, occ)
+        for entity in term_entities:
+            self.terminals.append(entity)
+        self.terminal_tiles.update(term_tiles)
         for e in self.entities:
             if e.kind == "pipe" and e.fluid:
                 e.net_id = f"netfluid:{e.fluid}"

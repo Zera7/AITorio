@@ -1,24 +1,34 @@
 name: ui-plan
 targets:
+  bulk-inserter: 0.02
   fast-inserter: 0.02
   long-handed-inserter: 0.02
-  bulk-inserter: 0.02
+  express-transport-belt: 0.02
+  express-underground-belt: 0.02
+  express-splitter: 0.02
 supplied:
 - copper-plate
 - iron-plate
-- coal
-- crude-oil
+- lubricant
+- plastic-bar
 allowed_recipes:
 - advanced-circuit
-- basic-oil-processing
 - bulk-inserter
 - copper-cable
 - electronic-circuit
+- express-splitter
+- express-transport-belt
+- express-underground-belt
 - fast-inserter
+- fast-splitter
+- fast-transport-belt
+- fast-underground-belt
 - inserter
 - iron-gear-wheel
 - long-handed-inserter
-- plastic-bar
+- splitter
+- transport-belt
+- underground-belt
 technologies: []
 machines:
   oil-processing: oil-refinery
@@ -33,8 +43,9 @@ tiers:
   inserter_max: fast-inserter
   inserter_capacity_bonus: 0
   bulk_inserter_capacity_bonus: 0
-  pole_max: substation
+  pole_max: medium-electric-pole
   pole_types:
+  - medium-electric-pole
   - substation
   pipe_max: pipe
 weights:
