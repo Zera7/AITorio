@@ -546,8 +546,8 @@ input[type="number"]:focus { outline: 1px solid #5f9a5f; }
 
 .plan-tier-block { margin-bottom: 12px; font-size: 12px; }
 .plan-tier-label { margin-bottom: 6px; color: #b6c4b6; }
-.plan-poles { display: flex; flex-wrap: wrap; gap: 6px 16px; }
-.plan-pole {
+.plan-poles, .plan-inserters { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.plan-pole, .plan-inserter {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -555,5 +555,5 @@ input[type="number"]:focus { outline: 1px solid #5f9a5f; }
   color: #b6c4b6;
   cursor: pointer;
 }
-.plan-pole input { margin: 0; accent-color: #5f9a5f; }
+.plan-pole input, .plan-inserter input { margin: 0; accent-color: #5f9a5f; }
 

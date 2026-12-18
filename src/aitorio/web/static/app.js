@@ -764,7 +764,11 @@
   function normalizeTierChoices(list) {
     return asArray(list).map(function (x) {
       const id = optionId(x);
-      return { id: id, display: optionDisplay(x, id) };
+      const item = { id: id, display: optionDisplay(x, id) };
+      if (x && x.reach !== undefined) item.reach = numOr(x.reach, 1);
+      if (x && x.items_per_s !== undefined) item.items_per_s = numOr(x.items_per_s, 0);
+      if (x && x.stack_size !== undefined) item.stack_size = Math.max(1, Math.trunc(numOr(x.stack_size, 1)));
+      return item;
     }).filter(function (x) { return !!x.id; });
   }
 
@@ -853,6 +857,8 @@
         },
         machines: Object.assign({}, asObject(defaults.machines)),
         inserter_max: typeof defaults.inserter_max === "string" ? defaults.inserter_max : "",
+        inserter_types: asArray(defaults.inserter_types).map(String),
+        inserter_priority: asArray(defaults.inserter_priority).map(String),
         inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(defaults.inserter_capacity_bonus, 0))),
         bulk_inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(defaults.bulk_inserter_capacity_bonus, 0))),
         pole_max: typeof defaults.pole_max === "string" ? defaults.pole_max : "",
@@ -1120,7 +1126,11 @@
 
   function collectTiers() {
     const belt = $("plan-tier-belt");
-    const inserter = $("plan-tier-inserter");
+    const inserterTypes = [];
+    const inserterChecks = document.querySelectorAll("#plan-tier-inserters input[data-tier-inserter]");
+    for (const cb of inserterChecks) {
+      if (cb.checked && cb.dataset.tierInserter) inserterTypes.push(cb.dataset.tierInserter);
+    }
     const poleTypes = [];
     const checks = document.querySelectorAll("#plan-tier-poles input[data-tier-pole]");
     for (const cb of checks) {
@@ -1130,7 +1140,8 @@
     const bulkBonus = $("plan-tier-bulk-bonus");
     return {
       belt_max: belt ? belt.value : "",
-      inserter_max: inserter ? inserter.value : "",
+      inserter_max: inserterTypes.length ? inserterTypes[0] : "",
+      inserter_types: inserterTypes,
       inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(bonus ? bonus.value : 0, 0))),
       bulk_inserter_capacity_bonus: Math.max(0, Math.trunc(numOr(bulkBonus ? bulkBonus.value : 0, 0))),
       pole_types: poleTypes,
@@ -1484,7 +1495,6 @@
 
     const defs = [
       { id: "plan-tier-belt", key: "belt_max", source: "belts", label: "Ленты (макс.)" },
-      { id: "plan-tier-inserter", key: "inserter_max", source: "inserters", label: "Манипуляторы (макс.)" },
     ];
     for (const def of defs) {
       const row = makeEl("div", "plan-tier-row");
@@ -1542,12 +1552,52 @@
       box.appendChild(bonusRow);
     }
 
+    const insertersBlock = makeEl("div", "plan-tier-block");
+    insertersBlock.appendChild(makeEl("div", "plan-tier-label",
+      "Манипуляторы (разрешённые типы)"));
+    const inserters = makeEl("div", "plan-inserters");
+    inserters.id = "plan-tier-inserters";
+
+    const defaults = asObject(planOptions.defaults);
+    let wantedInserters = asArray(currentTiers.inserter_types).map(String);
+    if (!wantedInserters.length && currentTiers.inserter_max) {
+      wantedInserters = [String(currentTiers.inserter_max)];
+    }
+    if (!wantedInserters.length) {
+      wantedInserters = asArray(defaults.inserter_types).map(String);
+    }
+    const inserterChoices = asArray(planOptions.tiers.inserters);
+    if (!wantedInserters.length) {
+      const fastChoice = inserterChoices.find(function (c) { return c.id === "fast-inserter"; });
+      wantedInserters = [fastChoice ? fastChoice.id : (inserterChoices.length ? inserterChoices[0].id : "fast-inserter")];
+    }
+    const wantedInserterSet = new Set(wantedInserters);
+    for (const choice of inserterChoices) {
+      const label = makeEl("label", "plan-inserter");
+      const titleParts = [choice.id];
+      if (choice.reach !== undefined) titleParts.push("reach " + choice.reach);
+      if (choice.items_per_s !== undefined) titleParts.push(choice.items_per_s + "/s");
+      if (choice.stack_size !== undefined) titleParts.push("stack " + choice.stack_size);
+      label.title = titleParts.join(" · ");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.dataset.tierInserter = choice.id;
+      cb.checked = wantedInserterSet.has(String(choice.id));
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(" " + (choice.display || choice.id)));
+      inserters.appendChild(label);
+    }
+    if (!inserterChoices.length) {
+      inserters.appendChild(makeEl("span", "plan-muted", "— нет манипуляторов —"));
+    }
+    insertersBlock.appendChild(inserters);
+    box.appendChild(insertersBlock);
+
     const polesBlock = makeEl("div", "plan-tier-block");
     polesBlock.appendChild(makeEl("div", "plan-tier-label", "Столбы (разрешённые типы)"));
     const poles = makeEl("div", "plan-poles");
     poles.id = "plan-tier-poles";
 
-    const defaults = asObject(planOptions.defaults);
     const wanted = asArray(defaults.pole_types).map(String);
     if (!wanted.length) {
       const currentWanted = asArray(currentTiers.pole_types).map(String);
@@ -1614,6 +1664,9 @@
     if (!tiers.pole_types.length) {
       return { error: "Выберите хотя бы один тип столба." };
     }
+    if (!tiers.inserter_types.length) {
+      return { error: "Выберите хотя бы один тип манипулятора." };
+    }
 
     const defaults = asObject(planOptions.defaults);
     const rawWeights = asObject(defaults.weights);
@@ -1627,6 +1680,7 @@
         tiers: {
           belt_max: tiers.belt_max,
           inserter_max: tiers.inserter_max,
+          inserter_types: tiers.inserter_types,
           inserter_capacity_bonus: tiers.inserter_capacity_bonus,
           bulk_inserter_capacity_bonus: tiers.bulk_inserter_capacity_bonus,
           pole_types: tiers.pole_types,

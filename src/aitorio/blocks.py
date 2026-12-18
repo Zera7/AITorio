@@ -19,6 +19,15 @@ from .compact_planner import (
 )
 from .config import Config
 from .inserter_rates import inserter_rate, required_inserters
+from .inserter_select import (
+    InserterSelectionError,
+    is_multitype,
+    max_far_inserter,
+    max_far_rate,
+    max_near_inserter,
+    max_near_rate,
+    validate_inserter_config,
+)
 from .lp import select_machine
 from .model import BlockInstance, Entity, Plan, Port, Recipe, Registry
 
@@ -644,15 +653,25 @@ def _line_arm_plan(W: int, H: int, item_in: list[str], item_out: list[str],
 def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str],
                                 unique_items: list[str], output_item: str,
                                 inserter: str, output_dist: int = 1,
-                                output_off: int | None = None) -> BlockTemplate:
+                                output_off: int | None = None,
+                                shared_inserters: list[str] | None = None,
+                                unique_inserters: list[str] | None = None,
+                                output_inserter: str | None = None) -> BlockTemplate:
     """Single-machine line template: shared inputs on top, unique left, output bottom."""
     W, H = machine.width, machine.height
     if output_off is None:
         output_off = W // 2
-    key = "lane|producer|" + "|".join([
+    key_parts = [
         machine.name, recipe.name, ",".join(shared_items), ",".join(unique_items),
         output_item, inserter, str(output_dist), str(output_off),
-    ])
+    ]
+    if (shared_inserters is not None or unique_inserters is not None
+            or output_inserter is not None):
+        key_parts += [
+            "I", ",".join(shared_inserters or []),
+            ",".join(unique_inserters or []), output_inserter or "",
+        ]
+    key = "lane|producer|" + "|".join(key_parts)
     if key in _TEMPLATE_CACHE:
         return _TEMPLATE_CACHE[key]
     if len(shared_items) != 2 or len(shared_items) > W or len(unique_items) > H:
@@ -665,8 +684,11 @@ def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str]
     ]
     ports: list[LocalPort] = []
     for idx, item in enumerate(shared_items):
+        shared_ins = (shared_inserters[idx]
+                      if shared_inserters is not None and idx < len(shared_inserters)
+                      else inserter)
         entities.append(LocalEntity(
-            f"in_shared_{idx}", inserter, "inserter", idx, 1, 1, 1, DIR_S, True, {
+            f"in_shared_{idx}", shared_ins, "inserter", idx, 1, 1, 1, DIR_S, True, {
                 "role": "input", "item": item, "pickup_direction": DIR_N,
                 "drop_direction": DIR_S, "pickup_distance": 1, "drop_distance": 1}))
         ports.append(LocalPort(f"in_{item}_agg", "N", idx, 0, DIR_E, "item", item,
@@ -674,15 +696,19 @@ def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str]
     start_row = 2 + (H - len(unique_items)) // 2
     for idx, item in enumerate(unique_items):
         row = start_row + idx
+        unique_ins = (unique_inserters[idx]
+                      if unique_inserters is not None and idx < len(unique_inserters)
+                      else inserter)
         entities.append(LocalEntity(
-            f"in_unique_{idx}", inserter, "inserter", -1, row, 1, 1, DIR_E, True, {
+            f"in_unique_{idx}", unique_ins, "inserter", -1, row, 1, 1, DIR_E, True, {
                 "role": "input", "item": item, "pickup_direction": DIR_W,
                 "drop_direction": DIR_E, "pickup_distance": 1, "drop_distance": 1}))
         ports.append(LocalPort(f"in_{item}_agg", "W", -2, row, DIR_E, "item", item,
                                "input", -1, arms=1))
     out_x = output_off
     out_y = 2 + H
-    out_name = inserter if output_dist == 1 else LONG_HANDED_INSERTER
+    out_name = (output_inserter if output_inserter is not None
+                else (inserter if output_dist == 1 else LONG_HANDED_INSERTER))
     entities.append(LocalEntity(
         "out_ins", out_name, "inserter", out_x, out_y, 1, 1, DIR_S, True, {
             "role": "output", "item": output_item, "pickup_direction": DIR_N,
@@ -697,13 +723,18 @@ def make_lane_producer_template(machine, recipe: Recipe, shared_items: list[str]
 
 def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
                            output_item: str, inserter: str, belt: str,
-                           count: int) -> BlockTemplate:
+                           count: int,
+                           input_inserter: str | None = None,
+                           output_inserter: str | None = None) -> BlockTemplate:
     """Machine row with shared input lanes on y=6 and output north on y=0."""
     W, H = machine.width, machine.height
-    key = "lane|row|" + "|".join([
+    key_parts = [
         machine.name, recipe.name, ",".join(input_items), output_item,
         inserter, belt, str(count),
-    ])
+    ]
+    if input_inserter is not None or output_inserter is not None:
+        key_parts += ["I", input_inserter or "", output_inserter or ""]
+    key = "lane|row|" + "|".join(key_parts)
     if key in _TEMPLATE_CACHE:
         return _TEMPLATE_CACHE[key]
     if len(input_items) != 2 or W < 2 or count < 2:
@@ -719,14 +750,15 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
         entities.append(LocalEntity(f"machine_{k}", machine.name, "machine", mx, 2,
                                     W, H, 0, True, {"recipe": recipe.name}))
         entities.append(LocalEntity(
-            f"in_ins_{k}", inserter, "inserter", mx + W // 2, in_ins_row, 1, 1,
-            DIR_N, True, {
+            f"in_ins_{k}", input_inserter or inserter, "inserter",
+            mx + W // 2, in_ins_row, 1, 1, DIR_N, True, {
                 "role": "input", "items": list(input_items),
                 "pickup_direction": DIR_S, "drop_direction": DIR_N,
                 "pickup_distance": 1, "drop_distance": 1}))
         ox = mx + W // 2
         entities.append(LocalEntity(
-            f"out_ins_{k}", inserter, "inserter", ox, 1, 1, 1, DIR_N, True, {
+            f"out_ins_{k}", output_inserter or inserter, "inserter",
+            ox, 1, 1, 1, DIR_N, True, {
                 "role": "output", "item": output_item, "pickup_direction": DIR_S,
                 "drop_direction": DIR_N, "pickup_distance": 1, "drop_distance": 1}))
     max_in_x = (count - 1) * W + (len(input_items) - 1)
@@ -752,10 +784,10 @@ def make_lane_row_template(machine, recipe: Recipe, input_items: list[str],
 
 def _parse_lane_spec(
         text: str,
-) -> list[tuple[int | tuple[int, ...], str, str, int]]:
+) -> list[tuple[Any, ...]]:
     if not text:
         return []
-    out: list[tuple[int | tuple[int, ...], str, str, int]] = []
+    out: list[tuple[Any, ...]] = []
     for part in text.split(","):
         fields = part.split(":")
         off_s, role_s, item = fields[0], fields[1], fields[2]
@@ -765,18 +797,22 @@ def _parse_lane_spec(
             off = tuple(int(x) for x in off_s.split("/"))
         else:
             off = int(off_s)
-        out.append((off, "input" if role_s == "i" else "output", item, dist))
+        spec: tuple[Any, ...] = (
+            off, "input" if role_s == "i" else "output", item, dist)
+        if len(fields) > 4 and fields[4]:
+            spec = (*spec, fields[4])
+        out.append(spec)
     return out
 
 
 def make_lane_line_template(machine, recipe: Recipe, count: int,
-                            top_spec: list[tuple[int | tuple[int, ...], str, str, int]],
-                            bottom_spec: list[tuple[int | tuple[int, ...], str, str, int]],
+                            top_spec: list[tuple[Any, ...]],
+                            bottom_spec: list[tuple[Any, ...]],
                             inserter: str, prefix: str = "lane|line|",
                             fluid_ports: list[tuple[str, str, str, int]] | None = None,
                             pipe: str = "pipe",
-                            west_spec: list[tuple[int | tuple[int, ...], str, str, int]] | None = None,
-                            east_spec: list[tuple[int | tuple[int, ...], str, str, int]] | None = None,
+                            west_spec: list[tuple[Any, ...]] | None = None,
+                            east_spec: list[tuple[Any, ...]] | None = None,
                             side_pads: tuple[int, int] | None = None,
                             port_splits: dict[str, int] | None = None,
                             direct_items: list[str] | None = None,
@@ -811,16 +847,17 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
         side_pads = (2 if west_spec or east_spec else 0,
                      2 if west_spec or east_spec else 0)
     left_pad, right_pad = side_pads or (0, 0)
-    top_s = ",".join(
-        f"{_off_text(off)}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
-        for off, role, item, dist in top_spec)
-    bottom_s = ",".join(
-        f"{_off_text(off)}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
-        for off, role, item, dist in bottom_spec)
+    def _arm_text(arm: tuple[Any, ...]) -> str:
+        off, role, item, dist = arm[:4]
+        text = f"{_off_text(off)}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
+        if len(arm) > 4 and arm[4]:
+            text += f":{arm[4]}"
+        return text
+
+    top_s = ",".join(_arm_text(arm) for arm in top_spec)
+    bottom_s = ",".join(_arm_text(arm) for arm in bottom_spec)
     def _side_s(spec):
-        return ",".join(
-            f"{_off_text(off)}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
-            for off, role, item, dist in spec)
+        return ",".join(_arm_text(arm) for arm in spec)
     segs = [
         machine.name, recipe.name, str(count), top_s, bottom_s, inserter,
     ]
@@ -859,12 +896,14 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
         for side, spec in (("top", top_spec), ("bottom", bottom_spec)):
             y = 1 if side == "top" else bottom_ins_y
             edge = "N" if side == "top" else "S"
-            for idx, (off, role, item, dist) in enumerate(spec):
+            for idx, arm in enumerate(spec):
+                off, role, item, dist = arm[:4]
                 off_k = off[k] if isinstance(off, tuple) else off
                 if off_k < 0:
                     continue
                 direction, pickup, drop = _edge_arm_dirs(edge, role)
-                arm_name = inserter if dist == 1 else LONG_HANDED_INSERTER
+                arm_name = (arm[4] if len(arm) > 4 and arm[4]
+                            else (inserter if dist == 1 else LONG_HANDED_INSERTER))
                 entities.append(LocalEntity(
                     f"{side}_{k}_{idx}", arm_name, "inserter", mx + int(off_k), y,
                     1, 1, direction, True, {
@@ -877,7 +916,8 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
             continue
         arm_x = left_pad - 1 if side_name == "W" else left_pad + count * W
         col_x = 0 if side_name == "W" else width - 1
-        for idx, (y_off, role, item, dist) in enumerate(spec):
+        for idx, arm in enumerate(spec):
+            y_off, role, item, dist = arm[:4]
             if dist != 1:
                 raise BlockError(f"{recipe.name}: side arms must use fast reach")
             if isinstance(y_off, tuple):
@@ -893,8 +933,10 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                     ins_dir, pickup, drop = DIR_W, DIR_E, DIR_W
                 else:
                     ins_dir, pickup, drop = DIR_E, DIR_W, DIR_E
+            side_inserter = (arm[4] if len(arm) > 4 and arm[4]
+                             else inserter)
             entities.append(LocalEntity(
-                f"{side_name.lower()}_{idx}", inserter, "inserter",
+                f"{side_name.lower()}_{idx}", side_inserter, "inserter",
                 arm_x, arm_y, 1, 1, ins_dir, True, {
                     "role": role, "item": _real_item(item),
                     "pickup_direction": pickup, "drop_direction": drop,
@@ -904,7 +946,8 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
     for side, spec in (("top", top_spec), ("bottom", bottom_spec)):
         groups: dict[tuple[str, str, int],
                       list[int | tuple[int, ...]]] = {}
-        for off, role, item, dist in spec:
+        for arm in spec:
+            off, role, item, dist = arm[:4]
             groups.setdefault((role, item, dist), []).append(off)
         for (role, token, dist), offs in sorted(groups.items()):
             if side == "top":
@@ -1539,10 +1582,26 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     perimeter (documented fallback).
     """
     belt = cfg.tiers.belt_max or "transport-belt"
-    inserter = cfg.tiers.inserter_max or "inserter"
     bonus = cfg.tiers.inserter_capacity_bonus
     bulk_bonus = cfg.tiers.bulk_inserter_capacity_bonus
-    rate = inserter_rate(reg, inserter, bonus, bulk_bonus)
+    try:
+        if is_multitype(cfg):
+            validate_inserter_config(cfg, reg)
+            inserter = max_near_inserter(cfg, reg)
+            rate = max_near_rate(cfg, reg)
+            lh_inserter_opt: str | None = max_far_inserter(cfg, reg)
+            lh_rate_opt = max_far_rate(cfg, reg)
+        else:
+            inserter = cfg.tiers.inserter_max or "inserter"
+            rate = inserter_rate(reg, inserter, bonus, bulk_bonus)
+            lh_inserter_opt = (
+                LONG_HANDED_INSERTER
+                if LONG_HANDED_INSERTER in reg.inserters else None)
+            lh_rate_opt = (
+                inserter_rate(reg, lh_inserter_opt, bonus, bulk_bonus)
+                if lh_inserter_opt is not None else 0.0)
+    except InserterSelectionError as exc:
+        raise BlockError(str(exc)) from exc
     pipe = cfg.tiers.pipe_max or "pipe"
     blocks: list[BlockInstance] = []
     compact_eligible, _compact_reason = compact_plan_eligible(plan, reg, cfg, rate)
@@ -1577,7 +1636,9 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
             per = effective_per(plan, node, recipe, allow_intermediate=False)
         inputs = {i.name: round(i.amount * per, 9) for i in recipe.ingredients}
         outputs = {r.name: round(r.amount * per, 9) for r in recipe.results}
-        if (item_in or item_out) and (rate <= 0 or inserter in cfg.tiers.inserter_deny):
+        if (item_in or item_out) and (
+                rate <= 0 or (not is_multitype(cfg)
+                              and inserter in cfg.tiers.inserter_deny)):
             raise BlockError(f"{node.recipe}: no permitted inserter with a positive capacity ({inserter})")
         parallel_in = _parallel_items(item_in, inputs, rate)
         parallel_out = _parallel_items(item_out, outputs, rate)
@@ -1589,19 +1650,26 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                 if info["kind"] == "producer":
                     tpl = make_lane_producer_template(
                         machine, recipe, info["shared"], info["unique"], info["output"],
-                        inserter, info.get("output_dist", 1), info.get("output_off"))
+                        inserter, info.get("output_dist", 1), info.get("output_off"),
+                        shared_inserters=info.get("shared_inserters"),
+                        unique_inserters=info.get("unique_inserters"),
+                        output_inserter=info.get("output_inserter"))
                     blocks.append(_make_block(node, recipe, tpl, 0, 1, inputs, outputs))
                 else:
                     tpl = make_lane_row_template(
                         machine, recipe, info["inputs"], info["output"], inserter, belt,
-                        node.machines)
+                        node.machines,
+                        input_inserter=info.get("input_inserter"),
+                        output_inserter=info.get("output_inserter"))
                     blocks.append(_make_block(node, recipe, tpl, 0, node.machines,
                                               inputs, outputs))
             elif compact_plan.kind == "line":
                 if info["kind"] == "consumer":
                     tpl = make_lane_row_template(
                         machine, recipe, info["inputs"], info["output"], inserter, belt,
-                        node.machines)
+                        node.machines,
+                        input_inserter=info.get("input_inserter"),
+                        output_inserter=info.get("output_inserter"))
                 else:
                     tpl = make_lane_line_template(
                         machine, recipe, node.machines, info["top_spec"],
@@ -1654,9 +1722,9 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                     blocks.append(_make_block(node, recipe, tpl, start, count, inputs, outputs))
                 continue
             if (not (fluid_in or fluid_out) and node.machines > 1 and len(plan.nodes) == 1
-                    and LONG_HANDED_INSERTER in reg.inserters):
-                lh_inserter = LONG_HANDED_INSERTER
-                lh_rate = inserter_rate(reg, lh_inserter, bonus, bulk_bonus)
+                    and lh_inserter_opt is not None):
+                lh_inserter = lh_inserter_opt
+                lh_rate = lh_rate_opt
                 for start in range(0, node.machines, max_count):
                     count = min(max_count, node.machines - start)
                     multi_tpl = make_parallel_multi_row_template(
@@ -1679,9 +1747,17 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
             for start in range(0, node.machines, max_count):
                 count = min(max_count, node.machines - start)
                 if cfg.place.compact_ports:
+                    if is_multitype(cfg):
+                        if lh_inserter_opt is None:
+                            raise BlockError(
+                                "tiers.inserter_types: no permitted reach-2 "
+                                "(long-handed) inserter for compact far lane")
+                        lh_compact = lh_inserter_opt
+                    else:
+                        lh_compact = LONG_HANDED_INSERTER
                     tpl = make_compact_row_template(
                         machine, recipe, item_in, item_out, belt, inserter,
-                        LONG_HANDED_INSERTER, count, cfg.place.split_input_sides)
+                        lh_compact, count, cfg.place.split_input_sides)
                 elif count > 1:
                     tpl = make_row_template(machine, recipe, item_in, item_out, belt, inserter, count,
                                             cfg.place.split_input_sides)
@@ -1748,20 +1824,39 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
     machine = reg.machines[block.machine]
     item_in, item_out, fluid_in, fluid_out = recipe_items(recipe, reg)
     belt = cfg.tiers.belt_max or "transport-belt"
-    inserter = cfg.tiers.inserter_max or "inserter"
+    try:
+        if is_multitype(cfg):
+            validate_inserter_config(cfg, reg)
+            inserter = max_near_inserter(cfg, reg)
+        else:
+            inserter = cfg.tiers.inserter_max or "inserter"
+    except InserterSelectionError as exc:
+        raise BlockError(str(exc)) from exc
     pipe = cfg.tiers.pipe_max or "pipe"
     if block.template.startswith("lane|"):
         parts = str(block.template).split("|")
         if parts[1] == "producer":
+            shared_ins = unique_ins = output_ins = None
+            if len(parts) > 13 and parts[10] == "I":
+                shared_ins = parts[11].split(",") if parts[11] else []
+                unique_ins = parts[12].split(",") if parts[12] else []
+                output_ins = parts[13] or None
             return make_lane_producer_template(
                 machine, recipe, parts[4].split(","),
                 parts[5].split(",") if parts[5] else [],
                 parts[6], parts[7], int(parts[8]) if len(parts) > 8 else 1,
-                int(parts[9]) if len(parts) > 9 else None)
+                int(parts[9]) if len(parts) > 9 else None,
+                shared_inserters=shared_ins, unique_inserters=unique_ins,
+                output_inserter=output_ins)
         if parts[1] == "row":
+            input_ins = output_ins = None
+            if len(parts) > 11 and parts[9] == "I":
+                input_ins = parts[10] or None
+                output_ins = parts[11] or None
             return make_lane_row_template(
                 machine, recipe, parts[4].split(","), parts[5], parts[6], parts[7],
-                int(parts[8]))
+                int(parts[8]), input_inserter=input_ins,
+                output_inserter=output_ins)
         if parts[1] == "line":
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
@@ -1844,12 +1939,23 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
         rate = inserter_rate(reg, inserter, bonus, bulk_bonus)
         inputs = _parallel_items(item_in, block.inputs, rate)
         outputs = _parallel_items(item_out, block.outputs, rate)
+        if is_multitype(cfg):
+            lh_inserter_opt = max_far_inserter(cfg, reg)
+            lh_rate_opt = max_far_rate(cfg, reg)
+        else:
+            lh_inserter_opt = LONG_HANDED_INSERTER
+            lh_rate_opt = inserter_rate(
+                reg, LONG_HANDED_INSERTER, bonus, bulk_bonus)
         if block.template.startswith("parallel|rowbus|"):
-            lh_inserter = LONG_HANDED_INSERTER
+            if is_multitype(cfg) and lh_inserter_opt is None:
+                raise BlockError(
+                    "tiers.inserter_types: no permitted reach-2 "
+                    "(long-handed) inserter for compact rowbus template")
+            lh_inserter = lh_inserter_opt or LONG_HANDED_INSERTER
             flipped = block.template.rsplit("|", 1)[-1] == "flip"
             tpl = make_compact_bus_row_template(
                 machine, recipe, item_in, item_out, inputs, outputs, inserter,
-                lh_inserter, rate, inserter_rate(reg, lh_inserter, bonus, bulk_bonus),
+                lh_inserter, rate, lh_rate_opt,
                 block.inputs, block.outputs, block.machines, belt, flipped=flipped)
             if tpl is not None:
                 return tpl
@@ -1863,19 +1969,32 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             return _parallel_row_template(machine, recipe, inputs, outputs, belt, inserter,
                                           block.machines, cfg.place.compact_ports)
         if block.template.startswith("parallel|multi|"):
-            lh_inserter = LONG_HANDED_INSERTER
+            if is_multitype(cfg) and lh_inserter_opt is None:
+                raise BlockError(
+                    "tiers.inserter_types: no permitted reach-2 "
+                    "(long-handed) inserter for parallel multi-row template")
+            lh_inserter = lh_inserter_opt or LONG_HANDED_INSERTER
             tpl = make_parallel_multi_row_template(
                 machine, recipe, item_in, item_out, inputs, outputs, inserter,
-                lh_inserter, rate, inserter_rate(reg, lh_inserter, bonus, bulk_bonus),
+                lh_inserter, rate, lh_rate_opt,
                 block.inputs, block.outputs, block.machines, belt)
             if tpl is not None:
                 return tpl
         return _parallel_template(machine, recipe, inputs, outputs, fluid_in, fluid_out,
                                   belt, inserter, pipe)
     if block.template.startswith("compact|"):
+        if is_multitype(cfg):
+            lh_compact_opt = max_far_inserter(cfg, reg)
+            if lh_compact_opt is None:
+                raise BlockError(
+                    "tiers.inserter_types: no permitted reach-2 "
+                    "(long-handed) inserter for compact template")
+            lh_compact = lh_compact_opt
+        else:
+            lh_compact = LONG_HANDED_INSERTER
         return make_compact_row_template(
             machine, recipe, item_in, item_out, belt, inserter,
-            LONG_HANDED_INSERTER, block.machines, cfg.place.split_input_sides)
+            lh_compact, block.machines, cfg.place.split_input_sides)
     if block.template.startswith("row|"):
         return make_row_template(machine, recipe, item_in, item_out,
                                  belt, inserter, block.machines,

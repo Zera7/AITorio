@@ -943,6 +943,32 @@ def _check_inserter_reach(layout: Layout, reg: Registry, cb: _CB):
             cb.add("error", "inserter_no_machine", f"{e.entity_id} cannot reach any machine", [e.entity_id])
 
 
+def _check_inserter_types(layout: Layout, reg: Registry, cb: _CB) -> bool:
+    """Validate that every inserter in a multitype layout is allowed."""
+    tiers_cfg = (layout.config or {}).get("tiers") or {}
+    raw = tiers_cfg.get("inserter_types")
+    if raw is None:
+        return False
+    deny = set(tiers_cfg.get("inserter_deny") or [])
+    allowed: list[str] = []
+    for value in raw:
+        name = str(value)
+        if name not in deny and name not in allowed:
+            allowed.append(name)
+    if not allowed:
+        cb.add("error", "inserter_types",
+               "tiers.inserter_types leaves no permitted inserter types")
+        return True
+    for e in _active_entities(layout):
+        if e.kind != "inserter":
+            continue
+        if e.name not in allowed:
+            cb.add("error", "inserter_type_not_allowed",
+                   f"inserter {e.name!r} is not in tiers.inserter_types "
+                   f"{allowed}", [e.entity_id], [e.x, e.y])
+    return True
+
+
 def _check_inserter_throughput(layout: Layout, plan: Plan, reg: Registry, cb: _CB) -> dict | None:
     """Bound simultaneous targets with ideal transport between placed machines."""
     if not plan.products or not plan.nodes:
@@ -2449,6 +2475,7 @@ def validate_layout(layout: Layout, plan: Plan, blocks, reg: Registry) -> Valida
     _check_inserter_reach(layout, reg, cb)
     _check_inserter_belt_target(layout, cb)
     _check_inserter_distance(layout, reg, cb)
+    multitype_checked = _check_inserter_types(layout, reg, cb)
     throughput = _check_inserter_throughput(layout, plan, reg, cb)
     _check_through_outputs(layout, blocks, reg, cb)
     _check_mass_balance(layout, plan, blocks, cb)
@@ -2486,6 +2513,8 @@ def validate_layout(layout: Layout, plan: Plan, blocks, reg: Registry) -> Valida
               {"name": "pipe_network"},
               {"name": "net_connectivity"}, {"name": "entity_on_terminal"},
               {"name": "inserter_belt_target"}]
+    if multitype_checked:
+        checks.append({"name": "inserter_types"})
     if any(p.through for b in blocks for p in b.ports):
         checks.append({"name": "through_outputs"})
     if _strict_feeds(layout):

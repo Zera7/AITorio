@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 
 class ConfigError(Exception):
@@ -16,6 +16,11 @@ class TierConfig(BaseModel):
     belt_max: str | None = None
     belt_deny: list[str] = Field(default_factory=list)
     inserter_max: str | None = None
+    # Multitype inserter mode: when set, this list is authoritative and
+    # ``inserter_max`` is kept only for backward compatibility.  ``None`` keeps
+    # the legacy single-inserter behavior and byte-identical artifacts.
+    inserter_types: list[str] | None = None
+    inserter_priority: list[str] | None = None
     inserter_deny: list[str] = Field(default_factory=list)
     # Extra items per swing from inserter capacity research.
     # ``inserter_capacity_bonus`` is "inserter-stack-size-bonus" for non-bulk
@@ -28,6 +33,29 @@ class TierConfig(BaseModel):
     pole_deny: list[str] = Field(default_factory=list)
     pipe_max: str | None = None
     pipeline_deny: list[str] = Field(default_factory=list)
+
+    @field_validator("inserter_types")
+    @classmethod
+    def _validate_inserter_types(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        if len(value) == 0:
+            raise ValueError(
+                "tiers.inserter_types: at least one inserter type is required")
+        if any(not str(x).strip() for x in value):
+            raise ValueError(
+                "tiers.inserter_types: inserter type names must be non-empty")
+        return [str(x) for x in value]
+
+    @field_validator("inserter_priority")
+    @classmethod
+    def _validate_inserter_priority(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        if any(not str(x).strip() for x in value):
+            raise ValueError(
+                "tiers.inserter_priority: inserter type names must be non-empty")
+        return [str(x) for x in value]
 
 
 class WeightConfig(BaseModel):
@@ -183,4 +211,10 @@ def _validate_semantics(cfg: Config) -> None:
 
 def config_to_dict(cfg: Config) -> dict[str, Any]:
     d = cfg.model_dump()
+    tiers = d.get("tiers")
+    if isinstance(tiers, dict):
+        if tiers.get("inserter_types") is None:
+            tiers.pop("inserter_types", None)
+        if tiers.get("inserter_priority") is None:
+            tiers.pop("inserter_priority", None)
     return d

@@ -14,6 +14,7 @@ import math
 import random
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from typing import Any
 
 from .belt_rules import (
     DIR_E,
@@ -24,6 +25,14 @@ from .belt_rules import (
 )
 from .config import Config
 from .inserter_rates import inserter_rate
+from .inserter_select import (
+    InserterSelectionError,
+    is_multitype,
+    max_far_rate,
+    near_types,
+    select_inserter,
+    validate_inserter_config,
+)
 from .model import Plan, Recipe, Registry
 
 LONG_HANDED_INSERTER = "long-handed-inserter"
@@ -228,6 +237,27 @@ def _lane_chain_plan(
         consumer.node_id: {"kind": "consumer", "inputs": lane_order,
                            "output": c_out[0]},
     }
+    if is_multitype(cfg):
+        try:
+            for p in producers:
+                nid = p.node_id
+                info[nid]["shared_inserters"] = [
+                    select_inserter(cfg, reg, flows[nid][0][it], 1)
+                    for it in shared]
+                info[nid]["unique_inserters"] = [
+                    select_inserter(cfg, reg, flows[nid][0][it], 1)
+                    for it in info[nid]["unique"]]
+                info[nid]["output_inserter"] = select_inserter(
+                    cfg, reg, flows[nid][1][info[nid]["output"]], 1)
+            c_nid = consumer.node_id
+            c_in_flow = max(
+                0.0, sum(flows[c_nid][0].get(it, 0.0) for it in c_in))
+            info[c_nid]["input_inserter"] = select_inserter(
+                cfg, reg, c_in_flow, 1)
+            info[c_nid]["output_inserter"] = select_inserter(
+                cfg, reg, flows[c_nid][1].get(c_out[0], 0.0), 1)
+        except InserterSelectionError:
+            return None
     return info, per, [p1.node_id, p2.node_id, consumer.node_id]
 
 
@@ -285,6 +315,8 @@ def _solve_lane_line_order(
     output_flows: dict[str, dict[str, float]],
     rate_fast: float,
     rate_lh: float,
+    cfg: Config,
+    reg: Registry,
 ) -> dict[str, dict] | None:
     """Try one left-to-right block order for the two-row lane packing."""
     x_start: dict[str, int] = {}
@@ -395,25 +427,44 @@ def _solve_lane_line_order(
     info_nodes: dict[str, dict] = {}
     for nid in nodes:
         if nid == consumer_id:
-            info_nodes[nid] = {"kind": "consumer", "inputs": c_ins, "output": c_product}
+            info_nodes[nid] = {"kind": "consumer", "inputs": c_ins,
+                               "output": c_product}
+            if is_multitype(cfg):
+                try:
+                    c_in_flow = sum(
+                        per[nid] * input_amounts[nid].get(it, 0.0)
+                        for it in c_ins)
+                    info_nodes[nid]["input_inserter"] = select_inserter(
+                        cfg, reg, c_in_flow, 1)
+                    info_nodes[nid]["output_inserter"] = select_inserter(
+                        cfg, reg, output_flows[nid].get(c_product, 0.0), 1)
+                except InserterSelectionError:
+                    return None
             continue
-        top_spec: list[tuple[int, str, str, int]] = []
-        bottom_spec: list[tuple[int, str, str, int]] = []
+        top_spec: list[tuple[Any, ...]] = []
+        bottom_spec: list[tuple[Any, ...]] = []
+        multitype = is_multitype(cfg)
         for side, spec in (("top", top_spec), ("bottom", bottom_spec)):
-            arms: list[tuple[str, str, int]] = []
+            arms: list[tuple[str, str, int, str | None]] = []
             for item in sorted(input_arms[nid]):
                 if assignments.get(item) == side:
                     dist = 2 if side == "top" and item in far_top else 1
+                    if dist == 2 and rate_lh <= 0:
+                        return None
                     arm_rate = rate_lh if dist == 2 else rate_fast
                     flow = per[nid] * input_amounts[nid][item]
                     n_arms = max(1, math.ceil(flow / arm_rate - 1e-9))
-                    arms.extend([("input", item, dist)] * n_arms)
+                    arm_type = (select_inserter(cfg, reg, flow / n_arms, dist)
+                                if multitype else None)
+                    arms.extend([("input", item, dist, arm_type)] * n_arms)
             for item in sorted(output_arms[nid]):
                 if assignments.get(item) == side:
                     dist = 1
                     flow = output_flows[nid][item]
                     n_arms = max(1, math.ceil(flow / rate_fast - 1e-9))
-                    arms.extend([("output", item, dist)] * n_arms)
+                    arm_type = (select_inserter(cfg, reg, flow / n_arms, dist)
+                                if multitype else None)
+                    arms.extend([("output", item, dist, arm_type)] * n_arms)
             if len(arms) > W:
                 return None
             direct_item = c_ins[1] if len(c_ins) == 2 else ""
@@ -424,8 +475,12 @@ def _solve_lane_line_order(
                 offsets = [max(0, W // 2)]
             else:
                 offsets = list(range(len(arms)))
-            for off, (role, item, dist) in zip(offsets, arms, strict=True):
-                spec.append((off, role, item, dist))
+            for off, (role, item, dist, arm_type) in zip(
+                    offsets, arms, strict=True):
+                if multitype and arm_type is not None:
+                    spec.append((off, role, item, dist, arm_type))
+                else:
+                    spec.append((off, role, item, dist))
         info_nodes[nid] = {"kind": "producer", "top_spec": top_spec,
                            "bottom_spec": bottom_spec}
     return info_nodes
@@ -462,7 +517,8 @@ def _line_audit_supplied_terminals(
             ("top", "top", 0, 1),
             ("bottom", "bottom", 3 + H, 2 + H),
         ):
-            for off, role, item, _dist in info[f"{side}_spec"]:
+            for arm in info[f"{side}_spec"]:
+                off, role, item, _dist = arm[:4]
                 all_items.add(item)
                 for k in range(count):
                     x = x_start[nid] + k * W + off
@@ -618,7 +674,8 @@ def _line_split_blocked_arms(
             continue
         spec = info[f"{failed_row}_spec"]
         count = nodes[nid].machines
-        for off, role, item, _dist in spec:
+        for arm in spec:
+            off, role, item, _dist = arm[:4]
             if role != "input" or item != failed_item:
                 continue
             for k in range(count):
@@ -631,8 +688,8 @@ def _line_split_blocked_arms(
     other_row = "bottom" if failed_row == "top" else "top"
     side_spec = info_nodes[target][f"{failed_row}_spec"]
     other_spec = info_nodes[target][f"{other_row}_spec"]
-    counts = Counter(item for _off, role, item, _dist in side_spec
-                     if role == "input" and item != failed_item)
+    counts = Counter(arm[2] for arm in side_spec
+                     if arm[1] == "input" and arm[2] != failed_item)
     for cand_item, cand_count in sorted(counts.items(),
                                         key=lambda pair: (-pair[1], pair[0])):
         only_in_target = True
@@ -642,27 +699,25 @@ def _line_split_blocked_arms(
             info = info_nodes.get(nid, {})
             if f"{failed_row}_spec" not in info:
                 continue
-            if any(role == "input" and item == cand_item
-                   for _off, role, item, _dist in info[f"{failed_row}_spec"]):
+            if any(arm[1] == "input" and arm[2] == cand_item
+                   for arm in info[f"{failed_row}_spec"]):
                 only_in_target = False
                 break
         if not only_in_target:
             continue
         if len(other_spec) + cand_count > W:
             continue
-        if any(item == cand_item and role == "output"
+        if any(arm[2] == cand_item and arm[1] == "output"
                for side_key in ("top_spec", "bottom_spec")
-               for _off, role, item, _dist in info_nodes[target].get(side_key, [])):
+               for arm in info_nodes[target].get(side_key, [])):
             continue
         keep_side = [arm for arm in side_spec
                      if not (arm[1] == "input" and arm[2] == cand_item)]
         moved = [arm for arm in side_spec
                  if arm[1] == "input" and arm[2] == cand_item]
-        combined = list(other_spec) + [
-            (off, role, item, dist) for off, role, item, dist in moved
-        ]
+        combined = list(other_spec) + list(moved)
         combined.sort(key=lambda arm: (0 if arm[1] == "input" else 1, arm[2], arm[3]))
-        repacked = [(off, arm[1], arm[2], arm[3])
+        repacked = [(off, *arm[1:])
                     for off, arm in enumerate(combined)]
         out: dict[str, dict] = {}
         for nid, info in info_nodes.items():
@@ -770,10 +825,8 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
                 continue
             if ing.name in prod_of_item:
                 demand[ing.name] = demand.get(ing.name, 0.0) + ing.amount * total
-    lh_rate = inserter_rate(reg, LONG_HANDED_INSERTER,
-                            cfg.tiers.inserter_capacity_bonus,
-                            cfg.tiers.bulk_inserter_capacity_bonus)
-    if lh_rate <= 0:
+    lh_rate = max_far_rate(cfg, reg)
+    if lh_rate <= 0 and not is_multitype(cfg):
         return None
     # Arm counts per machine and per item.
     input_amounts: dict[str, dict[str, float]] = {}
@@ -822,7 +875,7 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
             order, nodes, W, prod_of_item, consumers_of, all_items, fixed,
             consumer_id, input_arms, output_arms, c_ins, c_product,
             set(plan.supplied), side_item, per, input_amounts, output_flows,
-            rate, lh_rate)
+            rate, lh_rate, cfg, reg)
         if info_nodes is not None:
             failed_item, failed_row = _line_audit_supplied_terminals(
                 order, info_nodes, nodes, W, H, set(plan.supplied), c_ins,
@@ -975,16 +1028,37 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
     per = {nid: crafts_total[nid] / nodes[nid].machines for nid in nodes}
     input_arms: dict[str, dict[str, int]] = {}
     output_arms: dict[str, dict[str, int]] = {}
+    input_flows: dict[str, dict[str, float]] = {}
+    output_flows: dict[str, dict[str, float]] = {}
     for nid in nodes:
         recipe = recipes[nid]
         amt: dict[str, float] = {}
         for ing in recipe.ingredients:
             if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
                 amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
-        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
-                           for it, a in amt.items()}
+        input_flows[nid] = {it: per[nid] * a for it, a in amt.items()}
+        input_arms[nid] = {it: max(1, math.ceil(flow / rate - 1e-9))
+                           for it, flow in input_flows[nid].items()}
         res = recipe.results[0]
-        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
+        output_flows[nid] = {res.name: per[nid] * res.amount}
+        output_arms[nid] = {
+            item: max(1, math.ceil(flow / rate - 1e-9))
+            for item, flow in output_flows[nid].items()}
+    multitype = is_multitype(cfg)
+    arm_types_by_node: dict[str, dict[tuple[str, str], str]] = {}
+    if multitype:
+        try:
+            for nid in nodes:
+                types: dict[tuple[str, str], str] = {}
+                for item, n_arms in input_arms[nid].items():
+                    types[("input", item)] = select_inserter(
+                        cfg, reg, input_flows[nid][item] / max(1, n_arms), 1)
+                for item, n_arms in output_arms[nid].items():
+                    types[("output", item)] = select_inserter(
+                        cfg, reg, output_flows[nid][item] / max(1, n_arms), 1)
+                arm_types_by_node[nid] = types
+        except InserterSelectionError as exc:
+            raise UnsupportedCompactPlanError(str(exc)) from exc
     produced_items = sorted(prod_of_item)
     supplied_items = sorted(set(plan.supplied)
                             | {it for nid in nodes for it in input_arms[nid]
@@ -1061,18 +1135,25 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
             offsets: dict[tuple[str, str], tuple[int, ...]] = {}
             for (nid, side, _cands), offs in zip(offset_axes, combo, strict=True):
                 offsets[nid, side] = offs
-            specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+            specs: dict[str, dict[str, list[tuple[Any, ...]]]] = {}
             for nid in order:
                 W = machines[nid].width
-                node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+                node_spec: dict[str, list[tuple[Any, ...]]] = {}
                 for side in ("top", "bottom"):
                     arms = side_arms[nid][side]
                     if not arms:
                         node_spec[side] = []
                         continue
                     offs = offsets[nid, side]
-                    node_spec[side] = [(off, role, item, 1)
-                                       for off, (role, item) in zip(offs, arms, strict=True)]
+                    if multitype:
+                        node_spec[side] = [
+                            (off, role, item, 1,
+                             arm_types_by_node[nid][(role, item)])
+                            for off, (role, item) in zip(offs, arms, strict=True)]
+                    else:
+                        node_spec[side] = [
+                            (off, role, item, 1)
+                            for off, (role, item) in zip(offs, arms, strict=True)]
                 specs[nid] = node_spec
             drop_xs: dict[str, list[int]] = defaultdict(list)
             pick_xs: dict[str, list[int]] = defaultdict(list)
@@ -1082,7 +1163,8 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                 count = nodes[nid].machines
                 for side in ("top", "bottom"):
                     arm_y = 1 if side == "top" else 2 + H
-                    for off, role, item, _dist in specs[nid][side]:
+                    for arm in specs[nid][side]:
+                        off, role, item = arm[:3]
                         for k in range(count):
                             x = block_x[nid] + k * W + off
                             arm_occ[arm_y].add(x)
@@ -1537,12 +1619,24 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         crafts_total[nid] = total
     per = {nid: crafts_total[nid] / all_nodes[nid].machines for nid in all_nodes}
     consumers_of_item = consumers_of_out
-    lh_rate = inserter_rate(reg, LONG_HANDED_INSERTER,
-                            cfg.tiers.inserter_capacity_bonus,
-                            cfg.tiers.bulk_inserter_capacity_bonus)
-    if lh_rate <= 0:
-        raise UnsupportedCompactPlanError(
-            "grid compact layout requires a positive long-handed inserter rate")
+    multitype = is_multitype(cfg)
+    if multitype:
+        try:
+            validate_inserter_config(cfg, reg)
+        except InserterSelectionError as exc:
+            raise UnsupportedCompactPlanError(str(exc)) from exc
+        lh_rate = max_far_rate(cfg, reg)
+        if lh_rate <= 0:
+            raise UnsupportedCompactPlanError(
+                "grid compact layout requires a permitted reach-2 "
+                "(long-handed) inserter for far service bands")
+    else:
+        lh_rate = inserter_rate(reg, LONG_HANDED_INSERTER,
+                                cfg.tiers.inserter_capacity_bonus,
+                                cfg.tiers.bulk_inserter_capacity_bonus)
+        if lh_rate <= 0:
+            raise UnsupportedCompactPlanError(
+                "grid compact layout requires a positive long-handed inserter rate")
     input_flow: dict[str, dict[str, float]] = {}
     output_flow: dict[str, dict[str, float]] = {}
     input_arms: dict[str, dict[str, int]] = {}
@@ -2186,10 +2280,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     return "top", dist
             return None
 
-        specs: dict[str, dict[str, list[tuple[
-            int | tuple[int, ...], str, str, int]]]] = {}
+        specs: dict[str, dict[str, list[tuple[Any, ...]]]] = {}
         fluid_specs: dict[str, list[tuple[str, str, str, int]]] = {}
-        side_specs_info: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+        side_specs_info: dict[str, dict[str, list[tuple[Any, ...]]]] = {}
         side_product_items: set[str] = set()
         side_input_coords: list[tuple[str, int]] = []
         long_hands = 0
@@ -2202,6 +2295,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             Wn = W_by_node[nid]
             count = nodes[nid].machines
             by_side: dict[str, list[tuple[str, str, int]]] = {"top": [], "bottom": []}
+            arm_types: dict[tuple[str, str, int], str] = {}
             for item in sorted(input_stream_flow[nid]):
                 band_y = assign[item][0]
                 edge_info = item_edge(nid, band_y, item)
@@ -2209,6 +2303,13 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     return None
                 side, dist = edge_info
                 n_arms = arm_count_for(nid, "input", item, dist)
+                if multitype:
+                    try:
+                        arm_types[("input", item, dist)] = select_inserter(
+                            cfg, reg, input_stream_flow[nid][item] / max(1, n_arms),
+                            dist)
+                    except InserterSelectionError:
+                        return None
                 by_side[side].extend([("input", item, dist)] * n_arms)
             out_real = item_io[nid][1][0]
             for out_item in streams_by_real.get(out_real, [out_real]):
@@ -2221,6 +2322,14 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     return None
                 out_arms = 1 if out_item in direct_chest_items else arm_count_for(
                     nid, "output", out_item, dist)
+                if multitype:
+                    try:
+                        arm_types[("output", out_item, dist)] = select_inserter(
+                            cfg, reg,
+                            output_stream_flow[nid].get(out_item, 0.0)
+                            / max(1, out_arms), dist)
+                    except InserterSelectionError:
+                        return None
                 by_side[side].extend([("output", out_item, dist)] * out_arms)
             split = _split_side_arms(
                 nid, by_side["top"], by_side["bottom"])
@@ -2228,10 +2337,34 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 return None
             kept_top, kept_bottom, side_specs = split
             by_side = {"top": kept_top, "bottom": kept_bottom}
+            if multitype and side_specs:
+                side_counts: Counter[tuple[str, str]] = Counter()
+                for role, item, _dist in kept_top + kept_bottom:
+                    side_counts[(role, item)] += 1
+                for side_list in side_specs.values():
+                    for arm in side_list:
+                        side_counts[(arm[1], arm[2])] += 1
+                typed_sides: dict[str, list[tuple[Any, ...]]] = {}
+                for side_name, side_list in side_specs.items():
+                    typed_list: list[tuple[Any, ...]] = []
+                    for arm in side_list:
+                        off_v, role_v, item_v, dist_v = arm[:4]
+                        flow_v = (input_stream_flow[nid].get(item_v, 0.0)
+                                  if role_v == "input"
+                                  else output_stream_flow[nid].get(item_v, 0.0))
+                        try:
+                            type_v = select_inserter(
+                                cfg, reg,
+                                flow_v / max(1, side_counts[(role_v, item_v)]), 1)
+                        except InserterSelectionError:
+                            return None
+                        typed_list.append((off_v, role_v, item_v, dist_v, type_v))
+                    typed_sides[side_name] = typed_list
+                side_specs = typed_sides
             if nid in side_capable:
                 side_specs_info[nid] = side_specs
             lpad = left_pad_by_node[nid]
-            node_spec: dict[str, list[tuple[int | tuple[int, ...], str, str, int]]] = {}
+            node_spec: dict[str, list[tuple[Any, ...]]] = {}
             used_offsets: dict[str, list[int]] = {"top": [], "bottom": []}
             for side in ("top", "bottom"):
                 arms = by_side[side]
@@ -2241,15 +2374,23 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     0 if arm[0] == ("input" if large_grid_mode else "output")
                     else 1, arm[1], arm[2]))
                 offs = side_arm_offsets(nid, side, arms)
-                node_spec[side] = [(off, role, item, dist)
-                                   for off, (role, item, dist) in zip(offs, arms, strict=True)]
+                if multitype:
+                    node_spec[side] = [
+                        (off, role, item, dist,
+                         arm_types[(role, item, dist)])
+                        for off, (role, item, dist) in zip(offs, arms, strict=True)]
+                else:
+                    node_spec[side] = [
+                        (off, role, item, dist)
+                        for off, (role, item, dist) in zip(offs, arms, strict=True)]
                 for off in offs:
                     if isinstance(off, tuple):
                         used_offsets[side].extend(v for v in off if v >= 0)
                     elif int(off) >= 0:
                         used_offsets[side].append(int(off))
                 arm_y = block_y[nid] + (1 if side == "top" else 5)
-                for off, role, item, dist in node_spec[side]:
+                for arm in node_spec[side]:
+                    off, role, item, dist = arm[:4]
                     if dist == 2:
                         long_hands += count
                         if (role == "output"
@@ -2275,7 +2416,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 col_x = block_x[nid] + (
                     0 if side_name == "W"
                     else lpad + count * Wn + 1)
-                for y_off, role, item, _dist in side_list:
+                for arm in side_list:
+                    y_off, role, item, _dist = arm[:4]
                     arms_global[block_y[nid] + 2 + y_off].add(arm_x)
                     if role == "input":
                         pick_xs[item].append(col_x)
@@ -2300,7 +2442,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             if dest_row != yr0 + 4 + H_side:
                 return None
             for side in ("top", "bottom"):
-                for off, role, item, dist in specs[pn][side]:
+                for arm in specs[pn][side]:
+                    off, role, item, dist = arm[:4]
                     if role != "output" or item != wrapped_item:
                         continue
                     if side != "bottom" or dist != 1:
@@ -2694,9 +2837,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             if _direct_here:
                 info_nodes[nid]["direct_items"] = _direct_here
             if wrapped_item is not None and any(
-                    item == wrapped_item
+                    arm[2] == wrapped_item
                     for side in ("top", "bottom")
-                    for _off, _role, item, _dist in specs[nid][side]):
+                    for arm in specs[nid][side]):
                 info_nodes[nid]["wrapped_items"] = [wrapped_item]
             node_splits = {
                 tok: splits for tok in input_stream_flow[nid]
@@ -3948,9 +4091,11 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     _belt_produced = [
         tok for tok in produced_items if tok not in direct_chest_items]
     _wrap_candidates = sorted(
-        tok for tok in _belt_produced
-        if nodes[prod_of_stream[tok]].machines == 1
-        and stream_real.get(tok, tok) == tok)
+        (tok for tok in _belt_produced
+         if nodes[prod_of_stream[tok]].machines == 1
+         and stream_real.get(tok, tok) == tok),
+        key=lambda tok: (
+            len(consumers_of_item.get(stream_real.get(str(tok), str(tok)), [])), str(tok)))
     min_rows = 1 if (direct_chest_items and (
         len(_belt_produced) <= 4 or _wrap_candidates)) else 2
     for rows in range(min_rows, min(max_rows, len(node_ids)) + 1):
@@ -4633,7 +4778,16 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
         return False, (
             f"plan has {total_machines} machines "
             f"(compact limit is {machine_limit})")
-    if LONG_HANDED_INSERTER not in reg.inserters:
+    if is_multitype(cfg):
+        try:
+            validate_inserter_config(cfg, reg)
+        except InserterSelectionError as exc:
+            return False, str(exc)
+        if not near_types(cfg, reg):
+            return False, (
+                "tiers.inserter_types: no permitted reach-1 inserter type "
+                "for near lanes")
+    elif LONG_HANDED_INSERTER not in reg.inserters:
         return False, f"no {LONG_HANDED_INSERTER!r} in registry for compact far-lane templates"
     if rate <= 0:
         return False, "inserter rate is not positive"

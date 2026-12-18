@@ -6,8 +6,14 @@ from dataclasses import dataclass
 
 import highspy
 
-from .config import Config
+from .config import Config, config_to_dict
 from .inserter_rates import inserter_limited_speed, inserter_rate
+from .inserter_select import (
+    InserterSelectionError,
+    is_multitype,
+    max_far_rate,
+    max_near_inserter,
+)
 from .model import Plan, PlanEdge, PlanNode, Recipe, Registry
 
 
@@ -269,7 +275,10 @@ def _integerize(cfg, reg, recipes, choices, x):
             raise PlanError(f"mass balance deficit for '{item}' after integerization")
     # Ensure each multi-machine recipe can physically fit its inserter arms
     # into the two machine edges while keeping the total craft rate fixed.
-    arm_inserter = cfg.tiers.inserter_max or "inserter"
+    try:
+        arm_inserter = max_near_inserter(cfg, reg)
+    except InserterSelectionError as exc:
+        raise PlanError(str(exc)) from exc
     arm_rate = inserter_rate(
         reg, arm_inserter, cfg.tiers.inserter_capacity_bonus,
         cfg.tiers.bulk_inserter_capacity_bonus)
@@ -334,10 +343,7 @@ def _integerize(cfg, reg, recipes, choices, x):
         # a full near edge and still overflow every machine edge at far range,
         # add whole machines for the recipe until the far arm demand fits one
         # edge; craft rate and material balance stay tied to the LP program.
-        lh_inserter = "long-handed-inserter"
-        lh_rate = inserter_rate(
-            reg, lh_inserter, cfg.tiers.inserter_capacity_bonus,
-            cfg.tiers.bulk_inserter_capacity_bonus)
+        lh_rate = max_far_rate(cfg, reg)
         if lh_rate > 0 and len(item_types) > 16:
             for n in names:
                 m = machines[n]
@@ -380,6 +386,33 @@ def _integerize(cfg, reg, recipes, choices, x):
                             raise PlanError(
                                 f"cannot fit far inserter arms for recipe '{n}'")
                         break
+    if is_multitype(cfg):
+        lh_rate = max_far_rate(cfg, reg)
+        belt = reg.belts.get(cfg.tiers.belt_max or "transport-belt")
+        lane_cap = belt.items_per_s * 0.5 if belt is not None else 7.5
+        if lh_rate > 0 and lane_cap > 0:
+            for n in names:
+                m = machines[n]
+                if m <= 0 or rate[n] <= 0:
+                    continue
+                recipe = recipes[n]
+                machine = reg.machines[choices[n].name]
+                top_cap, bottom_cap = _recipe_side_arm_caps(
+                    recipe, reg, machine)
+                max_cap = max(top_cap, bottom_cap)
+                if max_cap <= 1:
+                    continue
+                for res in recipe.results:
+                    if res.type != "item" or res.name in reg.fluids or res.amount <= 0:
+                        continue
+                    total_flow = rate[n] * res.amount
+                    streams = max(1, math.ceil(total_flow / lane_cap - 1e-9))
+                    while m < 4096 and max(
+                            1, math.ceil(total_flow / (m * streams * lh_rate) - 1e-9)
+                    ) >= max_cap:
+                        m += 1
+                    if m != machines[n]:
+                        machines[n] = m
     return machines, rate
 
 
@@ -429,7 +462,10 @@ def build_plan(cfg: Config, reg: Registry) -> Plan:
     names = _allowed_recipes(cfg, reg)
     recipes = {n: reg.recipes[n] for n in names}
     choices: dict[str, MachineChoice] = {}
-    inserter = cfg.tiers.inserter_max or "inserter"
+    try:
+        inserter = max_near_inserter(cfg, reg)
+    except InserterSelectionError as exc:
+        raise PlanError(str(exc)) from exc
     has_inserter_stats = inserter_rate(
         reg, inserter, cfg.tiers.inserter_capacity_bonus,
         cfg.tiers.bulk_inserter_capacity_bonus) > 0
@@ -591,7 +627,7 @@ def build_plan(cfg: Config, reg: Registry) -> Plan:
         })
 
     return Plan(
-        config=cfg.model_dump(),
+        config=config_to_dict(cfg),
         nodes=nodes,
         edges=sorted(edges, key=lambda e: (e.item, e.source, e.sink)),
         supplied=dict(sorted(supply_rates.items())),

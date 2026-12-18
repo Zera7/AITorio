@@ -269,9 +269,17 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
         for m in reg.machines.values():
             if r.category in m.categories:
                 categories.setdefault(r.category, set()).add(m.name)
+    inserter_choices = []
+    for n in sorted(reg.inserters):
+        tier = reg.inserters[n]
+        inserter_choices.append({
+            "id": n, "display": d("entity", n),
+            "reach": tier.reach, "items_per_s": tier.items_per_s,
+            "stack_size": tier.stack_size,
+        })
     tiers = {
         "belts": [{"id": n, "display": d("entity", n)} for n in sorted(reg.belts)],
-        "inserters": [{"id": n, "display": d("entity", n)} for n in sorted(reg.inserters)],
+        "inserters": inserter_choices,
         "poles": [{"id": n, "display": d("entity", n)} for n in sorted(reg.poles)],
         "pipes": [{"id": n, "display": d("entity", n)} for n in sorted(reg.pipes)],
     }
@@ -317,6 +325,8 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
             "weights": dict(DEFAULT_WEIGHTS),
             "machines": default_machines,
             "inserter_max": "fast-inserter" if "fast-inserter" in reg.inserters else "inserter",
+            "inserter_types": ["fast-inserter" if "fast-inserter" in reg.inserters else "inserter"],
+            "inserter_priority": [],
             "inserter_capacity_bonus": 0,
             "bulk_inserter_capacity_bonus": 0,
             "pole_max": "substation" if "substation" in reg.poles else "small-electric-pole",
@@ -405,6 +415,36 @@ def config_from_payload(payload: dict[str, Any], reg: Registry) -> dict[str, Any
         "pole_types": pole_types,
         "pipe_max": tiers_in.get("pipe_max") or "pipe",
     }
+    raw_inserter_types = tiers_in.get("inserter_types")
+    if raw_inserter_types is not None:
+        if not isinstance(raw_inserter_types, list):
+            raise PlanPayloadError("tiers.inserter_types: must be a list of inserter names")
+        clean_types: list[str] = []
+        for value in raw_inserter_types:
+            name = str(value)
+            if name not in reg.inserters:
+                raise PlanPayloadError(
+                    f"tiers.inserter_types: unknown inserter '{name}'")
+            if name not in clean_types:
+                clean_types.append(name)
+        if not clean_types:
+            raise PlanPayloadError(
+                "tiers.inserter_types: at least one inserter type is required")
+        tiers["inserter_types"] = clean_types
+    raw_priority = tiers_in.get("inserter_priority")
+    if raw_priority is not None:
+        if not isinstance(raw_priority, list):
+            raise PlanPayloadError(
+                "tiers.inserter_priority: must be a list of inserter names")
+        clean_priority: list[str] = []
+        for value in raw_priority:
+            name = str(value)
+            if name not in reg.inserters:
+                raise PlanPayloadError(
+                    f"tiers.inserter_priority: unknown inserter '{name}'")
+            if name not in clean_priority:
+                clean_priority.append(name)
+        tiers["inserter_priority"] = clean_priority
     if tiers["belt_max"] not in reg.belts:
         raise PlanPayloadError(f"tiers.belt_max: unknown belt '{tiers['belt_max']}'")
     if tiers["inserter_max"] not in reg.inserters:
