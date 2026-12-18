@@ -1,0 +1,1362 @@
+"""Unified compact lane-chain planner for small item-only DAGs.
+
+This module owns eligibility checks and the deterministic chain -> line ->
+general strategy cascade.  Blocks and templates stay in ``blocks.py``;
+``lane_chain.py`` builds the physical belt/bus geometry from the planned specs.
+It depends only on the domain model, config and shared belt rules, so it never
+imports ``blocks`` (no cycles).
+"""
+from __future__ import annotations
+
+import itertools
+import math
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+
+from .belt_rules import (
+    DIR_E,
+    produced_output_lane,
+    supplied_terminal_lane,
+    terminal_side_dy,
+    upstream_tile,
+)
+from .config import Config
+from .inserter_rates import inserter_rate
+from .model import Plan, Recipe, Registry
+
+LONG_HANDED_INSERTER = "long-handed-inserter"
+
+
+class UnsupportedCompactPlanError(Exception):
+    """A compact-eligible plan cannot be packed with the compact templates."""
+
+
+@dataclass
+class CompactPlan:
+    """One chosen compact strategy for a small item-only DAG.
+
+    ``kind`` is ``"chain"``, ``"line"`` or ``"general"``.  ``nodes`` holds the
+    per-node template specs consumed by ``build_blocks``; ``per`` is the
+    throttled craft rate per machine used for block flows; ``order`` is the
+    left-to-right block order when the strategy defines one.
+    """
+
+    kind: str
+    per: dict[str, float]
+    nodes: dict[str, dict]
+    order: list[str] = field(default_factory=list)
+
+
+def spread(k: int, span: int) -> list[int]:
+    if k <= 0:
+        return []
+    if k == 1:
+        return [span // 2]
+    if k >= span:
+        return list(range(span)) + [span - 1] * (k - span)
+    return [round(i * (span - 1) / (k - 1)) for i in range(k)]
+
+
+def recipe_items(recipe: Recipe, reg: Registry):
+    item_inputs = [i.name for i in recipe.ingredients if i.type == "item" and i.name not in reg.fluids]
+    item_outputs = [r.name for r in recipe.results if r.type == "item" and r.name not in reg.fluids]
+    fluid_inputs = [i.name for i in recipe.ingredients if i.name in reg.fluids or i.type == "fluid"]
+    fluid_outputs = [r.name for r in recipe.results if r.name in reg.fluids or r.type == "fluid"]
+    return item_inputs, item_outputs, fluid_inputs, fluid_outputs
+
+
+def effective_per(plan: Plan, node, recipe: Recipe, *,
+                   allow_intermediate: bool = False) -> float:
+    """Per-machine craft rate after back-pressure throttling.
+
+    A machine whose single result is back-pressured can only run at the demand
+    that actually leaves the node.  The lane-chain compact path scales throttled
+    intermediate nodes too; legacy plans keep their historical final-target
+    behaviour so benchmark layouts stay byte-identical.
+    """
+    per = node.rate / node.machines if node.machines else 0.0
+    if len(recipe.results) == 1 and node.machines:
+        result = recipe.results[0]
+        throttled = (result.name in plan.products
+                     or (allow_intermediate and result.name in plan.surplus))
+        backpressured = plan.surplus_mode.get(result.name) == "backpressure" and throttled
+        if backpressured:
+            delivered = sum(e.rate for e in plan.edges if e.source == node.node_id
+                            and not e.sink.startswith("backpressure:"))
+            if delivered > 0:
+                per = min(per, delivered / result.amount / node.machines)
+    return per
+
+
+def _lane_plan_ready(plan: Plan, rate: float) -> bool:
+    """Common preconditions for compact lane-chain plan recognition."""
+    return (rate > 0 and len(plan.products) == 1
+            and all(mode == "backpressure" for mode in plan.surplus_mode.values()))
+
+
+def _lane_chain_plan(
+    plan: Plan, reg: Registry, cfg: Config, rate: float,
+) -> tuple[dict[str, dict], dict[str, float], list[str]] | None:
+    """Recognize a compact two-producer -> one-consumer item chain.
+
+    The line layout places all machines in one horizontal row: two
+    single-machine producers left, one consumer row right, with shared inputs
+    on one dual-lane supply row and outputs merged onto one dual-lane belt.
+    """
+    if len(plan.nodes) != 3 or not _lane_plan_ready(plan, rate):
+        return None
+    nodes = {n.node_id: n for n in plan.nodes}
+    out_edges: dict[str, list[str]] = {}
+    for e in plan.edges:
+        if e.source in nodes and e.sink in nodes:
+            out_edges.setdefault(e.source, []).append(e.sink)
+    consumers = [n for n in plan.nodes if not out_edges.get(n.node_id)]
+    if len(consumers) != 1:
+        return None
+    consumer = consumers[0]
+    producers = sorted([n for n in plan.nodes if n.node_id != consumer.node_id
+                        and consumer.node_id in out_edges.get(n.node_id, [])],
+                       key=lambda n: n.recipe)
+    if len(producers) != 2 or any(out_edges.get(p.node_id) != [consumer.node_id]
+                                  for p in producers):
+        return None
+    if any(p.machines != 1 for p in producers):
+        return None
+    if consumer.machines <= 0 or consumer.machines > cfg.place.max_block_machines:
+        return None
+    recipes = {n.node_id: reg.recipes[n.recipe] for n in plan.nodes}
+    item_io = {nid: recipe_items(recipes[nid], reg) for nid in nodes}
+    if any(fin or fout for _, _, fin, fout in item_io.values()):
+        return None
+    per = {nid: effective_per(plan, nodes[nid], recipes[nid], allow_intermediate=True)
+           for nid in nodes}
+    flows: dict[str, tuple[dict[str, float], dict[str, float]]] = {}
+    for nid in nodes:
+        r = recipes[nid]
+        ins = {i.name: i.amount * per[nid] for i in r.ingredients if i.type == "item"}
+        outs = {o.name: o.amount * per[nid] for o in r.results if o.type == "item"}
+        flows[nid] = (ins, outs)
+    p_in: dict[str, list[str]] = {}
+    p_out: dict[str, list[str]] = {}
+    for p in producers:
+        nid = p.node_id
+        item_in, item_out, _, _ = item_io[nid]
+        if len(item_in) > 3 or len(item_out) != 1:
+            return None
+        if any(flows[nid][0].get(it, 0.0) > rate + 1e-9 or
+               flows[nid][1].get(it, 0.0) > rate + 1e-9 for it in set(item_in + item_out)):
+            return None
+        p_in[nid] = list(item_in)
+        p_out[nid] = list(item_out)
+    c_in, c_out, _, _ = item_io[consumer.node_id]
+    if len(c_out) != 1 or len(c_in) != 2:
+        return None
+    if set(c_in) != {p_out[p.node_id][0] for p in producers}:
+        return None
+    if len({p_out[p.node_id][0] for p in producers}) != 2:
+        return None
+    if any(flows[consumer.node_id][0].get(it, 0.0) > rate + 1e-9 or
+           flows[consumer.node_id][1].get(it, 0.0) > rate + 1e-9 for it in c_in + c_out):
+        return None
+    if any(p_in[p.node_id] and not set(p_in[p.node_id]) <= set(plan.supplied)
+           for p in producers):
+        return None
+    p1, p2 = producers
+    s1, s2 = set(p_in[p1.node_id]), set(p_in[p2.node_id])
+    shared = sorted(s1 & s2)
+    unique1, unique2 = sorted(s1 - s2), sorted(s2 - s1)
+    # The producer with unique (single-producer) inputs sits leftmost so its
+    # inputs can reach the west edge; the right producer has shared inputs only.
+    if not unique1 and unique2:
+        p1, p2 = p2, p1
+        unique1, unique2 = unique2, unique1
+    if len(shared) != 2 or unique2 or len(unique1) > 3:
+        return None
+    m1 = reg.machines[p1.machine]
+    if m1.width < len(shared) or unique1 and len(unique1) > m1.height:
+        return None
+    lane_order = [p_out[p1.node_id][0], p_out[p2.node_id][0]]
+    direct_item = lane_order[1]
+    width = m1.width
+    info = {
+        p1.node_id: {"kind": "producer", "shared": shared,
+                     "unique": unique1, "output": p_out[p1.node_id][0],
+                     "output_dist": 1,
+                     "output_off": (width - 1 if p_out[p1.node_id][0] == direct_item
+                                    else width // 2)},
+        p2.node_id: {"kind": "producer", "shared": shared,
+                     "unique": unique2, "output": p_out[p2.node_id][0],
+                     "output_dist": 1,
+                     "output_off": (width - 1 if p_out[p2.node_id][0] == direct_item
+                                    else width // 2)},
+        consumer.node_id: {"kind": "consumer", "inputs": lane_order,
+                           "output": c_out[0]},
+    }
+    return info, per, [p1.node_id, p2.node_id, consumer.node_id]
+
+
+def _line_topo_orders(nodes: dict, in_nodes: dict[str, set[str]],
+                      consumer_id: str, preferred: list[str]):
+    """Yield preferred line order first, then deterministic topological orders.
+
+    The consumer row must stay rightmost.  Enumerating the remaining small
+    topological space lets an earlier layout win whenever it fits the two-row
+    (top/bottom) lane packing without extra belt rows.
+    """
+    yield preferred
+    non_consumer = [nid for nid in nodes if nid != consumer_id]
+    seen = {tuple(preferred)}
+
+    def dfs(seq: list[str], placed: set[str]):
+        if len(seq) == len(non_consumer):
+            cand = [*seq, consumer_id]
+            key = tuple(cand)
+            if key not in seen:
+                seen.add(key)
+                yield cand
+            return
+        ready = sorted(
+            [nid for nid in non_consumer
+             if nid not in placed and in_nodes[nid] <= placed],
+            key=lambda nid: (nodes[nid].recipe, nid))
+        for nid in ready:
+            placed.add(nid)
+            seq.append(nid)
+            yield from dfs(seq, placed)
+            seq.pop()
+            placed.remove(nid)
+
+    yield from dfs([], set())
+
+
+def _solve_lane_line_order(
+    order: list[str],
+    nodes: dict,
+    W: int,
+    prod_of_item: dict[str, str],
+    consumers_of: dict[str, list[str]],
+    all_items: list[str],
+    fixed: dict[str, str],
+    consumer_id: str,
+    input_arms: dict[str, dict[str, int]],
+    output_arms: dict[str, dict[str, int]],
+    c_ins: list[str],
+    c_product: str,
+    supplied_items: set[str],
+    side_item: str,
+    per: dict[str, float],
+    input_amounts: dict[str, dict[str, float]],
+    output_flows: dict[str, dict[str, float]],
+    rate_fast: float,
+    rate_lh: float,
+) -> dict[str, dict] | None:
+    """Try one left-to-right block order for the two-row lane packing."""
+    x_start: dict[str, int] = {}
+    x_end: dict[str, int] = {}
+    cursor = 0
+    for nid in order:
+        x_start[nid] = cursor
+        x_end[nid] = cursor + nodes[nid].machines * W - 1
+        cursor += nodes[nid].machines * W
+    item_ranges: dict[str, tuple[int, int]] = {}
+    for item in all_items:
+        spans: list[tuple[int, int]] = []
+        pn = prod_of_item.get(item)
+        if pn is not None:
+            spans.append((x_start[pn], x_end[pn]))
+        for cn in consumers_of.get(item, []):
+            spans.append((x_start[cn], x_end[cn]))
+        if not spans:
+            return None
+        item_ranges[item] = (min(a for a, _ in spans), max(b for _, b in spans))
+    row_counts: dict[str, Counter[int]] = {"top": Counter(), "bottom": Counter()}
+    arm_counts = {nid: {"top": 0, "bottom": 0} for nid in nodes}
+    arm_counts[consumer_id]["bottom"] += 1
+    arm_counts[consumer_id]["top"] += output_arms[consumer_id][c_product]
+    assignments: dict[str, str] = {}
+
+    def apply_item(item: str, row: str) -> bool:
+        lo, hi = item_ranges[item]
+        for x in range(lo, hi + 1):
+            if row_counts[row][x] >= 2:
+                return False
+        for x in range(lo, hi + 1):
+            row_counts[row][x] += 1
+        touched: list[tuple[str, int]] = []
+        pn = prod_of_item.get(item)
+        if pn is not None and pn != consumer_id:
+            n = output_arms[pn][item]
+            arm_counts[pn][row] += n
+            touched.append((pn, n))
+        for cn in consumers_of.get(item, []):
+            if cn == consumer_id:
+                continue
+            n = input_arms[cn][item]
+            arm_counts[cn][row] += n
+            touched.append((cn, n))
+        if any(arm_counts[nid]["top"] > W or arm_counts[nid]["bottom"] > W for nid in nodes):
+            for nid, n in touched:
+                arm_counts[nid][row] -= n
+            for x in range(lo, hi + 1):
+                row_counts[row][x] -= 1
+            return False
+        assignments[item] = row
+        return True
+
+    def undo_item(item: str, row: str) -> None:
+        lo, hi = item_ranges[item]
+        for x in range(lo, hi + 1):
+            row_counts[row][x] -= 1
+        pn = prod_of_item.get(item)
+        if pn is not None and pn != consumer_id:
+            arm_counts[pn][row] -= output_arms[pn][item]
+        for cn in consumers_of.get(item, []):
+            if cn == consumer_id:
+                continue
+            arm_counts[cn][row] -= input_arms[cn][item]
+        assignments.pop(item, None)
+
+    for item, row in fixed.items():
+        if not apply_item(item, row):
+            return None
+    free_items = [it for it in all_items if it not in fixed]
+    free_items.sort(key=lambda it: (-(item_ranges[it][1] - item_ranges[it][0]), it))
+
+    def solve(i: int) -> bool:
+        if i == len(free_items):
+            return True
+        item = free_items[i]
+        for row in ("top", "bottom"):
+            if apply_item(item, row):
+                if solve(i + 1):
+                    return True
+                undo_item(item, row)
+        return False
+
+    if not solve(0):
+        return None
+    top_items = [it for it, row in assignments.items() if row == "top"]
+    far_top: set[str] = set()
+    produced_top = [it for it in top_items if it not in supplied_items]
+    for s_item in top_items:
+        if s_item not in supplied_items:
+            continue
+        s_lo, s_hi = item_ranges[s_item]
+        for p_item in produced_top:
+            p_lo, p_hi = item_ranges[p_item]
+            if s_lo <= p_hi and p_lo <= s_hi and s_hi < p_hi:
+                far_top.add(s_item)
+                break
+    # Prefer moving such a supplied item to the free bottom row with fast
+    # arms instead of using a long-handed far top row, when the packing fits.
+    for s_item in sorted(far_top):
+        old_row = assignments[s_item]
+        undo_item(s_item, old_row)
+        if apply_item(s_item, "bottom"):
+            far_top.discard(s_item)
+        else:
+            apply_item(s_item, old_row)
+    info_nodes: dict[str, dict] = {}
+    for nid in nodes:
+        if nid == consumer_id:
+            info_nodes[nid] = {"kind": "consumer", "inputs": c_ins, "output": c_product}
+            continue
+        top_spec: list[tuple[int, str, str, int]] = []
+        bottom_spec: list[tuple[int, str, str, int]] = []
+        for side, spec in (("top", top_spec), ("bottom", bottom_spec)):
+            arms: list[tuple[str, str, int]] = []
+            for item in sorted(input_arms[nid]):
+                if assignments.get(item) == side:
+                    dist = 2 if side == "top" and item in far_top else 1
+                    arm_rate = rate_lh if dist == 2 else rate_fast
+                    flow = per[nid] * input_amounts[nid][item]
+                    n_arms = max(1, math.ceil(flow / arm_rate - 1e-9))
+                    arms.extend([("input", item, dist)] * n_arms)
+            for item in sorted(output_arms[nid]):
+                if assignments.get(item) == side:
+                    dist = 1
+                    flow = output_flows[nid][item]
+                    n_arms = max(1, math.ceil(flow / rate_fast - 1e-9))
+                    arms.extend([("output", item, dist)] * n_arms)
+            if len(arms) > W:
+                return None
+            direct_item = c_ins[1] if len(c_ins) == 2 else ""
+            if (side == "bottom" and len(arms) == 1
+                    and arms[0][0] == "output" and arms[0][1] == direct_item):
+                offsets = [W - 1]
+            elif side == "top" and len(arms) == 1 and arms[0][0] == "output":
+                offsets = [max(0, W // 2)]
+            else:
+                offsets = list(range(len(arms)))
+            for off, (role, item, dist) in zip(offsets, arms, strict=True):
+                spec.append((off, role, item, dist))
+        info_nodes[nid] = {"kind": "producer", "top_spec": top_spec,
+                           "bottom_spec": bottom_spec}
+    return info_nodes
+
+
+def _line_audit_supplied_terminals(
+    order: list[str],
+    info_nodes: dict[str, dict],
+    nodes: dict,
+    W: int,
+    H: int,
+    supplied_items: set[str],
+    consumer_lane_order: list[str],
+    consumer_input_items: set[str],
+    product_item: str,
+    products: set[str],
+) -> tuple[str | None, str | None]:
+    """Return the first supplied item whose near-side terminal cannot fit."""
+    x_start: dict[str, int] = {}
+    cursor = 0
+    for nid in order:
+        x_start[nid] = cursor
+        cursor += nodes[nid].machines * W
+    picks: dict[str, list[tuple[str, int, int]]] = defaultdict(list)
+    drops: dict[str, list[tuple[str, int, int]]] = defaultdict(list)
+    arm_pos: dict[int, set[int]] = defaultdict(set)
+    all_items: set[str] = set(supplied_items) | set(products)
+    for nid in order:
+        info = info_nodes.get(nid, {})
+        if "top_spec" not in info:
+            continue
+        count = nodes[nid].machines
+        for side, row_name, belt_y, arm_y in (
+            ("top", "top", 0, 1),
+            ("bottom", "bottom", 3 + H, 2 + H),
+        ):
+            for off, role, item, _dist in info[f"{side}_spec"]:
+                all_items.add(item)
+                for k in range(count):
+                    x = x_start[nid] + k * W + off
+                    arm_pos[arm_y].add(x)
+                    (picks if role == "input" else drops)[item].append(
+                        (row_name, belt_y, x))
+    top_y = 0
+    supplied_set = set(supplied_items)
+
+    def lane_order_for(pair: list[str], y: int) -> list[str]:
+        if set(pair) <= set(consumer_lane_order):
+            ordered = [it for it in consumer_lane_order if it in pair]
+            if len(ordered) == len(pair):
+                return ordered
+        if y == top_y:
+            produced = [it for it in pair if it not in supplied_set]
+            supplied = [it for it in pair if it in supplied_set]
+            if len(produced) == 1 and len(supplied) == 1:
+                by_lane: list[str] = ["", ""]
+                by_lane[produced_output_lane("top")] = produced[0]
+                by_lane[supplied_terminal_lane("top")] = supplied[0]
+                return by_lane
+        return sorted(pair)
+
+    intervals: dict[str, tuple[int, int, int]] = {}
+    for item in sorted(all_items):
+        if item == product_item or item in consumer_input_items:
+            continue
+        item_picks = picks.get(item, [])
+        item_drops = drops.get(item, [])
+        if item in supplied_set:
+            if not item_picks:
+                return item, "top"
+            ys = {entry[1] for entry in item_picks}
+            if len(ys) != 1:
+                return item, "top"
+            y = next(iter(ys))
+            start = min(entry[2] for entry in item_picks)
+            end = max(entry[2] for entry in item_picks)
+        else:
+            if not item_drops:
+                continue
+            ys = {e[1] for e in item_drops} | {e[1] for e in item_picks}
+            if len(ys) != 1:
+                return item, "top"
+            y = next(iter(ys))
+            start = min(e[2] for e in item_drops)
+            end = max([e[2] for e in item_picks] + [e[2] for e in item_drops])
+        if end < start:
+            return item, "top"
+        intervals[item] = (y, start, end)
+
+    row_ranges: dict[int, list[tuple[int, int, str]]] = defaultdict(list)
+    comp_of: dict[str, tuple[int, int, int, list[str]]] = {}
+    for y in sorted({entry[0] for entry in intervals.values()}):
+        row_items = [it for it, (iy, _s, _e) in intervals.items() if iy == y]
+        unvisited = list(row_items)
+        while unvisited:
+            comp = [unvisited.pop(0)]
+            changed = True
+            while changed:
+                changed = False
+                rest: list[str] = []
+                for cand in unvisited:
+                    cy = intervals[cand][0]
+                    if cy != y:
+                        rest.append(cand)
+                        continue
+                    cs, ce = intervals[cand][1], intervals[cand][2]
+                    if any(cs <= intervals[c][2] and intervals[c][1] <= ce for c in comp):
+                        comp.append(cand)
+                        changed = True
+                    else:
+                        rest.append(cand)
+                unvisited = rest
+            if len(comp) > 2:
+                return comp[0], "top"
+            lo = min(intervals[c][1] for c in comp)
+            hi = max(intervals[c][2] for c in comp)
+            ordered = lane_order_for(sorted(comp), y)
+            for it in ordered:
+                comp_of[it] = (y, lo, hi, ordered)
+            row_ranges[y].append((lo, hi, ordered[0]))
+            if len(ordered) == 2 and len({it for it in ordered}) != 2:
+                return ordered[0], "top"
+
+    for item in sorted(supplied_items):
+        if item == product_item or item in consumer_input_items:
+            continue
+        if item not in comp_of:
+            return item, "top"
+        row_y, lo, hi, ordered = comp_of[item]
+        row_name = "top" if row_y == top_y else "bottom"
+        if len(ordered) == 2:
+            lane = ordered.index(item)
+            sides = [row_y + terminal_side_dy(lane)]
+        else:
+            sides = [row_y - 1, row_y + 1]
+        item_picks = picks.get(item, [])
+        if not item_picks:
+            return item, row_name
+        sink_x = min(entry[2] for entry in item_picks)
+
+        def free(x: int, side_y: int) -> bool:
+            return x not in arm_pos.get(side_y, set())
+
+        found = False
+        upper = min(hi, sink_x)
+        if upper >= lo:
+            for x in range(lo, upper + 1):
+                if any(free(x, sy) for sy in sides):
+                    found = True
+                    break
+        if not found:
+            x = lo - 1
+            limit = lo - 64
+            while x >= limit:
+                occupied_belt = any(
+                    rlo <= x <= rhi
+                    for rlo, rhi, seed_item in row_ranges.get(row_y, [])
+                    if not (seed_item == item and rlo == lo and rhi == hi)
+                )
+                if occupied_belt:
+                    break
+                if any(free(x, sy) for sy in sides):
+                    found = True
+                    break
+                x -= 1
+        if not found:
+            return item, row_name
+    return None, None
+
+
+def _line_split_blocked_arms(
+    order: list[str],
+    info_nodes: dict[str, dict],
+    nodes: dict,
+    W: int,
+    H: int,
+    failed_item: str,
+    failed_row: str,
+) -> dict[str, dict] | None:
+    """Free a near-side terminal slot by moving a blocking input item's arms."""
+    x_start: dict[str, int] = {}
+    cursor = 0
+    for nid in order:
+        x_start[nid] = cursor
+        cursor += nodes[nid].machines * W
+    best: tuple[int, str] | None = None
+    for nid in order:
+        info = info_nodes.get(nid, {})
+        if f"{failed_row}_spec" not in info:
+            continue
+        spec = info[f"{failed_row}_spec"]
+        count = nodes[nid].machines
+        for off, role, item, _dist in spec:
+            if role != "input" or item != failed_item:
+                continue
+            for k in range(count):
+                x = x_start[nid] + k * W + off
+                if best is None or x < best[0]:
+                    best = (x, nid)
+    if best is None:
+        return None
+    target = best[1]
+    other_row = "bottom" if failed_row == "top" else "top"
+    side_spec = info_nodes[target][f"{failed_row}_spec"]
+    other_spec = info_nodes[target][f"{other_row}_spec"]
+    counts = Counter(item for _off, role, item, _dist in side_spec
+                     if role == "input" and item != failed_item)
+    for cand_item, cand_count in sorted(counts.items(),
+                                        key=lambda pair: (-pair[1], pair[0])):
+        only_in_target = True
+        for nid in order:
+            if nid == target:
+                continue
+            info = info_nodes.get(nid, {})
+            if f"{failed_row}_spec" not in info:
+                continue
+            if any(role == "input" and item == cand_item
+                   for _off, role, item, _dist in info[f"{failed_row}_spec"]):
+                only_in_target = False
+                break
+        if not only_in_target:
+            continue
+        if len(other_spec) + cand_count > W:
+            continue
+        if any(item == cand_item and role == "output"
+               for side_key in ("top_spec", "bottom_spec")
+               for _off, role, item, _dist in info_nodes[target].get(side_key, [])):
+            continue
+        keep_side = [arm for arm in side_spec
+                     if not (arm[1] == "input" and arm[2] == cand_item)]
+        moved = [arm for arm in side_spec
+                 if arm[1] == "input" and arm[2] == cand_item]
+        combined = list(other_spec) + [
+            (off, role, item, dist) for off, role, item, dist in moved
+        ]
+        combined.sort(key=lambda arm: (0 if arm[1] == "input" else 1, arm[2], arm[3]))
+        repacked = [(off, arm[1], arm[2], arm[3])
+                    for off, arm in enumerate(combined)]
+        out: dict[str, dict] = {}
+        for nid, info in info_nodes.items():
+            copied: dict = {}
+            for key, val in info.items():
+                if key in ("top_spec", "bottom_spec"):
+                    copied[key] = list(val)
+                elif isinstance(val, list):
+                    copied[key] = list(val)
+                else:
+                    copied[key] = val
+            out[nid] = copied
+        out[target][f"{failed_row}_spec"] = keep_side
+        out[target][f"{other_row}_spec"] = repacked
+        return out
+    return None
+
+
+def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict | None:
+    """Plan a multi-stage line of single-machine producers and one consumer row."""
+    if not (4 <= len(plan.nodes) <= 8) or not _lane_plan_ready(plan, rate):
+        return None
+    nodes = {n.node_id: n for n in plan.nodes}
+    recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
+    item_io = {nid: recipe_items(recipes[nid], reg) for nid in nodes}
+    if any(fin or fout for _, _, fin, fout in item_io.values()):
+        return None
+    if any(len(item_io[nid][1]) != 1 or not item_io[nid][0] for nid in nodes):
+        return None
+    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
+    dims = {(m.width, m.height) for m in machines.values()}
+    if len(dims) != 1:
+        return None
+    W, H = next(iter(dims))
+    if any(n.machines <= 0 or n.machines > cfg.place.max_block_machines for n in plan.nodes):
+        return None
+    # Node graph and deterministic topological level order (producers left).
+    prod_of_item: dict[str, str] = {item_io[nid][1][0]: nid for nid in nodes}
+    if len(prod_of_item) != len(nodes):
+        return None
+    out_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    in_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    for edge in plan.edges:
+        if edge.source in nodes and edge.sink in nodes:
+            out_nodes[edge.source].add(edge.sink)
+            in_nodes[edge.sink].add(edge.source)
+    terminals = [nid for nid in nodes if not out_nodes[nid]]
+    if len(terminals) != 1:
+        return None
+    consumer_id = terminals[0]
+    consumer = nodes[consumer_id]
+    if consumer.machines < 2:
+        return None
+    indeg = {nid: len(in_nodes[nid]) for nid in nodes}
+    ready = sorted([nid for nid in nodes if indeg[nid] == 0],
+                   key=lambda nid: nodes[nid].recipe)
+    topo: list[str] = []
+    while ready:
+        nid = ready.pop(0)
+        topo.append(nid)
+        for nxt in sorted(out_nodes[nid], key=lambda n: nodes[n].recipe):
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                ready.append(nxt)
+                ready.sort(key=lambda nid: nodes[nid].recipe)
+    if len(topo) != len(nodes):
+        return None
+    level: dict[str, int] = {}
+    for nid in topo:
+        level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
+    preferred_order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
+    total_width = sum(nodes[nid].machines * W for nid in nodes)
+    if total_width > 12 * W:
+        return None
+    # Demand propagation: terminal drains its incoming planned edge rates; every
+    # intermediate node then throttles to actual downstream consumption.
+    per: dict[str, float] = {}
+    c_recipe = recipes[consumer_id]
+    c_result = c_recipe.results[0]
+    delivered = sum(e.rate for e in plan.edges
+                    if e.source == consumer_id and not e.sink.startswith("backpressure:"))
+    if delivered <= 0:
+        return None
+    c_total = min(consumer.rate, delivered / c_result.amount)
+    per[consumer_id] = c_total / consumer.machines
+    demand: dict[str, float] = {}
+    for edge in plan.edges:
+        if edge.sink == consumer_id and edge.source in nodes:
+            demand[edge.item] = demand.get(edge.item, 0.0) + edge.rate
+    for nid in reversed(topo):
+        if nid == consumer_id:
+            continue
+        node = nodes[nid]
+        recipe = recipes[nid]
+        result = recipe.results[0]
+        need = demand.get(result.name, 0.0)
+        if need <= 0:
+            return None
+        total = min(node.rate, need / result.amount)
+        if total <= 0:
+            return None
+        per[nid] = total / node.machines
+        for ing in recipe.ingredients:
+            if ing.type != "item" or ing.name in reg.fluids:
+                continue
+            if ing.name in prod_of_item:
+                demand[ing.name] = demand.get(ing.name, 0.0) + ing.amount * total
+    lh_rate = inserter_rate(reg, LONG_HANDED_INSERTER,
+                            cfg.tiers.inserter_capacity_bonus,
+                            cfg.tiers.bulk_inserter_capacity_bonus)
+    if lh_rate <= 0:
+        return None
+    # Arm counts per machine and per item.
+    input_amounts: dict[str, dict[str, float]] = {}
+    input_arms: dict[str, dict[str, int]] = {}
+    output_arms: dict[str, dict[str, int]] = {}
+    output_flows: dict[str, dict[str, float]] = {}
+    for nid in nodes:
+        recipe = recipes[nid]
+        amt: dict[str, float] = {}
+        for ing in recipe.ingredients:
+            if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
+                amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
+        input_amounts[nid] = amt
+        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
+                           for it, a in amt.items()}
+        res = recipe.results[0]
+        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
+        output_flows[nid] = {res.name: per[nid] * res.amount}
+    sorted_ins = sorted(input_amounts[consumer_id])
+    if len(sorted_ins) != 2:
+        return None
+    side_item = sorted_ins[-1]
+    c_ins = sorted_ins
+    c_in_flow = sum(a * per[consumer_id] for a in input_amounts[consumer_id].values())
+    if c_in_flow > rate + 1e-9:
+        return None
+    if any(it not in prod_of_item for it in c_ins):
+        return None
+    c_product = item_io[consumer_id][1][0]
+    if c_product not in plan.products:
+        return None
+    consumers_of: dict[str, list[str]] = {}
+    for nid in nodes:
+        for it in input_amounts[nid]:
+            consumers_of.setdefault(it, []).append(nid)
+    all_items = sorted(set(plan.supplied) | set(input_amounts[consumer_id]))
+    for nid in nodes:
+        all_items.extend(input_amounts[nid])
+        all_items.extend(item_io[nid][1])
+    all_items = sorted(set(all_items))
+    fixed: dict[str, str] = {item: "bottom" for item in c_ins}
+    fixed[c_product] = "top"
+
+    for order in _line_topo_orders(nodes, in_nodes, consumer_id, preferred_order):
+        info_nodes = _solve_lane_line_order(
+            order, nodes, W, prod_of_item, consumers_of, all_items, fixed,
+            consumer_id, input_arms, output_arms, c_ins, c_product,
+            set(plan.supplied), side_item, per, input_amounts, output_flows,
+            rate, lh_rate)
+        if info_nodes is not None:
+            failed_item, failed_row = _line_audit_supplied_terminals(
+                order, info_nodes, nodes, W, H, set(plan.supplied), c_ins,
+                set(c_ins), c_product, set(plan.products))
+            if failed_item is not None and failed_row is not None:
+                transformed = _line_split_blocked_arms(
+                    order, info_nodes, nodes, W, H, failed_item, failed_row)
+                if transformed is not None:
+                    info_nodes = transformed
+            return {"nodes": info_nodes, "per": per, "order": order}
+    return None
+
+def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
+                       rate: float) -> CompactPlan:
+    """Generalized compact line plan for small item-only DAGs.
+
+    Every node becomes a horizontal block with fast single-row arms on top and
+    bottom edges; items are assigned to four physical lanes (top/bottom x
+    lane0/lane1) with true demand throttling from the final product backward.
+    Lane choice follows ``belt_rules.produced_output_lane`` for produced items
+    and ``belt_rules.supplied_terminal_lane`` for supplied items.
+    """
+    if len(plan.nodes) < 2:
+        raise UnsupportedCompactPlanError(
+            f"compact chain requires at least 2 nodes, got {len(plan.nodes)}")
+    if not _lane_plan_ready(plan, rate):
+        raise UnsupportedCompactPlanError(
+            "compact lane chain requires positive inserter rate, exactly one "
+            "target product and backpressure surplus mode")
+    nodes = {n.node_id: n for n in plan.nodes}
+    recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
+    item_io = {nid: recipe_items(recipes[nid], reg) for nid in nodes}
+    fluid_recipes = sorted(
+        nodes[nid].recipe for nid, (_i, _o, fin, fout) in item_io.items()
+        if fin or fout)
+    if fluid_recipes:
+        raise UnsupportedCompactPlanError(
+            f"compact lane chain supports item-only recipes; fluid recipe: {fluid_recipes[0]!r}")
+    for nid in nodes:
+        ins, outs, _fin, _fout = item_io[nid]
+        if len(outs) != 1 or not ins:
+            raise UnsupportedCompactPlanError(
+                f"compact lane chain requires one item output and at least one "
+                f"item input per node; unsupported recipe {nodes[nid].recipe!r}")
+    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
+    heights = {m.height for m in machines.values()}
+    if len(heights) != 1:
+        raise UnsupportedCompactPlanError(
+            f"compact lane-chain blocks must share machine height, got {sorted(heights)}")
+    if any(n.machines <= 0 or n.machines > cfg.place.max_block_machines
+           for n in plan.nodes):
+        raise UnsupportedCompactPlanError(
+            f"block machine count must be within 1..{cfg.place.max_block_machines}")
+    prod_of_item: dict[str, str] = {}
+    for nid in nodes:
+        out_item = item_io[nid][1][0]
+        if out_item in prod_of_item:
+            raise UnsupportedCompactPlanError(
+                f"multiple nodes produce item {out_item!r}; compact chain needs unique products")
+        prod_of_item[out_item] = nid
+    if len(prod_of_item) != len(nodes):
+        raise UnsupportedCompactPlanError(
+            "compact lane chain requires exactly one distinct item output per node")
+    out_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    in_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
+    for edge in plan.edges:
+        if edge.source in nodes and edge.sink in nodes:
+            out_nodes[edge.source].add(edge.sink)
+            in_nodes[edge.sink].add(edge.source)
+    terminals = [nid for nid in nodes if not out_nodes[nid]]
+    if len(terminals) != 1:
+        raise UnsupportedCompactPlanError(
+            f"compact lane chain requires one terminal consumer node, got {len(terminals)}")
+    consumer_id = terminals[0]
+    c_out_item = item_io[consumer_id][1][0]
+    if c_out_item not in plan.products:
+        raise UnsupportedCompactPlanError(
+            f"terminal node output {c_out_item!r} is not a target product")
+    # Multi-stage plans retain the legacy strict gap rules; two-node plans
+    # allow tight single-item adjacency handled by turning broken ends.
+    multi_stage = any(in_nodes[nid] and out_nodes[nid] and nid != consumer_id
+                      for nid in nodes)
+    relaxed_gap = not multi_stage
+    # Topological ordering (level, recipe) with consumer last.
+    indeg = {nid: len(in_nodes[nid]) for nid in nodes}
+    ready = sorted([nid for nid in nodes if indeg[nid] == 0],
+                   key=lambda nid: nodes[nid].recipe)
+    topo: list[str] = []
+    while ready:
+        nid = ready.pop(0)
+        topo.append(nid)
+        for nxt in sorted(out_nodes[nid], key=lambda n: nodes[n].recipe):
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                ready.append(nxt)
+                ready.sort(key=lambda nid: nodes[nid].recipe)
+    if len(topo) != len(nodes):
+        raise UnsupportedCompactPlanError("compact lane chain requires an acyclic node graph")
+    level: dict[str, int] = {}
+    for nid in topo:
+        level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
+    order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
+    if order[-1] != consumer_id:
+        order = [nid for nid in order if nid != consumer_id] + [consumer_id]
+    # True demand propagation from the final product backward.
+    delivered = sum(e.rate for e in plan.edges
+                    if e.source == consumer_id and not e.sink.startswith("backpressure:"))
+    if delivered <= 0:
+        raise UnsupportedCompactPlanError(
+            f"target product {c_out_item!r} has no delivered demand edge")
+    c_res = recipes[consumer_id].results[0]
+    c_total = min(nodes[consumer_id].rate, delivered / c_res.amount)
+    if c_total <= 0:
+        raise UnsupportedCompactPlanError(
+            f"target product {c_out_item!r} demand throttles to zero")
+    crafts_total: dict[str, float] = {consumer_id: c_total}
+    consumers_of_item: dict[str, list[tuple[str, float]]] = {}
+    for nid in nodes:
+        for ing in recipes[nid].ingredients:
+            if ing.type == "item" and ing.name in prod_of_item and ing.amount > 0:
+                consumers_of_item.setdefault(ing.name, []).append((nid, ing.amount))
+    for nid in reversed(topo):
+        if nid == consumer_id:
+            continue
+        out_item = item_io[nid][1][0]
+        res = recipes[nid].results[0]
+        need = sum(amount * crafts_total.get(cn, 0.0)
+                   for cn, amount in consumers_of_item.get(out_item, []))
+        if need <= 0:
+            raise UnsupportedCompactPlanError(
+                f"intermediate node {nodes[nid].recipe!r} has no downstream demand")
+        total = min(nodes[nid].rate, need / res.amount)
+        if total <= 0:
+            raise UnsupportedCompactPlanError(
+                f"intermediate node {nodes[nid].recipe!r} throttles to zero")
+        crafts_total[nid] = total
+    per = {nid: crafts_total[nid] / nodes[nid].machines for nid in nodes}
+    input_arms: dict[str, dict[str, int]] = {}
+    output_arms: dict[str, dict[str, int]] = {}
+    for nid in nodes:
+        recipe = recipes[nid]
+        amt: dict[str, float] = {}
+        for ing in recipe.ingredients:
+            if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
+                amt[ing.name] = amt.get(ing.name, 0.0) + ing.amount
+        input_arms[nid] = {it: max(1, math.ceil(per[nid] * a / rate - 1e-9))
+                           for it, a in amt.items()}
+        res = recipe.results[0]
+        output_arms[nid] = {res.name: max(1, math.ceil(per[nid] * res.amount / rate - 1e-9))}
+    produced_items = sorted(prod_of_item)
+    supplied_items = sorted(set(plan.supplied)
+                            | {it for nid in nodes for it in input_arms[nid]
+                               if it not in prod_of_item})
+    all_items = sorted(set(produced_items) | set(supplied_items))
+    if len(all_items) > 10:
+        raise UnsupportedCompactPlanError(
+            f"compact two-row packing supports at most 10 items, plan has "
+            f"{len(all_items)}: {', '.join(all_items)}")
+    # Each produced item picks top or bottom output lane; supplied items use
+    # the outer terminal lanes, both defined in belt_rules.
+    choices: dict[str, list[tuple[str, int]]] = {}
+    for it in produced_items:
+        choices[it] = [("top", produced_output_lane("top")),
+                       ("bottom", produced_output_lane("bottom"))]
+    for it in supplied_items:
+        choices[it] = [("top", supplied_terminal_lane("top")),
+                       ("bottom", supplied_terminal_lane("bottom"))]
+    eval_order = produced_items + supplied_items
+
+    best: tuple[tuple, dict, dict[str, tuple[str, int]]] | None = None
+
+    H = next(iter(machines.values())).height
+    template_height = 4 + H
+    bottom_y = 3 + H
+
+    failures: Counter[str] = Counter()
+
+    def _record_failure(reason: str) -> None:
+        failures[reason] += 1
+
+    def _offset_candidates(k: int, W: int) -> list[tuple[int, ...]]:
+        spread_offs = tuple(spread(k, W))
+        cands = [spread_offs]
+        if 0 < k < W:
+            for extra in (tuple(range(k)), tuple(range(W - k, W))):
+                if extra not in cands:
+                    cands.append(extra)
+        return cands
+
+    def evaluate(assign: dict[str, tuple[str, int]]) -> tuple[int, int, tuple, dict] | None:
+        block_x: dict[str, int] = {}
+        cursor = 0
+        for nid in order:
+            block_x[nid] = cursor
+            cursor += nodes[nid].machines * machines[nid].width
+        side_arms: dict[str, dict[str, list[tuple[str, str]]]] = {}
+        offset_axes: list[tuple[str, str, list[tuple[int, ...]]]] = []
+        for nid in order:
+            W = machines[nid].width
+            sides: dict[str, list[tuple[str, str]]] = {"top": [], "bottom": []}
+            for item in sorted(input_arms[nid]):
+                row = assign[item][0]
+                sides[row].extend([("input", item)] * input_arms[nid][item])
+            out_item = item_io[nid][1][0]
+            out_row = assign[out_item][0]
+            sides[out_row].extend([("output", out_item)] * output_arms[nid][out_item])
+            side_arms[nid] = {}
+            for side in ("top", "bottom"):
+                arms = sides[side]
+                if len(arms) > W:
+                    _record_failure(
+                        f"node {nodes[nid].recipe!r} needs {len(arms)} arms on "
+                        f"the {side} edge, exceeding machine width {W}")
+                    return None
+                arms.sort(key=lambda pair: (0 if pair[0] == "input" else 1, pair[1]))
+                side_arms[nid][side] = arms
+                if arms:
+                    offset_axes.append((nid, side, _offset_candidates(len(arms), W)))
+
+        best_eval: tuple[tuple, dict] | None = None
+        choice_lists = [axis[2] for axis in offset_axes]
+        for combo in itertools.product(*choice_lists):
+            offsets: dict[tuple[str, str], tuple[int, ...]] = {}
+            for (nid, side, _cands), offs in zip(offset_axes, combo, strict=True):
+                offsets[nid, side] = offs
+            specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+            for nid in order:
+                W = machines[nid].width
+                node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+                for side in ("top", "bottom"):
+                    arms = side_arms[nid][side]
+                    if not arms:
+                        node_spec[side] = []
+                        continue
+                    offs = offsets[nid, side]
+                    node_spec[side] = [(off, role, item, 1)
+                                       for off, (role, item) in zip(offs, arms, strict=True)]
+                specs[nid] = node_spec
+            drop_xs: dict[str, list[int]] = defaultdict(list)
+            pick_xs: dict[str, list[int]] = defaultdict(list)
+            arm_occ: dict[int, set[int]] = defaultdict(set)
+            for nid in order:
+                W = machines[nid].width
+                count = nodes[nid].machines
+                for side in ("top", "bottom"):
+                    arm_y = 1 if side == "top" else 2 + H
+                    for off, role, item, _dist in specs[nid][side]:
+                        for k in range(count):
+                            x = block_x[nid] + k * W + off
+                            arm_occ[arm_y].add(x)
+                            if role == "output":
+                                drop_xs[item].append(x)
+                            else:
+                                pick_xs[item].append(x)
+            intervals: dict[str, tuple[str, int, int]] = {}
+            bad = False
+            bad_reason = ""
+            for item in all_items:
+                row = assign[item][0]
+                drops = drop_xs.get(item, [])
+                picks = pick_xs.get(item, [])
+                if item in prod_of_item:
+                    if not drops:
+                        bad = True
+                        bad_reason = f"produced item {item!r} has no output arm"
+                        break
+                    start = min(drops)
+                    end = max(picks) if picks else max(drops)
+                else:
+                    if not picks:
+                        bad = True
+                        bad_reason = f"supplied item {item!r} has no input arm"
+                        break
+                    start, end = min(picks), max(picks)
+                if end < start:
+                    bad = True
+                    bad_reason = f"item {item!r} has an empty arm interval"
+                    break
+                intervals[item] = (row, start, end)
+            if bad:
+                _record_failure(bad_reason or "invalid item arm interval")
+                continue
+            for i, a in enumerate(all_items):
+                ra, sa, ea = intervals[a]
+                la = assign[a][1]
+                for b in all_items[i + 1:]:
+                    rb, sb, eb = intervals[b]
+                    if ra != rb:
+                        continue
+                    lb = assign[b][1]
+                    overlap = sa <= eb and sb <= ea
+                    if la == lb:
+                        if overlap or (not relaxed_gap
+                                       and not (ea <= sb - 2 or eb <= sa - 2)):
+                            bad = True
+                            bad_reason = (
+                                f"items {a!r} and {b!r} collide on {ra} row lane {la}")
+                            break
+                    elif (not relaxed_gap and not overlap
+                          and not (ea <= sb - 2 or eb <= sa - 2)):
+                        bad = True
+                        bad_reason = (
+                            f"items {a!r} and {b!r} are too close on {ra} row")
+                        break
+                if bad:
+                    break
+            if bad:
+                _record_failure(bad_reason or "item intervals conflict")
+                continue
+            components: list[tuple[str, int, int, list[str]]] = []
+            row_ranges: dict[str, list[tuple[int, int, str, bool]]] = {"top": [], "bottom": []}
+            for row in ("top", "bottom"):
+                row_items = [it for it in all_items if intervals[it][0] == row]
+                unvisited = set(row_items)
+                while unvisited:
+                    seed = sorted(unvisited)[0]
+                    comp = [seed]
+                    unvisited.remove(seed)
+                    changed = True
+                    while changed:
+                        changed = False
+                        for cand in sorted(unvisited):
+                            if any(intervals[cand][1] <= intervals[c][2]
+                                   and intervals[c][1] <= intervals[cand][2] for c in comp):
+                                comp.append(cand)
+                                unvisited.remove(cand)
+                                changed = True
+                    if len(comp) > 2:
+                        bad = True
+                        bad_reason = (
+                            f"more than two items overlap on {row} row: "
+                            f"{sorted(comp)}")
+                        break
+                    lo = min(intervals[it][1] for it in comp)
+                    hi = max(intervals[it][2] for it in comp)
+                    ordered = sorted(comp, key=lambda it: assign[it][1])
+                    if len(ordered) == 2 and assign[ordered[0]][1] == assign[ordered[1]][1]:
+                        bad = True
+                        bad_reason = (
+                            f"items {ordered[0]!r} and {ordered[1]!r} need the "
+                            f"same lane on {row} row")
+                        break
+                    components.append((row, lo, hi, ordered))
+                    row_ranges[row].append((lo, hi, ordered[0], len(ordered) > 1))
+                if bad:
+                    break
+            if bad:
+                _record_failure(bad_reason or "row packing conflict")
+                continue
+            if relaxed_gap:
+                for row in ("top", "bottom"):
+                    row_comps = sorted(
+                        (c for c in components if c[0] == row),
+                        key=lambda c: c[1])
+                    for left_comp, right_comp in zip(row_comps, row_comps[1:],
+                                                     strict=False):
+                        if (right_comp[1] == left_comp[2] + 1
+                                and len(left_comp[3]) > 1):
+                            bad = True
+                            bad_reason = (
+                                "shared-lane component cannot end into an "
+                                "adjacent different item belt")
+                            break
+                    if bad:
+                        break
+            if bad:
+                _record_failure(bad_reason or "component adjacency conflict")
+                continue
+            tiles = sum(hi - lo + 1 for _row, lo, hi, _ord in components)
+            min_x = 0
+            # Check that every supplied item has an accessible near-side terminal.
+            comp_of: dict[str, tuple[str, int, int, list[str]]] = {}
+            for comp_item in components:
+                comp_row, comp_lo, comp_hi, comp_ordered = comp_item
+                for it in comp_ordered:
+                    comp_of[it] = comp_item
+            for item in sorted(supplied_items):
+                if item not in comp_of:
+                    bad = True
+                    bad_reason = f"supplied item {item!r} has no row component"
+                    break
+                comp_row, comp_lo, comp_hi, comp_ordered = comp_of[item]
+                row_y = 0 if comp_row == "top" else bottom_y
+                lane = assign[item][1]
+                preferred_side = row_y + terminal_side_dy(lane)
+                upstream_start_x = upstream_tile((comp_lo, row_y), DIR_E)[0]
+                if len(comp_ordered) == 2:
+                    terminal_sides = [preferred_side]
+                else:
+                    other_side = row_y - terminal_side_dy(lane)
+                    terminal_sides = [preferred_side, other_side]
+                sinks_x = pick_xs.get(item, [])
+                if not sinks_x:
+                    bad = True
+                    bad_reason = f"supplied item {item!r} has no sink arm"
+                    break
+                sink_x = min(sinks_x)
+                found_x: int | None = None
+                found_on_start = False
+                other_ranges = [
+                    (rlo, rhi, rshared)
+                    for rlo, rhi, seed_item, rshared in row_ranges[comp_row]
+                    if not (seed_item == item and rlo == comp_lo and rhi == comp_hi)
+                ]
+
+                def left_ok(
+                    new_left: int,
+                    ranges: list[tuple[int, int, bool]] = other_ranges,
+                ) -> bool:
+                    for rlo, rhi, rshared in ranges:
+                        if rlo <= new_left <= rhi:
+                            return False
+                        if rhi < new_left and new_left - rhi < 2:
+                            if (relaxed_gap and new_left - rhi == 1
+                                    and not rshared):
+                                continue
+                            return False
+                    return True
+
+                upper = min(comp_hi, sink_x)
+                if upper >= comp_lo:
+                    for x in range(comp_lo, upper + 1):
+                        if x == comp_lo and not left_ok(upstream_start_x):
+                            continue
+                        if any(x not in arm_occ.get(sy, set())
+                               for sy in terminal_sides):
+                            found_x = x
+                            found_on_start = x == comp_lo
+                            break
+                if found_x is None:
+                    x = comp_lo - 1
+                    limit = comp_lo - 64
+                    while x >= limit:
+                        up_x = upstream_tile((x, row_y), DIR_E)[0]
+                        if any(rlo <= x <= rhi or rlo <= up_x <= rhi
+                               for rlo, rhi, _rshared in other_ranges):
+                            break
+                        if not left_ok(up_x):
+                            break
+                        if any(x not in arm_occ.get(sy, set())
+                               for sy in terminal_sides):
+                            found_x = x
+                            break
+                        x -= 1
+                if found_x is None:
+                    bad = True
+                    bad_reason = (
+                        f"no terminal/upstream belt slot for supplied item "
+                        f"{item!r} on {comp_row} row")
+                    break
+                if found_x < comp_lo:
+                    tiles += comp_lo - found_x + 1
+                    min_x = min(min_x, upstream_tile((found_x, row_y), DIR_E)[0])
+                elif found_on_start:
+                    tiles += 1
+                    min_x = min(min_x, upstream_start_x)
+            if bad:
+                _record_failure(bad_reason or "terminal placement conflict")
+                continue
+            bbox_penalty = max(0, -min_x) * template_height
+            combo_key = tuple(
+                cands.index(off) for (_nid, _side, cands), off in zip(offset_axes, combo, strict=True)
+            )
+            out_key = (bbox_penalty, tiles, combo_key)
+            if best_eval is None or out_key < best_eval[0]:
+                best_eval = (out_key, specs)
+        if best_eval is None:
+            _record_failure("no feasible arm-offset assignment")
+            return None
+        key, specs = best_eval
+        return key[0], key[1], key[2], specs
+
+    def search(idx: int, assign: dict[str, tuple[str, int]]) -> None:
+        nonlocal best
+        if idx == len(eval_order):
+            result = evaluate(assign)
+            if result is None:
+                return
+            bbox_penalty, tiles, combo_key, specs = result
+            key = (bbox_penalty, tiles, tuple(assign[it] for it in all_items), combo_key)
+            if best is None or key < best[0]:
+                best = (key, specs, dict(assign))
+            return
+        item = eval_order[idx]
+        for choice in choices[item]:
+            assign[item] = choice
+            search(idx + 1, assign)
+        assign.pop(item, None)
+
+    search(0, {})
+    if best is None:
+        details = "; ".join(
+            f"{reason} ({count} candidate layouts rejected)"
+            for reason, count in sorted(
+                failures.items(), key=lambda item: (-item[1], item[0]))[:3]
+        )
+        if not details:
+            details = "no layout satisfied arm, lane, terminal and upstream constraints"
+        raise UnsupportedCompactPlanError(
+            f"no feasible compact two-row packing for {len(nodes)}-node plan: {details}")
+    _key, specs, _assign = best
+    info_nodes: dict[str, dict] = {}
+    for nid in nodes:
+        info_nodes[nid] = {"top_spec": specs[nid]["top"],
+                           "bottom_spec": specs[nid]["bottom"]}
+    return CompactPlan(kind="general", per=per, nodes=info_nodes, order=order)
+
+
+
+
+def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
+                          rate: float) -> tuple[bool, str]:
+    """Return whether the compact lane-chain planner owns this plan.
+
+    Eligibility covers physical/configuration limits only: item-only recipes,
+    a small DAG (2+ nodes, at most 12 machines), classic lane-chain placement
+    settings, a positive fast inserter rate, long-handed availability and the
+    single backpressure product assumption used by demand throttling.
+    """
+    if cfg.place.compact_ports:
+        return False, "compact_ports geometry keeps legacy compact templates"
+    if cfg.place.gap < 2:
+        return False, f"placement gap {cfg.place.gap} is below 2"
+    if len(plan.nodes) < 2:
+        return False, f"single-node plan ({len(plan.nodes)} node) uses legacy templates"
+    total_machines = sum(node.machines for node in plan.nodes)
+    if total_machines > 12:
+        return False, f"plan has {total_machines} machines (compact limit is 12)"
+    for node in plan.nodes:
+        _ins, _outs, fin, fout = recipe_items(reg.recipes[node.recipe], reg)
+        if fin or fout:
+            return False, f"recipe {node.recipe!r} uses fluids"
+    if LONG_HANDED_INSERTER not in reg.inserters:
+        return False, f"no {LONG_HANDED_INSERTER!r} in registry for compact far-lane templates"
+    if rate <= 0:
+        return False, "inserter rate is not positive"
+    if len(plan.products) != 1:
+        return False, f"plan has {len(plan.products)} target products (compact requires 1)"
+    bad_modes = sorted(item for item, mode in plan.surplus_mode.items()
+                       if mode != "backpressure")
+    if bad_modes:
+        return False, (
+            f"non-backpressure surplus mode for {bad_modes[0]!r} "
+            f"({plan.surplus_mode[bad_modes[0]]})")
+    return True, ""
+
+
+def plan_compact_chain(plan: Plan, reg: Registry, cfg: Config,
+                       rate: float) -> CompactPlan:
+    """Plan one compact chain via deterministic pair -> line -> general cascade.
+
+    Pair-chain and line strategies are fast specializations for their preferred
+    shapes; the general packing solver handles every remaining eligible DAG
+    (including 2-node chains) and raises UnsupportedCompactPlanError with a
+    concrete reason when physical limits cannot be satisfied.
+    """
+    eligible, reason = compact_plan_eligible(plan, reg, cfg, rate)
+    if not eligible:
+        raise UnsupportedCompactPlanError(
+            f"compact lane-chain planner is not applicable: {reason}")
+    paired = _lane_chain_plan(plan, reg, cfg, rate)
+    if paired is not None:
+        info, per, order = paired
+        return CompactPlan(kind="chain", per=per, nodes=info, order=order)
+    line = _lane_line_plan(plan, reg, cfg, rate)
+    if line is not None:
+        return CompactPlan(kind="line", per=line["per"], nodes=line["nodes"],
+                           order=line["order"])
+    result = _lane_general_plan(plan, reg, cfg, rate)
+    if result is None:
+        raise UnsupportedCompactPlanError(
+            "general compact solver returned no plan for an eligible DAG")
+    return result
