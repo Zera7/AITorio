@@ -1560,9 +1560,6 @@
 
     const defaults = asObject(planOptions.defaults);
     let wantedInserters = asArray(currentTiers.inserter_types).map(String);
-    if (!wantedInserters.length && currentTiers.inserter_max) {
-      wantedInserters = [String(currentTiers.inserter_max)];
-    }
     if (!wantedInserters.length) {
       wantedInserters = asArray(defaults.inserter_types).map(String);
     }

@@ -296,6 +296,17 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
                     reg.machines[name].width * reg.machines[name].height,
                     name,
                 ))
+    default_inserters: list[str] = []
+    for name in ("fast-inserter", "long-handed-inserter", "stack-inserter"):
+        if name in reg.inserters:
+            default_inserters.append(name)
+    if "stack-inserter" not in reg.inserters and "bulk-inserter" in reg.inserters:
+        default_inserters.append("bulk-inserter")
+    if not default_inserters:
+        fallback = "fast-inserter" if "fast-inserter" in reg.inserters else (
+            "inserter" if "inserter" in reg.inserters else (
+                sorted(reg.inserters)[0] if reg.inserters else "inserter"))
+        default_inserters = [fallback]
     produced_items: list[str] = []
     if current:
         supplied = set(current.get("supplied") or [])
@@ -325,7 +336,7 @@ def options_payload(reg: Registry, current: dict[str, Any] | None = None) -> dic
             "weights": dict(DEFAULT_WEIGHTS),
             "machines": default_machines,
             "inserter_max": "fast-inserter" if "fast-inserter" in reg.inserters else "inserter",
-            "inserter_types": ["fast-inserter" if "fast-inserter" in reg.inserters else "inserter"],
+            "inserter_types": list(default_inserters),
             "inserter_priority": [],
             "inserter_capacity_bonus": 0,
             "bulk_inserter_capacity_bonus": 0,
