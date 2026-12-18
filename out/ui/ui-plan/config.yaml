@@ -1,27 +1,41 @@
 name: ui-plan
 targets:
-  automation-science-pack: 1.0
+  fast-inserter: 0.02
+  long-handed-inserter: 0.02
+  bulk-inserter: 0.02
 supplied:
 - copper-plate
 - iron-plate
+- coal
+- crude-oil
 allowed_recipes:
-- automation-science-pack
+- advanced-circuit
+- basic-oil-processing
+- bulk-inserter
+- copper-cable
+- electronic-circuit
+- fast-inserter
+- inserter
 - iron-gear-wheel
+- long-handed-inserter
+- plastic-bar
 technologies: []
 machines:
   oil-processing: oil-refinery
-  smelting: electric-furnace
+  smelting: steel-furnace
   advanced-crafting: assembling-machine-3
-  crafting: assembling-machine-1
+  crafting: assembling-machine-3
   crafting-with-fluid: assembling-machine-3
   chemistry: chemical-plant
   centrifuging: centrifuge
 tiers:
-  belt_max: fast-transport-belt
-  inserter_max: inserter
-  pole_max: medium-electric-pole
+  belt_max: turbo-transport-belt
+  inserter_max: fast-inserter
+  inserter_capacity_bonus: 0
+  bulk_inserter_capacity_bonus: 0
+  pole_max: substation
   pole_types:
-  - medium-electric-pole
+  - substation
   pipe_max: pipe
 weights:
   alpha: 1.0

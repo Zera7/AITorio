@@ -2,18 +2,26 @@
   "config": {
     "allow_abstract_sink": true,
     "allowed_recipes": [
-      "automation-science-pack",
-      "iron-gear-wheel"
+      "advanced-circuit",
+      "basic-oil-processing",
+      "bulk-inserter",
+      "copper-cable",
+      "electronic-circuit",
+      "fast-inserter",
+      "inserter",
+      "iron-gear-wheel",
+      "long-handed-inserter",
+      "plastic-bar"
     ],
     "byproduct_surplus_mode": "sink",
     "machines": {
       "advanced-crafting": "assembling-machine-3",
       "centrifuging": "centrifuge",
       "chemistry": "chemical-plant",
-      "crafting": "assembling-machine-1",
+      "crafting": "assembling-machine-3",
       "crafting-with-fluid": "assembling-machine-3",
       "oil-processing": "oil-refinery",
-      "smelting": "electric-furnace"
+      "smelting": "steel-furnace"
     },
     "name": "ui-plan",
     "place": {
@@ -29,6 +37,8 @@
         4.0,
         10.0
       ],
+      "production_corridor": 0,
+      "recipe_row_limits": {},
       "sa_iterations": 4000,
       "sa_restarts": 1,
       "split_input_sides": false,
@@ -44,6 +54,7 @@
       "pump_every": 20,
       "require_underground_front": true,
       "strict_feeds": true,
+      "terminal_lanes": false,
       "trunk_directed": false,
       "underground_blocked_penalty": 2000.0,
       "underground_side_penalty": 200.0
@@ -51,24 +62,30 @@
     "seed": 1234,
     "supplied": [
       "copper-plate",
-      "iron-plate"
+      "iron-plate",
+      "coal",
+      "crude-oil"
     ],
     "surplus_mode": "backpressure",
     "targets": {
-      "automation-science-pack": 1.0
+      "bulk-inserter": 0.02,
+      "fast-inserter": 0.02,
+      "long-handed-inserter": 0.02
     },
     "technologies": [],
     "tiers": {
       "belt_deny": [],
-      "belt_max": "fast-transport-belt",
+      "belt_max": "turbo-transport-belt",
+      "bulk_inserter_capacity_bonus": 0,
+      "inserter_capacity_bonus": 0,
       "inserter_deny": [],
-      "inserter_max": "inserter",
+      "inserter_max": "fast-inserter",
       "pipe_max": "pipe",
       "pipeline_deny": [],
       "pole_deny": [],
-      "pole_max": "medium-electric-pole",
+      "pole_max": "substation",
       "pole_types": [
-        "medium-electric-pole"
+        "substation"
       ]
     },
     "values_overrides": {},
@@ -80,87 +97,395 @@
   },
   "edges": [
     {
-      "item": "automation-science-pack",
+      "item": "advanced-circuit",
       "kind": "item",
-      "rate": 1.0,
-      "sink": "product:automation-science-pack",
-      "source": "node:automation-science-pack"
+      "rate": 0.02,
+      "sink": "node:bulk-inserter",
+      "source": "node:advanced-circuit"
+    },
+    {
+      "item": "bulk-inserter",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "product:bulk-inserter",
+      "source": "node:bulk-inserter"
+    },
+    {
+      "item": "coal",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "node:plastic-bar",
+      "source": "supplied:coal"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 0.08,
+      "sink": "node:advanced-circuit",
+      "source": "node:copper-cable"
+    },
+    {
+      "item": "copper-cable",
+      "kind": "item",
+      "rate": 1.44,
+      "sink": "node:electronic-circuit",
+      "source": "node:copper-cable"
     },
     {
       "item": "copper-plate",
       "kind": "item",
-      "rate": 1.0,
-      "sink": "node:automation-science-pack",
+      "rate": 0.76,
+      "sink": "node:copper-cable",
       "source": "supplied:copper-plate"
+    },
+    {
+      "item": "crude-oil",
+      "kind": "fluid",
+      "rate": 0.888888889,
+      "sink": "node:basic-oil-processing",
+      "source": "supplied:crude-oil"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 0.04,
+      "sink": "node:advanced-circuit",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 0.3,
+      "sink": "node:bulk-inserter",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 0.08,
+      "sink": "node:fast-inserter",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "electronic-circuit",
+      "kind": "item",
+      "rate": 0.06,
+      "sink": "node:inserter",
+      "source": "node:electronic-circuit"
+    },
+    {
+      "item": "fast-inserter",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "node:bulk-inserter",
+      "source": "node:fast-inserter"
+    },
+    {
+      "item": "fast-inserter",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "product:fast-inserter",
+      "source": "node:fast-inserter"
+    },
+    {
+      "item": "inserter",
+      "kind": "item",
+      "rate": 0.04,
+      "sink": "node:fast-inserter",
+      "source": "node:inserter"
+    },
+    {
+      "item": "inserter",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "node:long-handed-inserter",
+      "source": "node:inserter"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 1.0,
-      "sink": "node:automation-science-pack",
+      "rate": 0.3,
+      "sink": "node:bulk-inserter",
+      "source": "node:iron-gear-wheel"
+    },
+    {
+      "item": "iron-gear-wheel",
+      "kind": "item",
+      "rate": 0.06,
+      "sink": "node:inserter",
+      "source": "node:iron-gear-wheel"
+    },
+    {
+      "item": "iron-gear-wheel",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "node:long-handed-inserter",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 2.0,
+      "rate": 0.48,
+      "sink": "node:electronic-circuit",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 0.08,
+      "sink": "node:fast-inserter",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 0.06,
+      "sink": "node:inserter",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 0.76,
       "sink": "node:iron-gear-wheel",
       "source": "supplied:iron-plate"
+    },
+    {
+      "item": "iron-plate",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "node:long-handed-inserter",
+      "source": "supplied:iron-plate"
+    },
+    {
+      "item": "long-handed-inserter",
+      "kind": "item",
+      "rate": 0.02,
+      "sink": "product:long-handed-inserter",
+      "source": "node:long-handed-inserter"
+    },
+    {
+      "item": "petroleum-gas",
+      "kind": "fluid",
+      "rate": 0.4,
+      "sink": "node:plastic-bar",
+      "source": "node:basic-oil-processing"
+    },
+    {
+      "item": "plastic-bar",
+      "kind": "item",
+      "rate": 0.04,
+      "sink": "node:advanced-circuit",
+      "source": "node:plastic-bar"
     }
   ],
-  "energy_total": 825000.0,
+  "energy_total": 3630000.0,
   "nodes": [
     {
       "category": "crafting",
-      "energy": 750000.0,
+      "energy": 375000.0,
       "inputs": {
-        "copper-plate": 1.0,
-        "iron-gear-wheel": 1.0
+        "copper-cable": 0.08,
+        "electronic-circuit": 0.04,
+        "plastic-bar": 0.04
       },
-      "machine": "assembling-machine-1",
-      "machines": 10,
-      "machines_exact": 10.0,
-      "node_id": "node:automation-science-pack",
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.096,
+      "node_id": "node:advanced-circuit",
       "outputs": {
-        "automation-science-pack": 1.0
+        "advanced-circuit": 0.02
       },
-      "rate": 1.0,
-      "recipe": "automation-science-pack"
+      "rate": 0.02,
+      "recipe": "advanced-circuit"
+    },
+    {
+      "category": "oil-processing",
+      "energy": 420000.0,
+      "inputs": {
+        "crude-oil": 0.888888889
+      },
+      "machine": "oil-refinery",
+      "machines": 1,
+      "machines_exact": 0.044444,
+      "node_id": "node:basic-oil-processing",
+      "outputs": {
+        "petroleum-gas": 0.4
+      },
+      "rate": 0.008888889,
+      "recipe": "basic-oil-processing"
     },
     {
       "category": "crafting",
-      "energy": 75000.0,
+      "energy": 375000.0,
       "inputs": {
-        "iron-plate": 2.0
+        "advanced-circuit": 0.02,
+        "electronic-circuit": 0.3,
+        "fast-inserter": 0.02,
+        "iron-gear-wheel": 0.3
       },
-      "machine": "assembling-machine-1",
+      "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 1.0,
+      "machines_exact": 0.03125,
+      "node_id": "node:bulk-inserter",
+      "outputs": {
+        "bulk-inserter": 0.02
+      },
+      "rate": 0.02,
+      "recipe": "bulk-inserter"
+    },
+    {
+      "category": "crafting",
+      "energy": 375000.0,
+      "inputs": {
+        "copper-plate": 0.76
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.304,
+      "node_id": "node:copper-cable",
+      "outputs": {
+        "copper-cable": 1.52
+      },
+      "rate": 0.76,
+      "recipe": "copper-cable"
+    },
+    {
+      "category": "crafting",
+      "energy": 375000.0,
+      "inputs": {
+        "copper-cable": 1.44,
+        "iron-plate": 0.48
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.192,
+      "node_id": "node:electronic-circuit",
+      "outputs": {
+        "electronic-circuit": 0.48
+      },
+      "rate": 0.48,
+      "recipe": "electronic-circuit"
+    },
+    {
+      "category": "crafting",
+      "energy": 375000.0,
+      "inputs": {
+        "electronic-circuit": 0.08,
+        "inserter": 0.04,
+        "iron-plate": 0.08
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.016,
+      "node_id": "node:fast-inserter",
+      "outputs": {
+        "fast-inserter": 0.04
+      },
+      "rate": 0.04,
+      "recipe": "fast-inserter"
+    },
+    {
+      "category": "crafting",
+      "energy": 375000.0,
+      "inputs": {
+        "electronic-circuit": 0.06,
+        "iron-gear-wheel": 0.06,
+        "iron-plate": 0.06
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.024,
+      "node_id": "node:inserter",
+      "outputs": {
+        "inserter": 0.06
+      },
+      "rate": 0.06,
+      "recipe": "inserter"
+    },
+    {
+      "category": "crafting",
+      "energy": 375000.0,
+      "inputs": {
+        "iron-plate": 0.76
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.152,
       "node_id": "node:iron-gear-wheel",
       "outputs": {
-        "iron-gear-wheel": 1.0
+        "iron-gear-wheel": 0.38
       },
-      "rate": 1.0,
+      "rate": 0.38,
       "recipe": "iron-gear-wheel"
+    },
+    {
+      "category": "crafting",
+      "energy": 375000.0,
+      "inputs": {
+        "inserter": 0.02,
+        "iron-gear-wheel": 0.02,
+        "iron-plate": 0.02
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "machines_exact": 0.008,
+      "node_id": "node:long-handed-inserter",
+      "outputs": {
+        "long-handed-inserter": 0.02
+      },
+      "rate": 0.02,
+      "recipe": "long-handed-inserter"
+    },
+    {
+      "category": "chemistry",
+      "energy": 210000.0,
+      "inputs": {
+        "coal": 0.02,
+        "petroleum-gas": 0.4
+      },
+      "machine": "chemical-plant",
+      "machines": 1,
+      "machines_exact": 0.02,
+      "node_id": "node:plastic-bar",
+      "outputs": {
+        "plastic-bar": 0.04
+      },
+      "rate": 0.02,
+      "recipe": "plastic-bar"
     }
   ],
   "products": {
-    "automation-science-pack": 1.0
+    "bulk-inserter": 0.02,
+    "fast-inserter": 0.02,
+    "long-handed-inserter": 0.02
   },
   "schema_version": "aitorio/1.0",
   "status": "optimal",
   "supplied": {
-    "copper-plate": 1.0,
-    "iron-plate": 2.0
+    "coal": 0.02,
+    "copper-plate": 0.76,
+    "crude-oil": 0.888888889,
+    "iron-plate": 1.4
   },
   "surplus": {},
   "surplus_kind": {},
   "surplus_mode": {},
   "values": {
-    "automation-science-pack": 10.999998,
+    "advanced-circuit": 73.864206,
+    "bulk-inserter": 207.676713,
+    "coal": 1.0,
+    "copper-cable": 1.0,
     "copper-plate": 1.0,
-    "iron-gear-wheel": 1.0,
-    "iron-plate": 1.0
+    "crude-oil": 1.0,
+    "electronic-circuit": 5.0,
+    "fast-inserter": 21.000001,
+    "inserter": 9.000001,
+    "iron-gear-wheel": 2.000001,
+    "iron-plate": 1.0,
+    "long-handed-inserter": 13.000001,
+    "petroleum-gas": 1.543211,
+    "plastic-bar": 17.932106
   },
   "warnings": []
 }

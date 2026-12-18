@@ -1032,17 +1032,22 @@ def _lane_general_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int,
 
 
 def _lane_grid_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, int]] | None:
-    """Lay grid compact blocks into encoded machine rows and y offsets."""
-    by_id = {b.block_id: b for b in blocks}
+    """Lay grid compact blocks into encoded rows and place fluid annex blocks."""
+    grid_blocks = [b for b in blocks if str(b.template).split("|")[1].startswith("grid")]
+    fluid_blocks = [b for b in blocks
+                    if len(str(b.template).split("|")) > 1
+                    and str(b.template).split("|")[1] == "fluid"]
+    if not grid_blocks:
+        return None
     produced: dict[str, str] = {}
-    for b in blocks:
+    for b in grid_blocks:
         for p in b.ports:
             if p.kind == "item" and p.role == "output":
                 if p.item in produced:
                     return None
                 produced[p.item] = b.block_id
-    deps: dict[str, set[str]] = {b.block_id: set() for b in blocks}
-    for b in blocks:
+    deps: dict[str, set[str]] = {b.block_id: set() for b in grid_blocks}
+    for b in grid_blocks:
         for p in b.ports:
             if p.kind == "item" and p.role == "input" and p.item in produced:
                 src = produced[p.item]
@@ -1064,12 +1069,12 @@ def _lane_grid_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
         levels[bid] = lv
         return lv
 
-    for bid in by_id:
-        if level_of(bid, set()) is None:
+    for b in grid_blocks:
+        if level_of(b.block_id, set()) is None:
             return None
     row_y: dict[str, int] = {}
     row_idx: dict[str, int] = {}
-    for b in blocks:
+    for b in grid_blocks:
         parts = str(b.template).split("|")
         if len(parts) < 2 or not parts[1].startswith("grid"):
             return None
@@ -1083,12 +1088,36 @@ def _lane_grid_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
     pos: dict[str, tuple[int, int]] = {}
     for row in sorted(set(row_idx.values())):
         row_blocks = sorted(
-            [b for b in blocks if row_idx[b.block_id] == row],
+            [b for b in grid_blocks if row_idx[b.block_id] == row],
             key=lambda b: (levels[b.block_id], b.recipe, b.block_id))
         cx = 0
         for b in row_blocks:
             pos[b.block_id] = (cx, row_y[b.block_id])
             cx += b.width
+    # Place fluid annex blocks just outside the compact grid, aligned so a
+    # matching fluid port shares the partner row when possible.
+    max_x = max(pos[b.block_id][0] + b.width for b in grid_blocks)
+    for fb in sorted(fluid_blocks, key=lambda b: b.block_id):
+        partner: BlockInstance | None = None
+        fb_port = None
+        partner_port = None
+        for fp in fb.ports:
+            if fp.kind != "fluid":
+                continue
+            want_role = "input" if fp.role == "output" else "output"
+            candidates = sorted(
+                [(b, p) for b in grid_blocks for p in b.ports
+                 if p.kind == "fluid" and p.item == fp.item and p.role == want_role],
+                key=lambda pair: (pair[0].block_id, pair[1].port_id))
+            if candidates:
+                partner, partner_port = candidates[0]
+                fb_port = fp
+                break
+        if partner is not None and fb_port is not None and partner_port is not None:
+            py = pos[partner.block_id][1] + partner_port.y - fb_port.y
+        else:
+            py = pos[sorted(pos, key=lambda bid: (pos[bid][1], bid))[0]][1]
+        pos[fb.block_id] = (max_x, py)
     return pos
 
 

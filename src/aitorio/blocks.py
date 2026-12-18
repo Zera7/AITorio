@@ -761,7 +761,9 @@ def _parse_lane_spec(text: str) -> list[tuple[int, str, str, int]]:
 def make_lane_line_template(machine, recipe: Recipe, count: int,
                             top_spec: list[tuple[int, str, str, int]],
                             bottom_spec: list[tuple[int, str, str, int]],
-                            inserter: str, prefix: str = "lane|line|") -> BlockTemplate:
+                            inserter: str, prefix: str = "lane|line|",
+                            fluid_ports: list[tuple[str, str, str, int]] | None = None,
+                            pipe: str = "pipe") -> BlockTemplate:
     """Multi-machine single-recipe line block with compact near/far arm specs."""
     W, H = machine.width, machine.height
     top_s = ",".join(f"{off}:{'i' if role == 'input' else 'o'}:{item}:{dist}"
@@ -771,10 +773,15 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
     key = prefix + "|".join([
         machine.name, recipe.name, str(count), top_s, bottom_s, inserter,
     ])
+    if fluid_ports:
+        key += "|F|" + ",".join(
+            f"{side}:{role}:{fluid}:{off}" for side, role, fluid, off in fluid_ports)
     if key in _TEMPLATE_CACHE:
         return _TEMPLATE_CACHE[key]
     if count < 1 or len(top_spec) > W or len(bottom_spec) > W:
         raise BlockError(f"{recipe.name}: unsupported lane line arm geometry")
+    if fluid_ports and count != 1:
+        raise BlockError(f"{recipe.name}: fluid lane block needs one machine")
     width = count * W
     height = 4 + H
     bottom_ins_y = 2 + H
@@ -809,6 +816,14 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                 f"{role[:2]}_{item}_{'n' if side == 'top' else 's'}_agg",
                 "N" if side == "top" else "S", min(offs), y, DIR_E, "item", item,
                 role, -1, arms=len(offs) * count))
+    for idx, (side, role, fluid, off) in enumerate(fluid_ports or []):
+        y = 1 if side == "N" else bottom_ins_y
+        entities.append(LocalEntity(
+            f"fluid_{idx}", pipe, "pipe", off, y, 1, 1, 0, False,
+            {"role": f"fluid_{role}", "fluid": fluid}))
+        ports.append(LocalPort(
+            f"fluid_{role}_{fluid}", side, off, y, SIDE_DIR[side], "fluid",
+            fluid, role, -1))
     tpl = BlockTemplate(key, width, height, entities, ports, (0, 2), W, H)
     _TEMPLATE_CACHE[key] = tpl
     return tpl
@@ -1386,11 +1401,17 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     pipe = cfg.tiers.pipe_max or "pipe"
     blocks: list[BlockInstance] = []
     compact_eligible, _compact_reason = compact_plan_eligible(plan, reg, cfg, rate)
+    has_fluids = any(
+        any(i.type == "fluid" or i.name in reg.fluids for i in reg.recipes[n.recipe].ingredients)
+        or any(r.type == "fluid" or r.name in reg.fluids for r in reg.recipes[n.recipe].results)
+        for n in plan.nodes)
     compact_plan: CompactPlan | None = None
     if compact_eligible:
-        if len(plan.nodes) == 1:
+        if len(plan.nodes) == 1 or has_fluids:
             # Single-node plans use the compact solver when their arm counts fit;
             # high-throughput rows (e.g. 10 EC/s) still need legacy splitter rows.
+            # Fluid DAGs fall back to the legacy templates when the compact
+            # grid cannot express their geometry.
             try:
                 compact_plan = plan_compact_chain(plan, reg, cfg, rate)
             except UnsupportedCompactPlanError:
@@ -1449,10 +1470,17 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
                 blocks.append(_make_block(node, recipe, tpl, 0, node.machines,
                                           inputs, outputs))
             elif compact_plan.kind == "grid":
-                prefix = f"lane|grid{info['row']}_{info['y']}|"
-                tpl = make_lane_line_template(
-                    machine, recipe, node.machines, info["top_spec"],
-                    info["bottom_spec"], inserter, prefix=prefix)
+                if info.get("kind") == "fluid_aux":
+                    tpl = make_lane_line_template(
+                        machine, recipe, node.machines, [], [],
+                        inserter, prefix="lane|fluid|",
+                        fluid_ports=info.get("fluid_ports"), pipe=pipe)
+                else:
+                    prefix = f"lane|grid{info['row']}_{info['y']}|"
+                    tpl = make_lane_line_template(
+                        machine, recipe, node.machines, info["top_spec"],
+                        info["bottom_spec"], inserter, prefix=prefix,
+                        fluid_ports=info.get("fluid_ports"), pipe=pipe)
                 blocks.append(_make_block(
                     node, recipe, tpl, 0, node.machines, inputs, outputs,
                     lanes=compact_plan.item_lanes))
@@ -1575,14 +1603,29 @@ def template_for(block: BlockInstance, reg: Registry, cfg: Config) -> BlockTempl
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
                 _parse_lane_spec(parts[6]), parts[7])
+        def _lane_fluid_ports() -> list[tuple[str, str, str, int]]:
+            if len(parts) > 9 and parts[8] == "F":
+                out: list[tuple[str, str, str, int]] = []
+                for token in parts[9].split(","):
+                    side, role, fluid, off_s = token.split(":")
+                    out.append((side, role, fluid, int(off_s)))
+                return out
+            return []
         if parts[1] == "gen":
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
-                _parse_lane_spec(parts[6]), parts[7], prefix="lane|gen|")
+                _parse_lane_spec(parts[6]), parts[7], prefix="lane|gen|",
+                fluid_ports=_lane_fluid_ports(), pipe=pipe)
+        if parts[1] == "fluid":
+            return make_lane_line_template(
+                machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
+                _parse_lane_spec(parts[6]), parts[7], prefix="lane|fluid|",
+                fluid_ports=_lane_fluid_ports(), pipe=pipe)
         if parts[1].startswith("grid"):
             return make_lane_line_template(
                 machine, recipe, int(parts[4]), _parse_lane_spec(parts[5]),
-                _parse_lane_spec(parts[6]), parts[7], prefix=f"lane|{parts[1]}|")
+                _parse_lane_spec(parts[6]), parts[7], prefix=f"lane|{parts[1]}|",
+                fluid_ports=_lane_fluid_ports(), pipe=pipe)
     if block.template.startswith("parallel|"):
         bonus = cfg.tiers.inserter_capacity_bonus
         bulk_bonus = cfg.tiers.bulk_inserter_capacity_bonus

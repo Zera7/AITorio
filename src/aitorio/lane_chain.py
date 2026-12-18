@@ -24,7 +24,7 @@ from .belt_rules import (
 )
 from .config import Config
 from .model import BBox, BlockInstance, Entity, Layout, Net, Plan, Port, PortRef, Registry, Wire
-from .routing import place_power
+from .routing import Terminal, place_power, route_fluid_nets
 
 _PRODUCER_PREFIX = "lane|producer|"
 _CONSUMER_PREFIX = "lane|row|"
@@ -124,6 +124,8 @@ class _Builder:
         self.nets: list[Net] = []
         self.occupied: set[tuple[int, int]] = set()
         self.terminal_tiles: set[tuple[int, int]] = set()
+        self.pipe_warnings: list[dict] = []
+        self.fluid_flow: dict = {}
         for e in self.entities:
             if e.virtual or e.kind not in ("machine", "inserter", "belt", "splitter", "pipe"):
                 continue
@@ -722,7 +724,7 @@ class _Builder:
                 raise RuntimeError(f"lane general: port side/row mismatch for {item}")
             item_row[item] = row_y
         input_pickups, output_drops = self._arm_tiles()
-        product_items = set(self.plan.products)
+        product_items = {it for it in self.plan.products if it not in self.reg.fluids}
         all_items = sorted(set(item_ports) | set(item_row))
         raw: dict[str, tuple[int, int, int]] = {}
         for item in all_items:
@@ -797,6 +799,8 @@ class _Builder:
         self._turn_broken_ends()
 
         for item in sorted(self.plan.supplied):
+            if item in self.reg.fluids:
+                continue
             if item not in extended:
                 raise RuntimeError(f"lane general: missing supplied interval {item}")
             row, lo, hi = extended[item]
@@ -865,6 +869,84 @@ class _Builder:
                 [[x, y] for x, y in sorted(net_tiles)],
                 mixed_with=_companions(product_item, mixed_pairs),
             )
+
+    def build_fluids(self) -> None:
+        """Connect block fluid ports and supplied/product terminals via pipes."""
+        if not any(p.kind == "fluid" for b in self.blocks for p in b.ports):
+            return
+        base_entities = list(self.entities) + list(self.new_entities) + list(self.terminals)
+        occ: set[tuple[int, int]] = set()
+        for e in base_entities:
+            if e.virtual:
+                continue
+            if e.kind in ("machine", "inserter", "belt", "splitter", "pipe", "pole"):
+                _stamp_occupied(occ, e)
+        for t in self.terminals:
+            occ.add((t.x, t.y))
+        fluid_terms: list[Terminal] = []
+
+        def free_adjacent(port_x: int, port_y: int, side: str) -> tuple[int, int]:
+            outward = {"N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)}.get(side, (0, 1))
+            cands = [outward, (1, 0), (-1, 0), (0, 1), (0, -1)]
+            for dx, dy in cands:
+                x, y = port_x + dx, port_y + dy
+                if (x, y) in occ or (x, y) in self.terminal_tiles:
+                    continue
+                if any(abs(t.x - x) + abs(t.y - y) == 0 for t in fluid_terms):
+                    continue
+                if (x, y) in {(t.x, t.y) for t in fluid_terms}:
+                    continue
+                return x, y
+            raise RuntimeError(
+                f"lane chain: no free fluid terminal tile beside port {(port_x, port_y)}")
+
+        for fluid in sorted(self.plan.supplied):
+            if fluid not in self.reg.fluids:
+                continue
+            sinks = sorted(
+                [(b, p) for b in self.blocks for p in b.ports
+                 if p.kind == "fluid" and p.role == "input" and p.item == fluid],
+                key=lambda pair: (pair[0].block_id, pair[1].port_id))
+            if not sinks:
+                continue
+            _sb, sp = sinks[0]
+            tx, ty = free_adjacent(sp.x, sp.y, sp.side)
+            tid = f"terminal:fluid-supplied:{fluid}"
+            fluid_terms.append(Terminal(
+                item=fluid, x=tx, y=ty, role="producer", kind="fluid",
+                name="fluid-terminal", entity_id=tid))
+            self.terminal_tiles.add((tx, ty))
+            self.terminals.append(_terminal_entity(fluid, "producer", "fluid", tx, ty, tid))
+        for fluid in sorted(self.plan.products):
+            if fluid not in self.reg.fluids:
+                continue
+            sources = sorted(
+                [(b, p) for b in self.blocks for p in b.ports
+                 if p.kind == "fluid" and p.role == "output" and p.item == fluid],
+                key=lambda pair: (pair[0].block_id, pair[1].port_id))
+            if not sources:
+                continue
+            _sb, sp = sources[0]
+            tx, ty = free_adjacent(sp.x, sp.y, sp.side)
+            tid = f"terminal:fluid-product:{fluid}"
+            fluid_terms.append(Terminal(
+                item=fluid, x=tx, y=ty, role="consumer", kind="fluid",
+                name="fluid-terminal", entity_id=tid))
+            self.terminal_tiles.add((tx, ty))
+            self.terminals.append(_terminal_entity(fluid, "consumer", "fluid", tx, ty, tid))
+        pipe_entities, pipe_nets, pipe_warn, flow_report = route_fluid_nets(
+            base_entities, self.blocks, self.plan, self.reg, self.cfg,
+            fluid_terms, occ)
+        for e in self.entities:
+            if e.kind == "pipe" and e.fluid:
+                e.net_id = f"netfluid:{e.fluid}"
+        for e in pipe_entities:
+            if e.kind == "pipe" and e.fluid:
+                e.net_id = f"netfluid:{e.fluid}"
+        self.new_entities.extend(pipe_entities)
+        self.nets.extend(pipe_nets)
+        self.pipe_warnings.extend(pipe_warn)
+        self.fluid_flow = flow_report
 
     def build_multichain(self) -> None:
         """Lay compact top/bottom row buses for a multi-stage lane line."""
@@ -1203,6 +1285,9 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
     else:
         builder.build_supply()
         builder.build_outputs()
+    if any(str(b.template).startswith(("lane|grid", "lane|fluid|"))
+           for b in blocks):
+        builder.build_fluids()
     all_entities = list(builder.entities) + builder.new_entities + builder.terminals
     occupied: set[tuple[int, int]] = set()
     for e in all_entities:
@@ -1221,6 +1306,7 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
             all_entities, cfg, reg, occupied, prefer_inside=bool(cfg.place.compact))
     all_entities.extend(poles)
     warnings: list[dict] = list(plan.warnings)
+    warnings.extend(builder.pipe_warnings)
     warnings.extend(_backpressure_warnings(plan))
     bbox = _bbox_of(all_entities)
     return Layout(
@@ -1231,5 +1317,6 @@ def build_lane_chain(entities: list[Entity], blocks: list[BlockInstance],
         wires=sorted(wires, key=lambda w: w.wire_id),
         blocks=sorted(blocks, key=lambda b: b.block_id),
         warnings=warnings,
-        meta={"seed": cfg.seed, "method": method, "power": power, "fluid_flow": {}},
+        meta={"seed": cfg.seed, "method": method, "power": power,
+              "fluid_flow": builder.fluid_flow},
     )

@@ -1,67 +1,127 @@
 {
-  "area_bbox": 495,
-  "area_used": 264,
+  "area_bbox": 408,
+  "area_used": 205,
   "bbox": {
-    "area": 495,
-    "height": 11,
-    "max_x": 43,
-    "max_y": 8,
-    "min_x": -2,
-    "min_y": -3,
-    "width": 45
+    "area": 408,
+    "height": 24,
+    "max_x": 17,
+    "max_y": 27,
+    "min_x": 0,
+    "min_y": 3,
+    "width": 17
   },
-  "belt_tiles": 121,
+  "belt_tiles": 44,
   "belts_by_item": {
-    "automation-science-pack": {
-      "length_cost": 17.966663,
-      "tiles": 49.0
+    "advanced-circuit": {
+      "length_cost": 0.147728,
+      "tiles": 6.0
+    },
+    "bulk-inserter": {
+      "length_cost": 0.138451,
+      "tiles": 2.0
+    },
+    "coal": {
+      "length_cost": 0.001,
+      "tiles": 3.0
+    },
+    "copper-cable": {
+      "length_cost": 0.126667,
+      "tiles": 5.0
     },
     "copper-plate": {
-      "length_cost": 1.466667,
-      "tiles": 44.0
+      "length_cost": 0.038,
+      "tiles": 3.0
+    },
+    "electronic-circuit": {
+      "length_cost": 0.32,
+      "tiles": 8.0
+    },
+    "fast-inserter": {
+      "length_cost": 0.126,
+      "tiles": 9.0
+    },
+    "inserter": {
+      "length_cost": 0.063,
+      "tiles": 7.0
     },
     "iron-gear-wheel": {
-      "length_cost": 2.0,
-      "tiles": 60.0
+      "length_cost": 0.152,
+      "tiles": 12.0
     },
     "iron-plate": {
-      "length_cost": 0.266667,
-      "tiles": 4.0
+      "length_cost": 0.303333,
+      "tiles": 13.0
+    },
+    "long-handed-inserter": {
+      "length_cost": 0.008667,
+      "tiles": 2.0
+    },
+    "plastic-bar": {
+      "length_cost": 0.071728,
+      "tiles": 6.0
     }
   },
   "counts": {
-    "belt": 121,
-    "inserter": 32,
-    "machine": 11,
-    "pole": 12
+    "belt": 44,
+    "inserter": 31,
+    "machine": 10,
+    "pipe": 20,
+    "pole": 1
   },
-  "energy_total": 825000.0,
+  "energy_total": 3630000.0,
   "flows": {
-    "automation-science-pack": 1.0,
-    "copper-plate": 1.0,
-    "iron-gear-wheel": 1.0,
-    "iron-plate": 2.0
+    "advanced-circuit": 0.02,
+    "bulk-inserter": 0.02,
+    "coal": 0.02,
+    "copper-cable": 1.52,
+    "copper-plate": 0.76,
+    "crude-oil": 0.888889,
+    "electronic-circuit": 0.48,
+    "fast-inserter": 0.04,
+    "inserter": 0.06,
+    "iron-gear-wheel": 0.38,
+    "iron-plate": 1.4,
+    "long-handed-inserter": 0.02,
+    "petroleum-gas": 0.4,
+    "plastic-bar": 0.04
   },
-  "inserter_count": 32,
-  "machine_count": 11,
+  "inserter_count": 31,
+  "machine_count": 10,
   "machines_by_recipe": {
-    "automation-science-pack": 10,
-    "iron-gear-wheel": 1
+    "advanced-circuit": 1,
+    "basic-oil-processing": 1,
+    "bulk-inserter": 1,
+    "copper-cable": 1,
+    "electronic-circuit": 1,
+    "fast-inserter": 1,
+    "inserter": 1,
+    "iron-gear-wheel": 1,
+    "long-handed-inserter": 1,
+    "plastic-bar": 1
   },
-  "pipe_tiles": 0,
-  "pipes_by_fluid": {},
-  "pole_count": 12,
+  "pipe_tiles": 20,
+  "pipes_by_fluid": {
+    "crude-oil": {
+      "length_cost": 0.001481,
+      "tiles": 2.0
+    },
+    "petroleum-gas": {
+      "length_cost": 0.009774,
+      "tiles": 19.0
+    }
+  },
+  "pole_count": 1,
   "power_coverage": 1.0,
   "schema_version": "aitorio/1.0",
   "surplus": {},
-  "transport_cost": 21.699997,
+  "transport_cost": 1.50783,
   "underground_blocked_entries": 0,
   "underground_front_entries": 0,
-  "underground_side_entries": 1,
-  "underground_side_rate": 1.0,
+  "underground_side_entries": 0,
+  "underground_side_rate": 0.0,
   "underground_unfed_entries": 0,
-  "warnings": 44,
-  "weighted_belt_cost": 21.699997,
-  "weighted_pipe_cost": 0.0,
-  "wire_length": 56.7633
+  "warnings": 0,
+  "weighted_belt_cost": 1.496575,
+  "weighted_pipe_cost": 0.011255,
+  "wire_length": 0.0
 }

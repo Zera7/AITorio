@@ -1,43 +1,105 @@
 {
   "bbox": {
-    "area": 280,
-    "height": 7,
-    "max_x": 40,
-    "max_y": 7,
+    "area": 442,
+    "height": 26,
+    "max_x": 17,
+    "max_y": 26,
     "min_x": 0,
     "min_y": 0,
-    "width": 40
+    "width": 17
   },
   "blocks": [
     {
-      "block_id": "blk:automation-science-pack:0",
+      "block_id": "blk:advanced-circuit:0",
       "height": 7,
       "rotated": false,
-      "width": 30,
-      "x": 10,
-      "y": 0
+      "width": 3,
+      "x": 3,
+      "y": 12
+    },
+    {
+      "block_id": "blk:basic-oil-processing:0",
+      "height": 9,
+      "rotated": false,
+      "width": 5,
+      "x": 12,
+      "y": 5
+    },
+    {
+      "block_id": "blk:bulk-inserter:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 6,
+      "y": 12
+    },
+    {
+      "block_id": "blk:copper-cable:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 0,
+      "y": 5
+    },
+    {
+      "block_id": "blk:electronic-circuit:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 0,
+      "y": 12
+    },
+    {
+      "block_id": "blk:fast-inserter:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 6,
+      "y": 19
+    },
+    {
+      "block_id": "blk:inserter:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 3,
+      "y": 19
     },
     {
       "block_id": "blk:iron-gear-wheel:0",
       "height": 7,
       "rotated": false,
-      "width": 7,
+      "width": 3,
       "x": 0,
-      "y": 0
+      "y": 19
+    },
+    {
+      "block_id": "blk:long-handed-inserter:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 9,
+      "y": 19
+    },
+    {
+      "block_id": "blk:plastic-bar:0",
+      "height": 7,
+      "rotated": false,
+      "width": 3,
+      "x": 3,
+      "y": 5
     }
   ],
-  "cost": 1.280863,
+  "cost": 442.0,
   "cost_breakdown": {
-    "J": 1.280863,
-    "area": 280,
-    "area_norm": 0.54902,
-    "aspect": 0.825,
-    "compacted": 1.0,
-    "transport": 130.99999,
-    "transport_norm": 0.731844
+    "J": 442.0,
+    "area": 442.0,
+    "area_norm": 1.0,
+    "transport": 0.0,
+    "transport_norm": 0.0
   },
   "lambda_": 1.0,
-  "method": "sa",
+  "method": "lane_chain",
   "schema_version": "aitorio/1.0",
   "seed": 1234
 }

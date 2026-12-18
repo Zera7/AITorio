@@ -1,4 +1,4 @@
-"""Unified compact lane-chain planner for small item-only DAGs.
+"""Unified compact lane-chain planner for small item/fluid DAGs.
 
 This module owns eligibility checks and the deterministic chain -> line ->
 general strategy cascade.  Blocks and templates stay in ``blocks.py``;
@@ -33,7 +33,7 @@ class UnsupportedCompactPlanError(Exception):
 
 @dataclass
 class CompactPlan:
-    """One chosen compact strategy for a small item-only DAG.
+    """One chosen compact strategy for a small compact DAG.
 
     ``kind`` is ``"chain"``, ``"line"`` or ``"general"``.  ``nodes`` holds the
     per-node template specs consumed by ``build_blocks``; ``per`` is the
@@ -64,6 +64,39 @@ def recipe_items(recipe: Recipe, reg: Registry):
     fluid_inputs = [i.name for i in recipe.ingredients if i.name in reg.fluids or i.type == "fluid"]
     fluid_outputs = [r.name for r in recipe.results if r.name in reg.fluids or r.type == "fluid"]
     return item_inputs, item_outputs, fluid_inputs, fluid_outputs
+
+
+_FLUID_DIR_SIDE = {0: "N", 4: "E", 8: "S", 12: "W"}
+
+
+def machine_fluid_sides(machine) -> tuple[list[str], list[str]]:
+    """Return (input_sides, output_sides) derived from machine fluid boxes."""
+    ins: list[str] = []
+    outs: list[str] = []
+    for box in machine.fluid_boxes:
+        side = _FLUID_DIR_SIDE.get(box.connections[0] if box.connections else 0, "N")
+        if box.production_type == "output":
+            outs.append(side)
+        else:
+            ins.append(side)
+    return ins, outs
+
+
+def fluid_port_slots(recipe: Recipe, reg: Registry, machine) -> list[tuple[str, str, str]]:
+    """Deterministic (side, role, fluid) slots for one machine's fluid boxes."""
+    fin, fout = machine_fluid_sides(machine)
+    slots: list[tuple[str, str, str]] = []
+    fluid_in = [i.name for i in recipe.ingredients
+                if i.type == "fluid" or i.name in reg.fluids]
+    fluid_out = [r.name for r in recipe.results
+                 if r.type == "fluid" or r.name in reg.fluids]
+    for idx, fluid in enumerate(fluid_in):
+        side = fin[idx % len(fin)] if fin else "N"
+        slots.append((side, "input", fluid))
+    for idx, fluid in enumerate(fluid_out):
+        side = fout[idx % len(fout)] if fout else "S"
+        slots.append((side, "output", fluid))
+    return slots
 
 
 def effective_per(plan: Plan, node, recipe: Recipe, *,
@@ -1322,14 +1355,15 @@ def _grid_preferred_offsets(k: int, W: int) -> tuple[int, ...]:
 
 def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     rate: float) -> CompactPlan:
-    """Wrap a larger small item-only DAG into stacked machine rows.
+    """Wrap a larger small DAG into stacked machine rows.
 
     Each machine row uses the shared horizontal service bands adjacent to it;
     a band may have one or two physical belt rows (fast / long-handed arms) and
     every physical row carries two item lanes.  The solver searches row
     partitions, band widths, produced/supplied lane assignments and per-side
     arm assignments deterministically, choosing the smallest bounding area and
-    then the fewest long-handed arms.
+    then the fewest long-handed arms.  Pure-fluid recipes become compact fluid
+    annex blocks connected by the shared fluid router.
     """
     if len(plan.nodes) < 2:
         raise UnsupportedCompactPlanError(
@@ -1338,28 +1372,59 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         raise UnsupportedCompactPlanError(
             "grid compact layout requires positive inserter rate, at least one "
             "target product and backpressure surplus mode")
-    nodes = {n.node_id: n for n in plan.nodes}
-    recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
-    item_io = {nid: recipe_items(recipes[nid], reg) for nid in nodes}
-    for nid in nodes:
-        ins, outs, fin, fout = item_io[nid]
-        if fin or fout:
+    all_nodes = {n.node_id: n for n in plan.nodes}
+    all_recipes = {nid: reg.recipes[n.recipe] for nid, n in all_nodes.items()}
+    all_io = {nid: recipe_items(all_recipes[nid], reg) for nid in all_nodes}
+    nodes = {nid: n for nid, n in all_nodes.items() if all_io[nid][1]}
+    aux_nodes = {nid: n for nid, n in all_nodes.items() if not all_io[nid][1]}
+    for nid in aux_nodes:
+        ins, outs, _fin, fout = all_io[nid]
+        if ins or outs:
             raise UnsupportedCompactPlanError(
-                f"grid compact layout supports item-only recipes; fluid recipe: "
-                f"{nodes[nid].recipe!r}")
+                f"grid compact layout needs item output nodes; unsupported recipe "
+                f"{all_recipes[nid].name!r}")
+        if not fout:
+            raise UnsupportedCompactPlanError(
+                f"grid compact layout cannot place node {all_recipes[nid].name!r}")
+        if aux_nodes[nid].machines != 1:
+            raise UnsupportedCompactPlanError(
+                "compact fluid annex supports single-machine recipes")
+    if not nodes:
+        raise UnsupportedCompactPlanError(
+            "grid compact layout requires at least one item-producing node")
+    recipes = {nid: all_recipes[nid] for nid in nodes}
+    item_io = {nid: all_io[nid] for nid in nodes}
+    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
+    all_machines = {nid: reg.machines[n.machine] for nid, n in all_nodes.items()}
+    for nid in nodes:
+        ins, outs, _fin, _fout = item_io[nid]
         if len(outs) != 1 or not ins:
             raise UnsupportedCompactPlanError(
                 f"grid compact layout requires one item output and at least one "
                 f"item input per node; unsupported recipe {nodes[nid].recipe!r}")
-    machines = {nid: reg.machines[n.machine] for nid, n in nodes.items()}
     H = next(iter(machines.values())).height
     if any(m.height != H for m in machines.values()):
         raise UnsupportedCompactPlanError(
             "grid compact blocks must share machine height")
-    if any(n.machines <= 0 or n.machines > cfg.place.max_block_machines
-           for n in plan.nodes):
-        raise UnsupportedCompactPlanError(
-            f"block machine count must be within 1..{cfg.place.max_block_machines}")
+    for node in all_nodes.values():
+        if node.machines <= 0 or node.machines > cfg.place.max_block_machines:
+            raise UnsupportedCompactPlanError(
+                f"block machine count must be within 1..{cfg.place.max_block_machines}")
+    grid_fluid_slots: dict[str, list[tuple[str, str, str]]] = {}
+    aux_fluid_slots: dict[str, list[tuple[str, str, str]]] = {}
+    for nid in all_nodes:
+        slots = fluid_port_slots(all_recipes[nid], reg, all_machines[nid])
+        if any(side not in ("N", "S") for side, _role, _fluid in slots):
+            raise UnsupportedCompactPlanError(
+                f"compact grid requires north/south fluid boxes for "
+                f"{all_recipes[nid].name!r}")
+        if nid in nodes:
+            if slots and nodes[nid].machines != 1:
+                raise UnsupportedCompactPlanError(
+                    "compact fluid grid recipes need one machine per node")
+            grid_fluid_slots[nid] = slots
+        else:
+            aux_fluid_slots[nid] = slots
     prod_of_item: dict[str, str] = {}
     for nid in nodes:
         out_item = item_io[nid][1][0]
@@ -1367,81 +1432,104 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             raise UnsupportedCompactPlanError(
                 f"multiple nodes produce item {out_item!r}; compact grid needs unique products")
         prod_of_item[out_item] = nid
+    prod_of_out: dict[str, str] = dict(prod_of_item)
+    for nid in aux_nodes:
+        fluid_out = all_io[nid][3]
+        for fluid in fluid_out:
+            if fluid in prod_of_out:
+                raise UnsupportedCompactPlanError(
+                    f"multiple nodes produce {fluid!r}; compact grid needs unique products")
+            prod_of_out[fluid] = nid
+    out_nodes_all: dict[str, set[str]] = {nid: set() for nid in all_nodes}
+    in_nodes_all: dict[str, set[str]] = {nid: set() for nid in all_nodes}
+    for edge in plan.edges:
+        if edge.source in all_nodes and edge.sink in all_nodes:
+            out_nodes_all[edge.source].add(edge.sink)
+            in_nodes_all[edge.sink].add(edge.source)
     out_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
     in_nodes: dict[str, set[str]] = {nid: set() for nid in nodes}
     for edge in plan.edges:
         if edge.source in nodes and edge.sink in nodes:
             out_nodes[edge.source].add(edge.sink)
             in_nodes[edge.sink].add(edge.source)
-    terminals = sorted(nid for nid in nodes if not out_nodes[nid])
-    if not terminals:
-        raise UnsupportedCompactPlanError(
-            "grid compact layout requires at least one terminal consumer node")
-    terminal_set = set(terminals)
+    # A target product may also feed downstream nodes (for example an
+    # intermediate inserter that is requested as a final product too).  Every
+    # product item is therefore produced by some node, but only nodes without
+    # outgoing item edges are pure sinks.
     terminal_items: dict[str, str] = {}
-    for tid in terminals:
-        out_item = item_io[tid][1][0]
-        if out_item not in plan.products:
-            raise UnsupportedCompactPlanError(
-                f"terminal node output {out_item!r} is not a target product")
-        terminal_items[tid] = out_item
+    product_nodes: dict[str, str] = {}
+    for nid in nodes:
+        out_item = item_io[nid][1][0]
+        if out_item in plan.products:
+            terminal_items[nid] = out_item
+            product_nodes[out_item] = nid
+    if not terminal_items:
+        raise UnsupportedCompactPlanError(
+            "grid compact layout requires at least one product node")
     missing = sorted(set(plan.products) - set(terminal_items.values()))
     if missing:
         raise UnsupportedCompactPlanError(
             f"target product {missing[0]!r} is not produced by a terminal node")
-    indeg = {nid: len(in_nodes[nid]) for nid in nodes}
-    ready = sorted([nid for nid in nodes if indeg[nid] == 0],
-                   key=lambda nid: nodes[nid].recipe)
+    indeg = {nid: len(in_nodes_all[nid]) for nid in all_nodes}
+    ready = sorted([nid for nid in all_nodes if indeg[nid] == 0],
+                   key=lambda nid: all_nodes[nid].recipe)
     topo: list[str] = []
     while ready:
         nid = ready.pop(0)
         topo.append(nid)
-        for nxt in sorted(out_nodes[nid], key=lambda n: nodes[n].recipe):
+        for nxt in sorted(out_nodes_all[nid], key=lambda n: all_nodes[n].recipe):
             indeg[nxt] -= 1
             if indeg[nxt] == 0:
                 ready.append(nxt)
-                ready.sort(key=lambda nid: nodes[nid].recipe)
-    if len(topo) != len(nodes):
+                ready.sort(key=lambda nid: all_nodes[nid].recipe)
+    if len(topo) != len(all_nodes):
         raise UnsupportedCompactPlanError("grid compact layout requires an acyclic node graph")
     level: dict[str, int] = {}
     for nid in topo:
-        level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
+        level[nid] = 0 if not in_nodes_all[nid] else 1 + max(
+            level[p] for p in in_nodes_all[nid])
     base_order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
+    output_name: dict[str, str] = {}
+    for nid in all_nodes:
+        _ins, outs, _fin, fout = all_io[nid]
+        if outs:
+            output_name[nid] = outs[0]
+        elif fout:
+            output_name[nid] = fout[0]
+        else:
+            raise UnsupportedCompactPlanError(
+                f"compact grid recipe {all_recipes[nid].name!r} has no output")
     crafts_total: dict[str, float] = {}
-    for tid in terminals:
-        item = terminal_items[tid]
+    product_demand: dict[str, float] = {}
+    for nid, item in terminal_items.items():
         delivered = sum(e.rate for e in plan.edges
-                        if e.source == tid and not e.sink.startswith("backpressure:"))
+                        if e.source == nid and e.sink == f"product:{item}")
         if delivered <= 0:
             raise UnsupportedCompactPlanError(
                 f"target product {item!r} has no delivered demand edge")
-        res = recipes[tid].results[0]
-        total = min(nodes[tid].rate, delivered / res.amount)
-        if total <= 0:
-            raise UnsupportedCompactPlanError(
-                f"target product {item!r} demand throttles to zero")
-        crafts_total[tid] = total
-    consumers_of_item: dict[str, list[tuple[str, float]]] = {}
-    for nid in nodes:
-        for ing in recipes[nid].ingredients:
-            if ing.type == "item" and ing.name in prod_of_item and ing.amount > 0:
-                consumers_of_item.setdefault(ing.name, []).append((nid, ing.amount))
+        product_demand[item] = delivered
+    consumers_of_out: dict[str, list[tuple[str, float]]] = {}
+    for nid in all_nodes:
+        for ing in all_recipes[nid].ingredients:
+            if ing.name in prod_of_out and ing.amount > 0:
+                consumers_of_out.setdefault(ing.name, []).append((nid, ing.amount))
     for nid in reversed(topo):
-        if nid in terminal_set:
-            continue
-        out_item = item_io[nid][1][0]
-        res = recipes[nid].results[0]
-        need = sum(amount * crafts_total.get(cn, 0.0)
-                   for cn, amount in consumers_of_item.get(out_item, []))
+        out_name = output_name[nid]
+        res_amt = next((float(r.amount) for r in all_recipes[nid].results
+                        if r.name == out_name), 1.0)
+        need = product_demand.get(out_name, 0.0) + sum(
+            amount * crafts_total.get(cn, 0.0)
+            for cn, amount in consumers_of_out.get(out_name, []))
         if need <= 0:
             raise UnsupportedCompactPlanError(
-                f"intermediate node {nodes[nid].recipe!r} has no downstream demand")
-        total = min(nodes[nid].rate, need / res.amount)
+                f"node {all_nodes[nid].recipe!r} has no downstream demand")
+        total = min(all_nodes[nid].rate, need / res_amt)
         if total <= 0:
             raise UnsupportedCompactPlanError(
-                f"intermediate node {nodes[nid].recipe!r} throttles to zero")
+                f"node {all_nodes[nid].recipe!r} throttles to zero")
         crafts_total[nid] = total
-    per = {nid: crafts_total[nid] / nodes[nid].machines for nid in nodes}
+    per = {nid: crafts_total[nid] / all_nodes[nid].machines for nid in all_nodes}
+    consumers_of_item = consumers_of_out
     lh_rate = inserter_rate(reg, LONG_HANDED_INSERTER,
                             cfg.tiers.inserter_capacity_bonus,
                             cfg.tiers.bulk_inserter_capacity_bonus)
@@ -1471,27 +1559,66 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         op_rate = lh_rate if dist == 2 else rate
         return max(1, math.ceil(flow / op_rate - 1e-9))
     produced_items = sorted(prod_of_item)
-    supplied_items = sorted(set(plan.supplied)
-                            | {it for nid in nodes for it in input_arms[nid]
-                               if it not in prod_of_item})
+    supplied_items = sorted(
+        {it for it in plan.supplied if it not in reg.fluids}
+        | {it for nid in nodes for it in input_arms[nid]
+           if it not in prod_of_item})
     all_items = sorted(set(produced_items) | set(supplied_items))
-    if len(all_items) > 10:
+    if len(all_items) > 16:
         raise UnsupportedCompactPlanError(
-            f"compact grid supports at most 10 items, plan has {len(all_items)}: "
+            f"compact grid supports at most 16 items, plan has {len(all_items)}: "
             f"{', '.join(all_items)}")
     W_by_node = {nid: machines[nid].width for nid in nodes}
+    fluid_side_counts = {
+        nid: {
+            "top": sum(1 for side, _r, _f in grid_fluid_slots.get(nid, [])
+                       if side == "N"),
+            "bottom": sum(1 for side, _r, _f in grid_fluid_slots.get(nid, [])
+                          if side == "S"),
+        }
+        for nid in nodes
+    }
+    side_caps = {
+        nid: {
+            "top": W_by_node[nid] - fluid_side_counts[nid]["top"],
+            "bottom": W_by_node[nid] - fluid_side_counts[nid]["bottom"],
+        }
+        for nid in nodes
+    }
     total_arms = {nid: sum(input_arms[nid].values()) + sum(output_arms[nid].values())
                   for nid in nodes}
     for nid in nodes:
-        if any(v > W_by_node[nid] for v in input_arms[nid].values()) or \
-                any(v > W_by_node[nid] for v in output_arms[nid].values()):
+        max_edge = max(side_caps[nid]["top"], side_caps[nid]["bottom"])
+        if any(v > max_edge for v in input_arms[nid].values()) or \
+                any(v > max_edge for v in output_arms[nid].values()):
             raise UnsupportedCompactPlanError(
                 f"node {nodes[nid].recipe!r} needs more arms than machine width "
-                f"{W_by_node[nid]} on one edge")
-        if total_arms[nid] > 2 * W_by_node[nid]:
+                f"{max_edge} on one edge")
+        total_cap = side_caps[nid]["top"] + side_caps[nid]["bottom"]
+        if total_arms[nid] > total_cap:
             raise UnsupportedCompactPlanError(
                 f"node {nodes[nid].recipe!r} needs {total_arms[nid]} arms per "
-                f"machine, exceeding two edges capacity {2 * W_by_node[nid]}")
+                f"machine, exceeding two edges capacity {total_cap}")
+
+    def grid_fluid_ports(
+        nid: str, used_offsets: dict[str, list[int]],
+    ) -> list[tuple[str, str, str, int]] | None:
+        """Assign free arm-row offsets to machine fluid boxes (N/S sides)."""
+        slots = grid_fluid_slots.get(nid, [])
+        if not slots:
+            return []
+        Wn = W_by_node[nid]
+        result: list[tuple[str, str, str, int]] = []
+        for side, role, fluid in slots:
+            key = "top" if side == "N" else "bottom"
+            free = [off for off in range(Wn) if off not in set(used_offsets[key])]
+            if not free:
+                return None
+            free.sort(key=lambda off: (abs(off - Wn // 2), off))
+            off = free[0]
+            used_offsets[key].append(off)
+            result.append((side, role, fluid, off))
+        return result
     item_node_sets: dict[str, set[str]] = {it: set() for it in all_items}
     for nid in nodes:
         for it in input_arms[nid]:
@@ -1501,7 +1628,31 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     item_producers = {it: prod_of_item.get(it) for it in all_items}
     node_ids = list(nodes)
     width_by_node = {nid: nodes[nid].machines * W_by_node[nid] for nid in node_ids}
-    forced_bottom = {nid: total_arms[nid] > W_by_node[nid] for nid in node_ids}
+    forced_bottom = {
+        nid: total_arms[nid] > side_caps[nid]["bottom"] for nid in node_ids
+    }
+    aux_info: dict[str, dict] = {}
+    for nid in aux_nodes:
+        W_aux = all_machines[nid].width
+        used_offsets: dict[str, list[int]] = {"top": [], "bottom": []}
+        slots = aux_fluid_slots.get(nid, [])
+        ports: list[tuple[str, str, str, int]] = []
+        for side, role, fluid in slots:
+            key = "top" if side == "N" else "bottom"
+            free = [off for off in range(W_aux) if off not in set(used_offsets[key])]
+            free.sort(key=lambda off: (abs(off - W_aux // 2), off))
+            if not free:
+                raise UnsupportedCompactPlanError(
+                    f"fluid annex {all_nodes[nid].recipe!r} has no free pipe offset")
+            off = free[0]
+            used_offsets[key].append(off)
+            ports.append((side, role, fluid, off))
+        aux_info[nid] = {
+            "kind": "fluid_aux",
+            "fluid_ports": ports,
+            "row": -1,
+            "y": 0,
+        }
 
     def layout_bands(rows: int, extra: tuple[int, ...]) -> tuple[list[int], list[list[int]]]:
         row_off: list[int] = []
@@ -1562,6 +1713,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             return None
 
         specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+        fluid_specs: dict[str, list[tuple[str, str, str, int]]] = {}
         long_hands = 0
         arms_global: dict[int, set[int]] = defaultdict(set)
         drop_xs: dict[str, list[int]] = defaultdict(list)
@@ -1587,14 +1739,16 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             out_arms = arm_count(output_flow[nid][out_item], dist)
             by_side[side].extend([("output", out_item, dist)] * out_arms)
             node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+            used_offsets: dict[str, list[int]] = {"top": [], "bottom": []}
             for side in ("top", "bottom"):
                 arms = by_side[side]
-                if len(arms) > Wn:
+                if len(arms) > side_caps[nid][side]:
                     return None
                 arms.sort(key=lambda arm: (0 if arm[0] == "output" else 1, arm[1], arm[2]))
                 offs = _grid_preferred_offsets(len(arms), Wn)
                 node_spec[side] = [(off, role, item, dist)
                                    for off, (role, item, dist) in zip(offs, arms, strict=True)]
+                used_offsets[side].extend(offs)
                 arm_y = block_y[nid] + (1 if side == "top" else 5)
                 for off, role, item, dist in node_spec[side]:
                     if dist == 2:
@@ -1603,6 +1757,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         x = block_x[nid] + k * Wn + off
                         arms_global[arm_y].add(x)
                         (drop_xs if role == "output" else pick_xs)[item].append(x)
+            fports = grid_fluid_ports(nid, used_offsets)
+            if fports is None:
+                return None
+            fluid_specs[nid] = fports
             specs[nid] = node_spec
         intervals: dict[str, tuple[int, int, int]] = {}
         for item in all_items:
@@ -1666,6 +1824,40 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 # Different items on the same physical row need an empty gap
                 # between their belt segments; adjacent belt tiles would merge.
                 if right_c[1] <= left_c[2] + 1:
+                    return None
+        # Fluid stubs must have at least one free adjacent tile (other than the
+        # machine side) so the fluid router can reach them through the grid.
+        _blocked: set[tuple[int, int]] = set()
+        for _arm_y, _xs in arms_global.items():
+            for _x in _xs:
+                _blocked.add((_x, _arm_y))
+        for _row_y, _lo, _hi, _ord in components:
+            for _x in range(_lo, _hi + 1):
+                _blocked.add((_x, _row_y))
+        for _nid in nodes:
+            _bx0 = block_x[_nid]
+            _by0 = block_y[_nid]
+            for _x in range(_bx0, _bx0 + width_by_node[_nid]):
+                for _yy in range(_by0 + 2, _by0 + 2 + H):
+                    _blocked.add((_x, _yy))
+        for _nid in nodes:
+            for _side, _role, _fluid, _off in fluid_specs.get(_nid, []):
+                _px = block_x[_nid] + _off
+                _py = block_y[_nid] + (1 if _side == "N" else 2 + H)
+                _outward = (0, -1) if _side == "N" else (0, 1)
+                _inward = (0, 1) if _side == "N" else (0, -1)
+                _free = False
+                for _dx, _dy in ((_outward), (1, 0), (-1, 0)):
+                    _nx, _ny = _px + _dx, _py + _dy
+                    if (_nx, _ny) in _blocked:
+                        continue
+                    if any(block_x[_o] <= _nx < block_x[_o] + width_by_node[_o]
+                           and block_y[_o] + 2 <= _ny < block_y[_o] + 2 + H
+                           for _o in nodes):
+                        continue
+                    _free = True
+                    break
+                if not _free:
                     return None
         tiles = sum(hi - lo + 1 for _row, lo, hi, _ord in components)
         min_x = 0
@@ -1785,6 +1977,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 "bottom_spec": specs[nid]["bottom"],
                 "row": row_of[nid],
                 "y": block_y[nid],
+                "fluid_ports": fluid_specs[nid],
             }
         item_lanes = {it: assign[it][1] for it in all_items}
         key = (area_est, long_hands, width_bbox, height_bbox, tiles,
@@ -1798,18 +1991,27 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             item_lanes=item_lanes)
 
     best_grid: tuple[tuple, CompactPlan] | None = None
+    fast_mode = len(all_items) > 10 or len(node_ids) > 8
     # Try compact arrangements in increasing rough area order.
     configs: list[tuple[int, int, tuple[int, ...], list[int], list[list[int]]]] = []
-    for rows in range(2, min(3, len(node_ids)) + 1):
+    max_rows = 4 if fast_mode else 3
+    for rows in range(2, min(max_rows, len(node_ids)) + 1):
         for extra in itertools.product((0, 1), repeat=rows):
             row_off, band_rows = layout_bands(rows, extra)
             min_width_lb = max(max(width_by_node.values()),
                                ((sum(width_by_node.values()) + rows - 1) // rows + 2) // 3 * 3)
             min_height_lb = max(row_off) + 5
             configs.append((min_width_lb * min_height_lb, rows, extra, row_off, band_rows))
-    configs.sort(key=lambda cfg: (cfg[0], cfg[1], cfg[2]))
+    if fast_mode:
+        configs.sort(key=lambda item: (0 if all(item[2]) else 1,
+                                       -item[1] if all(item[2]) else item[1],
+                                       item[0], item[2]))
+    else:
+        configs.sort(key=lambda cfg: (cfg[0], cfg[1], cfg[2]))
 
     for cfg_lb, rows, _extra, row_off, band_rows in configs:
+        if fast_mode and best_grid is not None:
+            break
         if best_grid is not None and cfg_lb > best_grid[0][0]:
             continue
         assignments_rows: list[tuple[int, int, int, tuple[int, ...]]] = []
@@ -1907,7 +2109,6 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             for row_orders in row_order_candidates:
                 if best_grid is not None and lb > best_grid[0][0]:
                     break
-                assign_map: dict[str, tuple[int, int]] = {}
                 used_arms = {nid: {"top": 0, "bottom": 0} for nid in nodes}
 
                 def item_side_dist(
@@ -1928,6 +2129,271 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         if dist in (1, 2):
                             return "top", dist
                     return None
+
+                if fast_mode:
+                    # Larger DAGs: branch on the physical belt row per item
+                    # (lanes are fixed for produced items and colored
+                    # deterministically for supplied ones), then evaluate only
+                    # complete lane assignments.  This avoids enumerating
+                    # lane/row combinations that are identical geometrically.
+                    _row_block_x: dict[str, int] = {}
+                    for _r in range(rows):
+                        _cx = 0
+                        for _nid in row_orders[_r]:
+                            _row_block_x[_nid] = _cx
+                            _cx += width_by_node[_nid]
+                    _backwards = False
+                    for _item, _pnid in prod_of_item.items():
+                        for _cnid, _amt in consumers_of_item.get(_item, []):
+                            if _cnid != _pnid and _row_block_x[_pnid] > _row_block_x[_cnid]:
+                                _backwards = True
+                                break
+                        if _backwards:
+                            break
+                    if _backwards:
+                        continue
+                    band_choices: dict[str, list[tuple[int, int | None]]] = {}
+                    for item in all_items:
+                        if item in prod_of_item:
+                            dedup: dict[int, int] = {}
+                            for by, ln in item_options[item]:
+                                dedup.setdefault(by, ln)
+                            band_choices[item] = sorted(dedup.items())
+                        else:
+                            band_choices[item] = sorted(
+                                (by, None) for by in sorted({o[0] for o in item_options[item]}))
+                    fast_items = sorted(
+                        all_items, key=lambda it: (len(band_choices[it]), it))
+                    _approx_span: dict[str, tuple[int, int]] = {}
+                    for _item in all_items:
+                        _xs = [_row_block_x[_nid] for _nid in item_node_sets[_item]]
+                        _xes = [_row_block_x[_nid] + width_by_node[_nid]
+                                for _nid in item_node_sets[_item]]
+                        _approx_span[_item] = (min(_xs), max(_xes))
+
+                    def try_fast_assignment(
+                        band_map: dict[str, tuple[int, int | None]],
+                        rows: int = rows,
+                        row_orders: list[list[str]] = row_orders,
+                        row_of: dict[str, int] = row_of,
+                        row_off: list[int] = row_off,
+                        band_rows: list[list[int]] = band_rows,
+                    ) -> None:
+                        nonlocal best_grid
+                        block_x: dict[str, int] = {}
+                        for r in range(rows):
+                            cx = 0
+                            for nid in row_orders[r]:
+                                block_x[nid] = cx
+                                cx += width_by_node[nid]
+                        drop_xs: dict[str, list[int]] = defaultdict(list)
+                        pick_xs: dict[str, list[int]] = defaultdict(list)
+                        for nid in nodes:
+                            Wn = W_by_node[nid]
+                            count = nodes[nid].machines
+                            by_side: dict[str, list[tuple[str, str, int]]] = {
+                                "top": [], "bottom": []}
+                            for item in sorted(input_flow[nid]):
+                                band_y = band_map[item][0]
+                                edge_info = item_side_dist(nid, band_y)
+                                if edge_info is None:
+                                    return
+                                side, dist = edge_info
+                                n_arms = arm_count(input_flow[nid][item], dist)
+                                by_side[side].extend(
+                                    [("input", item, dist)] * n_arms)
+                            out_item = item_io[nid][1][0]
+                            band_y = band_map[out_item][0]
+                            edge_info = item_side_dist(nid, band_y)
+                            if edge_info is None:
+                                return
+                            side, dist = edge_info
+                            n_arms = arm_count(output_flow[nid][out_item], dist)
+                            by_side[side].extend(
+                                [("output", out_item, dist)] * n_arms)
+                            used_offsets: dict[str, list[int]] = {"top": [], "bottom": []}
+                            for side in ("top", "bottom"):
+                                arms = by_side[side]
+                                if len(arms) > side_caps[nid][side]:
+                                    return
+                                arms.sort(key=lambda a: (
+                                    0 if a[0] == "output" else 1, a[1], a[2]))
+                                offs = _grid_preferred_offsets(len(arms), Wn)
+                                used_offsets[side].extend(offs)
+                                for off, (role, item, _dist) in zip(
+                                        offs, arms, strict=True):
+                                    for k in range(count):
+                                        x = block_x[nid] + k * Wn + off
+                                        (drop_xs if role == "output"
+                                         else pick_xs)[item].append(x)
+                            if grid_fluid_ports(nid, used_offsets) is None:
+                                return
+                        intervals: dict[str, tuple[int, int, int]] = {}
+                        for item in all_items:
+                            band_y = band_map[item][0]
+                            drops = drop_xs.get(item, [])
+                            picks = pick_xs.get(item, [])
+                            if item in prod_of_item:
+                                if not drops:
+                                    return
+                                start = min(drops)
+                                if picks and min(picks) < start:
+                                    return
+                                end = max(picks + drops)
+                            else:
+                                if not picks:
+                                    return
+                                start, end = min(picks), max(picks)
+                            if end < start:
+                                return
+                            intervals[item] = (band_y, start, end)
+                        conflicts: list[tuple[str, str]] = []
+                        for i, a in enumerate(all_items):
+                            ra, sa, ea = intervals[a]
+                            for b in all_items[i + 1:]:
+                                rb, sb, eb = intervals[b]
+                                if ra == rb and sa <= eb and sb <= ea:
+                                    conflicts.append((a, b))
+                        supplied_lane_items = [
+                            it for it in all_items
+                            if band_map[it][1] is None]
+                        lane_map: dict[str, int] = {
+                            it: int(band_map[it][1])  # type: ignore[arg-type]
+                            for it in all_items if band_map[it][1] is not None}
+
+                        def check_conflicts(extra_item: str | None = None) -> bool:
+                            for a, b in conflicts:
+                                la = lane_map.get(a)
+                                lb = lane_map.get(b)
+                                if la is not None and lb is not None and la == lb:
+                                    return False
+                            return True
+
+                        if not check_conflicts():
+                            return
+
+                        def assign_lanes(idx: int) -> None:
+                            nonlocal best_grid
+                            if idx == len(supplied_lane_items):
+                                assign = {
+                                    it: (band_map[it][0], lane_map[it])
+                                    for it in all_items}
+                                result = evaluate_grid(
+                                    row_of, rows, row_orders, row_off,
+                                    band_rows, assign)
+                                if result is not None:
+                                    if best_grid is None or result[0] < best_grid[0]:
+                                        best_grid = result
+                                return
+                            item = supplied_lane_items[idx]
+                            for lane in (0, 1):
+                                lane_map[item] = lane
+                                if check_conflicts():
+                                    assign_lanes(idx + 1)
+                            lane_map.pop(item, None)
+
+                        assign_lanes(0)
+
+                    # Deterministic beam over item band rows: keeps the most
+                    # balanced arm allocations instead of enumerating every
+                    # row combination of large DAGs.
+                    beam_width = 160
+                    beam: list[tuple[
+                        dict[str, tuple[int, int | None]],
+                        dict[str, dict[str, int]],
+                        tuple[tuple[int, ...], ...]]] = [
+                        ({}, {nid: {"top": 0, "bottom": 0} for nid in nodes}, ())]
+                    for item in fast_items:
+                        next_beam: list[tuple[
+                            dict[str, tuple[int, int | None]],
+                            dict[str, dict[str, int]],
+                            tuple[tuple[int, ...], ...]]] = []
+                        for bmap, bused, bkey in beam:
+                            for band_y, lane in band_choices[item]:
+                                touched: list[tuple[str, str, int]] = []
+                                ok = True
+                                prod_nid = item_producers.get(item)
+                                if prod_nid is not None:
+                                    edge_info = item_side_dist(prod_nid, band_y)
+                                    if edge_info is None:
+                                        continue
+                                    side, dist = edge_info
+                                    n_arms = arm_count(output_flow[prod_nid][item], dist)
+                                    if bused[prod_nid][side] + n_arms > side_caps[prod_nid][side]:
+                                        ok = False
+                                    else:
+                                        touched.append((prod_nid, side, n_arms))
+                                if ok:
+                                    for nid in nodes:
+                                        if item in input_flow[nid]:
+                                            edge_info = item_side_dist(nid, band_y)
+                                            if edge_info is None:
+                                                ok = False
+                                                break
+                                            side, dist = edge_info
+                                            n_arms = arm_count(input_flow[nid][item], dist)
+                                            if bused[nid][side] + n_arms > side_caps[nid][side]:
+                                                ok = False
+                                                break
+                                            touched.append((nid, side, n_arms))
+                                if not ok:
+                                    continue
+                                nbmap = dict(bmap)
+                                nbmap[item] = (band_y, lane)
+                                nbused = {nid: dict(vals) for nid, vals in bused.items()}
+                                for nid, side, n_arms in touched:
+                                    nbused[nid][side] += n_arms
+                                next_beam.append((nbmap, nbused, bkey + ((band_y,),)))
+                        if not next_beam:
+                            beam = []
+                            break
+                        # Balance arm usage across both machine edges and
+                        # prefer fewer far-lane arms; stable tie on choices.
+                        def beam_score(entry, fast_items=fast_items,
+                                       _approx_span=_approx_span):
+                            bm, used, _key = entry
+                            bal = 0
+                            total = 0
+                            for nid in nodes:
+                                for side in ("top", "bottom"):
+                                    uval = used[nid][side]
+                                    total += uval
+                                    bal += uval * uval
+                            fixed = [(it, bm[it][0], bm[it][1])
+                                     for it in bm if it in prod_of_item]
+                            conflict = 0
+                            for i, (ia, ba, la) in enumerate(fixed):
+                                sa0, sa1 = _approx_span[ia]
+                                for ib, bb, lb in fixed[i + 1:]:
+                                    if ba != bb:
+                                        continue
+                                    sb0, sb1 = _approx_span[ib]
+                                    if sa0 <= sb1 and sb0 <= sa1 and la == lb:
+                                        conflict += 1
+                            return (conflict, bal, total,
+                                    tuple((it, bm.get(it))
+                                          for it in fast_items if it in bm))
+                        next_beam.sort(key=beam_score)
+                        dedup_beam = []
+                        seen_keys = set()
+                        for entry in next_beam:
+                            dedup_key = tuple((it, entry[0][it]) for it in fast_items
+                                              if it in entry[0])
+                            if dedup_key in seen_keys:
+                                continue
+                            seen_keys.add(dedup_key)
+                            dedup_beam.append(entry)
+                            if len(dedup_beam) >= beam_width:
+                                break
+                        beam = dedup_beam
+                        if best_grid is not None and lb > best_grid[0][0]:
+                            beam = []
+                            break
+                    for bmap, _bused, _bkey in beam:
+                        try_fast_assignment(bmap)
+                    continue
+
+                assign_map: dict[str, tuple[int, int]] = {}
 
                 def assign_items(
                     idx: int,
@@ -1960,7 +2426,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                 continue
                             side, dist = edge_info
                             n_arms = arm_count(output_flow[prod_nid][item], dist)
-                            if used_arms[prod_nid][side] + n_arms > W_by_node[prod_nid]:
+                            if used_arms[prod_nid][side] + n_arms > side_caps[prod_nid][side]:
                                 ok = False
                             else:
                                 touched.append((prod_nid, side, n_arms))
@@ -1973,7 +2439,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                         break
                                     side, dist = edge_info
                                     n_arms = arm_count(input_flow[nid][item], dist)
-                                    if used_arms[nid][side] + n_arms > W_by_node[nid]:
+                                    if used_arms[nid][side] + n_arms > side_caps[nid][side]:
                                         ok = False
                                         break
                                     touched.append((nid, side, n_arms))
@@ -1994,17 +2460,29 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             "no feasible compact grid packing for eligible DAG "
             f"({len(nodes)} nodes, {sum(n.machines for n in plan.nodes)} machines, "
             f"{len(all_items)} items)")
-    return best_grid[1]
+    result = best_grid[1]
+    if aux_info:
+        merged_nodes = dict(result.nodes)
+        merged_nodes.update(aux_info)
+        result = CompactPlan(
+            kind=result.kind,
+            per=per,
+            nodes=merged_nodes,
+            order=list(result.order) + sorted(aux_info),
+            item_lanes=result.item_lanes,
+        )
+    return result
 
 
 def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
                           rate: float) -> tuple[bool, str]:
     """Return whether the compact lane-chain planner owns this plan.
 
-    Eligibility covers physical/configuration limits only: item-only recipes,
-    a small item DAG (1+ nodes, at most 24 machines), classic lane-chain placement
-    settings, a positive fast inserter rate, long-handed availability and
-    backpressure products used by demand throttling.
+    Eligibility covers physical/configuration limits only: a small DAG
+    (1+ nodes, at most 24 machines), classic lane-chain placement settings,
+    a positive fast inserter rate, long-handed availability and backpressure
+    products used by demand throttling.  Fluid recipes are owned by the grid
+    planner when expressible and otherwise fall back to legacy templates.
     """
     if cfg.place.compact_ports:
         return False, "compact_ports geometry keeps legacy compact templates"
@@ -2015,10 +2493,6 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
     total_machines = sum(node.machines for node in plan.nodes)
     if total_machines > 24:
         return False, f"plan has {total_machines} machines (compact limit is 24)"
-    for node in plan.nodes:
-        _ins, _outs, fin, fout = recipe_items(reg.recipes[node.recipe], reg)
-        if fin or fout:
-            return False, f"recipe {node.recipe!r} uses fluids"
     if LONG_HANDED_INSERTER not in reg.inserters:
         return False, f"no {LONG_HANDED_INSERTER!r} in registry for compact far-lane templates"
     if rate <= 0:
