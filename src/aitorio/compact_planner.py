@@ -90,7 +90,7 @@ def effective_per(plan: Plan, node, recipe: Recipe, *,
 
 def _lane_plan_ready(plan: Plan, rate: float) -> bool:
     """Common preconditions for compact lane-chain plan recognition."""
-    return (rate > 0 and len(plan.products) == 1
+    return (rate > 0 and len(plan.products) >= 1
             and all(mode == "backpressure" for mode in plan.surplus_mode.values()))
 
 
@@ -814,7 +814,7 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
             f"compact chain requires at least 1 node, got {len(plan.nodes)}")
     if not _lane_plan_ready(plan, rate):
         raise UnsupportedCompactPlanError(
-            "compact lane chain requires positive inserter rate, exactly one "
+            "compact lane chain requires positive inserter rate, at least one "
             "target product and backpressure surplus mode")
     nodes = {n.node_id: n for n in plan.nodes}
     recipes = {nid: reg.recipes[n.recipe] for nid, n in nodes.items()}
@@ -856,21 +856,29 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
         if edge.source in nodes and edge.sink in nodes:
             out_nodes[edge.source].add(edge.sink)
             in_nodes[edge.sink].add(edge.source)
-    terminals = [nid for nid in nodes if not out_nodes[nid]]
-    if len(terminals) != 1:
+    terminals = sorted(nid for nid in nodes if not out_nodes[nid])
+    if not terminals:
         raise UnsupportedCompactPlanError(
-            f"compact lane chain requires one terminal consumer node, got {len(terminals)}")
-    consumer_id = terminals[0]
-    c_out_item = item_io[consumer_id][1][0]
-    if c_out_item not in plan.products:
+            "compact lane chain requires at least one terminal consumer node")
+    terminal_set = set(terminals)
+    terminal_items: dict[str, str] = {}
+    for tid in terminals:
+        out_item = item_io[tid][1][0]
+        if out_item not in plan.products:
+            raise UnsupportedCompactPlanError(
+                f"terminal node output {out_item!r} is not a target product")
+        terminal_items[tid] = out_item
+    missing_products = sorted(set(plan.products) - set(terminal_items.values()))
+    if missing_products:
         raise UnsupportedCompactPlanError(
-            f"terminal node output {c_out_item!r} is not a target product")
+            f"target product {missing_products[0]!r} is not produced by a terminal node")
     # Multi-stage plans retain the legacy strict gap rules; two-node plans
     # allow tight single-item adjacency handled by turning broken ends.
-    multi_stage = any(in_nodes[nid] and out_nodes[nid] and nid != consumer_id
+    multi_stage = any(in_nodes[nid] and out_nodes[nid] and nid not in terminal_set
                       for nid in nodes)
     relaxed_gap = not multi_stage
-    # Topological ordering (level, recipe) with consumer last.
+    # Topological ordering (level, recipe); keep the single-terminal legacy
+    # consumer-last order exactly, allow multi-product terminals in level order.
     indeg = {nid: len(in_nodes[nid]) for nid in nodes}
     ready = sorted([nid for nid in nodes if indeg[nid] == 0],
                    key=lambda nid: nodes[nid].recipe)
@@ -889,27 +897,32 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
     for nid in topo:
         level[nid] = 0 if not in_nodes[nid] else 1 + max(level[p] for p in in_nodes[nid])
     order = sorted(nodes, key=lambda nid: (level[nid], nodes[nid].recipe, nid))
-    if order[-1] != consumer_id:
-        order = [nid for nid in order if nid != consumer_id] + [consumer_id]
-    # True demand propagation from the final product backward.
-    delivered = sum(e.rate for e in plan.edges
-                    if e.source == consumer_id and not e.sink.startswith("backpressure:"))
-    if delivered <= 0:
-        raise UnsupportedCompactPlanError(
-            f"target product {c_out_item!r} has no delivered demand edge")
-    c_res = recipes[consumer_id].results[0]
-    c_total = min(nodes[consumer_id].rate, delivered / c_res.amount)
-    if c_total <= 0:
-        raise UnsupportedCompactPlanError(
-            f"target product {c_out_item!r} demand throttles to zero")
-    crafts_total: dict[str, float] = {consumer_id: c_total}
+    if len(terminals) == 1:
+        consumer_id = terminals[0]
+        if order[-1] != consumer_id:
+            order = [nid for nid in order if nid != consumer_id] + [consumer_id]
+    # True demand propagation from every terminal product backward.
+    crafts_total: dict[str, float] = {}
+    for tid in terminals:
+        out_item = terminal_items[tid]
+        delivered = sum(e.rate for e in plan.edges
+                        if e.source == tid and not e.sink.startswith("backpressure:"))
+        if delivered <= 0:
+            raise UnsupportedCompactPlanError(
+                f"target product {out_item!r} has no delivered demand edge")
+        c_res = recipes[tid].results[0]
+        c_total = min(nodes[tid].rate, delivered / c_res.amount)
+        if c_total <= 0:
+            raise UnsupportedCompactPlanError(
+                f"target product {out_item!r} demand throttles to zero")
+        crafts_total[tid] = c_total
     consumers_of_item: dict[str, list[tuple[str, float]]] = {}
     for nid in nodes:
         for ing in recipes[nid].ingredients:
             if ing.type == "item" and ing.name in prod_of_item and ing.amount > 0:
                 consumers_of_item.setdefault(ing.name, []).append((nid, ing.amount))
     for nid in reversed(topo):
-        if nid == consumer_id:
+        if nid in terminal_set:
             continue
         out_item = item_io[nid][1][0]
         res = recipes[nid].results[0]
@@ -1303,8 +1316,8 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
 
     Eligibility covers physical/configuration limits only: item-only recipes,
     a small item DAG (1+ nodes, at most 12 machines), classic lane-chain placement
-    settings, a positive fast inserter rate, long-handed availability and the
-    single backpressure product assumption used by demand throttling.
+    settings, a positive fast inserter rate, long-handed availability and
+    backpressure products used by demand throttling.
     """
     if cfg.place.compact_ports:
         return False, "compact_ports geometry keeps legacy compact templates"
@@ -1323,8 +1336,8 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
         return False, f"no {LONG_HANDED_INSERTER!r} in registry for compact far-lane templates"
     if rate <= 0:
         return False, "inserter rate is not positive"
-    if len(plan.products) != 1:
-        return False, f"plan has {len(plan.products)} target products (compact requires 1)"
+    if len(plan.products) < 1:
+        return False, "plan has no target products"
     bad_modes = sorted(item for item, mode in plan.surplus_mode.items()
                        if mode != "backpressure")
     if bad_modes:

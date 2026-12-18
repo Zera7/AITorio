@@ -701,7 +701,7 @@ class _Builder:
                 raise RuntimeError(f"lane general: port side/row mismatch for {item}")
             item_row[item] = row_y
         input_pickups, output_drops = self._arm_tiles()
-        product_item = next(iter(self.plan.products), None)
+        product_items = set(self.plan.products)
         all_items = sorted(set(item_ports) | set(item_row))
         raw: dict[str, tuple[int, int, int]] = {}
         for item in all_items:
@@ -799,7 +799,7 @@ class _Builder:
                 mixed_with=_companions(item, mixed_pairs), deficit=0.0,
             )
         self._turn_broken_ends()
-        for item in sorted(produced - ({product_item} if product_item else set())):
+        for item in sorted(produced - product_items):
             sources = sorted(source_ports.get(item, []),
                              key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
             sinks = sorted(sink_ports.get(item, []),
@@ -818,28 +818,32 @@ class _Builder:
                 [[x, y] for x, y in sorted(net_tiles)],
                 mixed_with=_companions(item, mixed_pairs),
             )
-        if product_item is None or product_item not in source_ports:
+        if not product_items:
             raise RuntimeError("lane general: missing product output port")
-        sources = sorted(source_ports[product_item],
-                         key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
-        pb, port = sources[0]
-        terminal_id = f"terminal:product:{product_item}"
-        product_row_xs = [x for x, y in item_tiles.get(product_item, set())
-                          if y == port.y]
-        end_x = max(product_row_xs) if product_row_xs else port.x
-        tx, ty = self.place_terminal(
-            (end_x, port.y), product_item, "consumer", terminal_id,
-            [(1, 0), (0, -1), (0, 1), (-1, 0)])
-        rate = round(max(port.flow, self.plan.products.get(product_item, 0.0)), 9)
-        net_tiles = set(item_tiles.get(product_item, set()))
-        net_tiles.update((p.x, p.y) for _, p in sources)
-        net_tiles.add((tx, ty))
-        self.add_net(
-            product_item, rate, _port_ref(pb.block_id, port),
-            [_terminal_ref(terminal_id, tx, ty)],
-            [[x, y] for x, y in sorted(net_tiles)],
-            mixed_with=_companions(product_item, mixed_pairs),
-        )
+        for product_item in sorted(product_items):
+            if product_item not in source_ports:
+                raise RuntimeError(
+                    f"lane general: missing product output port for {product_item}")
+            sources = sorted(source_ports[product_item],
+                             key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
+            pb, port = sources[0]
+            terminal_id = f"terminal:product:{product_item}"
+            product_row_xs = [x for x, y in item_tiles.get(product_item, set())
+                              if y == port.y]
+            end_x = max(product_row_xs) if product_row_xs else port.x
+            tx, ty = self.place_terminal(
+                (end_x, port.y), product_item, "consumer", terminal_id,
+                [(1, 0), (0, -1), (0, 1), (-1, 0)])
+            rate = round(max(port.flow, self.plan.products.get(product_item, 0.0)), 9)
+            net_tiles = set(item_tiles.get(product_item, set()))
+            net_tiles.update((p.x, p.y) for _, p in sources)
+            net_tiles.add((tx, ty))
+            self.add_net(
+                product_item, rate, _port_ref(pb.block_id, port),
+                [_terminal_ref(terminal_id, tx, ty)],
+                [[x, y] for x, y in sorted(net_tiles)],
+                mixed_with=_companions(product_item, mixed_pairs),
+            )
 
     def build_multichain(self) -> None:
         """Lay compact top/bottom row buses for a multi-stage lane line."""
