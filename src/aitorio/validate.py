@@ -321,7 +321,7 @@ def _check_mixing(layout: Layout, cb: _CB):
 
 
 def _lane_far_lane(target_direction: int, offset: tuple[int, int]) -> int | None:
-    """Lane index hit by an inserter drop or terminal feed (far lane).
+    """Lane index hit by an inserter drop (far lane).
 
     Belt lanes are fixed screen halves: horizontal belts use lane 0 = north
     and lane 1 = south; vertical belts use lane 0 = west and lane 1 = east.
@@ -343,7 +343,7 @@ def _lane_far_lane(target_direction: int, offset: tuple[int, int]) -> int | None
 
 
 def _sideload_lane(target_direction: int, offset: tuple[int, int]) -> int | None:
-    """Lane index hit by a perpendicular belt side-load (same-side lane).
+    """Lane index hit by a belt side-load or terminal feed (same-side lane).
 
     A side-load enters the lane on its own side: from the south into an
     eastbound belt lands on lane 1 (south/lower); from the north lands on
@@ -478,8 +478,8 @@ def _check_lane_purity(layout: Layout, cb: _CB):
             if declared_lanes(e) is None and e.item != term.item:
                 continue
             td = int(e.direction) % 16
-            far = _lane_far_lane(td, (term.x - tile[0], term.y - tile[1]))
-            lanes = (far,) if far is not None else (0, 1)
+            near = _sideload_lane(td, (term.x - tile[0], term.y - tile[1]))
+            lanes = (near,) if near is not None else (0, 1)
             for lane in lanes:
                 add_contribution(tile, lane, str(term.item), term.entity_id)
 

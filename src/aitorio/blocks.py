@@ -1088,6 +1088,253 @@ def _solve_lane_line_order(
     return info_nodes
 
 
+def _line_audit_supplied_terminals(
+    order: list[str],
+    info_nodes: dict[str, dict],
+    nodes: dict,
+    W: int,
+    H: int,
+    supplied_items: set[str],
+    consumer_lane_order: list[str],
+    consumer_input_items: set[str],
+    product_item: str,
+    products: set[str],
+) -> tuple[str | None, str | None]:
+    """Return the first supplied item whose near-side terminal cannot fit."""
+    x_start: dict[str, int] = {}
+    cursor = 0
+    for nid in order:
+        x_start[nid] = cursor
+        cursor += nodes[nid].machines * W
+    picks: dict[str, list[tuple[str, int, int]]] = defaultdict(list)
+    drops: dict[str, list[tuple[str, int, int]]] = defaultdict(list)
+    arm_pos: dict[int, set[int]] = defaultdict(set)
+    all_items: set[str] = set(supplied_items) | set(products)
+    for nid in order:
+        info = info_nodes.get(nid, {})
+        if "top_spec" not in info:
+            continue
+        count = nodes[nid].machines
+        for side, row_name, belt_y, arm_y in (
+            ("top", "top", 0, 1),
+            ("bottom", "bottom", 3 + H, 2 + H),
+        ):
+            for off, role, item, _dist in info[f"{side}_spec"]:
+                all_items.add(item)
+                for k in range(count):
+                    x = x_start[nid] + k * W + off
+                    arm_pos[arm_y].add(x)
+                    (picks if role == "input" else drops)[item].append(
+                        (row_name, belt_y, x))
+    top_y = 0
+    supplied_set = set(supplied_items)
+
+    def lane_order_for(pair: list[str], y: int) -> list[str]:
+        if set(pair) <= set(consumer_lane_order):
+            ordered = [it for it in consumer_lane_order if it in pair]
+            if len(ordered) == len(pair):
+                return ordered
+        if y == top_y:
+            produced = [it for it in pair if it not in supplied_set]
+            supplied = [it for it in pair if it in supplied_set]
+            if len(produced) == 1 and len(supplied) == 1:
+                return [produced[0], supplied[0]]
+        return sorted(pair)
+
+    intervals: dict[str, tuple[int, int, int]] = {}
+    for item in sorted(all_items):
+        if item == product_item or item in consumer_input_items:
+            continue
+        item_picks = picks.get(item, [])
+        item_drops = drops.get(item, [])
+        if item in supplied_set:
+            if not item_picks:
+                return item, "top"
+            ys = {entry[1] for entry in item_picks}
+            if len(ys) != 1:
+                return item, "top"
+            y = next(iter(ys))
+            start = min(entry[2] for entry in item_picks)
+            end = max(entry[2] for entry in item_picks)
+        else:
+            if not item_drops:
+                continue
+            ys = {e[1] for e in item_drops} | {e[1] for e in item_picks}
+            if len(ys) != 1:
+                return item, "top"
+            y = next(iter(ys))
+            start = min(e[2] for e in item_drops)
+            end = max([e[2] for e in item_picks] + [e[2] for e in item_drops])
+        if end < start:
+            return item, "top"
+        intervals[item] = (y, start, end)
+
+    row_ranges: dict[int, list[tuple[int, int, str]]] = defaultdict(list)
+    comp_of: dict[str, tuple[int, int, int, list[str]]] = {}
+    for y in sorted({entry[0] for entry in intervals.values()}):
+        row_items = [it for it, (iy, _s, _e) in intervals.items() if iy == y]
+        unvisited = list(row_items)
+        while unvisited:
+            comp = [unvisited.pop(0)]
+            changed = True
+            while changed:
+                changed = False
+                rest: list[str] = []
+                for cand in unvisited:
+                    cy = intervals[cand][0]
+                    if cy != y:
+                        rest.append(cand)
+                        continue
+                    cs, ce = intervals[cand][1], intervals[cand][2]
+                    if any(cs <= intervals[c][2] and intervals[c][1] <= ce for c in comp):
+                        comp.append(cand)
+                        changed = True
+                    else:
+                        rest.append(cand)
+                unvisited = rest
+            if len(comp) > 2:
+                return comp[0], "top"
+            lo = min(intervals[c][1] for c in comp)
+            hi = max(intervals[c][2] for c in comp)
+            ordered = lane_order_for(sorted(comp), y)
+            for it in ordered:
+                comp_of[it] = (y, lo, hi, ordered)
+            row_ranges[y].append((lo, hi, ordered[0]))
+            if len(ordered) == 2 and len({it for it in ordered}) != 2:
+                return ordered[0], "top"
+
+    for item in sorted(supplied_items):
+        if item == product_item or item in consumer_input_items:
+            continue
+        if item not in comp_of:
+            return item, "top"
+        row_y, lo, hi, ordered = comp_of[item]
+        row_name = "top" if row_y == top_y else "bottom"
+        if len(ordered) == 2:
+            lane = ordered.index(item)
+            sides = [row_y - 1 if lane == 0 else row_y + 1]
+        else:
+            sides = [row_y - 1, row_y + 1]
+        item_picks = picks.get(item, [])
+        if not item_picks:
+            return item, row_name
+        sink_x = min(entry[2] for entry in item_picks)
+
+        def free(x: int, side_y: int) -> bool:
+            return x not in arm_pos.get(side_y, set())
+
+        found = False
+        upper = min(hi, sink_x)
+        if upper >= lo:
+            for x in range(lo, upper + 1):
+                if any(free(x, sy) for sy in sides):
+                    found = True
+                    break
+        if not found:
+            x = lo - 1
+            limit = lo - 64
+            while x >= limit:
+                occupied_belt = any(
+                    rlo <= x <= rhi
+                    for rlo, rhi, seed_item in row_ranges.get(row_y, [])
+                    if not (seed_item == item and rlo == lo and rhi == hi)
+                )
+                if occupied_belt:
+                    break
+                if any(free(x, sy) for sy in sides):
+                    found = True
+                    break
+                x -= 1
+        if not found:
+            return item, row_name
+    return None, None
+
+
+def _line_split_blocked_arms(
+    order: list[str],
+    info_nodes: dict[str, dict],
+    nodes: dict,
+    W: int,
+    H: int,
+    failed_item: str,
+    failed_row: str,
+) -> dict[str, dict] | None:
+    """Free a near-side terminal slot by moving a blocking input item's arms."""
+    x_start: dict[str, int] = {}
+    cursor = 0
+    for nid in order:
+        x_start[nid] = cursor
+        cursor += nodes[nid].machines * W
+    best: tuple[int, str] | None = None
+    for nid in order:
+        info = info_nodes.get(nid, {})
+        if f"{failed_row}_spec" not in info:
+            continue
+        spec = info[f"{failed_row}_spec"]
+        count = nodes[nid].machines
+        for off, role, item, _dist in spec:
+            if role != "input" or item != failed_item:
+                continue
+            for k in range(count):
+                x = x_start[nid] + k * W + off
+                if best is None or x < best[0]:
+                    best = (x, nid)
+    if best is None:
+        return None
+    target = best[1]
+    other_row = "bottom" if failed_row == "top" else "top"
+    side_spec = info_nodes[target][f"{failed_row}_spec"]
+    other_spec = info_nodes[target][f"{other_row}_spec"]
+    counts = Counter(item for _off, role, item, _dist in side_spec
+                     if role == "input" and item != failed_item)
+    for cand_item, cand_count in sorted(counts.items(),
+                                        key=lambda pair: (-pair[1], pair[0])):
+        only_in_target = True
+        for nid in order:
+            if nid == target:
+                continue
+            info = info_nodes.get(nid, {})
+            if f"{failed_row}_spec" not in info:
+                continue
+            if any(role == "input" and item == cand_item
+                   for _off, role, item, _dist in info[f"{failed_row}_spec"]):
+                only_in_target = False
+                break
+        if not only_in_target:
+            continue
+        if len(other_spec) + cand_count > W:
+            continue
+        if any(item == cand_item and role == "output"
+               for side_key in ("top_spec", "bottom_spec")
+               for _off, role, item, _dist in info_nodes[target].get(side_key, [])):
+            continue
+        keep_side = [arm for arm in side_spec
+                     if not (arm[1] == "input" and arm[2] == cand_item)]
+        moved = [arm for arm in side_spec
+                 if arm[1] == "input" and arm[2] == cand_item]
+        combined = list(other_spec) + [
+            (off, role, item, dist) for off, role, item, dist in moved
+        ]
+        combined.sort(key=lambda arm: (0 if arm[1] == "input" else 1, arm[2], arm[3]))
+        repacked = [(off, arm[1], arm[2], arm[3])
+                    for off, arm in enumerate(combined)]
+        out: dict[str, dict] = {}
+        for nid, info in info_nodes.items():
+            copied: dict = {}
+            for key, val in info.items():
+                if key in ("top_spec", "bottom_spec"):
+                    copied[key] = list(val)
+                elif isinstance(val, list):
+                    copied[key] = list(val)
+                else:
+                    copied[key] = val
+            out[nid] = copied
+        out[target][f"{failed_row}_spec"] = keep_side
+        out[target][f"{other_row}_spec"] = repacked
+        return out
+    return None
+
+
 def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict | None:
     """Plan a multi-stage line of single-machine producers and one consumer row."""
     if not (4 <= len(plan.nodes) <= 8) or not _lane_plan_ready(plan, rate):
@@ -1231,6 +1478,14 @@ def _lane_line_plan(plan: Plan, reg: Registry, cfg: Config, rate: float) -> dict
             set(plan.supplied), side_item, per, input_amounts, output_flows,
             rate, lh_rate)
         if info_nodes is not None:
+            failed_item, failed_row = _line_audit_supplied_terminals(
+                order, info_nodes, nodes, W, H, set(plan.supplied), c_ins,
+                set(c_ins), c_product, set(plan.products))
+            if failed_item is not None and failed_row is not None:
+                transformed = _line_split_blocked_arms(
+                    order, info_nodes, nodes, W, H, failed_item, failed_row)
+                if transformed is not None:
+                    info_nodes = transformed
             return {"nodes": info_nodes, "per": per, "order": order}
     return None
 
@@ -1366,13 +1621,27 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
 
     best: tuple[tuple, dict, dict[str, tuple[str, int]]] | None = None
 
-    def evaluate(assign: dict[str, tuple[str, int]]) -> tuple[int, dict] | None:
+    H = next(iter(machines.values())).height
+    template_height = 4 + H
+    bottom_y = 3 + H
+
+    def _offset_candidates(k: int, W: int) -> list[tuple[int, ...]]:
+        spread = tuple(_spread(k, W))
+        cands = [spread]
+        if 0 < k < W:
+            for extra in (tuple(range(k)), tuple(range(W - k, W))):
+                if extra not in cands:
+                    cands.append(extra)
+        return cands
+
+    def evaluate(assign: dict[str, tuple[str, int]]) -> tuple[int, int, tuple, dict] | None:
         block_x: dict[str, int] = {}
         cursor = 0
         for nid in order:
             block_x[nid] = cursor
             cursor += nodes[nid].machines * machines[nid].width
-        specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+        side_arms: dict[str, dict[str, list[tuple[str, str]]]] = {}
+        offset_axes: list[tuple[str, str, list[tuple[int, ...]]]] = []
         for nid in order:
             W = machines[nid].width
             sides: dict[str, list[tuple[str, str]]] = {"top": [], "bottom": []}
@@ -1382,101 +1651,189 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
             out_item = item_io[nid][1][0]
             out_row = assign[out_item][0]
             sides[out_row].extend([("output", out_item)] * output_arms[nid][out_item])
-            node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+            side_arms[nid] = {}
             for side in ("top", "bottom"):
                 arms = sides[side]
                 if len(arms) > W:
                     return None
                 arms.sort(key=lambda pair: (0 if pair[0] == "input" else 1, pair[1]))
-                offs = _spread(len(arms), W)
-                node_spec[side] = [(off, role, item, 1)
-                                   for off, (role, item) in zip(offs, arms, strict=True)]
-            specs[nid] = node_spec
-        drop_xs: dict[str, list[int]] = defaultdict(list)
-        pick_xs: dict[str, list[int]] = defaultdict(list)
-        for nid in order:
-            W = machines[nid].width
-            count = nodes[nid].machines
-            for side in ("top", "bottom"):
-                for off, role, item, _dist in specs[nid][side]:
-                    for k in range(count):
-                        x = block_x[nid] + k * W + off
-                        if role == "output":
-                            drop_xs[item].append(x)
-                        else:
-                            pick_xs[item].append(x)
-        intervals: dict[str, tuple[str, int, int]] = {}
-        for item in all_items:
-            row = assign[item][0]
-            drops = drop_xs.get(item, [])
-            picks = pick_xs.get(item, [])
-            if item in prod_of_item:
-                if not drops:
-                    return None
-                start = min(drops)
-                end = max(picks) if picks else max(drops)
-            else:
-                if not picks:
-                    return None
-                start, end = min(picks), max(picks)
-            if end < start:
-                return None
-            intervals[item] = (row, start, end)
-        for i, a in enumerate(all_items):
-            ra, sa, ea = intervals[a]
-            la = assign[a][1]
-            for b in all_items[i + 1:]:
-                rb, sb, eb = intervals[b]
-                if ra != rb:
-                    continue
-                lb = assign[b][1]
-                overlap = sa <= eb and sb <= ea
-                if la == lb:
-                    if overlap or not (ea <= sb - 2 or eb <= sa - 2):
-                        return None
-                elif not overlap and not (ea <= sb - 2 or eb <= sa - 2):
-                    return None
-        # Overlap graph per row may have components of size at most 2.
-        for row in ("top", "bottom"):
-            row_items = [it for it in all_items if intervals[it][0] == row]
-            unvisited = set(row_items)
-            while unvisited:
-                start_it = next(iter(unvisited))
-                comp = {start_it}
-                frontier = [start_it]
-                while frontier:
-                    cur = frontier.pop()
-                    _, cs, ce = intervals[cur]
-                    for other in list(unvisited - comp):
-                        _, os, oe = intervals[other]
-                        if cs <= oe and os <= ce:
-                            comp.add(other)
-                            frontier.append(other)
-                if len(comp) > 2:
-                    return None
-                unvisited -= comp
-        # Estimated row-bus belt tile count (union per overlapping component).
-        tiles = 0
-        for row in ("top", "bottom"):
-            row_items = [it for it in all_items if intervals[it][0] == row]
-            unvisited = set(row_items)
-            while unvisited:
-                start_it = next(iter(unvisited))
-                comp = {start_it}
-                frontier = [start_it]
-                while frontier:
-                    cur = frontier.pop()
-                    _, cs, ce = intervals[cur]
-                    for other in list(unvisited - comp):
-                        _, os, oe = intervals[other]
-                        if cs <= oe and os <= ce:
-                            comp.add(other)
-                            frontier.append(other)
-                lo = min(intervals[it][1] for it in comp)
-                hi = max(intervals[it][2] for it in comp)
-                tiles += hi - lo + 1
-                unvisited -= comp
-        return tiles, specs
+                side_arms[nid][side] = arms
+                if arms:
+                    offset_axes.append((nid, side, _offset_candidates(len(arms), W)))
+
+        best_eval: tuple[tuple, dict] | None = None
+        choice_lists = [axis[2] for axis in offset_axes]
+        for combo in itertools.product(*choice_lists):
+            offsets: dict[tuple[str, str], tuple[int, ...]] = {}
+            for (nid, side, _cands), offs in zip(offset_axes, combo, strict=True):
+                offsets[nid, side] = offs
+            specs: dict[str, dict[str, list[tuple[int, str, str, int]]]] = {}
+            for nid in order:
+                W = machines[nid].width
+                node_spec: dict[str, list[tuple[int, str, str, int]]] = {}
+                for side in ("top", "bottom"):
+                    arms = side_arms[nid][side]
+                    if not arms:
+                        node_spec[side] = []
+                        continue
+                    offs = offsets[nid, side]
+                    node_spec[side] = [(off, role, item, 1)
+                                       for off, (role, item) in zip(offs, arms, strict=True)]
+                specs[nid] = node_spec
+            drop_xs: dict[str, list[int]] = defaultdict(list)
+            pick_xs: dict[str, list[int]] = defaultdict(list)
+            arm_occ: dict[int, set[int]] = defaultdict(set)
+            for nid in order:
+                W = machines[nid].width
+                count = nodes[nid].machines
+                for side in ("top", "bottom"):
+                    arm_y = 1 if side == "top" else 2 + H
+                    for off, role, item, _dist in specs[nid][side]:
+                        for k in range(count):
+                            x = block_x[nid] + k * W + off
+                            arm_occ[arm_y].add(x)
+                            if role == "output":
+                                drop_xs[item].append(x)
+                            else:
+                                pick_xs[item].append(x)
+            intervals: dict[str, tuple[str, int, int]] = {}
+            bad = False
+            for item in all_items:
+                row = assign[item][0]
+                drops = drop_xs.get(item, [])
+                picks = pick_xs.get(item, [])
+                if item in prod_of_item:
+                    if not drops:
+                        bad = True
+                        break
+                    start = min(drops)
+                    end = max(picks) if picks else max(drops)
+                else:
+                    if not picks:
+                        bad = True
+                        break
+                    start, end = min(picks), max(picks)
+                if end < start:
+                    bad = True
+                    break
+                intervals[item] = (row, start, end)
+            if bad:
+                continue
+            for i, a in enumerate(all_items):
+                ra, sa, ea = intervals[a]
+                la = assign[a][1]
+                for b in all_items[i + 1:]:
+                    rb, sb, eb = intervals[b]
+                    if ra != rb:
+                        continue
+                    lb = assign[b][1]
+                    overlap = sa <= eb and sb <= ea
+                    if la == lb:
+                        if overlap or not (ea <= sb - 2 or eb <= sa - 2):
+                            bad = True
+                            break
+                    elif not overlap and not (ea <= sb - 2 or eb <= sa - 2):
+                        bad = True
+                        break
+                if bad:
+                    break
+            if bad:
+                continue
+            components: list[tuple[str, int, int, list[str]]] = []
+            row_ranges: dict[str, list[tuple[int, int, str]]] = {"top": [], "bottom": []}
+            for row in ("top", "bottom"):
+                row_items = [it for it in all_items if intervals[it][0] == row]
+                unvisited = set(row_items)
+                while unvisited:
+                    seed = sorted(unvisited)[0]
+                    comp = [seed]
+                    unvisited.remove(seed)
+                    changed = True
+                    while changed:
+                        changed = False
+                        for cand in sorted(unvisited):
+                            if any(intervals[cand][1] <= intervals[c][2]
+                                   and intervals[c][1] <= intervals[cand][2] for c in comp):
+                                comp.append(cand)
+                                unvisited.remove(cand)
+                                changed = True
+                    if len(comp) > 2:
+                        bad = True
+                        break
+                    lo = min(intervals[it][1] for it in comp)
+                    hi = max(intervals[it][2] for it in comp)
+                    ordered = sorted(comp, key=lambda it: assign[it][1])
+                    if len(ordered) == 2 and assign[ordered[0]][1] == assign[ordered[1]][1]:
+                        bad = True
+                        break
+                    components.append((row, lo, hi, ordered))
+                    row_ranges[row].append((lo, hi, ordered[0]))
+                if bad:
+                    break
+            if bad:
+                continue
+            tiles = sum(hi - lo + 1 for _row, lo, hi, _ord in components)
+            min_x = 0
+            # Check that every supplied item has an accessible near-side terminal.
+            comp_of: dict[str, tuple[str, int, int, list[str]]] = {}
+            for comp_item in components:
+                comp_row, comp_lo, comp_hi, comp_ordered = comp_item
+                for it in comp_ordered:
+                    comp_of[it] = comp_item
+            for item in sorted(supplied_items):
+                if item not in comp_of:
+                    bad = True
+                    break
+                comp_row, comp_lo, comp_hi, _comp_ordered = comp_of[item]
+                row_y = 0 if comp_row == "top" else bottom_y
+                lane = assign[item][1]
+                side_y = row_y - 1 if lane == 0 else row_y + 1
+                sinks_x = pick_xs.get(item, [])
+                if not sinks_x:
+                    bad = True
+                    break
+                sink_x = min(sinks_x)
+                found_x: int | None = None
+                upper = min(comp_hi, sink_x)
+                if upper >= comp_lo:
+                    for x in range(comp_lo, upper + 1):
+                        if x not in arm_occ.get(side_y, set()):
+                            found_x = x
+                            break
+                if found_x is None:
+                    x = comp_lo - 1
+                    limit = comp_lo - 64
+                    while x >= limit:
+                        occupied_belt = any(
+                            rlo <= x <= rhi
+                            for rlo, rhi, seed_item in row_ranges[comp_row]
+                            if not (seed_item == item and rlo == comp_lo and rhi == comp_hi)
+                        )
+                        if occupied_belt:
+                            break
+                        if x not in arm_occ.get(side_y, set()):
+                            found_x = x
+                            break
+                        x -= 1
+                if found_x is None:
+                    bad = True
+                    break
+                if found_x < comp_lo:
+                    tiles += comp_lo - found_x
+                    min_x = min(min_x, found_x)
+            if bad:
+                continue
+            bbox_penalty = max(0, -min_x) * template_height
+            combo_key = tuple(
+                cands.index(off) for (_nid, _side, cands), off in zip(offset_axes, combo, strict=True)
+            )
+            out_key = (bbox_penalty, tiles, combo_key)
+            if best_eval is None or out_key < best_eval[0]:
+                best_eval = (out_key, specs)
+        if best_eval is None:
+            return None
+        key, specs = best_eval
+        return key[0], key[1], key[2], specs
 
     def search(idx: int, assign: dict[str, tuple[str, int]]) -> None:
         nonlocal best
@@ -1484,8 +1841,8 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
             result = evaluate(assign)
             if result is None:
                 return
-            tiles, specs = result
-            key = (tiles, tuple(assign[it] for it in all_items))
+            bbox_penalty, tiles, combo_key, specs = result
+            key = (bbox_penalty, tiles, tuple(assign[it] for it in all_items), combo_key)
             if best is None or key < best[0]:
                 best = (key, specs, dict(assign))
             return

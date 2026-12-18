@@ -861,8 +861,9 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
     The preferred level order is tried first.  If its two row buses would
     exceed two lanes at some x, deterministic alternative topological orders
     are tried; the block arm sides already encode the chosen item rows, so a
-    candidate is feasible only when every item uses one side and no side
-    carries more than two items at any x.
+    candidate is feasible only when no side carries more than two items at any
+    x.  An item routed from one side to another gets one free vertical gap
+    column before its first consumer block.
     """
     by_id = {b.block_id: b for b in blocks}
     produced: dict[str, set[str]] = {}
@@ -880,11 +881,42 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
     if len(consumers) != 1:
         return None
     consumer_id = consumers[0].block_id
+    item_side_blocks: dict[tuple[str, str], set[str]] = {}
+    out_sides: dict[str, set[str]] = {}
+    in_sides: dict[str, set[str]] = {}
+    for b in blocks:
+        for p in b.ports:
+            if p.kind != "item" or p.item is None:
+                continue
+            side = "top" if p.side == "N" else "bottom" if p.side == "S" else None
+            if side is None:
+                return None
+            item_side_blocks.setdefault((p.item, side), set()).add(b.block_id)
+            if p.role == "output":
+                out_sides.setdefault(p.item, set()).add(side)
+            else:
+                in_sides.setdefault(p.item, set()).add(side)
+    crossing_items = sorted(
+        item for item in produced
+        if out_sides.get(item) and in_sides.get(item)
+        and any(side not in in_sides[item] for side in out_sides[item])
+    )
+    crossing_producers: dict[str, set[str]] = {
+        item: set(produced[item]) for item in crossing_items
+    }
+    crossing_consumers: set[str] = {
+        bid for item in crossing_items
+        for side in in_sides[item]
+        for bid in item_side_blocks.get((item, side), set())
+        if bid not in crossing_producers[item]
+    }
+
     preferred: list[str] = []
     remaining = set(by_id)
     while remaining:
         ready = sorted([bid for bid in remaining if not (deps[bid] & remaining)],
-                       key=lambda bid: by_id[bid].recipe)
+                       key=lambda bid: (0 if bid in crossing_consumers else 1,
+                                        by_id[bid].recipe))
         if not ready:
             return None
         for bid in ready:
@@ -893,31 +925,31 @@ def _lane_line_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
     if preferred[-1] != consumer_id:
         preferred = [bid for bid in preferred if bid != consumer_id] + [consumer_id]
 
-    item_side: dict[str, str] = {}
-    item_blocks: dict[str, set[str]] = {}
-    for b in blocks:
-        for p in b.ports:
-            if p.kind != "item":
-                continue
-            side = "top" if p.side == "N" else "bottom" if p.side == "S" else None
-            if side is None:
-                return None
-            if item_side.setdefault(p.item, side) != side:
-                return None
-            item_blocks.setdefault(p.item, set()).add(b.block_id)
-
     def positions_for(order: list[str]) -> dict[str, tuple[int, int]] | None:
         pos: dict[str, tuple[int, int]] = {}
         cx = 0
+        placed: set[str] = set()
+        gap_done: set[str] = set()
         for bid in order:
             b = by_id[bid]
+            for item in crossing_items:
+                if item in gap_done:
+                    continue
+                consumes = any(p.kind == "item" and p.role == "input" and p.item == item
+                               for p in b.ports)
+                if consumes and crossing_producers[item] <= placed:
+                    cx += 1
+                    gap_done.add(item)
             pos[bid] = (cx, 0)
             cx += b.width
-        counts = {"top": [0] * cx, "bottom": [0] * cx}
-        for item, side in item_side.items():
-            lo = min(pos[bid][0] for bid in item_blocks[item])
-            hi = max(pos[bid][0] + by_id[bid].width - 1 for bid in item_blocks[item])
+            placed.add(bid)
+        counts = {"top": [0] * max(1, cx), "bottom": [0] * max(1, cx)}
+        for (_item, side), bid_set in item_side_blocks.items():
+            lo = min(pos[bid][0] for bid in bid_set)
+            hi = max(pos[bid][0] + by_id[bid].width - 1 for bid in bid_set)
             row = counts[side]
+            if hi >= len(row):
+                return None
             for x in range(lo, hi + 1):
                 row[x] += 1
                 if row[x] > 2:
