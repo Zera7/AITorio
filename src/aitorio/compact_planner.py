@@ -1565,12 +1565,106 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         """Per-machine arms needed when an item rides a near/far belt row."""
         op_rate = lh_rate if dist == 2 else rate
         return max(1, math.ceil(flow / op_rate - 1e-9))
-    produced_items = sorted(prod_of_item)
-    supplied_items = sorted(
+    belt_name = cfg.tiers.belt_max or "transport-belt"
+    belt_cap = (
+        reg.belts[belt_name].items_per_s
+        if belt_name in reg.belts else 60.0)
+    real_produced_items = sorted(prod_of_item)
+    real_supplied_items = sorted(
         {it for it in plan.supplied if it not in reg.fluids}
         | {it for nid in nodes for it in input_arms[nid]
            if it not in prod_of_item})
+    streams_by_real: dict[str, list[str]] = {}
+    stream_real: dict[str, str] = {}
+    stream_fraction: dict[str, float] = {}
+    for _it in real_produced_items:
+        total_rate = sum(
+            output_flow[nid][_it] * nodes[nid].machines
+            for nid in nodes if _it in output_flow[nid])
+        _k = max(1, math.ceil(total_rate / belt_cap - 1e-9))
+        if _k <= 1:
+            toks = [_it]
+            fracs = [1.0]
+        else:
+            shares: list[float] = []
+            rem_share = total_rate
+            for _si in range(_k):
+                _m = _k - _si
+                if _m == 1:
+                    _cur = rem_share
+                else:
+                    _min_need = max(
+                        0.0, rem_share - (_m - 1) * belt_cap)
+                    _desired = min(belt_cap * 0.49, rem_share / _m)
+                    _cur = min(belt_cap, max(_min_need, _desired))
+                shares.append(_cur)
+                rem_share -= _cur
+            fracs = [sh / total_rate for sh in shares]
+            toks = [
+                f"{_it}#{_si}~{shares[_si]:.9f}" for _si in range(_k)]
+        streams_by_real[_it] = toks
+        for _tok, _frac in zip(toks, fracs, strict=True):
+            stream_real[_tok] = _it
+            stream_fraction[_tok] = _frac
+    for _it in real_supplied_items:
+        streams_by_real[_it] = [_it]
+        stream_real[_it] = _it
+        stream_fraction[_it] = 1.0
+    produced_items = sorted(
+        tok for _it in real_produced_items for tok in streams_by_real[_it])
+    produced_item_set = set(produced_items)
+    prod_of_stream = {
+        tok: prod_of_item[stream_real[tok]] for tok in produced_items}
+    supplied_items = sorted(real_supplied_items)
+    supplied_item_set = set(supplied_items)
     all_items = sorted(set(produced_items) | set(supplied_items))
+    input_stream_flow: dict[str, dict[str, float]] = {}
+    output_stream_flow: dict[str, dict[str, float]] = {}
+    for nid in nodes:
+        isf: dict[str, float] = {}
+        for _real, _flow in input_flow[nid].items():
+            _toks = streams_by_real.get(_real, [_real])
+            for _tok in _toks:
+                isf[_tok] = _flow * stream_fraction[_tok]
+        osf: dict[str, float] = {}
+        for _real, _flow in output_flow[nid].items():
+            _toks = streams_by_real.get(_real, [_real])
+            for _tok in _toks:
+                osf[_tok] = _flow * stream_fraction[_tok]
+        input_stream_flow[nid] = isf
+        output_stream_flow[nid] = osf
+    split_produced = {
+        _it: streams_by_real[_it] for _it in real_produced_items
+        if len(streams_by_real[_it]) > 1}
+
+    def port_split_count(nid: str, role: str, token: str) -> int:
+        if token in produced_item_set:
+            return 1
+        real = stream_real.get(token, token)
+        if role == "input" and real in supplied_item_set:
+            total = input_flow[nid].get(real, 0.0) * nodes[nid].machines
+            if total > belt_cap + 1e-9:
+                return max(1, math.ceil(total / belt_cap - 1e-9))
+        return 1
+
+    def arm_count_for(nid: str, role: str, token: str, dist: int) -> int:
+        if token in produced_item_set:
+            flow = (output_stream_flow[nid] if role == "output"
+                    else input_stream_flow[nid])[token]
+            return arm_count(flow, dist)
+        real = stream_real.get(token, token)
+        splits = port_split_count(nid, role, token)
+        if splits > 1:
+            flow = input_flow[nid][real] / splits
+            return splits * arm_count(flow, dist)
+        flowmap = (output_stream_flow[nid] if role == "output"
+                   else input_stream_flow[nid])
+        return arm_count(flowmap.get(token, 0.0), dist)
+
+    need_parallel = bool(split_produced) or any(
+        port_split_count(nid, "input", tok) > 1
+        for nid in nodes for tok in input_stream_flow[nid])
+
     if len(all_items) > 32:
         raise UnsupportedCompactPlanError(
             f"compact grid supports at most 32 items, plan has {len(all_items)}: "
@@ -1657,11 +1751,15 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         return result
     item_node_sets: dict[str, set[str]] = {it: set() for it in all_items}
     for nid in nodes:
-        for it in input_arms[nid]:
-            item_node_sets[it].add(nid)
-        for it in output_arms[nid]:
-            item_node_sets[it].add(nid)
-    item_producers = {it: prod_of_item.get(it) for it in all_items}
+        for real in input_arms[nid]:
+            for it in streams_by_real.get(real, [real]):
+                item_node_sets[it].add(nid)
+        for real in output_arms[nid]:
+            for it in streams_by_real.get(real, [real]):
+                item_node_sets[it].add(nid)
+    item_producers = {
+        it: (prod_of_stream.get(it) if it in produced_item_set else None)
+        for it in all_items}
     node_ids = list(nodes)
     left_pad_by_node = {nid: side_pads.get(nid, (0, 0))[0] for nid in node_ids}
     right_pad_by_node = {nid: side_pads.get(nid, (0, 0))[1] for nid in node_ids}
@@ -1671,7 +1769,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         for nid in node_ids}
     terminal_only_items = {
         it for it in produced_items
-        if not consumers_of_item.get(it)}
+        if not consumers_of_item.get(stream_real.get(it, it))}
 
     def _split_side_arms(
         nid: str, top_in: list[tuple[str, str, int]],
@@ -1797,16 +1895,18 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     item_total_rate: dict[str, float] = {it: 0.0 for it in all_items}
     for nid in nodes:
         m_count = nodes[nid].machines
-        for it, flow in input_flow[nid].items():
-            item_total_rate[it] = max(
-                item_total_rate.get(it, 0.0), flow * m_count)
-        for it, flow in output_flow[nid].items():
-            item_total_rate[it] = max(
-                item_total_rate.get(it, 0.0), flow * m_count)
-    belt_name = cfg.tiers.belt_max or "transport-belt"
-    belt_cap = (
-        reg.belts[belt_name].items_per_s
-        if belt_name in reg.belts else 60.0)
+        for real, flow in input_flow[nid].items():
+            toks = streams_by_real.get(real, [real])
+            for it in toks:
+                item_total_rate[it] = max(
+                    item_total_rate.get(it, 0.0),
+                    flow * m_count * stream_fraction[it])
+        for real, flow in output_flow[nid].items():
+            toks = streams_by_real.get(real, [real])
+            for it in toks:
+                item_total_rate[it] = max(
+                    item_total_rate.get(it, 0.0),
+                    flow * m_count * stream_fraction[it])
     fluid_sides_by_node: dict[str, set[str]] = {
         nid: {("top" if side == "N" else "bottom") for side, _r, _f in slots}
         for nid, slots in grid_fluid_slots.items()
@@ -1921,22 +2021,23 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             Wn = W_by_node[nid]
             count = nodes[nid].machines
             by_side: dict[str, list[tuple[str, str, int]]] = {"top": [], "bottom": []}
-            for item in sorted(input_flow[nid]):
+            for item in sorted(input_stream_flow[nid]):
                 band_y = assign[item][0]
                 edge_info = item_edge(nid, band_y)
                 if edge_info is None:
                     return None
                 side, dist = edge_info
-                n_arms = arm_count(input_flow[nid][item], dist)
+                n_arms = arm_count_for(nid, "input", item, dist)
                 by_side[side].extend([("input", item, dist)] * n_arms)
-            out_item = item_io[nid][1][0]
-            band_y = assign[out_item][0]
-            edge_info = item_edge(nid, band_y)
-            if edge_info is None:
-                return None
-            side, dist = edge_info
-            out_arms = arm_count(output_flow[nid][out_item], dist)
-            by_side[side].extend([("output", out_item, dist)] * out_arms)
+            out_real = item_io[nid][1][0]
+            for out_item in streams_by_real.get(out_real, [out_real]):
+                band_y = assign[out_item][0]
+                edge_info = item_edge(nid, band_y)
+                if edge_info is None:
+                    return None
+                side, dist = edge_info
+                out_arms = arm_count_for(nid, "output", out_item, dist)
+                by_side[side].extend([("output", out_item, dist)] * out_arms)
             split = _split_side_arms(
                 nid, by_side["top"], by_side["bottom"])
             if split is None:
@@ -1990,6 +2091,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 return None
             fluid_specs[nid] = fports
             specs[nid] = node_spec
+        for _real_item, toks in split_produced.items():
+            if len({assign[tok][0] for tok in toks}) != len(toks):
+                return None
         for item, col_x in side_input_coords:
             others = drop_xs.get(item, []) + pick_xs.get(item, [])
             removed = False
@@ -2008,7 +2112,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             band_y, _lane = assign[item]
             drops = drop_xs.get(item, [])
             picks = pick_xs.get(item, [])
-            if item in prod_of_item:
+            if item in produced_item_set:
                 if not drops:
                     return None
                 start = min(drops)
@@ -2215,6 +2319,27 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 extra_belt_tiles[comp_row].add(up_x)
                 extra_tile_shared[comp_row].append(
                     (up_x, up_x if row_x is not None else comp_row, self_shared))
+        for item in sorted(terminal_only_items):
+            if (not need_parallel or item in side_product_items
+                    or item not in assign):
+                continue
+            _row_prod = assign[item][0]
+            _drops = drop_xs.get(item, [])
+            if not _drops:
+                continue
+            _lo_p, _hi_p = min(_drops), max(_drops)
+            _slot = False
+            for _px in range(_lo_p, _hi_p + 1):
+                for _dx, _dy in ((1, 0), (-1, 0), (0, -1), (0, 1)):
+                    _nx, _ny = _px + _dx, _row_prod + _dy
+                    if ((_nx, _ny) not in _blocked
+                            and (_nx, _ny) not in terminal_tiles):
+                        _slot = True
+                        break
+                if _slot:
+                    break
+            if not _slot:
+                return None
         # Actual entity bbox estimate (terminals are virtual and ignored).
         ys: list[int] = []
         for nid in nodes:
@@ -2242,6 +2367,12 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 "y": block_y[nid],
                 "fluid_ports": fluid_specs[nid],
             }
+            node_splits = {
+                tok: splits for tok in input_stream_flow[nid]
+                if (splits := port_split_count(nid, "input", tok))
+                and splits > 1}
+            if node_splits:
+                info_nodes[nid]["port_splits"] = node_splits
             if nid in side_capable:
                 info_nodes[nid]["west_spec"] = side_specs_info.get(
                     nid, {}).get("W", [])
@@ -2290,10 +2421,13 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         for item in all_items:
             near_nodes: list[str] = []
             for nid in sorted(item_node_sets[item]):
-                if nid == prod_of_item.get(item):
-                    flow = output_flow[nid].get(item, 0.0)
+                if item in produced_item_set:
+                    if nid == prod_of_stream.get(item):
+                        flow = output_stream_flow[nid].get(item, 0.0)
+                    else:
+                        flow = input_stream_flow[nid].get(item, 0.0)
                 else:
-                    flow = input_flow[nid].get(item, 0.0)
+                    flow = input_stream_flow[nid].get(item, 0.0)
                 if flow <= 0:
                     continue
                 if arm_count(flow, 2) > max_side_cap[nid]:
@@ -2447,8 +2581,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 if not acc:
                     return None
                 opts: list[tuple[int, int]] = []
-                if item in prod_of_item:
-                    pr = prod_of_item[item]
+                if item in produced_item_set:
+                    pr = prod_of_stream[item]
                     pr_row = row_of[pr]
                     yr = row_off[pr_row]
                     for band_y in sorted(acc):
@@ -2481,12 +2615,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     sums: dict[tuple[str, str], int] = {}
                     valid_opt = True
                     for nid in item_node_sets[item]:
-                        if nid == prod_of_item.get(item):
+                        if nid == prod_of_stream.get(item):
                             role = "output"
-                            flow = output_flow[nid][item]
-                        elif item in input_flow[nid]:
+                        elif item in input_stream_flow[nid]:
                             role = "input"
-                            flow = input_flow[nid][item]
                         else:
                             continue
                         sd = item_side_dist(nid, band_y)
@@ -2498,7 +2630,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                 and side in fluid_sides_by_node.get(nid, ())):
                             valid_opt = False
                             break
-                        n_arms = arm_count(flow, dist)
+                        n_arms = arm_count_for(nid, role, item, dist)
                         entries.append((nid, side, role, item, dist,
                                         n_arms, nodes[nid].machines))
                         sums[(nid, side)] = sums.get((nid, side), 0) + n_arms
@@ -2651,8 +2783,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     (i + 1) * r for i, r in enumerate(row_tuple)))
                 deps: dict[str, set[str]] = {nid: set() for nid in node_ids}
                 for it in produced_items:
-                    pn = prod_of_item[it]
-                    for cn, _amt in consumers_of_item.get(it, []):
+                    pn = prod_of_stream[it]
+                    for cn, _amt in consumers_of_item.get(
+                            stream_real.get(it, it), []):
                         if cn != pn and row_of[cn] == row_of[pn]:
                             deps[cn].add(pn)
                 out = [list(x) for x in prep["base_orders"]]
@@ -2696,8 +2829,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 dist_x: dict[int, int] = {r: 0 for r in row_vars}
                 edges_diff: list[tuple[int, int, int]] = []
                 for it in produced_items:
-                    pn = prod_of_item[it]
-                    for cn, _amt in consumers_of_item.get(it, []):
+                    pn = prod_of_stream[it]
+                    for cn, _amt in consumers_of_item.get(
+                            stream_real.get(it, it), []):
                         if cn == pn:
                             continue
                         rp, rc = row_of[pn], row_of[cn]
@@ -2839,6 +2973,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if fports is None:
                         return 10000, 0, set()
                     pen_fluid_ports[nid] = fports
+                for _real_item, toks in split_produced.items():
+                    if len({item_options[tok][choice_idx[tok]][0]
+                            for tok in toks}) != len(toks):
+                        return 10000, 0, set(toks)
                 for item, col_x in side_input_coords:
                     others = drop_xs.get(item, []) + pick_xs.get(item, [])
                     removed = False
@@ -2859,7 +2997,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     band_y = item_options[item][choice_idx[item]][0]
                     drops = drop_xs.get(item, [])
                     picks = pick_xs.get(item, [])
-                    if item in prod_of_item:
+                    if item in produced_item_set:
                         if not drops:
                             return 10000, 0, set()
                         start = min(drops)
@@ -2907,6 +3045,38 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             if any(e[0] == nid
                                    for e in opt_edges[itm][choice_idx[itm]]):
                                 bad.add(itm)
+
+                def _cell_used(nx: int, ny: int) -> bool:
+                    if (nx, ny) in occupied_machine or (nx, ny) in arm_tiles:
+                        return True
+                    for _by, _st, _en in intervals.values():
+                        if _by == ny and _st <= nx <= _en:
+                            return True
+                    return False
+
+                for item in sorted(terminal_only_items):
+                    if (not need_parallel or item in side_product_items
+                            or item not in item_options):
+                        continue
+                    _row_prod = item_options[item][choice_idx[item]][0]
+                    _drops = drop_xs.get(item, [])
+                    if not _drops:
+                        continue
+                    _lo_p, _hi_p = min(_drops), max(_drops)
+                    _slot = False
+                    for _px in range(_lo_p, _hi_p + 1):
+                        for _dx, _dy in ((1, 0), (-1, 0), (0, -1), (0, 1)):
+                            if not _cell_used(_px + _dx, _row_prod + _dy):
+                                _slot = True
+                                break
+                        if _slot:
+                            break
+                    if not _slot:
+                        pen += 100
+                        bad.add(item)
+                    elif item_options[item][choice_idx[item]][1] == 0:
+                        pen += 5
+                        bad.add(item)
                 lanes_by_item = {
                     item: item_options[item][choice_idx[item]][1]
                     for item in all_items}
@@ -3069,6 +3239,39 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                         if cpen == 0 and clong < cur_long:
                                             pairs.append((clong, cand))
                         got = better_candidate(pairs)
+                    if got is None and split_produced:
+                        grouped: list[tuple[int, dict[str, int]]] = []
+                        for _real, toks in split_produced.items():
+                            opt_lists = [
+                                range(len(item_options[t])) for t in toks]
+                            for combo in itertools.product(*opt_lists):
+                                if all(combo[i] == cur[t]
+                                       for i, t in enumerate(toks)):
+                                    continue
+                                base = dict(cur)
+                                for i, t in enumerate(toks):
+                                    base[t] = combo[i]
+                                cpen, clong, _cbad = penalty(base, block_x)
+                                if cpen == 0 and clong < cur_long:
+                                    grouped.append((clong, base))
+                                _rows = {
+                                    item_options[t][base[t]][0] for t in toks}
+                                related = [
+                                    o for o in items_sorted
+                                    if o not in toks and (
+                                        o in supplied_item_set
+                                        or item_options[o][cur[o]][0] in _rows)]
+                                for other in related:
+                                    for oi in range(len(item_options[other])):
+                                        if oi == cur[other]:
+                                            continue
+                                        cand = dict(base)
+                                        cand[other] = oi
+                                        cpen, clong, _cbad = penalty(
+                                            cand, block_x)
+                                        if cpen == 0 and clong < cur_long:
+                                            grouped.append((clong, cand))
+                        got = better_candidate(grouped)
                     if got is None:
                         break
                     cur_plan, cur, cur_rx = got

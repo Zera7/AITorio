@@ -85,7 +85,7 @@
     "technologies": [],
     "tiers": {
       "belt_deny": [],
-      "belt_max": "turbo-transport-belt",
+      "belt_max": "fast-transport-belt",
       "bulk_inserter_capacity_bonus": 0,
       "inserter_capacity_bonus": 1,
       "inserter_deny": [],

@@ -1039,20 +1039,18 @@ def _lane_grid_positions(blocks: list[BlockInstance]) -> dict[str, tuple[int, in
                     and str(b.template).split("|")[1] == "fluid"]
     if not grid_blocks:
         return None
-    produced: dict[str, str] = {}
+    produced: dict[str, set[str]] = {}
     for b in grid_blocks:
         for p in b.ports:
             if p.kind == "item" and p.role == "output":
-                if p.item in produced:
-                    return None
-                produced[p.item] = b.block_id
+                produced.setdefault(p.item, set()).add(b.block_id)
     deps: dict[str, set[str]] = {b.block_id: set() for b in grid_blocks}
     for b in grid_blocks:
         for p in b.ports:
             if p.kind == "item" and p.role == "input" and p.item in produced:
-                src = produced[p.item]
-                if src != b.block_id:
-                    deps[b.block_id].add(src)
+                for src in produced[p.item]:
+                    if src != b.block_id:
+                        deps[b.block_id].add(src)
     levels: dict[str, int] = {}
 
     def level_of(bid: str, visiting: set[str]) -> int | None:

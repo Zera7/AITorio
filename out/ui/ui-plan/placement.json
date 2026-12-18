@@ -1,12 +1,12 @@
 {
   "bbox": {
-    "area": 2048,
+    "area": 2080,
     "height": 32,
-    "max_x": 64,
+    "max_x": 65,
     "max_y": 32,
     "min_x": 0,
     "min_y": 0,
-    "width": 64
+    "width": 65
   },
   "blocks": [
     {
@@ -14,7 +14,7 @@
       "height": 7,
       "rotated": false,
       "width": 33,
-      "x": 15,
+      "x": 16,
       "y": 11
     },
     {
@@ -38,7 +38,7 @@
       "height": 7,
       "rotated": false,
       "width": 15,
-      "x": 0,
+      "x": 1,
       "y": 11
     },
     {
@@ -46,7 +46,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 61,
+      "x": 55,
       "y": 18
     },
     {
@@ -62,7 +62,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 55,
+      "x": 62,
       "y": 18
     },
     {
@@ -78,7 +78,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 58,
+      "x": 51,
       "y": 18
     },
     {
@@ -94,7 +94,7 @@
       "height": 7,
       "rotated": false,
       "width": 3,
-      "x": 51,
+      "x": 58,
       "y": 18
     },
     {
@@ -146,10 +146,10 @@
       "y": 18
     }
   ],
-  "cost": 2048.0,
+  "cost": 2080.0,
   "cost_breakdown": {
-    "J": 2048.0,
-    "area": 2048.0,
+    "J": 2080.0,
+    "area": 2080.0,
     "area_norm": 1.0,
     "transport": 0.0,
     "transport_norm": 0.0

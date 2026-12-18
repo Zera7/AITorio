@@ -39,7 +39,7 @@ machines:
   chemistry: chemical-plant
   centrifuging: centrifuge
 tiers:
-  belt_max: turbo-transport-belt
+  belt_max: fast-transport-belt
   inserter_max: fast-inserter
   inserter_capacity_bonus: 1
   bulk_inserter_capacity_bonus: 0
