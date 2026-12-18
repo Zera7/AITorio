@@ -786,6 +786,7 @@ class _Builder:
                 [[x, y] for x, y in sorted(net_tiles)],
                 mixed_with=_companions(item, mixed_pairs), deficit=0.0,
             )
+        self._turn_broken_ends()
         for item in sorted(produced - ({product_item} if product_item else set())):
             sources = sorted(source_ports.get(item, []),
                              key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
@@ -811,8 +812,11 @@ class _Builder:
                          key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
         pb, port = sources[0]
         terminal_id = f"terminal:product:{product_item}"
+        product_row_xs = [x for x, y in item_tiles.get(product_item, set())
+                          if y == port.y]
+        end_x = max(product_row_xs) if product_row_xs else port.x
         tx, ty = self.place_terminal(
-            (port.x, port.y), product_item, "consumer", terminal_id,
+            (end_x, port.y), product_item, "consumer", terminal_id,
             [(1, 0), (0, -1), (0, 1), (-1, 0)])
         rate = round(max(port.flow, self.plan.products.get(product_item, 0.0)), 9)
         net_tiles = set(item_tiles.get(product_item, set()))

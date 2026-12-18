@@ -1536,11 +1536,11 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
     c_out_item = item_io[consumer_id][1][0]
     if c_out_item not in plan.products:
         return None
-    # Multi-stage only: at least one intermediate node has both internal
-    # predecessors and successors.  This preserves legacy compact 2-node plans.
-    if not any(in_nodes[nid] and out_nodes[nid] and nid != consumer_id
-               for nid in nodes):
-        return None
+    # Multi-stage plans retain the legacy strict gap rules; two-node plans
+    # allow tight single-item adjacency handled by turning broken ends.
+    multi_stage = any(in_nodes[nid] and out_nodes[nid] and nid != consumer_id
+                      for nid in nodes)
+    relaxed_gap = not multi_stage
     # Topological ordering (level, recipe) with consumer last.
     indeg = {nid: len(in_nodes[nid]) for nid in nodes}
     ready = sorted([nid for nid in nodes if indeg[nid] == 0],
@@ -1729,10 +1729,12 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                     lb = assign[b][1]
                     overlap = sa <= eb and sb <= ea
                     if la == lb:
-                        if overlap or not (ea <= sb - 2 or eb <= sa - 2):
+                        if overlap or (not relaxed_gap
+                                       and not (ea <= sb - 2 or eb <= sa - 2)):
                             bad = True
                             break
-                    elif not overlap and not (ea <= sb - 2 or eb <= sa - 2):
+                    elif (not relaxed_gap and not overlap
+                          and not (ea <= sb - 2 or eb <= sa - 2)):
                         bad = True
                         break
                 if bad:
@@ -1740,7 +1742,7 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
             if bad:
                 continue
             components: list[tuple[str, int, int, list[str]]] = []
-            row_ranges: dict[str, list[tuple[int, int, str]]] = {"top": [], "bottom": []}
+            row_ranges: dict[str, list[tuple[int, int, str, bool]]] = {"top": [], "bottom": []}
             for row in ("top", "bottom"):
                 row_items = [it for it in all_items if intervals[it][0] == row]
                 unvisited = set(row_items)
@@ -1767,9 +1769,24 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                         bad = True
                         break
                     components.append((row, lo, hi, ordered))
-                    row_ranges[row].append((lo, hi, ordered[0]))
+                    row_ranges[row].append((lo, hi, ordered[0], len(ordered) > 1))
                 if bad:
                     break
+            if bad:
+                continue
+            if relaxed_gap:
+                for row in ("top", "bottom"):
+                    row_comps = sorted(
+                        (c for c in components if c[0] == row),
+                        key=lambda c: c[1])
+                    for left_comp, right_comp in zip(row_comps, row_comps[1:],
+                                                     strict=False):
+                        if (right_comp[1] == left_comp[2] + 1
+                                and len(left_comp[3]) > 1):
+                            bad = True
+                            break
+                    if bad:
+                        break
             if bad:
                 continue
             tiles = sum(hi - lo + 1 for _row, lo, hi, _ord in components)
@@ -1801,16 +1818,22 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                 found_x: int | None = None
                 found_on_start = False
                 other_ranges = [
-                    (rlo, rhi)
-                    for rlo, rhi, seed_item in row_ranges[comp_row]
+                    (rlo, rhi, rshared)
+                    for rlo, rhi, seed_item, rshared in row_ranges[comp_row]
                     if not (seed_item == item and rlo == comp_lo and rhi == comp_hi)
                 ]
 
-                def left_ok(new_left: int, ranges: list[tuple[int, int]] = other_ranges) -> bool:
-                    for rlo, rhi in ranges:
+                def left_ok(
+                    new_left: int,
+                    ranges: list[tuple[int, int, bool]] = other_ranges,
+                ) -> bool:
+                    for rlo, rhi, rshared in ranges:
                         if rlo <= new_left <= rhi:
                             return False
                         if rhi < new_left and new_left - rhi < 2:
+                            if (relaxed_gap and new_left - rhi == 1
+                                    and not rshared):
+                                continue
                             return False
                     return True
 
@@ -1829,7 +1852,7 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
                     limit = comp_lo - 64
                     while x >= limit:
                         if any(rlo <= x <= rhi or rlo <= x - 1 <= rhi
-                               for rlo, rhi in other_ranges):
+                               for rlo, rhi, _rshared in other_ranges):
                             break
                         if not left_ok(x - 1):
                             break
