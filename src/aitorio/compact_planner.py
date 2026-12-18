@@ -3059,15 +3059,15 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     break
             # Refine the winning band layout over deterministic row orders.
             for _variant in (0, 8, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11):
-                res = solve_row_candidate(
+                cand_row = solve_row_candidate(
                     best[2], best[3], (3,), (_variant,), best[4],
                     fast_attempts=2)
-                if res is None:
+                if cand_row is None:
                     continue
-                plan_v, key_v = res
+                cand_plan, key_v = cand_row
                 score_v = (int(key_v[1]), int(key_v[0]))
                 if score_v < best[0]:
-                    best = (score_v, plan_v, best[2], best[3], best[4])
+                    best = (score_v, cand_plan, best[2], best[3], best[4])
             solved = best[1]
         if solved is None:
             raise UnsupportedCompactPlanError(

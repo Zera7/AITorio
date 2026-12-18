@@ -95,8 +95,7 @@
       "pole_deny": [],
       "pole_max": "medium-electric-pole",
       "pole_types": [
-        "medium-electric-pole",
-        "substation"
+        "medium-electric-pole"
       ]
     },
     "values_overrides": {},

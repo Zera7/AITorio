@@ -1,14 +1,14 @@
 {
-  "area_bbox": 2325,
-  "area_used": 1088,
+  "area_bbox": 2044,
+  "area_used": 1089,
   "bbox": {
-    "area": 2325,
-    "height": 31,
-    "max_x": 74,
-    "max_y": 33,
+    "area": 2044,
+    "height": 28,
+    "max_x": 72,
+    "max_y": 31,
     "min_x": -1,
-    "min_y": 2,
-    "width": 75
+    "min_y": 3,
+    "width": 73
   },
   "belt_tiles": 325,
   "belts_by_item": {
@@ -98,7 +98,7 @@
     "inserter": 220,
     "machine": 55,
     "pipe": 4,
-    "pole": 11
+    "pole": 45
   },
   "energy_total": 20625000.0,
   "flows": {
@@ -152,7 +152,7 @@
       "tiles": 8.0
     }
   },
-  "pole_count": 11,
+  "pole_count": 45,
   "power_coverage": 1.0,
   "schema_version": "aitorio/1.0",
   "surplus": {},
@@ -165,5 +165,5 @@
   "warnings": 0,
   "weighted_belt_cost": 289.140706,
   "weighted_pipe_cost": 0.16,
-  "wire_length": 143.8078
+  "wire_length": 249.2574
 }

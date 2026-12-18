@@ -1,11 +1,11 @@
 name: ui-plan
 targets:
   bulk-inserter: 0.2
-  fast-inserter: 0.2
-  long-handed-inserter: 0.2
+  express-splitter: 0.2
   express-transport-belt: 0.2
   express-underground-belt: 0.2
-  express-splitter: 0.2
+  fast-inserter: 0.2
+  long-handed-inserter: 0.2
 supplied:
 - copper-plate
 - iron-plate
@@ -46,7 +46,6 @@ tiers:
   pole_max: medium-electric-pole
   pole_types:
   - medium-electric-pole
-  - substation
   pipe_max: pipe
 weights:
   alpha: 1.0
