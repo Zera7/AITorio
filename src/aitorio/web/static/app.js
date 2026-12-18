@@ -718,6 +718,7 @@
   let frontierTimer = null;
   const planProduced = new Set();
   const planRecipeChoices = {};
+  let planSort = "original";
 
   function makeEl(tag, className, text) {
     const node = document.createElement(tag);
@@ -1228,6 +1229,36 @@
     return (code || "предупреждение") + (name ? ": " + name : "");
   }
 
+  function makePlanStatusControl(id, produced, isRoot, canToggle) {
+    if (isRoot) {
+      const fixed = makeEl("span", "plan-status plan-status-fixed plan-status-produce", "Производство");
+      fixed.title = "Корневая цель производится всегда";
+      return fixed;
+    }
+    if (!canToggle) {
+      const fixed = makeEl("span", "plan-status plan-status-fixed plan-status-import", "Импорт");
+      fixed.title = "Нельзя производить: нет рецепта или обнаружен цикл";
+      return fixed;
+    }
+    const btn = makeEl("button", "plan-status plan-status-toggle " +
+      (produced ? "plan-status-produce" : "plan-status-import"),
+      produced ? "Производство" : "Импорт");
+    btn.type = "button";
+    btn.dataset.action = produced ? "import" : "produce";
+    btn.dataset.status = produced ? "produce" : "import";
+    btn.title = produced
+      ? "Производство — нажмите, чтобы переключить на импорт"
+      : "Импорт — нажмите, чтобы переключить на производство";
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-pressed", produced ? "true" : "false");
+    btn.addEventListener("click", function () {
+      if (produced) planProduced.delete(id);
+      else planProduced.add(id);
+      requestFrontier();
+    });
+    return btn;
+  }
+
   function renderPlanNode(node, isRoot) {
     const id = String(node.id);
     const depth = Math.max(0, Math.trunc(numOr(node.depth, 0)));
@@ -1251,6 +1282,9 @@
     line.appendChild(makePlanIcon(id, label));
     line.appendChild(makeEl("span", "plan-sr-only", label));
 
+    const canToggle = produced || (!!node.expandable && !node.cycle);
+    line.appendChild(makePlanStatusControl(id, produced, isRoot, canToggle));
+
     line.appendChild(makeEl("span", "plan-node-rate", formatNum(node.rate, 6) + " /с"));
 
     if (produced) {
@@ -1264,7 +1298,6 @@
         line.appendChild(makeEl("span", "plan-node-machine", formatNum(machines, 3) + " машин(ы)"));
       }
     } else {
-      line.appendChild(makeEl("span", "plan-badge plan-badge-import", "Импорт"));
       if (node.cycle) line.appendChild(makeEl("span", "plan-badge plan-badge-cycle", "цикл"));
       if (node.raw) {
         line.appendChild(makeEl("span", "plan-badge plan-badge-raw", "добывается"));
@@ -1273,49 +1306,49 @@
       }
     }
 
-    if (produced) {
-      if (!isRoot) {
-        const imp = makeEl("button", "btn btn-mini plan-node-action", "Импорт");
-        imp.type = "button";
-        imp.dataset.action = "import";
-        imp.title = "Снабжать извне";
-        imp.addEventListener("click", function () {
-          planProduced.delete(id);
-          requestFrontier();
-        });
-        line.appendChild(imp);
+    if (produced && recipes.length > 1) {
+      const select = document.createElement("select");
+      select.className = "plan-recipe-select";
+      select.dataset.action = "recipe";
+      select.title = "Рецепт";
+      for (const recipe of recipes) {
+        const opt = makeEl("option", "", recipeDisplay(recipe, node));
+        opt.value = recipe;
+        opt.title = recipe;
+        select.appendChild(opt);
       }
-      if (recipes.length > 1) {
-        const select = document.createElement("select");
-        select.className = "plan-recipe-select";
-        select.dataset.action = "recipe";
-        select.title = "Рецепт";
-        for (const recipe of recipes) {
-          const opt = makeEl("option", "", recipeDisplay(recipe, node));
-          opt.value = recipe;
-          opt.title = recipe;
-          select.appendChild(opt);
-        }
-        if (node.recipe) setPlanSelectValue(select, node.recipe);
-        select.addEventListener("change", function () {
-          planRecipeChoices[id] = select.value;
-          requestFrontier();
-        });
-        line.appendChild(select);
-      }
-    } else if (node.expandable && !node.cycle) {
-      const prod = makeEl("button", "btn btn-mini plan-node-action", "Производить");
-      prod.type = "button";
-      prod.dataset.action = "produce";
-      prod.title = "Производить внутри плана";
-      prod.addEventListener("click", function () {
-        planProduced.add(id);
+      if (node.recipe) setPlanSelectValue(select, node.recipe);
+      select.addEventListener("change", function () {
+        planRecipeChoices[id] = select.value;
         requestFrontier();
       });
-      line.appendChild(prod);
+      line.appendChild(select);
     }
 
     return row;
+  }
+
+  function updatePlanSortButtons() {
+    const buttons = document.querySelectorAll(".plan-sort-btn");
+    for (const btn of buttons) {
+      const active = btn.dataset.planSort === planSort;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function sortedPlanNodes(nodes) {
+    const indexed = nodes.map(function (node, index) { return { node: node, index: index }; });
+    if (planSort === "produce" || planSort === "import") {
+      const wantProducedFirst = planSort === "produce";
+      indexed.sort(function (a, b) {
+        const ap = a.node.produced ? 1 : 0;
+        const bp = b.node.produced ? 1 : 0;
+        if (ap !== bp) return wantProducedFirst ? bp - ap : ap - bp;
+        return a.index - b.index;
+      });
+    }
+    return indexed.map(function (entry) { return entry.node; });
   }
 
   function renderPlanResources(message) {
@@ -1353,7 +1386,7 @@
     }
 
     const frag = document.createDocumentFragment();
-    for (const node of nodes) {
+    for (const node of sortedPlanNodes(nodes)) {
       frag.appendChild(renderPlanNode(node, roots.has(String(node.id))));
     }
     box.appendChild(frag);
@@ -1690,6 +1723,17 @@
         if (ev.target === panel) closePlanPanel();
       });
     }
+
+    const sortButtons = document.querySelectorAll(".plan-sort-btn");
+    for (const btn of sortButtons) {
+      btn.addEventListener("click", function () {
+        const mode = btn.dataset.planSort || "original";
+        planSort = (mode !== "original" && planSort === mode) ? "original" : mode;
+        updatePlanSortButtons();
+        renderPlanResources();
+      });
+    }
+    updatePlanSortButtons();
 
     const tabs = document.querySelectorAll(".plan-tab");
     for (const tab of tabs) {

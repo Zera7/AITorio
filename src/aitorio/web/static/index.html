@@ -64,7 +64,15 @@
         </section>
 
         <section class="plan-pane" data-plan-pane="resources">
-          <p class="plan-hint">Плоский список всех ресурсов для целей. «Производить» добавляет его ингредиенты, «Импорт» оставляет ресурс снабжаемым извне. Корневые цели производятся всегда.</p>
+          <div class="plan-resources-head">
+            <p class="plan-hint">Плоский список всех ресурсов для целей. Нажмите на статус слева («Импорт» / «Производство»), чтобы переключить способ получения. Корневые цели производятся всегда.</p>
+            <div class="plan-sort" role="group" aria-label="Сортировка ресурсов">
+              <span class="plan-sort-label">Сортировка:</span>
+              <button type="button" class="plan-sort-btn is-active" data-plan-sort="original" aria-pressed="true" title="Исходный порядок цепочки">По цепочке</button>
+              <button type="button" class="plan-sort-btn" data-plan-sort="produce" aria-pressed="false" title="Сначала производимые ресурсы">Производство</button>
+              <button type="button" class="plan-sort-btn" data-plan-sort="import" aria-pressed="false" title="Сначала импортируемые ресурсы">Импорт</button>
+            </div>
+          </div>
           <div id="plan-warnings" class="plan-warns"></div>
           <div class="plan-scroll plan-flat">
             <div id="plan-resources"></div>
@@ -92,6 +100,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=20261217e"></script>
+  <script src="/static/app.js?v=20261218a"></script>
 </body>
 </html>
