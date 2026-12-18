@@ -647,13 +647,14 @@ def _lane_assignment(e: Entity) -> tuple[str, str] | None:
 
 
 def _check_side_load_upstream(layout: Layout, cb: _CB):
-    """Side feeds require an already-running belt behind the target tile.
+    """Terminal producer side feeds require a belt running behind the target.
 
-    A producer terminal beside a belt or a perpendicular belt merging into a
-    tile is only a true side-load when the target belt continues straight from
+    A producer terminal beside a belt tile cannot turn like a belt curve, so
+    it must feed an already-running belt continuing straight from
     ``T - direction`` (ordinary belt / underground output / splitter carrying
-    compatible lanes).  Without that upstream continuation the picture is a
-    belt turning/starting from the side, which is physically wrong.
+    compatible lanes).  Without that upstream continuation the terminal feed
+    is physically wrong.  Perpendicular belt-to-belt feeds are ordinary belt
+    turns/curves and are intentionally not reported here.
     """
     active = _active_entities(layout)
     belts_at: dict[tuple[int, int], list[Entity]] = defaultdict(list)
@@ -704,28 +705,6 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
                 if lane is None:
                     continue
                 add_feed(e, term.entity_id, str(term.item), lane)
-
-    # 2. Belts merging perpendicularly into another belt tile.
-    for (sx, sy), src_entities in sorted(belts_at.items()):
-        for src in src_entities:
-            sd = int(src.direction) % 16
-            dx, dy = DIRS.get(sd, (0, 0))
-            if not (dx or dy):
-                continue
-            src_ex = src.extra or {}
-            src_ug = src_ex.get("underground") or src.underground
-            if src_ug == "input":
-                continue
-            nxt = (sx + dx, sy + dy)
-            for te in belts_at.get(nxt, []):
-                td = int(te.direction) % 16
-                if td not in DIRS or sd == td or sd == REV.get(td):
-                    continue
-                lane = _sideload_lane(td, (sx - nxt[0], sy - nxt[1]))
-                if lane is None:
-                    continue
-                for item in _lane_items(src):
-                    add_feed(te, src.entity_id, str(item), lane)
 
     def continuation_ok(prev: tuple[int, int], td: int, target: Entity,
                         target_feeds: list[tuple[str, str, int]]) -> bool:
@@ -778,11 +757,10 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
         cb.add(
             "error",
             "side_load_without_upstream",
-            f"belt tile {(target.x, target.y)} receives a side feed from "
-            f"{src_ids} but has no compatible belt/splitter/underground output "
-            f"at {prev} continuing in direction {td}; side-load requires an "
-            f"existing belt behind the tile, otherwise this is a belt turning "
-            f"or starting from the side",
+            f"belt tile {(target.x, target.y)} receives a terminal side feed "
+            f"from {src_ids} but has no compatible belt/splitter/underground "
+            f"output at {prev} continuing in direction {td}; a terminal cannot "
+            f"turn a belt, so side-loading requires an existing belt behind the tile",
             ids,
             tile_coords,
         )
