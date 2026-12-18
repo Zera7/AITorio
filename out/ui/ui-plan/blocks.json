@@ -1,40 +1,27 @@
 {
   "blocks": [
     {
-      "block_id": "blk:advanced-circuit:0",
+      "block_id": "blk:active-provider-chest:0",
       "direction": 0,
       "height": 7,
       "inputs": {
-        "copper-cable": 0.8,
-        "electronic-circuit": 0.4,
-        "plastic-bar": 0.4
+        "advanced-circuit": 0.1,
+        "electronic-circuit": 0.3,
+        "steel-chest": 0.1
       },
       "machine": "assembling-machine-3",
-      "machines": 11,
+      "machines": 1,
       "outputs": {
-        "advanced-circuit": 0.2
+        "active-provider-chest": 0.1
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 5.813574661,
-          "item": "copper-cable",
+          "flow": 0.3,
+          "item": "electronic-circuit",
           "kind": "item",
-          "lane": 1,
-          "port_id": "in_copper-cable#0~29.200000000_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 2.986425339,
-          "item": "copper-cable",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_copper-cable#1~15.000000000_n_agg",
+          "lane": 0,
+          "port_id": "in_electronic-circuit_n_agg",
           "role": "input",
           "side": "N",
           "through": false,
@@ -43,10 +30,85 @@
         },
         {
           "direction": 4,
-          "flow": 4.4,
-          "item": "plastic-bar",
+          "flow": 0.1,
+          "item": "steel-chest",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "in_steel-chest_n_agg",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 2,
+          "y": -1
+        },
+        {
+          "direction": 4,
+          "flow": 0.1,
+          "item": "active-provider-chest",
           "kind": "item",
           "lane": 0,
+          "port_id": "ou_active-provider-chest_n_agg",
+          "role": "output",
+          "side": "N",
+          "through": false,
+          "x": 0,
+          "y": -1
+        },
+        {
+          "direction": 4,
+          "flow": 0.1,
+          "item": "advanced-circuit",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "in_advanced-circuit_s_agg",
+          "role": "input",
+          "side": "S",
+          "through": false,
+          "x": 2,
+          "y": 6
+        }
+      ],
+      "rate": 0.1,
+      "recipe": "active-provider-chest",
+      "template": "lane|grid1_5|assembling-machine-3|active-provider-chest|1|0:o:active-provider-chest:2,1:i:electronic-circuit:1,2:i:steel-chest:2|2:i:advanced-circuit:1|fast-inserter",
+      "width": 3,
+      "x": 15,
+      "y": 5
+    },
+    {
+      "block_id": "blk:advanced-circuit:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "copper-cable": 0.666666667,
+        "electronic-circuit": 0.333333333,
+        "plastic-bar": 0.333333333
+      },
+      "machine": "assembling-machine-3",
+      "machines": 3,
+      "outputs": {
+        "advanced-circuit": 0.166666667
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 0.999999999,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "in_electronic-circuit_n_agg",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 4,
+          "flow": 0.999999999,
+          "item": "plastic-bar",
+          "kind": "item",
+          "lane": 1,
           "port_id": "in_plastic-bar_n_agg",
           "role": "input",
           "side": "N",
@@ -56,20 +118,33 @@
         },
         {
           "direction": 4,
-          "flow": 4.4,
-          "item": "electronic-circuit",
+          "flow": 1.000000001,
+          "item": "copper-cable",
           "kind": "item",
-          "lane": 1,
-          "port_id": "in_electronic-circuit_s_agg",
+          "lane": 0,
+          "port_id": "in_copper-cable#0~4.750000000_s_agg",
           "role": "input",
           "side": "S",
           "through": false,
-          "x": 0,
+          "x": 1,
+          "y": 7
+        },
+        {
+          "direction": 4,
+          "flow": 1.000000001,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "in_copper-cable#1~4.750000000_s_agg",
+          "role": "input",
+          "side": "S",
+          "through": false,
+          "x": 2,
           "y": 6
         },
         {
           "direction": 4,
-          "flow": 2.2,
+          "flow": 0.500000001,
           "item": "advanced-circuit",
           "kind": "item",
           "lane": 1,
@@ -77,40 +152,39 @@
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 2,
-          "y": 7
+          "x": 0,
+          "y": 6
         }
       ],
-      "rate": 0.2,
+      "rate": 0.166666667,
       "recipe": "advanced-circuit",
-      "template": "lane|grid2_11_15|assembling-machine-3|advanced-circuit|11|0:i:copper-cable#0~29.200000000:2,1:i:copper-cable#1~15.000000000:1,2:i:plastic-bar:1|0:i:electronic-circuit:1,2:o:advanced-circuit:2|fast-inserter",
-      "width": 33,
-      "x": 15,
-      "y": 11
+      "template": "lane|grid1_5|assembling-machine-3|advanced-circuit|3|0:i:electronic-circuit:1,2:i:plastic-bar:1|0:o:advanced-circuit:1,1:i:copper-cable#0~4.750000000:2,2:i:copper-cable#1~4.750000000:1|fast-inserter",
+      "width": 9,
+      "x": 6,
+      "y": 5
     },
     {
-      "block_id": "blk:bulk-inserter:0",
+      "block_id": "blk:buffer-chest:0",
       "direction": 0,
       "height": 7,
       "inputs": {
-        "advanced-circuit": 0.2,
-        "electronic-circuit": 3.0,
-        "fast-inserter": 0.2,
-        "iron-gear-wheel": 3.0
+        "advanced-circuit": 0.1,
+        "electronic-circuit": 0.3,
+        "steel-chest": 0.1
       },
       "machine": "assembling-machine-3",
       "machines": 1,
       "outputs": {
-        "bulk-inserter": 0.2
+        "buffer-chest": 0.1
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 0.2,
-          "item": "advanced-circuit",
+          "flow": 0.3,
+          "item": "electronic-circuit",
           "kind": "item",
-          "lane": 1,
-          "port_id": "in_advanced-circuit_n_agg",
+          "lane": 0,
+          "port_id": "in_electronic-circuit_n_agg",
           "role": "input",
           "side": "N",
           "through": false,
@@ -119,171 +193,132 @@
         },
         {
           "direction": 4,
-          "flow": 3.0,
-          "item": "electronic-circuit",
+          "flow": 0.1,
+          "item": "steel-chest",
           "kind": "item",
           "lane": 1,
-          "port_id": "in_electronic-circuit_n_agg",
+          "port_id": "in_steel-chest_n_agg",
           "role": "input",
           "side": "N",
           "through": false,
-          "x": 1,
+          "x": 2,
           "y": -1
         },
         {
           "direction": 4,
-          "flow": 0.2,
-          "item": "fast-inserter",
+          "flow": 0.1,
+          "item": "advanced-circuit",
           "kind": "item",
           "lane": 1,
-          "port_id": "in_fast-inserter_s_agg",
+          "port_id": "in_advanced-circuit_s_agg",
           "role": "input",
           "side": "S",
           "through": false,
-          "x": 0,
-          "y": 7
-        },
-        {
-          "direction": 4,
-          "flow": 3.0,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 1,
+          "x": 2,
           "y": 6
         },
         {
           "direction": 4,
-          "flow": 0.2,
-          "item": "bulk-inserter",
+          "flow": 0.1,
+          "item": "buffer-chest",
           "kind": "item",
           "lane": 1,
-          "port_id": "ou_bulk-inserter_s_agg",
+          "port_id": "ou_buffer-chest_s_agg",
           "role": "output",
           "side": "S",
           "through": false,
-          "x": 2,
+          "x": 0,
           "y": 7
         }
       ],
-      "rate": 0.2,
-      "recipe": "bulk-inserter",
-      "template": "lane|grid3_18_39|assembling-machine-3|bulk-inserter|1|0:i:advanced-circuit:1,1:i:electronic-circuit:2,2:i:electronic-circuit:2|0:i:fast-inserter:2,1:i:iron-gear-wheel:1,2:o:bulk-inserter:2|fast-inserter",
+      "rate": 0.1,
+      "recipe": "buffer-chest",
+      "template": "lane|grid1_5|assembling-machine-3|buffer-chest|1|0:i:electronic-circuit:1,2:i:steel-chest:2|0:o:buffer-chest:2,2:i:advanced-circuit:1|fast-inserter",
       "width": 3,
-      "x": 39,
-      "y": 18
+      "x": 18,
+      "y": 5
     },
     {
       "block_id": "blk:copper-cable:0",
       "direction": 0,
       "height": 7,
       "inputs": {
-        "copper-plate": 2.455555556
+        "copper-plate": 2.375
       },
       "machine": "assembling-machine-3",
-      "machines": 9,
+      "machines": 2,
       "outputs": {
-        "copper-cable": 4.911111111
+        "copper-cable": 4.75
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 11.050000002,
-          "item": "copper-plate",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_copper-plate_n_agg_p0",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 11.050000002,
-          "item": "copper-plate",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_copper-plate_n_agg_p1",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 29.199999999,
+          "flow": 4.75,
           "item": "copper-cable",
           "kind": "item",
-          "lane": 1,
-          "port_id": "ou_copper-cable#0~29.200000000_s_agg",
+          "lane": 0,
+          "port_id": "ou_copper-cable#0~4.750000000_n_agg",
           "role": "output",
-          "side": "S",
+          "side": "N",
           "through": false,
           "x": 0,
-          "y": 6
+          "y": 0
         },
         {
           "direction": 4,
-          "flow": 15.0,
+          "flow": 4.75,
           "item": "copper-cable",
           "kind": "item",
-          "lane": 1,
-          "port_id": "ou_copper-cable#1~15.000000000_s_agg",
+          "lane": 0,
+          "port_id": "ou_copper-cable#1~4.750000000_n_agg",
           "role": "output",
-          "side": "S",
+          "side": "N",
           "through": false,
           "x": 1,
-          "y": 7
+          "y": -1
+        },
+        {
+          "direction": 4,
+          "flow": 4.75,
+          "item": "copper-plate",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "in_copper-plate_s_agg",
+          "role": "input",
+          "side": "S",
+          "through": false,
+          "x": 2,
+          "y": 6
         }
       ],
-      "rate": 2.455555556,
+      "rate": 2.375,
       "recipe": "copper-cable",
-      "template": "lane|grid1_4_0|assembling-machine-3|copper-cable|9|2:i:copper-plate:1|0/1/0/1/0/0/1/1/0:o:copper-cable#0~29.200000000:1,1/2/1/2/1/-1/2/2/1:o:copper-cable#1~15.000000000:2|fast-inserter|P|copper-plate:2",
-      "width": 27,
+      "template": "lane|grid2_12|assembling-machine-3|copper-cable|2|0:o:copper-cable#0~4.750000000:1,1:o:copper-cable#1~4.750000000:2,2:o:copper-cable#1~4.750000000:2|2:i:copper-plate:1|fast-inserter",
+      "width": 6,
       "x": 0,
-      "y": 4
+      "y": 12
     },
     {
       "block_id": "blk:electronic-circuit:0",
       "direction": 0,
       "height": 7,
       "inputs": {
-        "copper-cable": 7.08,
-        "iron-plate": 2.36
+        "copper-cable": 3.75,
+        "iron-plate": 1.25
       },
       "machine": "assembling-machine-3",
-      "machines": 5,
+      "machines": 2,
       "outputs": {
-        "electronic-circuit": 2.36
+        "electronic-circuit": 1.25
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 23.386425339,
-          "item": "copper-cable",
+          "flow": 2.5,
+          "item": "iron-plate",
           "kind": "item",
           "lane": 1,
-          "port_id": "in_copper-cable#0~29.200000000_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 12.013574661,
-          "item": "copper-cable",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_copper-cable#1~15.000000000_n_agg",
+          "port_id": "in_iron-plate_n_agg",
           "role": "input",
           "side": "N",
           "through": false,
@@ -292,11 +327,24 @@
         },
         {
           "direction": 4,
-          "flow": 11.8,
-          "item": "iron-plate",
+          "flow": 2.5,
+          "item": "electronic-circuit",
           "kind": "item",
           "lane": 0,
-          "port_id": "in_iron-plate_s_agg",
+          "port_id": "ou_electronic-circuit_n_agg",
+          "role": "output",
+          "side": "N",
+          "through": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": 4,
+          "flow": 3.75,
+          "item": "copper-cable",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "in_copper-cable#0~4.750000000_s_agg",
           "role": "input",
           "side": "S",
           "through": false,
@@ -305,522 +353,86 @@
         },
         {
           "direction": 4,
-          "flow": 11.8,
-          "item": "electronic-circuit",
+          "flow": 3.75,
+          "item": "copper-cable",
           "kind": "item",
-          "lane": 1,
-          "port_id": "ou_electronic-circuit_s_agg",
-          "role": "output",
+          "lane": 0,
+          "port_id": "in_copper-cable#1~4.750000000_s_agg",
+          "role": "input",
           "side": "S",
           "through": false,
           "x": 2,
           "y": 6
         }
       ],
-      "rate": 2.36,
+      "rate": 1.25,
       "recipe": "electronic-circuit",
-      "template": "lane|grid2_11_0|assembling-machine-3|electronic-circuit|5|0:i:copper-cable#0~29.200000000:2,1:i:copper-cable#0~29.200000000:2,2:i:copper-cable#1~15.000000000:1|0:i:iron-plate:2,2:o:electronic-circuit:1|fast-inserter",
-      "width": 15,
+      "template": "lane|grid1_5|assembling-machine-3|electronic-circuit|2|0:o:electronic-circuit:1,2:i:iron-plate:1|0:i:copper-cable#0~4.750000000:2,1:i:copper-cable#0~4.750000000:2,2:i:copper-cable#1~4.750000000:1|fast-inserter",
+      "width": 6,
       "x": 0,
-      "y": 11
+      "y": 5
     },
     {
-      "block_id": "blk:express-splitter:0",
+      "block_id": "blk:passive-provider-chest:0",
       "direction": 0,
       "height": 7,
       "inputs": {
-        "advanced-circuit": 2.0,
-        "fast-splitter": 0.2,
-        "iron-gear-wheel": 2.0,
-        "lubricant": 16.0
+        "advanced-circuit": 0.1,
+        "electronic-circuit": 0.3,
+        "steel-chest": 0.1
       },
       "machine": "assembling-machine-3",
       "machines": 1,
       "outputs": {
-        "express-splitter": 0.2
+        "passive-provider-chest": 0.1
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 2.0,
+          "flow": 0.3,
+          "item": "electronic-circuit",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "in_electronic-circuit_n_agg",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 1,
+          "y": 0
+        },
+        {
+          "direction": 4,
+          "flow": 0.1,
+          "item": "steel-chest",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "in_steel-chest_n_agg",
+          "role": "input",
+          "side": "N",
+          "through": false,
+          "x": 2,
+          "y": -1
+        },
+        {
+          "direction": 4,
+          "flow": 0.1,
+          "item": "passive-provider-chest",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "ou_passive-provider-chest_n_agg",
+          "role": "output",
+          "side": "N",
+          "through": false,
+          "x": 0,
+          "y": -1
+        },
+        {
+          "direction": 4,
+          "flow": 0.1,
           "item": "advanced-circuit",
           "kind": "item",
           "lane": 1,
-          "port_id": "in_advanced-circuit_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "fast-splitter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_fast-splitter_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 1,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 2.0,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 0,
-          "y": 6
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "express-splitter",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_express-splitter_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 6
-        },
-        {
-          "direction": 0,
-          "flow": 16.0,
-          "item": "lubricant",
-          "kind": "fluid",
-          "lane": -1,
-          "port_id": "fluid_input_lubricant",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 1
-        }
-      ],
-      "rate": 0.2,
-      "recipe": "express-splitter",
-      "template": "lane|grid3_18_61|assembling-machine-3|express-splitter|1|0:i:advanced-circuit:1,1:i:fast-splitter:1|0:i:iron-gear-wheel:1,2:o:express-splitter:1|fast-inserter|F|N:input:lubricant:2",
-      "width": 3,
-      "x": 61,
-      "y": 18
-    },
-    {
-      "block_id": "blk:express-transport-belt:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "fast-transport-belt": 0.2,
-        "iron-gear-wheel": 2.0,
-        "lubricant": 4.0
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "express-transport-belt": 0.2
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "fast-transport-belt",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_fast-transport-belt_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 2.0,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 1,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "express-transport-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_express-transport-belt_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 6
-        },
-        {
-          "direction": 0,
-          "flow": 4.0,
-          "item": "lubricant",
-          "kind": "fluid",
-          "lane": -1,
-          "port_id": "fluid_input_lubricant",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 1
-        }
-      ],
-      "rate": 0.2,
-      "recipe": "express-transport-belt",
-      "template": "lane|grid4_25_46|assembling-machine-3|express-transport-belt|1|0:i:fast-transport-belt:1,1:i:iron-gear-wheel:2|2:o:express-transport-belt:1|fast-inserter|F|N:input:lubricant:2",
-      "width": 3,
-      "x": 46,
-      "y": 25
-    },
-    {
-      "block_id": "blk:express-underground-belt:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "fast-underground-belt": 0.2,
-        "iron-gear-wheel": 8.0,
-        "lubricant": 4.0
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "express-underground-belt": 0.2
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "fast-underground-belt",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_fast-underground-belt_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 1,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 8.0,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 0,
-          "y": 6
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "express-underground-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_express-underground-belt_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 7
-        },
-        {
-          "direction": 0,
-          "flow": 4.0,
-          "item": "lubricant",
-          "kind": "fluid",
-          "lane": -1,
-          "port_id": "fluid_input_lubricant",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": 1
-        }
-      ],
-      "rate": 0.1,
-      "recipe": "express-underground-belt",
-      "template": "lane|grid3_18_55|assembling-machine-3|express-underground-belt|1|1:i:fast-underground-belt:1|0:i:iron-gear-wheel:1,1:i:iron-gear-wheel:1,2:o:express-underground-belt:2|fast-inserter|F|N:input:lubricant:0",
-      "width": 3,
-      "x": 55,
-      "y": 18
-    },
-    {
-      "block_id": "blk:fast-inserter:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "electronic-circuit": 0.8,
-        "inserter": 0.4,
-        "iron-plate": 0.8
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "fast-inserter": 0.4
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 0.8,
-          "item": "electronic-circuit",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_electronic-circuit_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.4,
-          "item": "inserter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_inserter_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 1,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.8,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 0.4,
-          "item": "fast-inserter",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_fast-inserter_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 7
-        }
-      ],
-      "rate": 0.4,
-      "recipe": "fast-inserter",
-      "template": "lane|grid3_18_36|assembling-machine-3|fast-inserter|1|0:i:electronic-circuit:2,1:i:inserter:2,2:i:iron-plate:1|2:o:fast-inserter:2|fast-inserter",
-      "width": 3,
-      "x": 36,
-      "y": 18
-    },
-    {
-      "block_id": "blk:fast-splitter:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "electronic-circuit": 2.0,
-        "iron-gear-wheel": 2.0,
-        "splitter": 0.2
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "fast-splitter": 0.2
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 2.0,
-          "item": "electronic-circuit",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_electronic-circuit_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "splitter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_splitter_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 1,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "fast-splitter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "ou_fast-splitter_n_agg",
-          "role": "output",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 2.0,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 6
-        }
-      ],
-      "rate": 0.2,
-      "recipe": "fast-splitter",
-      "template": "lane|grid3_18_58|assembling-machine-3|fast-splitter|1|0:i:electronic-circuit:2,1:i:splitter:2,2:o:fast-splitter:1|2:i:iron-gear-wheel:1|fast-inserter",
-      "width": 3,
-      "x": 58,
-      "y": 18
-    },
-    {
-      "block_id": "blk:fast-transport-belt:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "iron-gear-wheel": 1.0,
-        "transport-belt": 0.2
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "fast-transport-belt": 0.2
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 1.0,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "transport-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_transport-belt_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 1,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "fast-transport-belt",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "ou_fast-transport-belt_n_agg",
-          "role": "output",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        }
-      ],
-      "rate": 0.2,
-      "recipe": "fast-transport-belt",
-      "template": "lane|grid4_25_43|assembling-machine-3|fast-transport-belt|1|0:i:iron-gear-wheel:2,1:i:transport-belt:1,2:o:fast-transport-belt:1||fast-inserter",
-      "width": 3,
-      "x": 43,
-      "y": 25
-    },
-    {
-      "block_id": "blk:fast-underground-belt:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "iron-gear-wheel": 4.0,
-        "underground-belt": 0.2
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "fast-underground-belt": 0.2
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "underground-belt",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_underground-belt_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "fast-underground-belt",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "ou_fast-underground-belt_n_agg",
-          "role": "output",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 4.0,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
+          "port_id": "in_advanced-circuit_s_agg",
           "role": "input",
           "side": "S",
           "through": false,
@@ -829,61 +441,48 @@
         }
       ],
       "rate": 0.1,
-      "recipe": "fast-underground-belt",
-      "template": "lane|grid3_18_51|assembling-machine-3|fast-underground-belt|1|0:i:underground-belt:1,2:o:fast-underground-belt:1|2:i:iron-gear-wheel:1|fast-inserter",
+      "recipe": "passive-provider-chest",
+      "template": "lane|grid1_5|assembling-machine-3|passive-provider-chest|1|0:o:passive-provider-chest:2,1:i:electronic-circuit:1,2:i:steel-chest:2|2:i:advanced-circuit:1|fast-inserter",
       "width": 3,
-      "x": 51,
-      "y": 18
+      "x": 21,
+      "y": 5
     },
     {
-      "block_id": "blk:inserter:0",
+      "block_id": "blk:requester-chest:0",
       "direction": 0,
       "height": 7,
       "inputs": {
-        "electronic-circuit": 0.6,
-        "iron-gear-wheel": 0.6,
-        "iron-plate": 0.6
+        "advanced-circuit": 0.1,
+        "electronic-circuit": 0.3,
+        "steel-chest": 0.1
       },
       "machine": "assembling-machine-3",
       "machines": 1,
       "outputs": {
-        "inserter": 0.6
+        "requester-chest": 0.1
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 0.6,
+          "flow": 0.3,
           "item": "electronic-circuit",
           "kind": "item",
-          "lane": 1,
+          "lane": 0,
           "port_id": "in_electronic-circuit_n_agg",
           "role": "input",
           "side": "N",
           "through": false,
           "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.6,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 1,
           "y": 0
         },
         {
           "direction": 4,
-          "flow": 0.6,
-          "item": "inserter",
+          "flow": 0.1,
+          "item": "steel-chest",
           "kind": "item",
-          "lane": 0,
-          "port_id": "ou_inserter_n_agg",
-          "role": "output",
+          "lane": 1,
+          "port_id": "in_steel-chest_n_agg",
+          "role": "input",
           "side": "N",
           "through": false,
           "x": 2,
@@ -891,221 +490,107 @@
         },
         {
           "direction": 4,
-          "flow": 0.6,
-          "item": "iron-gear-wheel",
+          "flow": 0.1,
+          "item": "advanced-circuit",
           "kind": "item",
           "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
+          "port_id": "in_advanced-circuit_s_agg",
           "role": "input",
           "side": "S",
           "through": false,
           "x": 2,
+          "y": 6
+        },
+        {
+          "direction": 4,
+          "flow": 0.1,
+          "item": "requester-chest",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "ou_requester-chest_s_agg",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 0,
+          "y": 7
+        }
+      ],
+      "rate": 0.1,
+      "recipe": "requester-chest",
+      "template": "lane|grid1_5|assembling-machine-3|requester-chest|1|0:i:electronic-circuit:1,2:i:steel-chest:2|0:o:requester-chest:2,2:i:advanced-circuit:1|fast-inserter",
+      "width": 3,
+      "x": 24,
+      "y": 5
+    },
+    {
+      "block_id": "blk:steel-chest:0",
+      "direction": 0,
+      "height": 7,
+      "inputs": {
+        "steel-plate": 4.8
+      },
+      "machine": "assembling-machine-3",
+      "machines": 1,
+      "outputs": {
+        "steel-chest": 0.6
+      },
+      "ports": [
+        {
+          "direction": 4,
+          "flow": 4.8,
+          "item": "steel-plate",
+          "kind": "item",
+          "lane": 0,
+          "port_id": "in_steel-plate_s_agg",
+          "role": "input",
+          "side": "S",
+          "through": false,
+          "x": 1,
+          "y": 6
+        },
+        {
+          "direction": 4,
+          "flow": 0.6,
+          "item": "steel-chest",
+          "kind": "item",
+          "lane": 1,
+          "port_id": "ou_steel-chest_s_agg",
+          "role": "output",
+          "side": "S",
+          "through": false,
+          "x": 0,
           "y": 6
         }
       ],
       "rate": 0.6,
-      "recipe": "inserter",
-      "template": "lane|grid3_18_30|assembling-machine-3|inserter|1|0:i:electronic-circuit:2,1:i:iron-plate:1,2:o:inserter:2|2:i:iron-gear-wheel:1|fast-inserter",
+      "recipe": "steel-chest",
+      "template": "lane|grid0_-2|assembling-machine-3|steel-chest|1||0:o:steel-chest:1,1:i:steel-plate:1,2:i:steel-plate:1|fast-inserter",
       "width": 3,
-      "x": 30,
-      "y": 18
-    },
-    {
-      "block_id": "blk:iron-gear-wheel:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "iron-plate": 4.71
-      },
-      "machine": "assembling-machine-3",
-      "machines": 10,
-      "outputs": {
-        "iron-gear-wheel": 2.355
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 11.775,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg_p0",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 11.775,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg_p1",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 11.775,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg_p2",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 11.775,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg_p3",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 23.55,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_iron-gear-wheel_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 6
-        }
-      ],
-      "rate": 2.355,
-      "recipe": "iron-gear-wheel",
-      "template": "lane|grid3_18_0|assembling-machine-3|iron-gear-wheel|10|2:i:iron-plate:1|2/2/2/2/2/2/0/2/2/2:o:iron-gear-wheel:1|fast-inserter|P|iron-plate:4",
-      "width": 30,
       "x": 0,
-      "y": 18
+      "y": -2
     },
     {
-      "block_id": "blk:long-handed-inserter:0",
+      "block_id": "blk:storage-chest:0",
       "direction": 0,
       "height": 7,
       "inputs": {
-        "inserter": 0.2,
-        "iron-gear-wheel": 0.2,
-        "iron-plate": 0.2
+        "advanced-circuit": 0.1,
+        "electronic-circuit": 0.3,
+        "steel-chest": 0.1
       },
       "machine": "assembling-machine-3",
       "machines": 1,
       "outputs": {
-        "long-handed-inserter": 0.2
+        "storage-chest": 0.1
       },
       "ports": [
         {
           "direction": 4,
-          "flow": 0.2,
-          "item": "inserter",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_inserter_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "iron-gear-wheel",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 0,
-          "y": 6
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "long-handed-inserter",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_long-handed-inserter_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 7
-        }
-      ],
-      "rate": 0.2,
-      "recipe": "long-handed-inserter",
-      "template": "lane|grid3_18_33|assembling-machine-3|long-handed-inserter|1|0:i:inserter:2,2:i:iron-plate:1|0:i:iron-gear-wheel:1,2:o:long-handed-inserter:2|fast-inserter",
-      "width": 3,
-      "x": 33,
-      "y": 18
-    },
-    {
-      "block_id": "blk:splitter:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "electronic-circuit": 1.0,
-        "iron-plate": 1.0,
-        "transport-belt": 0.8
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "splitter": 0.2
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 1.0,
+          "flow": 0.3,
           "item": "electronic-circuit",
           "kind": "item",
-          "lane": 1,
-          "port_id": "in_electronic-circuit_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": -1
-        },
-        {
-          "direction": 4,
-          "flow": 1.0,
-          "item": "iron-plate",
-          "kind": "item",
           "lane": 0,
-          "port_id": "in_iron-plate_n_agg",
+          "port_id": "in_electronic-circuit_n_agg",
           "role": "input",
           "side": "N",
           "through": false,
@@ -1114,12 +599,12 @@
         },
         {
           "direction": 4,
-          "flow": 0.2,
-          "item": "splitter",
+          "flow": 0.1,
+          "item": "steel-chest",
           "kind": "item",
-          "lane": 0,
-          "port_id": "ou_splitter_n_agg",
-          "role": "output",
+          "lane": 1,
+          "port_id": "in_steel-chest_n_agg",
+          "role": "input",
           "side": "N",
           "through": false,
           "x": 2,
@@ -1127,146 +612,37 @@
         },
         {
           "direction": 4,
-          "flow": 0.8,
-          "item": "transport-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_transport-belt_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 7
-        }
-      ],
-      "rate": 0.2,
-      "recipe": "splitter",
-      "template": "lane|grid3_18_45|assembling-machine-3|splitter|1|0:i:electronic-circuit:2,1:i:iron-plate:1,2:o:splitter:2|2:i:transport-belt:2|fast-inserter",
-      "width": 3,
-      "x": 45,
-      "y": 18
-    },
-    {
-      "block_id": "blk:transport-belt:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "iron-gear-wheel": 0.75,
-        "iron-plate": 0.75
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "transport-belt": 1.5
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 0.75,
-          "item": "iron-plate",
+          "flow": 0.1,
+          "item": "storage-chest",
           "kind": "item",
           "lane": 0,
-          "port_id": "in_iron-plate_n_agg",
-          "role": "input",
+          "port_id": "ou_storage-chest_n_agg",
+          "role": "output",
           "side": "N",
           "through": false,
-          "x": 2,
-          "y": 0
+          "x": 0,
+          "y": -1
         },
         {
           "direction": 4,
-          "flow": 0.75,
-          "item": "iron-gear-wheel",
+          "flow": 0.1,
+          "item": "advanced-circuit",
           "kind": "item",
           "lane": 1,
-          "port_id": "in_iron-gear-wheel_s_agg",
+          "port_id": "in_advanced-circuit_s_agg",
           "role": "input",
           "side": "S",
           "through": false,
-          "x": 0,
+          "x": 2,
           "y": 6
-        },
-        {
-          "direction": 4,
-          "flow": 1.5,
-          "item": "transport-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "ou_transport-belt_s_agg",
-          "role": "output",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 7
-        }
-      ],
-      "rate": 0.75,
-      "recipe": "transport-belt",
-      "template": "lane|grid3_18_42|assembling-machine-3|transport-belt|1|2:i:iron-plate:1|0:i:iron-gear-wheel:1,2:o:transport-belt:2|fast-inserter",
-      "width": 3,
-      "x": 42,
-      "y": 18
-    },
-    {
-      "block_id": "blk:underground-belt:0",
-      "direction": 0,
-      "height": 7,
-      "inputs": {
-        "iron-plate": 1.0,
-        "transport-belt": 0.5
-      },
-      "machine": "assembling-machine-3",
-      "machines": 1,
-      "outputs": {
-        "underground-belt": 0.2
-      },
-      "ports": [
-        {
-          "direction": 4,
-          "flow": 1.0,
-          "item": "iron-plate",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "in_iron-plate_n_agg",
-          "role": "input",
-          "side": "N",
-          "through": false,
-          "x": 0,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 0.2,
-          "item": "underground-belt",
-          "kind": "item",
-          "lane": 0,
-          "port_id": "ou_underground-belt_n_agg",
-          "role": "output",
-          "side": "N",
-          "through": false,
-          "x": 2,
-          "y": 0
-        },
-        {
-          "direction": 4,
-          "flow": 0.5,
-          "item": "transport-belt",
-          "kind": "item",
-          "lane": 1,
-          "port_id": "in_transport-belt_s_agg",
-          "role": "input",
-          "side": "S",
-          "through": false,
-          "x": 2,
-          "y": 7
         }
       ],
       "rate": 0.1,
-      "recipe": "underground-belt",
-      "template": "lane|grid3_18_48|assembling-machine-3|underground-belt|1|0:i:iron-plate:1,2:o:underground-belt:1|2:i:transport-belt:2|fast-inserter",
+      "recipe": "storage-chest",
+      "template": "lane|grid1_5|assembling-machine-3|storage-chest|1|0:o:storage-chest:2,1:i:electronic-circuit:1,2:i:steel-chest:2|2:i:advanced-circuit:1|fast-inserter",
       "width": 3,
-      "x": 48,
-      "y": 18
+      "x": 27,
+      "y": 5
     }
   ],
   "schema_version": "aitorio/1.0"

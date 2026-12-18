@@ -283,6 +283,31 @@ def _integerize(cfg, reg, recipes, choices, x):
         for res in recipe.results:
             if res.type == "item" and res.name not in reg.fluids:
                 item_types.add(res.name)
+    active_nodes = [n for n in names if machines[n] > 0]
+    if arm_rate > 0 and len(active_nodes) > 1 and len(item_types) <= 16:
+        for n in active_nodes:
+            recipe = recipes[n]
+            machine = reg.machines[choices[n].name]
+            fluid_ports = sum(
+                1 for ing in recipe.ingredients
+                if ing.type == "fluid" or ing.name in reg.fluids)
+            fluid_ports += sum(
+                1 for res in recipe.results
+                if res.type == "fluid" or res.name in reg.fluids)
+            two_side_slots = max(0, 2 * machine.width - fluid_ports)
+            if two_side_slots <= 0:
+                continue
+            m = machines[n]
+            if _recipe_arms(recipe, rate[n] / m, reg, arm_rate) <= two_side_slots:
+                continue
+            new_m = m
+            for _ in range(4096):
+                new_m += 1
+                if _recipe_arms(recipe, rate[n] / new_m, reg, arm_rate) <= two_side_slots:
+                    machines[n] = new_m
+                    break
+            else:
+                raise PlanError(f"cannot fit inserter arms for recipe '{n}'")
     if arm_rate > 0 and len(item_types) > 16:
         for n in names:
             m = machines[n]

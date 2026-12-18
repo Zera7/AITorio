@@ -1,34 +1,26 @@
 name: ui-plan
 targets:
-  bulk-inserter: 0.2
-  express-splitter: 0.2
-  express-transport-belt: 0.2
-  express-underground-belt: 0.2
-  fast-inserter: 0.2
-  long-handed-inserter: 0.2
+  active-provider-chest: 0.1
+  buffer-chest: 0.1
+  passive-provider-chest: 0.1
+  requester-chest: 0.1
+  storage-chest: 0.1
+  steel-chest: 0.1
 supplied:
 - copper-plate
 - iron-plate
-- lubricant
 - plastic-bar
+- steel-plate
 allowed_recipes:
+- active-provider-chest
 - advanced-circuit
-- bulk-inserter
+- buffer-chest
 - copper-cable
 - electronic-circuit
-- express-splitter
-- express-transport-belt
-- express-underground-belt
-- fast-inserter
-- fast-splitter
-- fast-transport-belt
-- fast-underground-belt
-- inserter
-- iron-gear-wheel
-- long-handed-inserter
-- splitter
-- transport-belt
-- underground-belt
+- passive-provider-chest
+- requester-chest
+- steel-chest
+- storage-chest
 technologies: []
 machines:
   oil-processing: oil-refinery
@@ -39,9 +31,9 @@ machines:
   chemistry: chemical-plant
   centrifuging: centrifuge
 tiers:
-  belt_max: fast-transport-belt
+  belt_max: transport-belt
   inserter_max: fast-inserter
-  inserter_capacity_bonus: 1
+  inserter_capacity_bonus: 0
   bulk_inserter_capacity_bonus: 0
   pole_max: medium-electric-pole
   pole_types:

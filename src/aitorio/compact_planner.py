@@ -1963,7 +1963,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     0 if (pair[1][0] == "output"
                           and pair[1][1] in terminal_only_items) else 1,
                     0 if pair[1][2] == 2 else 1,
-                    0 if pair[1][0] == "output" else 1,
+                    0 if pair[1][0] == "input" else 1,
                     pair[1][1], pair[0]),
             )
             applied = False
@@ -2433,6 +2433,25 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     return False
                 return True
 
+            def lane_slot_ok(
+                x: int, _item: str = item, _row: int = comp_row,
+                _lane: int = lane, _sink: int = sink_x,
+                _lo: int = comp_lo,
+            ) -> bool:
+                """Dense lane checks: target/corridor/upstream must not mix."""
+                for other, (oy, os_, oe_) in intervals.items():
+                    if other == _item or oy != _row:
+                        continue
+                    if assign[other][1] != _lane:
+                        continue
+                    if os_ <= _sink and x <= oe_:
+                        return False
+                    if os_ <= x - 1 <= oe_:
+                        return False
+                if x - 1 < _lo and (x - 1, _row) in _blocked:
+                    return False
+                return True
+
             found_x: int | None = None
             found_on_start = False
             upstream_start = upstream_tile((comp_lo, comp_row), DIR_E)[0]
@@ -2441,7 +2460,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 for x in range(comp_lo, upper + 1):
                     if x == comp_lo and not left_ok(upstream_start):
                         continue
-                    if side_free(x, side_y):
+                    if side_free(x, side_y) and lane_slot_ok(x):
                         found_x = x
                         found_on_start = x == comp_lo
                         break
@@ -2455,7 +2474,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         break
                     if not left_ok(up_x):
                         break
-                    if side_free(x, side_y):
+                    if side_free(x, side_y) and lane_slot_ok(x):
                         found_x = x
                         break
                     x -= 1
@@ -3854,8 +3873,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             item_options: dict[str, list[tuple[int, int]]] = {}
             for item in all_items:
                 opts: list[tuple[int, int]] = []
-                if item in prod_of_item:
-                    pr = row_of[prod_of_item[item]]
+                if item in produced_item_set:
+                    pr = row_of[prod_of_stream[item]]
                     yr = row_off[pr]
                     for band_y in item_rows[item]:
                         if band_y in band_rows[pr] and band_y - (yr + 5) in (1, 2):
@@ -3911,8 +3930,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             _row_block_x[_nid] = _cx
                             _cx += width_by_node[_nid]
                     _backwards = False
-                    for _item, _pnid in prod_of_item.items():
-                        for _cnid, _amt in consumers_of_item.get(_item, []):
+                    for _item in produced_items:
+                        _pnid = prod_of_stream[_item]
+                        for _cnid, _amt in consumers_of_item.get(
+                                stream_real[_item], []):
                             if _cnid != _pnid and _row_block_x[_pnid] > _row_block_x[_cnid]:
                                 _backwards = True
                                 break
@@ -3922,7 +3943,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         continue
                     band_choices: dict[str, list[tuple[int, int | None]]] = {}
                     for item in all_items:
-                        if item in prod_of_item:
+                        if item in produced_item_set:
                             dedup: dict[int, int] = {}
                             for by, ln in item_options[item]:
                                 dedup.setdefault(by, ln)
@@ -3961,24 +3982,24 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             count = nodes[nid].machines
                             by_side: dict[str, list[tuple[str, str, int]]] = {
                                 "top": [], "bottom": []}
-                            for item in sorted(input_flow[nid]):
+                            for item in sorted(input_stream_flow[nid]):
                                 band_y = band_map[item][0]
                                 edge_info = item_side_dist(nid, band_y)
                                 if edge_info is None:
                                     return
                                 side, dist = edge_info
-                                n_arms = arm_count(input_flow[nid][item], dist)
+                                n_arms = arm_count_for(nid, "input", item, dist)
                                 by_side[side].extend(
                                     [("input", item, dist)] * n_arms)
-                            out_item = item_io[nid][1][0]
-                            band_y = band_map[out_item][0]
-                            edge_info = item_side_dist(nid, band_y)
-                            if edge_info is None:
-                                return
-                            side, dist = edge_info
-                            n_arms = arm_count(output_flow[nid][out_item], dist)
-                            by_side[side].extend(
-                                [("output", out_item, dist)] * n_arms)
+                            for out_item in sorted(output_stream_flow[nid]):
+                                band_y = band_map[out_item][0]
+                                edge_info = item_side_dist(nid, band_y)
+                                if edge_info is None:
+                                    return
+                                side, dist = edge_info
+                                n_arms = arm_count_for(nid, "output", out_item, dist)
+                                by_side[side].extend(
+                                    [("output", out_item, dist)] * n_arms)
                             used_offsets: dict[str, list[int]] = {"top": [], "bottom": []}
                             for side in ("top", "bottom"):
                                 arms = by_side[side]
@@ -4001,7 +4022,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             band_y = band_map[item][0]
                             drops = drop_xs.get(item, [])
                             picks = pick_xs.get(item, [])
-                            if item in prod_of_item:
+                            if item in produced_item_set:
                                 if not drops:
                                     return
                                 start = min(drops)
@@ -4086,20 +4107,22 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                     if edge_info is None:
                                         continue
                                     side, dist = edge_info
-                                    n_arms = arm_count(output_flow[prod_nid][item], dist)
+                                    n_arms = arm_count_for(
+                                        prod_nid, "output", item, dist)
                                     if bused[prod_nid][side] + n_arms > side_caps[prod_nid][side]:
                                         ok = False
                                     else:
                                         touched.append((prod_nid, side, n_arms))
                                 if ok:
                                     for nid in nodes:
-                                        if item in input_flow[nid]:
+                                        if item in input_stream_flow[nid]:
                                             edge_info = item_side_dist(nid, band_y)
                                             if edge_info is None:
                                                 ok = False
                                                 break
                                             side, dist = edge_info
-                                            n_arms = arm_count(input_flow[nid][item], dist)
+                                            n_arms = arm_count_for(
+                                                nid, "input", item, dist)
                                             if bused[nid][side] + n_arms > side_caps[nid][side]:
                                                 ok = False
                                                 break
@@ -4128,7 +4151,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                                     total += uval
                                     bal += uval * uval
                             fixed = [(it, bm[it][0], bm[it][1])
-                                     for it in bm if it in prod_of_item]
+                                     for it in bm if it in produced_item_set]
                             conflict = 0
                             for i, (ia, ba, la) in enumerate(fixed):
                                 sa0, sa1 = _approx_span[ia]
@@ -4193,20 +4216,20 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             if edge_info is None:
                                 continue
                             side, dist = edge_info
-                            n_arms = arm_count(output_flow[prod_nid][item], dist)
+                            n_arms = arm_count_for(prod_nid, "output", item, dist)
                             if used_arms[prod_nid][side] + n_arms > side_caps[prod_nid][side]:
                                 ok = False
                             else:
                                 touched.append((prod_nid, side, n_arms))
                         if ok:
                             for nid in nodes:
-                                if item in input_flow[nid]:
+                                if item in input_stream_flow[nid]:
                                     edge_info = item_side_dist(nid, band_y)
                                     if edge_info is None:
                                         ok = False
                                         break
                                     side, dist = edge_info
-                                    n_arms = arm_count(input_flow[nid][item], dist)
+                                    n_arms = arm_count_for(nid, "input", item, dist)
                                     if used_arms[nid][side] + n_arms > side_caps[nid][side]:
                                         ok = False
                                         break

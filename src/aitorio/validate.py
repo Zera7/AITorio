@@ -839,7 +839,7 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
             if (target_lanes is not None and not target_optional
                     and up_lanes != target_lanes):
                 continue
-            if any(up_lanes[lane] != item or
+            if any(up_lanes[lane] not in (item, "") or
                    (target_lanes is not None and target_lanes[lane] != item)
                    for _sid, item, lane in target_feeds):
                 continue

@@ -69,12 +69,12 @@
     {
       "name": "inserter_throughput",
       "products": {
-        "bulk-inserter": 0.2,
-        "express-splitter": 0.2,
-        "express-transport-belt": 0.2,
-        "express-underground-belt": 0.2,
-        "fast-inserter": 0.2,
-        "long-handed-inserter": 0.2
+        "active-provider-chest": 0.1,
+        "buffer-chest": 0.1,
+        "passive-provider-chest": 0.1,
+        "requester-chest": 0.1,
+        "steel-chest": 0.1,
+        "storage-chest": 0.1
       },
       "target_fraction": 1.0
     }

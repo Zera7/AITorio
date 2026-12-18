@@ -213,11 +213,10 @@ class _Builder:
         The feed lands on the near lane, so lane 0 needs the north side and
         lane 1 the south side.  The terminal must seed the belt at or west of
         its leftmost sink for directed flow; when every slot in the existing
-        interval is blocked, extend the (shared or single-item) row west one
-        free column at a time.  With ``require_side_load`` the feed tile also
-        keeps one upstream belt tile to its left so the terminal visibly and
-        physically side-loads into an already moving belt instead of turning
-        the head of a new line.
+        interval is blocked, extend the row west one free column at a time.
+        With ``require_side_load`` the feed tile also keeps one upstream belt
+        tile to its left so the terminal visibly and physically side-loads into
+        an already moving belt instead of turning the head of a new line.
         """
         north_side = row_y + terminal_side_dy(0)
         south_side = row_y + terminal_side_dy(1)
@@ -228,6 +227,12 @@ class _Builder:
                 sides = [first] + [s for s in sides if s != first]
         else:
             sides = [row_y + terminal_side_dy(lane)]
+
+        def belt_at(tx: int, ty: int):
+            return next(
+                (e for e in self.new_entities
+                 if e.kind == "belt" and e.x == tx and e.y == ty),
+                None)
 
         def side_free(x: int, side_y: int) -> bool:
             tile = (x, side_y)
@@ -247,24 +252,91 @@ class _Builder:
         def place(x: int, side_y: int) -> tuple[int, int]:
             return self.place_terminal((0, 0), item, role, entity_id, [(x, side_y)])
 
-        def add_row_tile(x: int) -> None:
+        row_uses_lanes = dense_rows and any(
+            e.kind == "belt" and e.y == row_y and len(e.lanes) == 2
+            for e in self.new_entities)
+
+        def lane_compatible(e, fl: int) -> bool:
+            if e is None:
+                return False
+            if e.lanes is not None and len(e.lanes) == 2:
+                return e.lanes[fl] in (item, "")
+            if e.lanes:
+                return item in e.lanes
+            return e.item == item
+
+        def add_row_tile(x: int, *, fill_item: bool = False) -> None:
             if lanes is not None:
-                self.add_belt(x, row_y, DIR_E, "", role="input_port", lanes=list(lanes))
+                self.add_belt(x, row_y, DIR_E, "", role="input_port",
+                              lanes=list(lanes))
                 for lane_item in lanes:
-                    item_tiles[lane_item].add((x, row_y))
+                    if lane_item:
+                        item_tiles[lane_item].add((x, row_y))
+            elif row_uses_lanes and lane is not None:
+                tile_lanes = ["", ""]
+                if fill_item:
+                    tile_lanes[lane] = item
+                self.add_belt(x, row_y, DIR_E, "", role="input_port",
+                              lanes=tile_lanes)
+                if fill_item:
+                    item_tiles[item].add((x, row_y))
             else:
                 self.add_belt(x, row_y, DIR_E, item, role="input_port")
                 item_tiles[item].add((x, row_y))
 
+        def dense_bridge(x: int, fl: int) -> None:
+            """Fill the item's lane from the terminal east through the sink."""
+            if not dense_rows:
+                return
+            for tx in range(x, sink_x + 1):
+                e = belt_at(tx, row_y)
+                if e is None:
+                    continue
+                if e.lanes is not None and len(e.lanes) == 2:
+                    if e.lanes[fl] == "":
+                        e.lanes[fl] = item
+                    if e.lanes[fl] == item:
+                        item_tiles[item].add((tx, row_y))
+
+        def dense_accept(x: int, side_y: int) -> bool:
+            """Check that a dense-row terminal can legally seed a lane."""
+            if not dense_rows or not require_side_load:
+                return True
+            fl = 0 if side_y < row_y else 1
+            target_e = belt_at(x, row_y)
+            if target_e is None:
+                return False
+            if int(target_e.direction) % 16 != DIR_E:
+                return False
+            if not lane_compatible(target_e, fl):
+                return False
+            for tx in range(x, sink_x + 1):
+                e = belt_at(tx, row_y)
+                if e is None or not lane_compatible(e, fl):
+                    return False
+            up_e = belt_at(x - 1, row_y)
+            if up_e is None:
+                if (x - 1, row_y) in self.occupied:
+                    return False
+            elif (int(up_e.direction) % 16 != DIR_E
+                  or not lane_compatible(up_e, fl)):
+                return False
+            return True
+
         upper = min(hi, sink_x)
         if upper >= lo:
             for x in range(lo, upper + 1):
-                if require_side_load and x == lo and (x - 1, row_y) in self.occupied:
+                if (require_side_load and x == lo
+                        and (x - 1, row_y) in self.occupied and not dense_rows):
                     continue
                 for side_y in sides:
-                    if side_free(x, side_y):
-                        if require_side_load and x == lo:
+                    if side_free(x, side_y) and dense_accept(x, side_y):
+                        fl = 0 if side_y < row_y else 1
+                        if (require_side_load and (x - 1, row_y) not in self.occupied
+                                and belt_at(x - 1, row_y) is None):
                             add_row_tile(x - 1)
+                        if dense_rows:
+                            dense_bridge(x, fl)
                         return place(x, side_y)
 
         x = lo - 1
@@ -286,39 +358,45 @@ class _Builder:
                 f"lane chain: no accessible terminal slot for {item} on row {row_y}"
             )
         while x >= limit:
-            tile_belt = next(
-                (e for e in self.new_entities
-                 if e.kind == "belt" and e.x == x and e.y == row_y),
-                None)
+            tile_belt = belt_at(x, row_y)
             if (x, row_y) in self.occupied and tile_belt is None:
                 break
-            row_tile_present = tile_belt is not None
-            if tile_belt is not None:
-                compatible = (
-                    item in tile_belt.lanes if tile_belt.lanes
-                    else tile_belt.item == item)
-                if not compatible:
-                    break
-            if require_side_load and (x - 1, row_y) in self.occupied:
-                # Only allow an already present upstream belt when it is the
-                # same item (dense shared grids can pre-extend the row).
-                up_belt = next(
-                    (e for e in self.new_entities
-                     if e.kind == "belt" and e.x == x - 1 and e.y == row_y),
-                    None)
-                if up_belt is None:
-                    break
-                if up_belt.lanes and item not in up_belt.lanes:
-                    break
-                if not up_belt.lanes and up_belt.item != item:
-                    break
-            if not row_tile_present:
-                add_row_tile(x)
             for side_y in sides:
-                if side_free(x, side_y):
-                    if require_side_load and (x - 1, row_y) not in self.occupied:
-                        add_row_tile(x - 1)
-                    return place(x, side_y)
+                if not side_free(x, side_y):
+                    continue
+                fl = 0 if side_y < row_y else 1
+                if tile_belt is not None:
+                    if (int(tile_belt.direction) % 16 != DIR_E
+                            or not lane_compatible(tile_belt, fl)):
+                        continue
+                bad = False
+                for tx in range(x + 1, sink_x + 1):
+                    e = belt_at(tx, row_y)
+                    if e is None:
+                        if tx >= lo:
+                            bad = True
+                            break
+                    elif not lane_compatible(e, fl):
+                        bad = True
+                        break
+                if bad:
+                    continue
+                up_e = belt_at(x - 1, row_y)
+                if up_e is None:
+                    if (x - 1, row_y) in self.occupied:
+                        continue
+                elif (int(up_e.direction) % 16 != DIR_E
+                      or not lane_compatible(up_e, fl)):
+                    continue
+                # Create the missing contiguous west extension and upstream tile.
+                for tx in range(x, lo):
+                    if belt_at(tx, row_y) is None:
+                        add_row_tile(tx)
+                if (require_side_load and belt_at(x - 1, row_y) is None
+                        and (x - 1, row_y) not in self.occupied):
+                    add_row_tile(x - 1)
+                dense_bridge(x, fl)
+                return place(x, side_y)
             x -= 1
         raise RuntimeError(
             f"lane chain: no accessible terminal slot for {item} on row {row_y}"
@@ -1103,7 +1181,7 @@ class _Builder:
                 offers[-1] = round(nominal - sum(offers[:-1]), 9)
             row_lanes_declared = grid_mode and any(
                 e.kind == "belt" and e.x == lo and e.y == row
-                and e.lanes is not None
+                and len(e.lanes) == 2
                 for e in self.new_entities)
             for gi, grp in enumerate(split_groups):
                 g_id = (terminal_id if gi == 0
