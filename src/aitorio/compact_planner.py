@@ -809,9 +809,9 @@ def _lane_general_plan(plan: Plan, reg: Registry, cfg: Config,
     Lane choice follows ``belt_rules.produced_output_lane`` for produced items
     and ``belt_rules.supplied_terminal_lane`` for supplied items.
     """
-    if len(plan.nodes) < 2:
+    if len(plan.nodes) < 1:
         raise UnsupportedCompactPlanError(
-            f"compact chain requires at least 2 nodes, got {len(plan.nodes)}")
+            f"compact chain requires at least 1 node, got {len(plan.nodes)}")
     if not _lane_plan_ready(plan, rate):
         raise UnsupportedCompactPlanError(
             "compact lane chain requires positive inserter rate, exactly one "
@@ -1302,7 +1302,7 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
     """Return whether the compact lane-chain planner owns this plan.
 
     Eligibility covers physical/configuration limits only: item-only recipes,
-    a small DAG (2+ nodes, at most 12 machines), classic lane-chain placement
+    a small item DAG (1+ nodes, at most 12 machines), classic lane-chain placement
     settings, a positive fast inserter rate, long-handed availability and the
     single backpressure product assumption used by demand throttling.
     """
@@ -1310,8 +1310,8 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
         return False, "compact_ports geometry keeps legacy compact templates"
     if cfg.place.gap < 2:
         return False, f"placement gap {cfg.place.gap} is below 2"
-    if len(plan.nodes) < 2:
-        return False, f"single-node plan ({len(plan.nodes)} node) uses legacy templates"
+    if len(plan.nodes) < 1:
+        return False, "plan has no production nodes"
     total_machines = sum(node.machines for node in plan.nodes)
     if total_machines > 12:
         return False, f"plan has {total_machines} machines (compact limit is 12)"

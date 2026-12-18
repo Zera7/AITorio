@@ -1388,7 +1388,15 @@ def build_blocks(plan: Plan, reg: Registry, cfg: Config) -> list[BlockInstance]:
     compact_eligible, _compact_reason = compact_plan_eligible(plan, reg, cfg, rate)
     compact_plan: CompactPlan | None = None
     if compact_eligible:
-        compact_plan = plan_compact_chain(plan, reg, cfg, rate)
+        if len(plan.nodes) == 1:
+            # Single-node plans use the compact solver when their arm counts fit;
+            # high-throughput rows (e.g. 10 EC/s) still need legacy splitter rows.
+            try:
+                compact_plan = plan_compact_chain(plan, reg, cfg, rate)
+            except UnsupportedCompactPlanError:
+                compact_plan = None
+        else:
+            compact_plan = plan_compact_chain(plan, reg, cfg, rate)
 
     for node in plan.nodes:
         recipe = reg.recipes[node.recipe]
