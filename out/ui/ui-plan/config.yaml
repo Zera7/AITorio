@@ -1,11 +1,11 @@
 name: ui-plan
 targets:
-  bulk-inserter: 0.02
-  fast-inserter: 0.02
-  long-handed-inserter: 0.02
-  express-transport-belt: 0.02
-  express-underground-belt: 0.02
-  express-splitter: 0.02
+  bulk-inserter: 0.2
+  fast-inserter: 0.2
+  long-handed-inserter: 0.2
+  express-transport-belt: 0.2
+  express-underground-belt: 0.2
+  express-splitter: 0.2
 supplied:
 - copper-plate
 - iron-plate

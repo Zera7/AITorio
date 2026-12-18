@@ -75,12 +75,12 @@
     ],
     "surplus_mode": "backpressure",
     "targets": {
-      "bulk-inserter": 0.02,
-      "express-splitter": 0.02,
-      "express-transport-belt": 0.02,
-      "express-underground-belt": 0.02,
-      "fast-inserter": 0.02,
-      "long-handed-inserter": 0.02
+      "bulk-inserter": 0.2,
+      "express-splitter": 0.2,
+      "express-transport-belt": 0.2,
+      "express-underground-belt": 0.2,
+      "fast-inserter": 0.2,
+      "long-handed-inserter": 0.2
     },
     "technologies": [],
     "tiers": {
@@ -110,671 +110,671 @@
     {
       "item": "advanced-circuit",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:bulk-inserter",
       "source": "node:advanced-circuit"
     },
     {
       "item": "advanced-circuit",
       "kind": "item",
-      "rate": 0.2,
+      "rate": 2.0,
       "sink": "node:express-splitter",
       "source": "node:advanced-circuit"
     },
     {
       "item": "bulk-inserter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "product:bulk-inserter",
       "source": "node:bulk-inserter"
     },
     {
       "item": "copper-cable",
       "kind": "item",
-      "rate": 0.88,
+      "rate": 8.8,
       "sink": "node:advanced-circuit",
       "source": "node:copper-cable"
     },
     {
       "item": "copper-cable",
       "kind": "item",
-      "rate": 3.54,
+      "rate": 35.4,
       "sink": "node:electronic-circuit",
       "source": "node:copper-cable"
     },
     {
       "item": "copper-plate",
       "kind": "item",
-      "rate": 2.21,
+      "rate": 22.1,
       "sink": "node:copper-cable",
       "source": "supplied:copper-plate"
     },
     {
       "item": "electronic-circuit",
       "kind": "item",
-      "rate": 0.44,
+      "rate": 4.4,
       "sink": "node:advanced-circuit",
       "source": "node:electronic-circuit"
     },
     {
       "item": "electronic-circuit",
       "kind": "item",
-      "rate": 0.3,
+      "rate": 3.0,
       "sink": "node:bulk-inserter",
       "source": "node:electronic-circuit"
     },
     {
       "item": "electronic-circuit",
       "kind": "item",
-      "rate": 0.08,
+      "rate": 0.8,
       "sink": "node:fast-inserter",
       "source": "node:electronic-circuit"
     },
     {
       "item": "electronic-circuit",
       "kind": "item",
-      "rate": 0.2,
+      "rate": 2.0,
       "sink": "node:fast-splitter",
       "source": "node:electronic-circuit"
     },
     {
       "item": "electronic-circuit",
       "kind": "item",
-      "rate": 0.06,
+      "rate": 0.6,
       "sink": "node:inserter",
       "source": "node:electronic-circuit"
     },
     {
       "item": "electronic-circuit",
       "kind": "item",
-      "rate": 0.1,
+      "rate": 1.0,
       "sink": "node:splitter",
       "source": "node:electronic-circuit"
     },
     {
       "item": "express-splitter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "product:express-splitter",
       "source": "node:express-splitter"
     },
     {
       "item": "express-transport-belt",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "product:express-transport-belt",
       "source": "node:express-transport-belt"
     },
     {
       "item": "express-underground-belt",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "product:express-underground-belt",
       "source": "node:express-underground-belt"
     },
     {
       "item": "fast-inserter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:bulk-inserter",
       "source": "node:fast-inserter"
     },
     {
       "item": "fast-inserter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "product:fast-inserter",
       "source": "node:fast-inserter"
     },
     {
       "item": "fast-splitter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:express-splitter",
       "source": "node:fast-splitter"
     },
     {
       "item": "fast-transport-belt",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:express-transport-belt",
       "source": "node:fast-transport-belt"
     },
     {
       "item": "fast-underground-belt",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:express-underground-belt",
       "source": "node:fast-underground-belt"
     },
     {
       "item": "inserter",
       "kind": "item",
-      "rate": 0.04,
+      "rate": 0.4,
       "sink": "node:fast-inserter",
       "source": "node:inserter"
     },
     {
       "item": "inserter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:long-handed-inserter",
       "source": "node:inserter"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.3,
+      "rate": 3.0,
       "sink": "node:bulk-inserter",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.2,
+      "rate": 2.0,
       "sink": "node:express-splitter",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.2,
+      "rate": 2.0,
       "sink": "node:express-transport-belt",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.8,
+      "rate": 8.0,
       "sink": "node:express-underground-belt",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.2,
+      "rate": 2.0,
       "sink": "node:fast-splitter",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.1,
+      "rate": 1.0,
       "sink": "node:fast-transport-belt",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.4,
+      "rate": 4.0,
       "sink": "node:fast-underground-belt",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.06,
+      "rate": 0.6,
       "sink": "node:inserter",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:long-handed-inserter",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-gear-wheel",
       "kind": "item",
-      "rate": 0.075,
+      "rate": 0.75,
       "sink": "node:transport-belt",
       "source": "node:iron-gear-wheel"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 1.18,
+      "rate": 11.8,
       "sink": "node:electronic-circuit",
       "source": "supplied:iron-plate"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 0.08,
+      "rate": 0.8,
       "sink": "node:fast-inserter",
       "source": "supplied:iron-plate"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 0.06,
+      "rate": 0.6,
       "sink": "node:inserter",
       "source": "supplied:iron-plate"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 4.71,
+      "rate": 47.1,
       "sink": "node:iron-gear-wheel",
       "source": "supplied:iron-plate"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:long-handed-inserter",
       "source": "supplied:iron-plate"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 0.1,
+      "rate": 1.0,
       "sink": "node:splitter",
       "source": "supplied:iron-plate"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 0.075,
+      "rate": 0.75,
       "sink": "node:transport-belt",
       "source": "supplied:iron-plate"
     },
     {
       "item": "iron-plate",
       "kind": "item",
-      "rate": 0.1,
+      "rate": 1.0,
       "sink": "node:underground-belt",
       "source": "supplied:iron-plate"
     },
     {
       "item": "long-handed-inserter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "product:long-handed-inserter",
       "source": "node:long-handed-inserter"
     },
     {
       "item": "lubricant",
       "kind": "fluid",
-      "rate": 1.6,
+      "rate": 16.0,
       "sink": "node:express-splitter",
       "source": "supplied:lubricant"
     },
     {
       "item": "lubricant",
       "kind": "fluid",
-      "rate": 0.4,
+      "rate": 4.0,
       "sink": "node:express-transport-belt",
       "source": "supplied:lubricant"
     },
     {
       "item": "lubricant",
       "kind": "fluid",
-      "rate": 0.4,
+      "rate": 4.0,
       "sink": "node:express-underground-belt",
       "source": "supplied:lubricant"
     },
     {
       "item": "plastic-bar",
       "kind": "item",
-      "rate": 0.44,
+      "rate": 4.4,
       "sink": "node:advanced-circuit",
       "source": "supplied:plastic-bar"
     },
     {
       "item": "splitter",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:fast-splitter",
       "source": "node:splitter"
     },
     {
       "item": "transport-belt",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:fast-transport-belt",
       "source": "node:transport-belt"
     },
     {
       "item": "transport-belt",
       "kind": "item",
-      "rate": 0.08,
+      "rate": 0.8,
       "sink": "node:splitter",
       "source": "node:transport-belt"
     },
     {
       "item": "transport-belt",
       "kind": "item",
-      "rate": 0.05,
+      "rate": 0.5,
       "sink": "node:underground-belt",
       "source": "node:transport-belt"
     },
     {
       "item": "underground-belt",
       "kind": "item",
-      "rate": 0.02,
+      "rate": 0.2,
       "sink": "node:fast-underground-belt",
       "source": "node:underground-belt"
     }
   ],
-  "energy_total": 6750000.0,
+  "energy_total": 20625000.0,
   "nodes": [
     {
       "category": "crafting",
-      "energy": 750000.0,
+      "energy": 4125000.0,
       "inputs": {
-        "copper-cable": 0.88,
-        "electronic-circuit": 0.44,
-        "plastic-bar": 0.44
+        "copper-cable": 8.8,
+        "electronic-circuit": 4.4,
+        "plastic-bar": 4.4
       },
       "machine": "assembling-machine-3",
-      "machines": 2,
-      "machines_exact": 1.056,
+      "machines": 11,
+      "machines_exact": 10.56,
       "node_id": "node:advanced-circuit",
       "outputs": {
-        "advanced-circuit": 0.22
+        "advanced-circuit": 2.2
       },
-      "rate": 0.22,
+      "rate": 2.2,
       "recipe": "advanced-circuit"
     },
     {
       "category": "crafting",
-      "energy": 375000.0,
+      "energy": 750000.0,
       "inputs": {
-        "advanced-circuit": 0.02,
-        "electronic-circuit": 0.3,
-        "fast-inserter": 0.02,
-        "iron-gear-wheel": 0.3
+        "advanced-circuit": 0.2,
+        "electronic-circuit": 3.0,
+        "fast-inserter": 0.2,
+        "iron-gear-wheel": 3.0
       },
       "machine": "assembling-machine-3",
-      "machines": 1,
-      "machines_exact": 0.03125,
+      "machines": 2,
+      "machines_exact": 0.3125,
       "node_id": "node:bulk-inserter",
       "outputs": {
-        "bulk-inserter": 0.02
+        "bulk-inserter": 0.2
       },
-      "rate": 0.02,
+      "rate": 0.2,
       "recipe": "bulk-inserter"
     },
     {
       "category": "crafting",
-      "energy": 375000.0,
+      "energy": 3375000.0,
       "inputs": {
-        "copper-plate": 2.21
+        "copper-plate": 22.1
       },
       "machine": "assembling-machine-3",
-      "machines": 1,
-      "machines_exact": 0.884,
+      "machines": 9,
+      "machines_exact": 8.84,
       "node_id": "node:copper-cable",
       "outputs": {
-        "copper-cable": 4.42
+        "copper-cable": 44.2
       },
-      "rate": 2.21,
+      "rate": 22.1,
       "recipe": "copper-cable"
     },
     {
       "category": "crafting",
-      "energy": 375000.0,
+      "energy": 3750000.0,
       "inputs": {
-        "copper-cable": 3.54,
-        "iron-plate": 1.18
+        "copper-cable": 35.4,
+        "iron-plate": 11.8
       },
       "machine": "assembling-machine-3",
-      "machines": 1,
-      "machines_exact": 0.472,
+      "machines": 10,
+      "machines_exact": 4.72,
       "node_id": "node:electronic-circuit",
       "outputs": {
-        "electronic-circuit": 1.18
+        "electronic-circuit": 11.8
       },
-      "rate": 1.18,
+      "rate": 11.8,
       "recipe": "electronic-circuit"
     },
     {
       "category": "crafting-with-fluid",
       "energy": 375000.0,
       "inputs": {
-        "advanced-circuit": 0.2,
-        "fast-splitter": 0.02,
-        "iron-gear-wheel": 0.2,
-        "lubricant": 1.6
+        "advanced-circuit": 2.0,
+        "fast-splitter": 0.2,
+        "iron-gear-wheel": 2.0,
+        "lubricant": 16.0
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.032,
+      "machines_exact": 0.32,
       "node_id": "node:express-splitter",
       "outputs": {
-        "express-splitter": 0.02
+        "express-splitter": 0.2
       },
-      "rate": 0.02,
+      "rate": 0.2,
       "recipe": "express-splitter"
     },
     {
       "category": "crafting-with-fluid",
       "energy": 375000.0,
       "inputs": {
-        "fast-transport-belt": 0.02,
-        "iron-gear-wheel": 0.2,
-        "lubricant": 0.4
+        "fast-transport-belt": 0.2,
+        "iron-gear-wheel": 2.0,
+        "lubricant": 4.0
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.011905,
+      "machines_exact": 0.119048,
       "node_id": "node:express-transport-belt",
       "outputs": {
-        "express-transport-belt": 0.02
+        "express-transport-belt": 0.2
       },
-      "rate": 0.02,
+      "rate": 0.2,
       "recipe": "express-transport-belt"
     },
     {
       "category": "crafting-with-fluid",
-      "energy": 375000.0,
+      "energy": 750000.0,
       "inputs": {
-        "fast-underground-belt": 0.02,
-        "iron-gear-wheel": 0.8,
-        "lubricant": 0.4
+        "fast-underground-belt": 0.2,
+        "iron-gear-wheel": 8.0,
+        "lubricant": 4.0
       },
       "machine": "assembling-machine-3",
-      "machines": 1,
-      "machines_exact": 0.047619,
+      "machines": 2,
+      "machines_exact": 0.47619,
       "node_id": "node:express-underground-belt",
       "outputs": {
-        "express-underground-belt": 0.02
+        "express-underground-belt": 0.2
       },
-      "rate": 0.01,
+      "rate": 0.1,
       "recipe": "express-underground-belt"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "electronic-circuit": 0.08,
-        "inserter": 0.04,
-        "iron-plate": 0.08
+        "electronic-circuit": 0.8,
+        "inserter": 0.4,
+        "iron-plate": 0.8
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.016,
+      "machines_exact": 0.16,
       "node_id": "node:fast-inserter",
       "outputs": {
-        "fast-inserter": 0.04
+        "fast-inserter": 0.4
       },
-      "rate": 0.04,
+      "rate": 0.4,
       "recipe": "fast-inserter"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "electronic-circuit": 0.2,
-        "iron-gear-wheel": 0.2,
-        "splitter": 0.02
+        "electronic-circuit": 2.0,
+        "iron-gear-wheel": 2.0,
+        "splitter": 0.2
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.032,
+      "machines_exact": 0.32,
       "node_id": "node:fast-splitter",
       "outputs": {
-        "fast-splitter": 0.02
+        "fast-splitter": 0.2
       },
-      "rate": 0.02,
+      "rate": 0.2,
       "recipe": "fast-splitter"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "iron-gear-wheel": 0.1,
-        "transport-belt": 0.02
+        "iron-gear-wheel": 1.0,
+        "transport-belt": 0.2
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.008,
+      "machines_exact": 0.08,
       "node_id": "node:fast-transport-belt",
       "outputs": {
-        "fast-transport-belt": 0.02
+        "fast-transport-belt": 0.2
       },
-      "rate": 0.02,
+      "rate": 0.2,
       "recipe": "fast-transport-belt"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "iron-gear-wheel": 0.4,
-        "underground-belt": 0.02
+        "iron-gear-wheel": 4.0,
+        "underground-belt": 0.2
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.016667,
+      "machines_exact": 0.166667,
       "node_id": "node:fast-underground-belt",
       "outputs": {
-        "fast-underground-belt": 0.02
+        "fast-underground-belt": 0.2
       },
-      "rate": 0.01,
+      "rate": 0.1,
       "recipe": "fast-underground-belt"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "electronic-circuit": 0.06,
-        "iron-gear-wheel": 0.06,
-        "iron-plate": 0.06
+        "electronic-circuit": 0.6,
+        "iron-gear-wheel": 0.6,
+        "iron-plate": 0.6
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.024,
+      "machines_exact": 0.24,
       "node_id": "node:inserter",
       "outputs": {
-        "inserter": 0.06
+        "inserter": 0.6
       },
-      "rate": 0.06,
+      "rate": 0.6,
       "recipe": "inserter"
     },
     {
       "category": "crafting",
-      "energy": 375000.0,
+      "energy": 3750000.0,
       "inputs": {
-        "iron-plate": 4.71
+        "iron-plate": 47.1
       },
       "machine": "assembling-machine-3",
-      "machines": 1,
-      "machines_exact": 0.942,
+      "machines": 10,
+      "machines_exact": 9.42,
       "node_id": "node:iron-gear-wheel",
       "outputs": {
-        "iron-gear-wheel": 2.355
+        "iron-gear-wheel": 23.55
       },
-      "rate": 2.355,
+      "rate": 23.55,
       "recipe": "iron-gear-wheel"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "inserter": 0.02,
-        "iron-gear-wheel": 0.02,
-        "iron-plate": 0.02
+        "inserter": 0.2,
+        "iron-gear-wheel": 0.2,
+        "iron-plate": 0.2
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.008,
+      "machines_exact": 0.08,
       "node_id": "node:long-handed-inserter",
       "outputs": {
-        "long-handed-inserter": 0.02
+        "long-handed-inserter": 0.2
       },
-      "rate": 0.02,
+      "rate": 0.2,
       "recipe": "long-handed-inserter"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "electronic-circuit": 0.1,
-        "iron-plate": 0.1,
-        "transport-belt": 0.08
+        "electronic-circuit": 1.0,
+        "iron-plate": 1.0,
+        "transport-belt": 0.8
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.016,
+      "machines_exact": 0.16,
       "node_id": "node:splitter",
       "outputs": {
-        "splitter": 0.02
+        "splitter": 0.2
       },
-      "rate": 0.02,
+      "rate": 0.2,
       "recipe": "splitter"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "iron-gear-wheel": 0.075,
-        "iron-plate": 0.075
+        "iron-gear-wheel": 0.75,
+        "iron-plate": 0.75
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.03,
+      "machines_exact": 0.3,
       "node_id": "node:transport-belt",
       "outputs": {
-        "transport-belt": 0.15
+        "transport-belt": 1.5
       },
-      "rate": 0.075,
+      "rate": 0.75,
       "recipe": "transport-belt"
     },
     {
       "category": "crafting",
       "energy": 375000.0,
       "inputs": {
-        "iron-plate": 0.1,
-        "transport-belt": 0.05
+        "iron-plate": 1.0,
+        "transport-belt": 0.5
       },
       "machine": "assembling-machine-3",
       "machines": 1,
-      "machines_exact": 0.008,
+      "machines_exact": 0.08,
       "node_id": "node:underground-belt",
       "outputs": {
-        "underground-belt": 0.02
+        "underground-belt": 0.2
       },
-      "rate": 0.01,
+      "rate": 0.1,
       "recipe": "underground-belt"
     }
   ],
   "products": {
-    "bulk-inserter": 0.02,
-    "express-splitter": 0.02,
-    "express-transport-belt": 0.02,
-    "express-underground-belt": 0.02,
-    "fast-inserter": 0.02,
-    "long-handed-inserter": 0.02
+    "bulk-inserter": 0.2,
+    "express-splitter": 0.2,
+    "express-transport-belt": 0.2,
+    "express-underground-belt": 0.2,
+    "fast-inserter": 0.2,
+    "long-handed-inserter": 0.2
   },
   "schema_version": "aitorio/1.0",
   "status": "optimal",
   "supplied": {
-    "copper-plate": 2.21,
-    "iron-plate": 6.325,
-    "lubricant": 2.4,
-    "plastic-bar": 0.44
+    "copper-plate": 22.1,
+    "iron-plate": 63.25,
+    "lubricant": 24.0,
+    "plastic-bar": 4.4
   },
   "surplus": {},
   "surplus_kind": {},

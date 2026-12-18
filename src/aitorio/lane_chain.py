@@ -137,7 +137,9 @@ class _Builder:
         if tile in self.occupied:
             raise RuntimeError(f"lane chain: belt collision at {tile}")
         self.occupied.add(tile)
-        extra = {"role": role} if role else {}
+        extra: dict[str, object] = {"role": role} if role else {}
+        if lanes and any(not it for it in lanes):
+            extra["lane_optional"] = True
         if lanes:
             entity = Entity(
                 entity_id=f"belt:lanes:{x}:{y}", name=self.belt_name, kind="belt",
@@ -766,8 +768,6 @@ class _Builder:
                             comp.append(cand)
                             unvisited.remove(cand)
                             changed = True
-                if len(comp) > 2:
-                    raise RuntimeError(f"lane general: >2 overlapping items on row {row}: {comp}")
                 components.append(comp)
                 lo = min(raw[it][1] for it in comp)
                 hi = max(raw[it][2] for it in comp)
@@ -791,11 +791,38 @@ class _Builder:
                         item_tiles[it].add((x, row))
                 ia, ib = sorted(ordered)
                 mixed_pairs.add((ia, ib))
-            else:
+            elif len(comp) == 1:
                 it = comp[0]
                 for x in range(lo, hi + 1):
                     self.add_belt(x, row, DIR_E, it, role="input_port")
                     item_tiles[it].add((x, row))
+            else:
+                for x in range(lo, hi + 1):
+                    active = sorted(
+                        (it for it in comp
+                         if raw[it][1] <= x <= raw[it][2]),
+                        key=lambda it: (item_lane[it], it))
+                    if len(active) > 2:
+                        raise RuntimeError(
+                            f"lane general: >2 items on row {row} at x={x}: {active}")
+                    tile_lanes = ["", ""]
+                    for it in active:
+                        lane = item_lane[it]
+                        if tile_lanes[lane]:
+                            raise RuntimeError(
+                                f"lane general: lane collision on row {row} at x={x}: "
+                                f"{tile_lanes[lane]} and {it}")
+                        tile_lanes[lane] = it
+                    if not active:
+                        continue
+                    self.add_belt(x, row, DIR_E, "", role="input_port",
+                                  lanes=tile_lanes)
+                    for it in active:
+                        item_tiles[it].add((x, row))
+                    for i, ia in enumerate(active):
+                        for ib in active[i + 1:]:
+                            mixed_pair = (ia, ib) if ia <= ib else (ib, ia)
+                            mixed_pairs.add(mixed_pair)
         self._turn_broken_ends()
 
         for item in sorted(self.plan.supplied):
@@ -810,19 +837,68 @@ class _Builder:
                            key=lambda pair: (pair[1].x, pair[1].y, pair[0].block_id))
             if not sinks:
                 raise RuntimeError(f"lane general: supplied item {item} has no sinks")
-            sink_x = min(p.x for _, p in sinks)
-            tx, ty = self.place_row_terminal(
-                item, "producer", terminal_id, row, lo, hi, sink_x, item_tiles,
-                lane=lane, lanes=lane_lists.get(item), any_side=item not in lane_lists,
-                require_side_load=True)
-            refs = [_port_ref(b.block_id, p) for b, p in sinks]
-            rate = round(sum(p.flow for _, p in sinks), 9)
-            net_tiles = set(item_tiles[item]) | {(tx, ty)} | {(p.x, p.y) for _, p in sinks}
-            self.add_net(
-                item, rate, _terminal_ref(terminal_id, tx, ty), refs,
-                [[x, y] for x, y in sorted(net_tiles)],
-                mixed_with=_companions(item, mixed_pairs), deficit=0.0,
-            )
+            total_sink_rate = sum(p.flow for _, p in sinks)
+            split_groups: list[list[tuple]] = []
+            if total_sink_rate > self.belt_cap + 1e-6:
+                ranked = sorted(
+                    sinks,
+                    key=lambda pair: (-pair[1].flow, pair[1].x, pair[1].y,
+                                      pair[0].block_id))
+                bins: list[list[tuple]] = []
+                loads: list[float] = []
+                for pair in ranked:
+                    flow = pair[1].flow
+                    placed = False
+                    for bi, load in enumerate(loads):
+                        if load + flow <= self.belt_cap + 1e-8:
+                            bins[bi].append(pair)
+                            loads[bi] += flow
+                            placed = True
+                            break
+                    if not placed:
+                        if flow > self.belt_cap + 1e-6:
+                            raise RuntimeError(
+                                f"lane general: supplied port flow {flow} exceeds belt capacity")
+                        bins.append([pair])
+                        loads.append(flow)
+                split_groups = [
+                    sorted(b, key=lambda pair: (
+                        pair[1].x, pair[1].y, pair[0].block_id))
+                    for b in bins]
+            if not split_groups:
+                split_groups = [sinks]
+            logical_id = f"terminal:supplied:{item}"
+            nominal = self.plan.supplied.get(item, total_sink_rate)
+            offers = [round(sum(p.flow for _, p in grp), 9)
+                      for grp in split_groups]
+            if len(offers) > 1:
+                offers[-1] = round(nominal - sum(offers[:-1]), 9)
+            for gi, grp in enumerate(split_groups):
+                g_id = (terminal_id if gi == 0
+                        else f"{terminal_id}:outlet:{gi + 1}")
+                sink_x = min(p.x for _, p in grp)
+                tx, ty = self.place_row_terminal(
+                    item, "producer", g_id, row, lo, hi, sink_x, item_tiles,
+                    lane=lane, lanes=lane_lists.get(item),
+                    any_side=item not in lane_lists,
+                    require_side_load=True)
+                if len(split_groups) > 1:
+                    for term in self.terminals:
+                        if term.entity_id == g_id:
+                            term.extra["logical_terminal"] = logical_id
+                            term.extra["supply_rate"] = offers[gi]
+                            break
+                refs = [_port_ref(b.block_id, p) for b, p in grp]
+                rate = round(sum(p.flow for _, p in grp), 9)
+                net_tiles = (set(item_tiles[item]) | {(tx, ty)}
+                             | {(p.x, p.y) for _, p in grp})
+                mixed = ([] if len(split_groups) > 1
+                         else _companions(item, mixed_pairs))
+                self.add_net(
+                    item, rate, _terminal_ref(g_id, tx, ty), refs,
+                    [[x, y] for x, y in sorted(net_tiles)],
+                    mixed_with=mixed, deficit=0.0,
+                )
         self._turn_broken_ends()
         for item in sorted(produced - product_items):
             sources = sorted(source_ports.get(item, []),
@@ -845,6 +921,12 @@ class _Builder:
             )
         if not product_items:
             raise RuntimeError("lane general: missing product output port")
+        reserved_fluid_adj: set[tuple[int, int]] = set()
+        for _fb in self.blocks:
+            for _fp in _fb.ports:
+                if _fp.kind == "fluid":
+                    for _dx, _dy in ((0, -1), (0, 1), (1, 0), (-1, 0)):
+                        reserved_fluid_adj.add((_fp.x + _dx, _fp.y + _dy))
         for product_item in sorted(product_items):
             if product_item not in source_ports:
                 raise RuntimeError(
@@ -856,9 +938,31 @@ class _Builder:
             product_row_xs = [x for x, y in item_tiles.get(product_item, set())
                               if y == port.y]
             end_x = max(product_row_xs) if product_row_xs else port.x
-            tx, ty = self.place_terminal(
-                (end_x, port.y), product_item, "consumer", terminal_id,
-                [(1, 0), (0, -1), (0, 1), (-1, 0)])
+            found_tile: tuple[int, int] | None = None
+            candidates_x = sorted(set(product_row_xs), reverse=True) or [port.x]
+            for avoid_fluid in (True, False):
+                for cand_x in candidates_x:
+                    for dx, dy in ((1, 0), (0, -1), (0, 1), (-1, 0)):
+                        tile = (cand_x + dx, port.y + dy)
+                        if avoid_fluid and tile in reserved_fluid_adj:
+                            continue
+                        try:
+                            found_tile = self.place_terminal(
+                                (cand_x, port.y), product_item, "consumer",
+                                terminal_id, [(dx, dy)])
+                            end_x = cand_x
+                            break
+                        except RuntimeError:
+                            continue
+                    if found_tile is not None:
+                        break
+                if found_tile is not None:
+                    break
+            if found_tile is None:
+                raise RuntimeError(
+                    f"lane chain: no compact terminal slot near ({end_x}, {port.y}) "
+                    f"for {product_item}")
+            tx, ty = found_tile
             rate = round(max(port.flow, self.plan.products.get(product_item, 0.0)), 9)
             net_tiles = set(item_tiles.get(product_item, set()))
             net_tiles.update((p.x, p.y) for _, p in sources)
@@ -1204,15 +1308,46 @@ def _place_inside_power(entities: list[Entity], occupied: set[tuple[int, int]],
             and miny <= c[1] and c[1] + ph <= maxy
         ]
         best3: tuple[tuple[float, ...], tuple[tuple[int, int], ...]] | None = None
+        coverers: list[list[int]] = [[] for _ in elec]
+        for pos_in_inside, cand_i in enumerate(inside):
+            bits = masks[cand_i]
+            while bits:
+                lb = bits & -bits
+                bit = lb.bit_length() - 1
+                coverers[bit].append(pos_in_inside)
+                bits ^= lb
         for ai in range(len(inside)):
             i = inside[ai]
+            mi = masks[i]
             for bj in range(ai + 1, len(inside)):
                 j = inside[bj]
-                if masks[i] | masks[j] == 0:
+                mj = masks[j]
+                union2 = mi | mj
+                if union2 == 0:
                     continue
-                for ck in range(bj + 1, len(inside)):
+                rem = full & ~union2
+                if rem == 0:
+                    continue
+                # Pick an uncovered electric cell with the fewest candidate
+                # pole positions; only those can complete the triple.
+                best_bit = -1
+                best_cov_len = 1 << 30
+                bits = rem
+                while bits:
+                    lb = bits & -bits
+                    bit = lb.bit_length() - 1
+                    clen = len(coverers[bit])
+                    if clen < best_cov_len:
+                        best_cov_len = clen
+                        best_bit = bit
+                        if clen <= 1:
+                            break
+                    bits ^= lb
+                for ck in coverers[best_bit]:
+                    if ck <= bj:
+                        continue
                     k = inside[ck]
-                    if (masks[i] | masks[j] | masks[k]) != full:
+                    if (union2 | masks[k]) != full:
                         continue
                     combo = tuple(sorted((cands[i], cands[j], cands[k])))
                     area = bbox_area(combo)

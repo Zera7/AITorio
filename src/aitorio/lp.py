@@ -134,6 +134,61 @@ def _solve_lp(cfg: Config, reg: Registry, recipes: dict[str, Recipe], choices: d
     return x, duals
 
 
+def _recipe_arm_slots(recipe: Recipe, reg: Registry, machine) -> int:
+    """Arm slots available on a compact two-sided machine row block."""
+    fluid_ports = sum(
+        1 for ing in recipe.ingredients
+        if ing.type == "fluid" or ing.name in reg.fluids)
+    fluid_ports += sum(
+        1 for res in recipe.results
+        if res.type == "fluid" or res.name in reg.fluids)
+    return max(0, 2 * machine.width - fluid_ports)
+
+
+def _recipe_side_arm_caps(recipe: Recipe, reg: Registry,
+                          machine) -> tuple[int, int]:
+    """Item-arm capacity of the north and south machine edges."""
+    side_map = {0: "N", 4: "E", 8: "S", 12: "W"}
+    in_sides = [
+        side_map.get(box.connections[0] if box.connections else 0, "N")
+        for box in machine.fluid_boxes if box.production_type != "output"]
+    out_sides = [
+        side_map.get(box.connections[0] if box.connections else 0, "S")
+        for box in machine.fluid_boxes if box.production_type == "output"]
+    fluid_in = sum(
+        1 for ing in recipe.ingredients
+        if ing.type == "fluid" or ing.name in reg.fluids)
+    fluid_out = sum(
+        1 for res in recipe.results
+        if res.type == "fluid" or res.name in reg.fluids)
+    counts = {"N": 0, "S": 0}
+    for idx in range(fluid_in):
+        side = in_sides[idx % len(in_sides)] if in_sides else "N"
+        if side in counts:
+            counts[side] += 1
+    for idx in range(fluid_out):
+        side = out_sides[idx % len(out_sides)] if out_sides else "S"
+        if side in counts:
+            counts[side] += 1
+    return (max(0, machine.width - counts["N"]),
+            max(0, machine.width - counts["S"]))
+
+
+def _recipe_arms(recipe: Recipe, per_machine: float, reg: Registry,
+                 arm_rate: float) -> int:
+    """Minimum inserter arms per machine for one craft rate."""
+    if per_machine <= 0 or arm_rate <= 0:
+        return 0
+    arms = 0
+    for ing in recipe.ingredients:
+        if ing.type == "item" and ing.name not in reg.fluids and ing.amount > 0:
+            arms += max(1, math.ceil(per_machine * ing.amount / arm_rate - 1e-9))
+    for res in recipe.results:
+        if res.type == "item" and res.name not in reg.fluids and res.amount > 0:
+            arms += max(1, math.ceil(per_machine * res.amount / arm_rate - 1e-9))
+    return arms
+
+
 def _integerize(cfg, reg, recipes, choices, x):
     """Round fractional machine counts up while keeping demand-sized craft rates.
 
@@ -212,6 +267,90 @@ def _integerize(cfg, reg, recipes, choices, x):
             continue
         if production[item] + 1e-9 < consumption.get(item, 0.0):
             raise PlanError(f"mass balance deficit for '{item}' after integerization")
+    # Ensure each multi-machine recipe can physically fit its inserter arms
+    # into the two machine edges while keeping the total craft rate fixed.
+    arm_inserter = cfg.tiers.inserter_max or "inserter"
+    arm_rate = inserter_rate(
+        reg, arm_inserter, cfg.tiers.inserter_capacity_bonus,
+        cfg.tiers.bulk_inserter_capacity_bonus)
+    item_types: set[str] = {
+        it for it in cfg.supplied if it not in reg.fluids}
+    for n in names:
+        recipe = recipes[n]
+        for ing in recipe.ingredients:
+            if ing.type == "item" and ing.name not in reg.fluids:
+                item_types.add(ing.name)
+        for res in recipe.results:
+            if res.type == "item" and res.name not in reg.fluids:
+                item_types.add(res.name)
+    if arm_rate > 0 and len(item_types) > 16:
+        for n in names:
+            m = machines[n]
+            if m <= 0 or rate[n] <= 0:
+                continue
+            recipe = recipes[n]
+            machine = reg.machines[choices[n].name]
+            slots = _recipe_arm_slots(recipe, reg, machine)
+            if slots <= 0:
+                continue
+            if _recipe_arms(recipe, rate[n] / m, reg, arm_rate) <= slots:
+                continue
+            new_m = m
+            for _ in range(4096):
+                new_m += 1
+                if _recipe_arms(recipe, rate[n] / new_m, reg, arm_rate) <= slots:
+                    machines[n] = new_m
+                    break
+            else:
+                raise PlanError(f"cannot fit inserter arms for recipe '{n}'")
+        # Large item DAGs use wide multi-row grids.  A recipe with several item
+        # inputs can be forced onto an adjacent machine row where one input
+        # rides the far (long-handed) belt row.  If that input alone would need
+        # a full near edge and still overflow every machine edge at far range,
+        # add whole machines for the recipe until the far arm demand fits one
+        # edge; craft rate and material balance stay tied to the LP program.
+        lh_inserter = "long-handed-inserter"
+        lh_rate = inserter_rate(
+            reg, lh_inserter, cfg.tiers.inserter_capacity_bonus,
+            cfg.tiers.bulk_inserter_capacity_bonus)
+        if lh_rate > 0 and len(item_types) > 16:
+            for n in names:
+                m = machines[n]
+                if m <= 0 or rate[n] <= 0:
+                    continue
+                recipe = recipes[n]
+                item_ins = [
+                    ing for ing in recipe.ingredients
+                    if ing.type == "item" and ing.name not in reg.fluids
+                    and ing.amount > 0]
+                if len(item_ins) < 2:
+                    continue
+                machine = reg.machines[choices[n].name]
+                top_cap, bottom_cap = _recipe_side_arm_caps(
+                    recipe, reg, machine)
+                max_cap = max(top_cap, bottom_cap)
+                if max_cap <= 0:
+                    continue
+                for ing in item_ins:
+                    total_flow = rate[n] * ing.amount
+                    near_arms = max(
+                        1, math.ceil(
+                            total_flow / m / arm_rate - 1e-9))
+                    far_arms = max(
+                        1, math.ceil(
+                            total_flow / m / lh_rate - 1e-9))
+                    if near_arms >= max_cap and far_arms > max_cap:
+                        new_m = m
+                        while new_m < 4096:
+                            new_m += 1
+                            if max(1, math.ceil(
+                                    total_flow / new_m / lh_rate - 1e-9)) <= max_cap:
+                                machines[n] = new_m
+                                break
+                        else:
+                            raise PlanError(
+                                f"cannot fit far inserter arms for recipe '{n}'")
+                        break
     return machines, rate
 
 

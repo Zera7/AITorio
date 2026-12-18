@@ -86,6 +86,8 @@ def icon_positions(layout: Layout) -> list[tuple[float, float, str]]:
                 "input_stub", "output_stub"):
             if e.lanes:
                 for lane, item in enumerate(e.lanes):
+                    if not item:
+                        continue
                     cx, cy = lane_center(e, lane)
                     key = (int(e.x), int(e.y), f"{item}@{lane}")
                     out[key] = (cx, cy, item)
@@ -206,6 +208,8 @@ def render_svg(layout: Layout, path: str | Path) -> Path:
                 })
                 if e.lanes:
                     for lane, item in enumerate(e.lanes):
+                        if not item:
+                            continue
                         lx, ly, lw, lh = lane_rect(e, lane)
                         ET.SubElement(g, "rect", {
                             "x": str(lx * TILE), "y": str(ly * TILE),
@@ -609,6 +613,8 @@ def render_png(layout: Layout, reg: Registry, path: str | Path, tile_px: int = T
             if e.lanes:
                 horizontal = int(e.direction) in (4, 12)
                 for lane, item in enumerate(e.lanes):
+                    if not item:
+                        continue
                     half = tile_px // 2
                     if horizontal:
                         box = [x + 3, y + lane * half + 2, x + tile_px - 3,

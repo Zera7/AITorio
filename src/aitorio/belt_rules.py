@@ -69,7 +69,8 @@ def terminal_feed_lane(target_direction: int, offset: tuple[int, int]) -> int | 
 
 def declared_lanes(entity: Entity) -> list[str] | None:
     """Return explicit lane 0/1 item assignments, or None if not declared."""
-    if entity.lanes and len(entity.lanes) == 2 and all(entity.lanes):
+    if entity.lanes and len(entity.lanes) == 2 and (
+            all(entity.lanes) or (entity.extra or {}).get("lane_optional")):
         return list(entity.lanes)
     return None
 

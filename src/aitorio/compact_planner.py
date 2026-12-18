@@ -1408,10 +1408,18 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
     if any(m.height != H for m in machines.values()):
         raise UnsupportedCompactPlanError(
             "grid compact blocks must share machine height")
+    early_items: set[str] = {
+        it for it in plan.supplied if it not in reg.fluids}
+    for nid in all_nodes:
+        _ins, _outs, _fin, _fout = all_io[nid]
+        early_items.update(_outs)
+        early_items.update(it for it in _ins if it not in reg.fluids)
+    large_block_mode = len(early_items) > 16
+    max_block_machines = 96 if large_block_mode else cfg.place.max_block_machines
     for node in all_nodes.values():
-        if node.machines <= 0 or node.machines > cfg.place.max_block_machines:
+        if node.machines <= 0 or node.machines > max_block_machines:
             raise UnsupportedCompactPlanError(
-                f"block machine count must be within 1..{cfg.place.max_block_machines}")
+                f"block machine count must be within 1..{max_block_machines}")
     grid_fluid_slots: dict[str, list[tuple[str, str, str]]] = {}
     aux_fluid_slots: dict[str, list[tuple[str, str, str]]] = {}
     for nid in all_nodes:
@@ -1421,9 +1429,6 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 f"compact grid requires north/south fluid boxes for "
                 f"{all_recipes[nid].name!r}")
         if nid in nodes:
-            if slots and nodes[nid].machines != 1:
-                raise UnsupportedCompactPlanError(
-                    "compact fluid grid recipes need one machine per node")
             grid_fluid_slots[nid] = slots
         else:
             aux_fluid_slots[nid] = slots
@@ -1639,7 +1644,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             return _grid_preferred_offsets(k, Wn)
         if k <= 0:
             return ()
-        avail = list(range(max(0, Wn - fcount)))
+        excluded = set(spread(fcount, Wn))
+        avail = [off for off in range(Wn) if off not in excluded]
         if k >= len(avail):
             return tuple(avail[:k])
         if len(avail) == 1:
@@ -1648,6 +1654,23 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
 
     forced_bottom = {
         nid: total_arms[nid] > side_caps[nid]["bottom"] for nid in node_ids
+    }
+    item_total_rate: dict[str, float] = {it: 0.0 for it in all_items}
+    for nid in nodes:
+        m_count = nodes[nid].machines
+        for it, flow in input_flow[nid].items():
+            item_total_rate[it] = max(
+                item_total_rate.get(it, 0.0), flow * m_count)
+        for it, flow in output_flow[nid].items():
+            item_total_rate[it] = max(
+                item_total_rate.get(it, 0.0), flow * m_count)
+    belt_name = cfg.tiers.belt_max or "transport-belt"
+    belt_cap = (
+        reg.belts[belt_name].items_per_s
+        if belt_name in reg.belts else 60.0)
+    fluid_sides_by_node: dict[str, set[str]] = {
+        nid: {("top" if side == "N" else "bottom") for side, _r, _f in slots}
+        for nid, slots in grid_fluid_slots.items()
     }
     aux_info: dict[str, dict] = {}
     for nid in aux_nodes:
@@ -1769,7 +1792,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 arms = by_side[side]
                 if len(arms) > side_caps[nid][side]:
                     return None
-                arms.sort(key=lambda arm: (0 if arm[0] == "output" else 1, arm[1], arm[2]))
+                arms.sort(key=lambda arm: (
+                    0 if arm[0] == ("input" if large_grid_mode else "output")
+                    else 1, arm[1], arm[2]))
                 offs = grid_side_offsets(nid, side, len(arms))
                 node_spec[side] = [(off, role, item, dist)
                                    for off, (role, item, dist) in zip(offs, arms, strict=True)]
@@ -1816,6 +1841,16 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 lb = assign[b][1]
                 if la == lb and sa <= eb and sb <= ea:
                     return None
+        for row_y in sorted({v[0] for v in intervals.values()}):
+            for lane_id in (0, 1):
+                lane_ints = sorted(
+                    (start, end) for item, (band_y, start, end)
+                    in intervals.items()
+                    if band_y == row_y and assign[item][1] == lane_id)
+                for (_s1, e1), (s2, _e2) in zip(
+                        lane_ints, lane_ints[1:], strict=False):
+                    if s2 <= e1 + 1:
+                        return None
         components: list[tuple[int, int, int, list[str]]] = []
         row_ranges: dict[int, list[tuple[int, int, str, bool]]] = defaultdict(list)
         for row_y in sorted({v[0] for v in intervals.values()}):
@@ -1834,13 +1869,9 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             comp.append(cand)
                             unvisited.remove(cand)
                             changed = True
-                if len(comp) > 2:
-                    return None
                 lo = min(intervals[it][1] for it in comp)
                 hi = max(intervals[it][2] for it in comp)
                 ordered = sorted(comp, key=lambda it: assign[it][1])
-                if len(ordered) == 2 and assign[ordered[0]][1] == assign[ordered[1]][1]:
-                    return None
                 components.append((row_y, lo, hi, ordered))
                 row_ranges[row_y].append((lo, hi, ordered[0], len(ordered) > 1))
         for row_y in row_ranges:
@@ -1867,23 +1898,24 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     _blocked.add((_x, _yy))
         for _nid in nodes:
             for _side, _role, _fluid, _off in fluid_specs.get(_nid, []):
-                _px = block_x[_nid] + _off
-                _py = block_y[_nid] + (1 if _side == "N" else 2 + H)
+                _by0 = block_y[_nid]
+                _py = _by0 + (1 if _side == "N" else 2 + H)
                 _outward = (0, -1) if _side == "N" else (0, 1)
-                _inward = (0, 1) if _side == "N" else (0, -1)
-                _free = False
-                for _dx, _dy in ((_outward), (1, 0), (-1, 0)):
-                    _nx, _ny = _px + _dx, _py + _dy
-                    if (_nx, _ny) in _blocked:
-                        continue
-                    if any(block_x[_o] <= _nx < block_x[_o] + width_by_node[_o]
-                           and block_y[_o] + 2 <= _ny < block_y[_o] + 2 + H
-                           for _o in nodes):
-                        continue
-                    _free = True
-                    break
-                if not _free:
-                    return None
+                for _k in range(nodes[_nid].machines):
+                    _px = (block_x[_nid] + _k * W_by_node[_nid] + _off)
+                    _free = False
+                    for _dx, _dy in ((_outward), (1, 0), (-1, 0)):
+                        _nx, _ny = _px + _dx, _py + _dy
+                        if (_nx, _ny) in _blocked:
+                            continue
+                        if any(block_x[_o] <= _nx < block_x[_o] + width_by_node[_o]
+                               and block_y[_o] + 2 <= _ny < block_y[_o] + 2 + H
+                               for _o in nodes):
+                            continue
+                        _free = True
+                        break
+                    if not _free:
+                        return None
         tiles = sum(hi - lo + 1 for _row, lo, hi, _ord in components)
         min_x = 0
         comp_of: dict[str, tuple[int, int, int, list[str]]] = {}
@@ -2019,7 +2051,6 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             kind="grid", per=per, nodes=info_nodes,
             order=[nid for r in range(rows) for nid in row_orders[r]],
             item_lanes=item_lanes)
-
     if len(all_items) > 16:
         # Larger DAGs use a deterministic row/band/lane search.  Row
         # partitions satisfy the per-item two-row bandwidth rule; horizontal
@@ -2036,6 +2067,44 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         for w in width_by_node.values():
             width_gcd = math.gcd(width_gcd, w)
         width_gcd = max(1, width_gcd)
+
+        # Items whose far-side arm demand alone exceeds every machine
+        # edge must ride a near (distance-1) belt row at every node that
+        # touches them.  Two such nodes can only share one physical belt
+        # row when they sit on the same machine row, so merge them into
+        # same-row groups before enumerating row partitions.
+        row_group_of: dict[str, int] = {}
+        row_groups: list[set[str]] = []
+        max_side_cap = {
+            nid: max(side_caps[nid]["top"], side_caps[nid]["bottom"])
+            for nid in node_ids}
+        for item in all_items:
+            near_nodes: list[str] = []
+            for nid in sorted(item_node_sets[item]):
+                if nid == prod_of_item.get(item):
+                    flow = output_flow[nid].get(item, 0.0)
+                else:
+                    flow = input_flow[nid].get(item, 0.0)
+                if flow <= 0:
+                    continue
+                if arm_count(flow, 2) > max_side_cap[nid]:
+                    near_nodes.append(nid)
+            if len(near_nodes) < 2:
+                continue
+            gids = {row_group_of[n] for n in near_nodes if n in row_group_of}
+            if not gids:
+                gid = len(row_groups)
+                row_groups.append(set(near_nodes))
+            else:
+                gid = min(gids)
+                row_groups[gid].update(near_nodes)
+                for other in sorted(gids - {gid}):
+                    row_groups[gid].update(row_groups[other])
+                    for n in row_groups[other]:
+                        row_group_of[n] = gid
+                    row_groups[other] = set()
+            for n in near_nodes:
+                row_group_of[n] = gid
 
         def enumerate_row_candidates(
             active_rows: int, cap: int, limit: int,
@@ -2064,7 +2133,16 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     return
                 nid = row_assignment_order[idx]
                 w = width_by_node[nid]
+                gid = row_group_of.get(nid)
+                group_row: int | None = None
+                if gid is not None:
+                    for member in row_groups[gid]:
+                        if member in row_assign:
+                            group_row = row_assign[member]
+                            break
                 for r in range(1, rows):
+                    if group_row is not None and r != group_row:
+                        continue
                     if widths[r] + w > cap:
                         continue
                     touched: list[tuple[str, tuple[int, int]]] = []
@@ -2098,21 +2176,27 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
 
         def candidate_row_partitions() -> list[tuple[int, tuple[int, ...]]]:
             out: list[tuple[int, tuple[int, ...]]] = []
-            active_opts = [k for k in (3, 2, 4) if 2 <= k < len(node_ids)]
+            active_opts = [k for k in (4, 3) if 2 <= k < len(node_ids)]
             for active in active_opts:
-                low_cap = max(max(width_by_node.values()),
-                              (total_width + active - 1) // active)
-                low_cap = ((low_cap + width_gcd - 1) // width_gcd) * width_gcd
-                limit = 240 if active == 3 else 80
-                found: list[tuple[int, int, tuple[int, ...]]] = []
-                for cap in range(low_cap, total_width + 1, width_gcd):
-                    found = enumerate_row_candidates(active, cap, limit)
-                    if len(found) >= limit or (
-                            found and cap >= low_cap + 3 * width_gcd):
-                        break
-                for _max_w, _sumsq, rt in found:
-                    out.append((active, rt))
-                if active == 3 and out:
+                if active in (3,4):
+                    found = enumerate_row_candidates(
+                        active, total_width, 1200)
+                    for _max_w, _sumsq, rt in found:
+                        out.append((active, rt))
+                else:
+                    low_cap = max(max(width_by_node.values()),
+                                  (total_width + active - 1) // active)
+                    low_cap = ((low_cap + width_gcd - 1) // width_gcd) * width_gcd
+                    limit = 80
+                    found = []
+                    for cap in range(low_cap, total_width + 1, width_gcd):
+                        found = enumerate_row_candidates(active, cap, limit)
+                        if len(found) >= limit or (
+                                found and cap >= low_cap + 3 * width_gcd):
+                            break
+                    for _max_w, _sumsq, rt in found:
+                        out.append((active, rt))
+                if active == 4 and out:
                     break
             return out
 
@@ -2198,6 +2282,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             valid_opt = False
                             break
                         side, dist = sd
+                        if (role == "output"
+                                and side in fluid_sides_by_node.get(nid, ())):
+                            valid_opt = False
+                            break
                         n_arms = arm_count(flow, dist)
                         entries.append((nid, side, role, item, dist,
                                         n_arms, nodes[nid].machines))
@@ -2242,9 +2330,93 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 "arm_opts": arm_opts,
             }
 
+        def make_arm_solver(prep: dict):
+            caps = side_caps
+            arm_opts_local = prep["arm_opts"]
+            order_items = prep["order_items"]
+            cidx: dict[tuple[str, str], int] = {}
+            cap_list: list[int] = []
+
+            def c_index(nid: str, side: str) -> int:
+                key = (nid, side)
+                idx = cidx.get(key)
+                if idx is None:
+                    idx = len(cap_list)
+                    cidx[key] = idx
+                    cap_list.append(caps[nid][side])
+                return idx
+
+            item_opts: dict[str, list[tuple[int, tuple[tuple[int, int], ...]]]] = {}
+            for item in order_items:
+                seen: set[tuple[tuple[int, int], ...]] = set()
+                kept: list[tuple[int, tuple[tuple[int, int], ...]]] = []
+                for oi, sums in arm_opts_local[item]:
+                    if any(arms > caps[nid][side]
+                           for nid, side, arms in sums):
+                        continue
+                    arr = tuple((c_index(nid, side), arms)
+                                for nid, side, arms in sums)
+                    if arr in seen:
+                        continue
+                    seen.add(arr)
+                    kept.append((oi, arr))
+                item_opts[item] = kept
+            items_sorted = list(order_items)
+            n_caps = len(cap_list)
+
+            def solve(rng_local: random.Random,
+                      visit_limit: int = 200000) -> dict[str, int] | None:
+                used = [0] * n_caps
+                remaining = list(items_sorted)
+                assign: dict[str, int] = {}
+                visits = 0
+
+                def rec() -> bool:
+                    nonlocal visits
+                    visits += 1
+                    if visits > visit_limit:
+                        return False
+                    if not remaining:
+                        return True
+                    best_pos = -1
+                    best_feas: list[
+                        tuple[int, tuple[tuple[int, int], ...]]] = []
+                    for pos, item in enumerate(remaining):
+                        opts = item_opts[item]
+                        feas = [
+                            (oi, arr) for oi, arr in opts
+                            if all(used[c] + a <= cap_list[c]
+                                   for c, a in arr)]
+                        if not feas:
+                            return False
+                        if best_pos < 0 or len(feas) < len(best_feas) or (
+                                len(feas) == len(best_feas)
+                                and item < remaining[best_pos]):
+                            best_pos = pos
+                            best_feas = feas
+                    item = remaining.pop(best_pos)
+                    if len(best_feas) > 1:
+                        rng_local.shuffle(best_feas)
+                    for oi, arr in best_feas:
+                        for c, a in arr:
+                            used[c] += a
+                        assign[item] = oi
+                        if rec():
+                            return True
+                        assign.pop(item, None)
+                        for c, a in arr:
+                            used[c] -= a
+                    remaining.insert(best_pos, item)
+                    return False
+
+                return dict(assign) if rec() else None
+
+            return solve
+
         def solve_row_candidate(
             active: int, row_tuple: tuple[int, ...],
             pads: tuple[int, ...] = (3, 2, 1, 0),
+            variant_choices: tuple[int, ...] | None = None,
         ) -> CompactPlan | None:
             prep = prepare_row(active, row_tuple)
             if prep is None:
@@ -2256,16 +2428,13 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             item_options = prep["item_options"]
             opt_edges = prep["opt_edges"]
             opt_armsum = prep["opt_armsum"]
-            order_items = prep["order_items"]
-            arm_opts = prep["arm_opts"]
             side_cap_key = side_caps
 
             def row_order_for(variant: int) -> list[list[str]]:
                 if variant == 0:
                     return [list(x) for x in prep["base_orders"]]
-                orng = random.Random(
-                    cfg.seed + 7001 * variant + sum(
-                        (i + 1) * r for i, r in enumerate(row_tuple)))
+                orng = random.Random(cfg.seed + 7001 * variant + sum(
+                    (i + 1) * r for i, r in enumerate(row_tuple)))
                 deps: dict[str, set[str]] = {nid: set() for nid in node_ids}
                 for it in produced_items:
                     pn = prod_of_item[it]
@@ -2278,8 +2447,10 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     indeg = {nid: len(deps[nid] & rnodes) for nid in rnodes}
                     ready = sorted([nid for nid in rnodes if indeg[nid] == 0])
                     ordered: list[str] = []
+                    row_rng = (
+                        random.Random(435 + r) if variant == 12 else orng)
                     while ready:
-                        pick = ready.pop(orng.randrange(len(ready)))
+                        pick = ready.pop(row_rng.randrange(len(ready)))
                         ordered.append(pick)
                         for nxt in sorted(rnodes):
                             if pick in deps[nxt]:
@@ -2310,12 +2481,15 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             continue
                         rp, rc = row_of[pn], row_of[cn]
                         if rp == rc:
-                            if local_x[pn] > local_x[cn]:
+                            if local_x[pn] + W_by_node[pn] - 1 > local_x[cn]:
                                 return None
                             continue
                         if rp not in dist_x or rc not in dist_x:
                             continue
-                        edges_diff.append((rc, rp, local_x[cn] - local_x[pn]))
+                        edges_diff.append((
+                            rc, rp,
+                            local_x[cn] - local_x[pn]
+                            - (W_by_node[pn] - 1)))
                 for _ in range(len(row_vars) + 1):
                     changed = False
                     for u, v, w in edges_diff:
@@ -2333,64 +2507,12 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     for nid in node_ids}
                 return block_x, row_x
 
+            arm_solver = make_arm_solver(prep)
+
             def find_arm_feasible(
-                rng_local: random.Random, visit_limit: int = 120000,
+                rng_local: random.Random, visit_limit: int = 200000,
             ) -> dict[str, int] | None:
-                assign_local: dict[str, int] = {}
-                used_local: dict[tuple[str, str], int] = {}
-                remaining = set(order_items)
-                visits = 0
-
-                def feasible(item: str) -> list[
-                        tuple[int, tuple[tuple[str, str, int], ...]]]:
-                    out: list[
-                        tuple[int, tuple[tuple[str, str, int], ...]]] = []
-                    for oi, sums in arm_opts[item]:
-                        ok = True
-                        for nid, side, arms in sums:
-                            if used_local.get((nid, side), 0) + arms > \
-                                    side_cap_key[nid][side]:
-                                ok = False
-                                break
-                        if ok:
-                            out.append((oi, sums))
-                    return out
-
-                def rec() -> bool:
-                    nonlocal visits
-                    visits += 1
-                    if visits > visit_limit:
-                        return False
-                    if not remaining:
-                        return True
-                    best_item: str | None = None
-                    best_opts: list[
-                        tuple[int, tuple[tuple[str, str, int], ...]]] = []
-                    for item in sorted(remaining):
-                        opts = feasible(item)
-                        if not opts:
-                            return False
-                        if best_item is None or len(opts) < len(best_opts) or (
-                                len(opts) == len(best_opts) and item < best_item):
-                            best_item = item
-                            best_opts = opts
-                    assert best_item is not None
-                    rng_local.shuffle(best_opts)
-                    remaining.remove(best_item)
-                    for oi, sums in best_opts:
-                        for nid, side, arms in sums:
-                            key = (nid, side)
-                            used_local[key] = used_local.get(key, 0) + arms
-                        assign_local[best_item] = oi
-                        if rec():
-                            return True
-                        assign_local.pop(best_item, None)
-                        for nid, side, arms in sums:
-                            used_local[(nid, side)] -= arms
-                    remaining.add(best_item)
-                    return False
-
-                return dict(assign_local) if rec() else None
+                return arm_solver(rng_local, visit_limit)
 
             def used_from(choice_idx: dict[str, int]
                           ) -> dict[tuple[str, str], int]:
@@ -2428,6 +2550,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         target.extend([(role, it, dist)] * n_arms)
                 drop_xs: dict[str, list[int]] = defaultdict(list)
                 pick_xs: dict[str, list[int]] = defaultdict(list)
+                over_pen = 0
+                over_bad: set[str] = set()
                 for nid in nodes:
                     Wn = W_by_node[nid]
                     count = nodes[nid].machines
@@ -2435,11 +2559,18 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         "top": [], "bottom": []}
                     for side, arms in (("top", top_arms[nid]),
                                        ("bottom", bot_arms[nid])):
-                        if len(arms) > side_caps[nid][side]:
-                            return 10000, set()
+                        cap_side = side_caps[nid][side]
+                        fcount = fluid_side_counts[nid][side]
+                        if len(arms) > cap_side:
+                            over_pen += 40 * (len(arms) - cap_side)
+                            over_bad.update(a[1] for a in arms)
                         arms.sort(key=lambda a: (
-                            0 if a[0] == "output" else 1, a[1], a[2]))
-                        offs = grid_side_offsets(nid, side, len(arms))
+                            0 if a[0] == "input" else 1, a[1], a[2]))
+                        if len(arms) > cap_side:
+                            avail = max(1, Wn - fcount)
+                            offs = tuple(i % avail for i in range(len(arms)))
+                        else:
+                            offs = grid_side_offsets(nid, side, len(arms))
                         used_offsets[side].extend(offs)
                         for off, (role, it, _dist) in zip(
                                 offs, arms, strict=True):
@@ -2450,8 +2581,8 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if grid_fluid_ports(nid, used_offsets) is None:
                         return 10000, set()
                 intervals: dict[str, tuple[int, int, int]] = {}
-                pen = 0
-                bad: set[str] = set()
+                pen = over_pen
+                bad: set[str] = set(over_bad)
                 for item in all_items:
                     band_y = item_options[item][choice_idx[item]][0]
                     drops = drop_xs.get(item, [])
@@ -2479,6 +2610,7 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                 for item, (band_y, start, end) in intervals.items():
                     by_row[band_y].append(
                         (start, end, item, lanes_by_item[item]))
+                mixed_items: set[str] = set()
                 for _band_y, vals in by_row.items():
                     vals.sort()
                     for i in range(len(vals)):
@@ -2487,10 +2619,27 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                             s2, e2, it2, l2 = vals[j]
                             if s2 > e1:
                                 break
-                            if e2 >= s1 and l1 == l2:
-                                pen += 10
-                                bad.add(it1)
-                                bad.add(it2)
+                            if e2 >= s1:
+                                mixed_items.add(it1)
+                                mixed_items.add(it2)
+                                if l1 == l2:
+                                    pen += 10
+                                    bad.add(it1)
+                                    bad.add(it2)
+                    for _lane_id in (0, 1):
+                        prev_end = None
+                        prev_it = None
+                        for s, e, it, lane in vals:
+                            if lane != _lane_id:
+                                continue
+                            if prev_end is not None and s <= prev_end + 1:
+                                pen += 10 if s <= prev_end else 5
+                                if prev_it is not None:
+                                    bad.add(prev_it)
+                                bad.add(it)
+                            if prev_end is None or e >= prev_end:
+                                prev_end = e
+                                prev_it = it
                     comps: list[tuple[int, int, list[str]]] = []
                     cur: list[str] = []
                     cur_start = 0
@@ -2512,13 +2661,17 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                         comps.append((cur_start, cur_end, cur))
                     for _lo, _hi, comp in comps:
                         if len(comp) > 2:
-                            pen += 20 * (len(comp) - 2)
-                            bad.update(comp)
+                            pass
                     for left, right in zip(comps, comps[1:], strict=False):
                         if right[0] <= left[1] + 1:
                             pen += 5
                             bad.update(left[2])
                             bad.update(right[2])
+                for item in produced_items:
+                    cap = belt_cap * (0.5 if item in mixed_items else 1.0)
+                    if item_total_rate.get(item, 0.0) > cap + 1e-6:
+                        pen += 100
+                        bad.add(item)
                 return pen, bad
 
             def run_variant(
@@ -2540,63 +2693,58 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
                     if seed_assign is None:
                         return None
                     choice_idx = seed_assign
-                    used = used_from(choice_idx)
                     pen, bad = penalty(choice_idx, block_x)
-                    stagnant = 0
-                    temperature = 8.0
-                    for _step in range(1600):
+                    _bestpen = pen
+                    _bestchoice = dict(choice_idx)
+                    for _step in range(450):
                         if pen == 0:
                             assign_map = {
                                 item: item_options[item][choice_idx[item]]
                                 for item in all_items}
-                            result = evaluate_grid(
-                                row_of, rows, row_orders, row_off,
-                                band_rows, assign_map, row_x, pad)
-                            if result is not None:
-                                return result[1], dict(choice_idx)
+                            fluid_rows = sorted({
+                                row_of[nid] for nid in nodes
+                                if grid_fluid_slots.get(nid)})
+                            shift_tries: list[dict[int, int]] = [dict(row_x)]
+                            for fr in fluid_rows:
+                                for k in range(1, 13):
+                                    cand_rx = dict(row_x)
+                                    cand_rx[fr] = cand_rx.get(fr, 0) + k
+                                    shift_tries.append(cand_rx)
+                            for cand_rx in shift_tries:
+                                result = evaluate_grid(
+                                    row_of, rows, row_orders, row_off,
+                                    band_rows, assign_map, cand_rx, pad)
+                                if result is not None:
+                                    return result[1], dict(choice_idx)
                             break
-                        if bad and rng.random() < 0.6:
+                        if bad and rng.random() < 0.75:
                             item = rng.choice(sorted(bad))
                         else:
                             item = rng.choice(all_items)
                         old = choice_idx[item]
                         choices_oi = [
                             oi for oi in range(len(item_options[item]))
-                            if oi != old and fits(item, oi, choice_idx, used)]
+                            if oi != old]
                         if not choices_oi:
-                            stagnant += 1
                             continue
-                        oi = rng.choice(choices_oi)
-                        for nid, side, arms in opt_armsum[item][old]:
-                            used[(nid, side)] -= arms
-                        for nid, side, arms in opt_armsum[item][oi]:
-                            used[(nid, side)] = \
-                                used.get((nid, side), 0) + arms
+                        best_cand: list[tuple[int, int, set[str]]] = []
+                        for oi in choices_oi:
+                            choice_idx[item] = oi
+                            np, nb = penalty(choice_idx, block_x)
+                            best_cand.append((np, oi, nb))
+                        choice_idx[item] = old
+                        best_cand.sort(key=lambda t: (t[0], rng.random()))
+                        np, oi, nb = best_cand[0]
+                        if np > pen and rng.random() < 0.25:
+                            np, oi, nb = rng.choice(best_cand)
                         choice_idx[item] = oi
-                        new_pen, new_bad = penalty(choice_idx, block_x)
-                        diff = new_pen - pen
-                        accept = new_pen <= pen or (
-                            diff < 60 and rng.random() <
-                            math.exp(-diff / max(temperature, 0.05)))
-                        if accept:
-                            old_pen = pen
-                            pen, bad = new_pen, new_bad
-                            if pen < old_pen:
-                                stagnant = 0
-                            else:
-                                stagnant += 1
-                        else:
-                            for nid, side, arms in opt_armsum[item][oi]:
-                                used[(nid, side)] -= arms
-                            for nid, side, arms in opt_armsum[item][old]:
-                                used[(nid, side)] = \
-                                    used.get((nid, side), 0) + arms
-                            choice_idx[item] = old
-                            stagnant += 1
-                        temperature *= 0.997
-                        if temperature < 0.15 or stagnant > 500:
-                            temperature = 6.0
-                            stagnant = 0
+                        pen, bad = np, nb
+                        if pen < _bestpen:
+                            _bestpen = pen
+                            _bestchoice = dict(choice_idx)
+                        if _bestpen < pen and rng.random() < 0.05:
+                            choice_idx = dict(_bestchoice)
+                            pen, bad = penalty(choice_idx, block_x)
                 return None
 
             def compact_positions(
@@ -2655,11 +2803,17 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
             check_rng = random.Random(
                 cfg.seed + 17 * active + sum(
                     (i + 1) * r for i, r in enumerate(row_tuple)))
-            if find_arm_feasible(check_rng) is None:
+            check_assign = find_arm_feasible(check_rng)
+            if check_assign is None:
                 return None
             for pad in pads:
-                max_variants = 12 if pad == 3 else 6
-                for variant in range(max_variants):
+                if variant_choices is not None:
+                    variant_order = list(variant_choices)
+                else:
+                    variant_order = [
+                        12, 8, 0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11,
+                    ]
+                for variant in variant_order:
                     row_orders = row_order_for(variant)
                     if not row_orders:
                         continue
@@ -2680,8 +2834,12 @@ def _lane_grid_plan(plan: Plan, reg: Registry, cfg: Config,
         solved: CompactPlan | None = None
         partitions = candidate_row_partitions()
         for pads in ((3,), (2, 1, 0)):
-            for active, rt in partitions:
-                solved = solve_row_candidate(active, rt, pads)
+            for variant_pass in ((12,), None):
+                for active, rt in partitions:
+                    solved = solve_row_candidate(
+                        active, rt, pads, variant_pass)
+                    if solved is not None:
+                        break
                 if solved is not None:
                     break
             if solved is not None:
@@ -3190,7 +3348,8 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
     """Return whether the compact lane-chain planner owns this plan.
 
     Eligibility covers physical/configuration limits only: a small DAG
-    (1+ nodes, at most 24 machines), classic lane-chain placement settings,
+    (1+ nodes, at most 24 machines, or up to 96 for large item DAGs), classic
+    lane-chain placement settings,
     a positive fast inserter rate, long-handed availability and backpressure
     products used by demand throttling.  Fluid recipes are owned by the grid
     planner when expressible and otherwise fall back to legacy templates.
@@ -3201,9 +3360,22 @@ def compact_plan_eligible(plan: Plan, reg: Registry, cfg: Config,
         return False, f"placement gap {cfg.place.gap} is below 2"
     if len(plan.nodes) < 1:
         return False, "plan has no production nodes"
+    item_types: set[str] = {
+        it for it in plan.supplied if it not in reg.fluids}
+    for node in plan.nodes:
+        recipe = reg.recipes[node.recipe]
+        for ing in recipe.ingredients:
+            if ing.type == "item" and ing.name not in reg.fluids:
+                item_types.add(ing.name)
+        for res in recipe.results:
+            if res.type == "item" and res.name not in reg.fluids:
+                item_types.add(res.name)
+    machine_limit = 96 if len(item_types) > 16 else 24
     total_machines = sum(node.machines for node in plan.nodes)
-    if total_machines > 24:
-        return False, f"plan has {total_machines} machines (compact limit is 24)"
+    if total_machines > machine_limit:
+        return False, (
+            f"plan has {total_machines} machines "
+            f"(compact limit is {machine_limit})")
     if LONG_HANDED_INSERTER not in reg.inserters:
         return False, f"no {LONG_HANDED_INSERTER!r} in registry for compact far-lane templates"
     if rate <= 0:

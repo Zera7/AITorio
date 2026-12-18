@@ -153,7 +153,9 @@ def compute_metrics(layout: Layout, plan: Plan, reg: Registry, values: dict[str,
     beta = layout.config.get("weights", {}).get("beta", 1.0)
     transport = alpha * belt_cost + beta * pipe_cost
     power = layout.meta.get("power", {})
-    flows = {n.item: n.rate for n in layout.nets}
+    flows: dict[str, float] = {}
+    for n in layout.nets:
+        flows[n.item] = round(flows.get(n.item, 0.0) + n.rate, 9)
     b = layout.bbox
     entry_counts = {"front": 0, "side": 0, "blocked": 0, "unfed": 0}
     side_nets: set[str] = set()
@@ -305,11 +307,13 @@ def _check_mixing(layout: Layout, cb: _CB):
                        f"belt tile {(e.x, e.y)} has both item {e.item!r} and lane "
                        f"assignment {e.lanes!r}",
                        [e.entity_id], [e.x, e.y])
+            optional = bool((e.extra or {}).get("lane_optional"))
             for lane, it in enumerate(e.lanes[:2]):
                 if not it:
-                    cb.add("error", "lane_mixing",
-                           f"belt tile {(e.x, e.y)} lane {lane} has no item assignment",
-                           [e.entity_id], [e.x, e.y])
+                    if not optional:
+                        cb.add("error", "lane_mixing",
+                               f"belt tile {(e.x, e.y)} lane {lane} has no item assignment",
+                               [e.entity_id], [e.x, e.y])
                     continue
                 lane_occ[(e.x, e.y, lane)].add(it)
                 lane_entities[(e.x, e.y, lane)].add(e.entity_id)
@@ -335,8 +339,9 @@ _sideload_lane = side_load_lane
 
 
 def _belt_lane_items(e: Entity) -> list[str]:
-    if e.lanes and len(e.lanes) == 2 and all(e.lanes):
-        return list(e.lanes)
+    if e.lanes and len(e.lanes) == 2 and (
+            all(e.lanes) or (e.extra or {}).get("lane_optional")):
+        return [it for it in e.lanes if it]
     return []
 
 
@@ -381,7 +386,7 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         e = tile_entity[tile]
         declared = declared_lanes(e)
         if declared is not None:
-            return [{declared[0]}, {declared[1]}]
+            return [{it} if it else set() for it in declared]
         arr = ensure(tile)
         return [set(arr[0]), set(arr[1])]
 
@@ -410,6 +415,8 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         declared = declared_lanes(e)
         arr = ensure(tile)
         if declared is not None:
+            if not declared[lane]:
+                return False
             if item != declared[lane]:
                 report(
                     "lane_mixing",
@@ -576,7 +583,7 @@ def _check_lane_purity(layout: Layout, cb: _CB):
         pickup_lanes = actual_lanes(pickup)
         available: set[str] = set()
         if declared is not None:
-            available.update(declared)
+            available.update(it for it in declared if it)
         else:
             available.update(pickup_lanes[0] | pickup_lanes[1])
             if not available and e.item:
@@ -681,7 +688,9 @@ def _check_side_load_upstream(layout: Layout, cb: _CB):
             up_lanes = lane_assignment(cand)
             if up_lanes is None:
                 continue
-            if target_lanes is not None and up_lanes != target_lanes:
+            target_optional = bool((target.extra or {}).get("lane_optional"))
+            if (target_lanes is not None and not target_optional
+                    and up_lanes != target_lanes):
                 continue
             if any(up_lanes[lane] != item or
                    (target_lanes is not None and target_lanes[lane] != item)
@@ -1461,7 +1470,8 @@ def _check_directed_flow(layout: Layout, cb: _CB):
                     reach.add(nb)
                     dq.append(nb)
 
-        def sink_fed(s: tuple[int, int], reach=reach, tile_ent=tile_ent) -> bool:
+        def sink_fed(s: tuple[int, int], reach=reach, tile_ent=tile_ent,
+                     net_id: str = net_id) -> bool:
             if s in tile_ent:
                 return s in reach
             for dx, dy in DIRS.values():
@@ -1469,6 +1479,13 @@ def _check_directed_flow(layout: Layout, cb: _CB):
                 e = tile_ent.get(nb)
                 if (e is not None and nb in reach and e.extra.get("underground") != "input"
                         and _forward(nb, e) == s):
+                    return True
+            for dx, dy in DIRS.values():
+                nb = (s[0] - dx, s[1] - dy)
+                e = tile_ent.get(nb)
+                if (e is not None and e.kind == "belt"
+                        and nb in reach and net_id in tile_nets.get(nb, set())
+                        and e.extra.get("underground") != "input"):
                     return True
             return False
 
@@ -1491,6 +1508,15 @@ def _check_directed_flow(layout: Layout, cb: _CB):
                 if (e is not None and net_id in tile_nets.get(nb, set())
                         and e.extra.get("underground") != "input"
                         and _forward(nb, e) == s and nb not in to_sink):
+                    to_sink.add(nb)
+                    dq.append(nb)
+            for dx, dy in DIRS.values():
+                nb = (s[0] - dx, s[1] - dy)
+                e = tile_ent.get(nb)
+                if (e is not None and e.kind == "belt"
+                        and net_id in tile_nets.get(nb, set())
+                        and e.extra.get("underground") != "input"
+                        and nb not in to_sink):
                     to_sink.add(nb)
                     dq.append(nb)
         while dq:

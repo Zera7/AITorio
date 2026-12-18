@@ -780,8 +780,6 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
         return _TEMPLATE_CACHE[key]
     if count < 1 or len(top_spec) > W or len(bottom_spec) > W:
         raise BlockError(f"{recipe.name}: unsupported lane line arm geometry")
-    if fluid_ports and count != 1:
-        raise BlockError(f"{recipe.name}: fluid lane block needs one machine")
     width = count * W
     height = 4 + H
     bottom_ins_y = 2 + H
@@ -818,12 +816,16 @@ def make_lane_line_template(machine, recipe: Recipe, count: int,
                 role, -1, arms=len(offs) * count))
     for idx, (side, role, fluid, off) in enumerate(fluid_ports or []):
         y = 1 if side == "N" else bottom_ins_y
-        entities.append(LocalEntity(
-            f"fluid_{idx}", pipe, "pipe", off, y, 1, 1, 0, False,
-            {"role": f"fluid_{role}", "fluid": fluid}))
-        ports.append(LocalPort(
-            f"fluid_{role}_{fluid}", side, off, y, SIDE_DIR[side], "fluid",
-            fluid, role, -1))
+        for k in range(count):
+            mx = k * W
+            entities.append(LocalEntity(
+                f"fluid_{idx}_{k}", pipe, "pipe", mx + off, y, 1, 1, 0, False,
+                {"role": f"fluid_{role}", "fluid": fluid}))
+            port_id = (f"fluid_{role}_{fluid}_{k}" if count > 1
+                       else f"fluid_{role}_{fluid}")
+            ports.append(LocalPort(
+                port_id, side, mx + off, y, SIDE_DIR[side], "fluid",
+                fluid, role, -1))
     tpl = BlockTemplate(key, width, height, entities, ports, (0, 2), W, H)
     _TEMPLATE_CACHE[key] = tpl
     return tpl
