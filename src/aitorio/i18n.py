@@ -80,6 +80,7 @@ WARNING_LABELS = {
     "belt_mixing": "Смешивание предметов",
     "lane_mixing": "Смешивание предметов на дорожке",
     "belt_cross_item_merge": "Слияние разных предметов на соседних лентах",
+    "side_load_without_upstream": "Боковая подача в конвейер без продолжения сзади",
     "overlap": "Пересечение объектов",
     "non_integer": "Нецелые координаты",
     "power_no_poles": "Нет столбов ЛЭП",
@@ -181,6 +182,10 @@ def issue_message_ru(code: str, message: str, tile: Any = None, entity_ids: Any 
         return "Смешивание разных предметов на одной дорожке конвейера"
     if code == "belt_cross_item_merge":
         return "Соседние ленты одного направления переносят разные предметы"
+    if code == "side_load_without_upstream":
+        return (f"Боковая подача в тайл конвейера{tile_txt} без тайла-продолжения "
+                "сзади: это не боковая загрузка, а поворот/начало ленты сбоку; "
+                "нужен конвейер слева/сзади по ходу движения ленты")
     if code == "power_no_poles":
         return "Электрические объекты есть, но столбы ЛЭП не расставлены"
     if code == "power_uncovered":

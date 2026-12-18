@@ -623,6 +623,171 @@ def _check_lane_purity(layout: Layout, cb: _CB):
                     [arm.entity_id, e.entity_id], pickup)
 
 
+def _lane_assignment(e: Entity) -> tuple[str, str] | None:
+    """Return (lane 0 item, lane 1 item) for a belt/splitter, else None.
+
+    Shared tiles declare two explicit lanes; ordinary single-item belts and
+    splitters carry the same item on both lanes.  Explicitly empty painted
+    tiles carry nothing and cannot continue a stream.
+    """
+    if e.kind not in ("belt", "splitter"):
+        return None
+    if (e.extra or {}).get("empty"):
+        return None
+    if e.lanes and len(e.lanes) == 2 and all(e.lanes):
+        return (str(e.lanes[0]), str(e.lanes[1]))
+    item = e.item or (e.extra or {}).get("item")
+    if item:
+        return (str(item), str(item))
+    if e.net_id and e.net_id.startswith("net:"):
+        net_item = e.net_id[4:]
+        if net_item:
+            return (net_item, net_item)
+    return None
+
+
+def _check_side_load_upstream(layout: Layout, cb: _CB):
+    """Side feeds require an already-running belt behind the target tile.
+
+    A producer terminal beside a belt or a perpendicular belt merging into a
+    tile is only a true side-load when the target belt continues straight from
+    ``T - direction`` (ordinary belt / underground output / splitter carrying
+    compatible lanes).  Without that upstream continuation the picture is a
+    belt turning/starting from the side, which is physically wrong.
+    """
+    active = _active_entities(layout)
+    belts_at: dict[tuple[int, int], list[Entity]] = defaultdict(list)
+    splitters_at: dict[tuple[int, int], list[Entity]] = defaultdict(list)
+    for e in active:
+        if e.kind == "belt":
+            belts_at[(e.x, e.y)].append(e)
+        elif e.kind == "splitter":
+            for cell in entity_tiles(e):
+                splitters_at[cell].append(e)
+
+    targets: dict[str, Entity] = {}
+    feeds: dict[str, list[tuple[str, str, int]]] = defaultdict(list)
+
+    def add_feed(target: Entity, source_id: str, item: str, lane: int) -> None:
+        targets[target.entity_id] = target
+        entry = (source_id, item, lane)
+        if entry not in feeds[target.entity_id]:
+            feeds[target.entity_id].append(entry)
+
+    # 1. Producer terminals feeding a belt tile from a perpendicular side.
+    for term in layout.entities:
+        if term.kind != "terminal" or not term.item:
+            continue
+        role = str((term.extra or {}).get("role") or "")
+        if role == "consumer":
+            continue
+        for dx, dy in sorted(set(DIRS.values())):
+            tile = (term.x + dx, term.y + dy)
+            for e in belts_at.get(tile, []):
+                td = int(e.direction) % 16
+                if td not in DIRS:
+                    continue
+                ox, oy = term.x - tile[0], term.y - tile[1]
+                # Only perpendicular adjacency is a side feed; directly ahead
+                # or behind is along the belt axis.
+                if td in (4, 12):
+                    if ox != 0 or oy == 0:
+                        continue
+                else:
+                    if oy != 0 or ox == 0:
+                        continue
+                declared = e.lanes if (e.lanes and len(e.lanes) == 2
+                                       and all(e.lanes)) else None
+                if declared is None and e.item != term.item:
+                    continue
+                lane = _sideload_lane(td, (ox, oy))
+                if lane is None:
+                    continue
+                add_feed(e, term.entity_id, str(term.item), lane)
+
+    # 2. Belts merging perpendicularly into another belt tile.
+    for (sx, sy), src_entities in sorted(belts_at.items()):
+        for src in src_entities:
+            sd = int(src.direction) % 16
+            dx, dy = DIRS.get(sd, (0, 0))
+            if not (dx or dy):
+                continue
+            src_ex = src.extra or {}
+            src_ug = src_ex.get("underground") or src.underground
+            if src_ug == "input":
+                continue
+            nxt = (sx + dx, sy + dy)
+            for te in belts_at.get(nxt, []):
+                td = int(te.direction) % 16
+                if td not in DIRS or sd == td or sd == REV.get(td):
+                    continue
+                lane = _sideload_lane(td, (sx - nxt[0], sy - nxt[1]))
+                if lane is None:
+                    continue
+                for item in _lane_items(src):
+                    add_feed(te, src.entity_id, str(item), lane)
+
+    def continuation_ok(prev: tuple[int, int], td: int, target: Entity,
+                        target_feeds: list[tuple[str, str, int]]) -> bool:
+        candidates: list[Entity] = []
+        for e in belts_at.get(prev, []):
+            if int(e.direction) % 16 != td:
+                continue
+            ex = e.extra or {}
+            ug = ex.get("underground") or e.underground
+            if ug == "input":
+                continue
+            candidates.append(e)
+        for sp in splitters_at.get(prev, []):
+            if int(sp.direction) % 16 != td:
+                continue
+            if td in (0, 8):
+                if not (sp.width == 2 and sp.height == 1):
+                    continue
+            else:
+                if not (sp.width == 1 and sp.height == 2):
+                    continue
+            candidates.append(sp)
+        target_lanes = _lane_assignment(target)
+        for cand in candidates:
+            up_lanes = _lane_assignment(cand)
+            if up_lanes is None:
+                continue
+            if target_lanes is not None and up_lanes != target_lanes:
+                continue
+            if any(up_lanes[lane] != item or
+                   (target_lanes is not None and target_lanes[lane] != item)
+                   for _sid, item, lane in target_feeds):
+                continue
+            return True
+        return False
+
+    for tid in sorted(feeds, key=lambda key: (targets[key].y, targets[key].x, key)):
+        target = targets[tid]
+        td = int(target.direction) % 16
+        dx, dy = DIRS.get(td, (0, 0))
+        if not (dx or dy):
+            continue
+        prev = (target.x - dx, target.y - dy)
+        target_feeds = feeds[tid]
+        if continuation_ok(prev, td, target, target_feeds):
+            continue
+        src_ids = sorted({sid for sid, _item, _lane in target_feeds})
+        ids = sorted(set(src_ids + [target.entity_id]))
+        tile_coords = [target.x, target.y]
+        cb.add(
+            "error",
+            "side_load_without_upstream",
+            f"belt tile {(target.x, target.y)} receives a side feed from "
+            f"{src_ids} but has no compatible belt/splitter/underground output "
+            f"at {prev} continuing in direction {td}; side-load requires an "
+            f"existing belt behind the tile, otherwise this is a belt turning "
+            f"or starting from the side",
+            ids,
+            tile_coords,
+        )
+
+
 def _check_power(layout: Layout, reg: Registry, cb: _CB):
     poles = [e for e in _active_entities(layout) if e.kind == "pole"]
     elec = [e for e in _active_entities(layout) if e.electric and e.kind in ("machine", "inserter", "pump")]
@@ -2135,6 +2300,7 @@ def validate_layout(layout: Layout, plan: Plan, blocks, reg: Registry) -> Valida
     _check_capacity(layout, cb)
     _check_mixing(layout, cb)
     _check_lane_purity(layout, cb)
+    _check_side_load_upstream(layout, cb)
     _check_power(layout, reg, cb)
     _check_inserter_reach(layout, reg, cb)
     _check_inserter_belt_target(layout, cb)
@@ -2167,7 +2333,7 @@ def validate_layout(layout: Layout, plan: Plan, blocks, reg: Registry) -> Valida
         if not issue.message_ru:
             issue.message_ru = issue_message_ru(issue.code, issue.message, issue.tile, issue.entity_ids)
     checks = [{"name": "geometry"}, {"name": "capacity"}, {"name": "mixing"},
-              {"name": "lane_purity"},
+              {"name": "lane_purity"}, {"name": "side_load_upstream"},
               {"name": "power"}, {"name": "inserter_reach"}, {"name": "mass_balance"},
               {"name": "cross_stage"}, {"name": "underground"},
               {"name": "feeds"}, {"name": "directed_flow"}, {"name": "cross_net"},
